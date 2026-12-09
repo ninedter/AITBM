@@ -183,13 +183,13 @@ not distributed here; this repository carries the specification deliverables.
 | OWASP AISVS 1.01 | Requirement-verification evidence source (213 active requirements across 12 chapters) |
 | OWASP Top 10 for LLMs 2026 | Current ten-risk evidence and test-selection crosswalk |
 | OWASP Agentic AI — Threats and Mitigations v1.1 | T1--T17 threat-taxonomy crosswalk; companion ASI01--ASI10 Top 10 alignment |
-| MITRE ATLAS v2026.10 | All 16 tactics routed for test selection; 221 techniques (129 top-level + 92 sub-techniques), 44 mitigations, and 77 case studies tracked |
+| MITRE ATLAS v2026.11 | All 16 tactics routed for test selection; 235 techniques (137 top-level + 98 sub-techniques), 44 mitigations, and 85 case studies tracked on the website crosswalk (the published specification revision still cites v2026.10) |
 | OWASP AIVSS | Prior art for agentic vulnerability severity; AITBM separately assesses broader system properties |
 | ISO 42001 / 42005 | Governance alignment; impact assessment methodology |
 | NIST AI RMF | Risk management framework alignment |
 | NIST Cyber AI Profile IR 8596 | Cyber-AI intersection alignment |
 | EU AI Act | Regulatory crosswalk and potential evidence support; not a compliance determination |
-| AIDEFEND | Defensive countermeasure evidence mapping (188 placements / 78 of 93 technique families, data version 2026.11.15); the website's 540-record public-evidence case library (as of November 21, 2026), which includes AIDEFEND in Action analyses and SecureFlow attack flows, has 70 records with an indicative ERS |
+| AIDEFEND | Defensive countermeasure evidence mapping (188 placements / 78 of 93 technique families, data version 2026.11.15); the website's 668-record public-evidence case library (as of November 29, 2026), which includes AIDEFEND in Action analyses and SecureFlow attack flows, has 74 records with an indicative ERS |
 | D3FEND 1.0 | Version-pinned defensive countermeasure crosswalk; the current 1.6.0 ontology (August 31, 2026) is disclosed separately |
 
 Except OWASP AIVSS, which the specification treats in its Framework Comparison section, all of the above — plus AIUC-1, CSA AI Security, AIMA, COMPASS, CVSS, and the GPAI Code of Practice — are crosswalked to relevant AITBM sub-metrics and evidence roles on the [Framework Mappings](https://aitbm.org/mappings) page and in the [External Framework Mappings](specification/sections/external_framework_mappings.md) section of the specification.
