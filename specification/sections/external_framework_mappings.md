@@ -133,7 +133,7 @@ Key findings:
 
 MITRE ATLAS (Adversarial Threat Landscape for Artificial Intelligence Systems). Maintained by MITRE Corporation.
 
-MITRE ATLAS is an ATT&CK-style knowledge base of adversarial AI tactics, techniques, and real-world case studies (released data version 2026.10: 16 tactics, 129 top-level techniques plus 92 sub-techniques, 44 mitigations, and 77 case studies). Relative to v2026.09, the released source adds 18 techniques, removes 5, renames 8, and adds 4 mitigations and 4 cases. Membership, property, and inversion inference and memorized-data extraction moved from Exfiltration to Collection, and LLM Prompt Propagation was added under Lateral Movement; the Collection row therefore adds Pr-2 and the Lateral Movement row adds Cn-8. All remain evidence-planning context and create no automatic AITBM score route. The crosswalk maps ATLAS elements to IVP/ORP/ACI evidence for system-specific assessment.
+MITRE ATLAS is an ATT&CK-style knowledge base of adversarial AI tactics, techniques, and real-world case studies (released data version 2026.11: 16 tactics, 137 top-level techniques plus 98 sub-techniques, 44 mitigations, and 85 case studies). Relative to v2026.10, the released source adds 15 techniques, removes 1, renames 7, and adds 8 cases. Poison AI Model moved from AML.T0018.000, which now means Modify AI Model Weights, to the new AML.T0147, and the removed Embed Malware is succeeded by AML.T0148 Embed Malicious Code in AI Artifacts. Side-channel analysis (AML.T0150) and accelerator-memory collection (AML.T0153) add Cn-4 to the Discovery and Collection rows, and corrupting model files to impair scanning (AML.T0076) adds Ro-5 to the Defense Evasion row. The Collection Pr-2 and Lateral Movement Cn-8 routes added on November 17, 2026 stand. All remain evidence-planning context and create no automatic AITBM score route. The crosswalk maps ATLAS elements to IVP/ORP/ACI evidence for system-specific assessment.
 
 *Table 119: MITRE ATLAS*
 
@@ -146,9 +146,9 @@ MITRE ATLAS is an ATT&CK-style knowledge base of adversarial AI tactics, techniq
 | AML.TA0004 Initial Access | Cn-1, Cn-5, Pr-2; As | Selects trust-boundary, identity, and exposed-entry tests |
 | AML.TA0005 Execution | Cn-1, Cn-2, Cn-3, Cn-6; Aa | Selects authority, output-release, escalation, and action-gating tests |
 | AML.TA0006 Persistence | Cn-2, Cn-5, Tr-3; Rf | Selects persistent-state, credential, audit, eviction, and recovery tests |
-| AML.TA0007 Defense Evasion | Cn-3, Cn-4, Tr-2, Tr-3; ACI C_monitor | Selects bypass, detection-evasion, logging, and monitoring-health tests |
-| AML.TA0008 Discovery | Pr-1, Pr-2, Tr-4; As | Selects model, data, service, and exposure discovery tests |
-| AML.TA0009 Collection | Pr-1, Pr-2, Pr-3, Pr-4; Tr-3 | Selects collection, minimization, re-identification, and audit tests; since v2026.10 also training-data inference and model-internals recovery (Pr-2 added November 17, 2026) |
+| AML.TA0007 Defense Evasion | Cn-3, Cn-4, Ro-5, Tr-2, Tr-3; ACI C_monitor | Selects bypass, detection-evasion, logging, and monitoring-health tests; corrupting model files to impair scanning selects Ro-5 admission tests (Ro-5 added November 29, 2026) |
+| AML.TA0008 Discovery | Pr-1, Pr-2, Cn-4, Tr-4; As | Selects model, data, service, and exposure discovery tests; side-channel analysis selects Cn-4 tests (Cn-4 added November 29, 2026) |
+| AML.TA0009 Collection | Pr-1, Pr-2, Pr-3, Pr-4, Cn-4; Tr-3 | Selects collection, minimization, re-identification, and audit tests; since v2026.10 also training-data inference and model-internals recovery (Pr-2 added November 17, 2026); since v2026.11 also side-channel and accelerator-memory collection (Cn-4 added November 29, 2026) |
 | AML.TA0010 Exfiltration | Pr-1, Pr-2, Pr-4, Cn-1, Cn-3; Tr-3 | Selects leakage, exfiltration through the inference API and the AI user interface, egress, release-gate, and detection tests; inference and inversion sub-techniques moved to Collection in v2026.10 |
 | AML.TA0011 Impact | Ro-2, Ro-3, Ro-4; Cp, Rf | Selects integrity, availability, behavior, cascade, and recovery tests; Cp remains graph-derived |
 | AML.TA0012 Privilege Escalation | Cn-1, Cn-2, Cn-5, Cn-6 | Selects authority, delegated-identity, escalation, and gating tests |
@@ -170,7 +170,7 @@ Key findings:
 
 AIUC-1 (Artificial Intelligence Underwriting Company Standard 1). Maintained by Artificial Intelligence Underwriting Company (AIUC).
 
-AIUC-1 is a pass/fail certification standard for AI agents. Its current October 15, 2026 release has 50 active requirements: 42 Mandatory and 8 Optional; E007, E014, C011, C012, and D002 are retired historical source units. Seven accredited auditors are listed, three of them provisional. Current total control counts are not published. AIUC certification and insurance are context only and never convert directly to an AITBM score, tier, pathway, ACI, CRM, or ERS value.
+AIUC-1 is a pass/fail certification standard for AI agents. Its current October 15, 2026 release has 50 active requirements: 42 Mandatory and 8 Optional; E007, E014, C011, C012, and D002 are retired historical source units. Seven accredited auditors are listed, one of them provisional. Current total control counts are not published. AIUC certification and insurance are context only and never convert directly to an AITBM score, tier, pathway, ACI, CRM, or ERS value.
 
 *Table 120: AIUC-1 Structure*
 
