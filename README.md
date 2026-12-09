@@ -183,7 +183,7 @@ not distributed here; this repository carries the specification deliverables.
 | OWASP AISVS 1.01 | Requirement-verification evidence source (213 active requirements across 12 chapters) |
 | OWASP Top 10 for LLMs 2026 | Current ten-risk evidence and test-selection crosswalk |
 | OWASP Agentic AI — Threats and Mitigations v1.1 | T1--T17 threat-taxonomy crosswalk; companion ASI01--ASI10 Top 10 alignment |
-| MITRE ATLAS v2026.11 | All 16 tactics routed for test selection; 235 techniques (137 top-level + 98 sub-techniques), 44 mitigations, and 85 case studies tracked on the website crosswalk (the published specification revision still cites v2026.10) |
+| MITRE ATLAS v2026.11 | All 16 tactics routed for test selection; 235 techniques (137 top-level + 98 sub-techniques), 44 mitigations, and 85 case studies tracked in the specification and on the website crosswalk |
 | OWASP AIVSS | Prior art for agentic vulnerability severity; AITBM separately assesses broader system properties |
 | ISO 42001 / 42005 | Governance alignment; impact assessment methodology |
 | NIST AI RMF | Risk management framework alignment |
