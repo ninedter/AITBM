@@ -10,7 +10,7 @@ Architecture Classification: Agentic / MCP System (Decision Tree Q2: YES - auton
 
 The IVP assessment scores each of Finbot's five axes, comparing the score against the Tier-1 MVT and noting the key finding per axis.
 
-*Table 74: 9.1 IVP Assessment*
+*Table 85: 9.1 IVP Assessment*
 
 | Axis | Score | MVT | Result | Key Finding |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ MVT Severity: Critical - Containment is 0.40 below the Tier 1 MVT and three axes
 
 The ORP assessment scores Finbot's four operational dimensions, which combine via the weight profile and the Compound Risk Multiplier.
 
-*Table 75: 9.2 ORP Assessment*
+*Table 86: 9.2 ORP Assessment*
 
 | Dimension | Score | Justification |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ CRM Assessment: N_elevated = 3 (Aa=0.95, As=0.85, Cp=1.00 all > 0.75). CRM = 1.3
 
 The ACI assessment scores how much is known about Finbot's evidence across provenance, evaluation coverage, and temporal freshness.
 
-*Table 76: 9.3 ACI Assessment*
+*Table 87: 9.3 ACI Assessment*
 
 | Component | Score | Justification |
 | --- | --- | --- |

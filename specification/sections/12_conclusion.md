@@ -4,13 +4,13 @@ Traditional vulnerability scoring alone does not cover every system-level proper
 
 Bias-constraining: Fixed weights are derived from documented deployment context. Architecture classification follows a formal decision tree, and conflicting evidence follows defined precedence rules.
 
-Transparency-oriented: Epistemic penalties give credit to verifiable supply-chain evidence. BBD-informed temporal freshness gives credit to current monitoring evidence.
+Transparency-oriented: Epistemic penalties give credit to verifiable supply-chain evidence. Temporal freshness under the BBD Protocol gives credit to current monitoring evidence.
 
 Trade-off preserving: Multi-dimensional profiles keep security trade-offs visible alongside the derived ERS.
 
 Operational-context aware: The Compound Risk Multiplier represents simultaneous elevated operational dimensions. The residual-risk floor prevents mathematical nullification of deployment danger, and graduated MVT severity supports proportionate response.
 
-Temporally explicit: Behavioral monitoring, baseline requirements, cold-start rules, and BBD-informed evidence treatment feed the temporal-freshness calculation.
+Temporally explicit: Behavioral monitoring, baseline requirements, cold-start rules, and the BBD Protocol’s evidence rules feed the temporal-freshness calculation.
 
 Accessibility-oriented: Tiered pathways include conditional Tier 2 Lite eligibility for qualifying smaller organizations.
 

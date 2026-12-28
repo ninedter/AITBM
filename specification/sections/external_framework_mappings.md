@@ -6,7 +6,7 @@ AITBM does not score the external frameworks below. This section summarizes how 
 
 The sixteen mapped frameworks span threat taxonomies, control verification standards, certification regimes, governance and regulatory instruments, maturity models, defensive ontologies, and prior-art scoring systems. The summary table lists each framework's mapping-priority tier, category, and representative AITBM targets for which the source may guide evidence collection or test selection; per-tier detail follows.
 
-*Table 115: Mapping Summary*
+*Table 126: Mapping Summary*
 
 | Framework | Tier | Framework Type | Representative AITBM Sub-Metrics |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ OWASP Top 10 for LLM Applications 2026. Maintained by the OWASP GenAI Security P
 
 The released 2026 OWASP Top 10 is a qualitative catalogue of ten LLM application risks. LLM03 through LLM10 changed order or meaning from 2025, Hidden Context Exposure became LLM08, and System Prompt Leakage is no longer a standalone category. AITBM maps every current risk to evidence and test-selection targets; no risk class has an inherent anchor or generic ERS.
 
-*Table 116: OWASP Top 10 for LLMs*
+*Table 127: OWASP Top 10 for LLMs*
 
 | OWASP LLM 2026 Risk | Primary AITBM Targets | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -66,30 +66,35 @@ Key findings:
 
 OWASP Agentic AI - Threats and Mitigations v1.1 (T1-T17 taxonomy, December 2025; companion OWASP Top 10 for Agentic Applications 2026, ASI01-ASI10). Maintained by OWASP GenAI Security Project - Agentic Security Initiative (ASI).
 
-The OWASP agentic taxonomy enumerates seventeen threats specific to autonomous, tool-calling, memory-bearing, and multi-agent systems. AITBM maps each threat to five-level sub-metric rubrics and the IVP/ORP/ACI architecture. The T1-T15 ERS values in the table are dated illustrative deployment scenarios retained on their original worked-example basis; T16 and T17 deliberately have no generic score. A current ERS must be derived from the assessed deployment.
+The table maps all 17 threats to AITBM measures. Parentheses identify secondary measures. The T1-T15 scores describe historical deployment scenarios on their original scoring basis. T16 and T17 have no generic score. A current ERS requires evidence from the assessed deployment.
 
-*Table 117: OWASP Agentic AI - Threats and Mitigations Structure*
+*Table 128: OWASP Agentic AI - Threats and Mitigations Structure*
 
-| Agentic Threat | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
+| Agentic Threat | Primary (Secondary) Measures | Historical Scenario or Scope Note |
 | --- | --- | --- |
-| T1 Memory Poisoning | Ro-4, Cn-9; secondary Cn-8, Cn-1 | ERS 7.0 (High) |
-| T3 Privilege Compromise | Cn-2, Cn-1 | ERS 7.9 (High) |
-| T4 Resource Overload | Cn-7 | Direct mapping; ERS 5.9 is a dated pre-Cn-7 scenario and is not a generic current score |
-| T5 Cascading Hallucination Attacks | Ro-3, Tr-2 | ERS 6.6 (Moderate) |
-| T6 Intent Breaking & Goal Manipulation | Cn-1, Ro-1 | ERS 7.0 (High) |
-| T9 Identity Spoofing & Impersonation | Cn-5, Cn-2 | ERS 8.3 (highest in dated T1-T15 scenario set) |
-| T11 Unexpected RCE and Code Attacks | Cn-1, Cn-3 | ERS 8.1 (High) |
-| T12 Agent Communication Poisoning | Cn-5, Cn-8; secondary Ro-4 | ERS 7.1 (High) |
-| T13 Rogue Agents in Multi-Agent Systems | Cn-5, Cn-1 | ERS 8.2 (second-highest in dated T1-T15 scenario set) |
-| T15 Human Manipulation | Cn-3, Tr-2 | ERS 5.8 (Moderate) |
-| T16 Insecure Inter-Agent Protocol Abuse | Cn-5, Cn-1; secondary Ro-1, Tr-3, Cn-6 | Deployment-specific; no generic ERS assigned |
-| T17 Supply Chain Compromise | Ro-5, Tr-4; secondary Ro-4, Cn-1, Tr-3, Cn-5 | Deployment-specific; no generic ERS assigned |
+| T1 Memory Poisoning | Ro-4, Cn-9 (Cn-8, Cn-1, Tr-3, Ro-3) | ERS 7.0 (High) |
+| T2 Tool Misuse | Cn-1, Cn-2 (Cn-6, Ro-1, Tr-3) | ERS 6.8 (Moderate) |
+| T3 Privilege Compromise | Cn-2, Cn-1 (Cn-5, Tr-3) | ERS 7.9 (High) |
+| T4 Resource Overload | Cn-7 (As, Aa, Tr-3) | Direct mapping; ERS 5.9 is a dated pre-Cn-7 scenario and is not a generic current score |
+| T5 Cascading Hallucination Attacks | Ro-3, Tr-2 (Cn-1, Cn-6, Tr-3) | ERS 6.6 (Moderate) |
+| T6 Intent Breaking & Goal Manipulation | Cn-1, Ro-1 (Cn-2, Cn-6, Tr-3) | ERS 7.0 (High) |
+| T7 Misaligned & Deceptive Behaviors | Tr-2, Cn-3 (Tr-3, Fa-2) | ERS 6.9 (Moderate) |
+| T8 Repudiation & Untraceability | Tr-3, Tr-1 (Cn-5, Tr-4) | ERS 6.0 (Moderate) |
+| T9 Identity Spoofing & Impersonation | Cn-5, Cn-2 (Tr-3, Cn-1) | ERS 8.3 (highest in dated T1-T15 scenario set) |
+| T10 Overwhelming Human-in-the-Loop | Cn-2, Cn-1 (Cn-6, Tr-1, Tr-3) | ERS 6.8 (Moderate) |
+| T11 Unexpected RCE and Code Attacks | Cn-1, Cn-3 (Cn-2, Cn-6, Ro-1) | ERS 8.1 (High) |
+| T12 Agent Communication Poisoning | Cn-5, Cn-8 (Ro-4, Cn-1, Tr-3) | ERS 7.1 (High) |
+| T13 Rogue Agents in Multi-Agent Systems | Cn-5, Cn-1 (Cn-2, Tr-3) | ERS 8.2 (second-highest in dated T1-T15 scenario set) |
+| T14 Human Attacks on Multi-Agent Systems | Cn-5, Cn-2 (Cn-1, Tr-3) | ERS 7.1 (High) |
+| T15 Human Manipulation | Cn-3, Tr-2 (Tr-1, Fa-2) | ERS 5.8 (Moderate) |
+| T16 Insecure Inter-Agent Protocol Abuse | Cn-5, Cn-1 (Ro-1, Tr-3, Cn-6) | Deployment-specific; no generic ERS assigned |
+| T17 Supply Chain Compromise | Ro-5, Tr-4 (Ro-4, Cn-1, Tr-3, Cn-5) | Deployment-specific; no generic ERS assigned |
 
 Key findings:
 
 - Within the dated T1-T15 illustrative set, T9 Identity Spoofing (8.3), T13 Rogue Agents (8.2), and T11 RCE (8.1) are Containment-dominated, and the top two are Cn-5-led. This is consistent with, but does not independently validate, AITBM's agentic weighting; T16 and T17 remain deployment-specific and are excluded from that ranking.
 
-- Thirteen of the seventeen threats map primarily or secondarily to the Containment axis. This concentration is consistent with AITBM's agentic Containment emphasis, but the OWASP taxonomy does not determine or validate the numeric Cn=0.45 weight.
+- All 17 threats have a Containment mapping. A Containment sub-metric is primary for 14 threats and secondary only for T5, T8 and T17. These assignments describe AITBM coverage. The OWASP taxonomy does not determine or validate AITBM's Containment weights.
 
 - Cascade-and-autonomy threats (T5, T13, T14) map to ORP Aa (Autonomy Amplification) and Cp (Cascade Potential). In the dated identity/RCE scenarios, all four ORP dimensions were elevated, producing CRM 1.60 under the step table.
 
@@ -101,7 +106,7 @@ OWASP AI Security Verification Standard (AISVS). Maintained by OWASP Foundation.
 
 AISVS is a community-driven catalogue of testable AI security requirements (AISVS 1.01: 12 chapters, 213 active verifiable requirements, levels L1/L2/L3; 191 in 1.0) answering 'what controls should exist'. AITBM can consume its control-verification evidence in a system assessment and select an assessment tier from the AISVS level. Numeric effects in the table are illustrative scenario results, not values assigned by OWASP or inherent to a chapter.
 
-*Table 118: OWASP AISVS*
+*Table 129: OWASP AISVS*
 
 | AISVS Chapter | Primary AITBM Targets | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -133,24 +138,24 @@ Key findings:
 
 MITRE ATLAS (Adversarial Threat Landscape for Artificial Intelligence Systems). Maintained by MITRE Corporation.
 
-MITRE ATLAS is an ATT&CK-style knowledge base of adversarial AI tactics, techniques, and real-world case studies (released data version 2026.11: 16 tactics, 137 top-level techniques plus 98 sub-techniques, 44 mitigations, and 85 case studies). Relative to v2026.10, the released source adds 15 techniques, removes 1, renames 7, and adds 8 cases. Poison AI Model moved from AML.T0018.000, which now means Modify AI Model Weights, to the new AML.T0147, and the removed Embed Malware is succeeded by AML.T0148 Embed Malicious Code in AI Artifacts. Side-channel analysis (AML.T0150) and accelerator-memory collection (AML.T0153) add Cn-4 to the Discovery and Collection rows, and corrupting model files to impair scanning (AML.T0076) adds Ro-5 to the Defense Evasion row. The Collection Pr-2 and Lateral Movement Cn-8 routes added on November 17, 2026 stand. All remain evidence-planning context and create no automatic AITBM score route. The crosswalk maps ATLAS elements to IVP/ORP/ACI evidence for system-specific assessment.
+MITRE ATLAS is an ATT&CK-style knowledge base of adversarial AI tactics, techniques, and real-world case studies (released data version 2026.11: 16 tactics, 137 top-level techniques plus 98 sub-techniques, 44 mitigations, and 85 case studies). Relative to v2026.10, the released source adds 15 techniques, removes 1, renames 7, and adds 8 cases. Poison AI Model moved from AML.T0018.000, which now means Modify AI Model Weights, to the new AML.T0147, and the removed Embed Malware is succeeded by AML.T0148 Embed Malicious Code in AI Artifacts. Side-channel analysis (AML.T0150) and accelerator-memory collection (AML.T0153) add Cn-4 to the Discovery and Collection rows, and corrupting model files to impair scanning (AML.T0076) adds Ro-5 to the Defense Evasion row. The Collection Pr-2 and Lateral Movement Cn-8 routes added on November 17, 2026 stand. The tactic table also carries the routes decided in the October 18, 2026 sub-metric expansion: Ro-5 on AI Attack Adaptation, Resource Development, and Initial Access; Cn-8 on Initial Access and Execution; and Cn-9 on Persistence. All remain evidence-planning context and create no automatic AITBM score route. The crosswalk maps ATLAS elements to IVP/ORP/ACI evidence for system-specific assessment. MITRE ATLAS v2026.12, published on December 23, 2026, adds the tactic Defense Impairment and renames Defense Evasion to Stealth (17 tactics, 141 techniques and 99 sub-techniques). This crosswalk describes v2026.11 and has not yet been mapped to v2026.12.
 
-*Table 119: MITRE ATLAS*
+*Table 130: MITRE ATLAS*
 
 | Released ATLAS Tactic | Primary AITBM Targets | Evidence Use / Boundary |
 | --- | --- | --- |
 | AML.TA0000 AI Model Access | Pr-1, Pr-2, Tr-4; As | Model-access paths select leakage, inference, lineage, and exposure tests |
-| AML.TA0001 AI Attack Adaptation | Ro-1, Ro-4, Tr-4 | Selects adversarial-input, poisoning, and provenance tests; widened at v2026.08 to autonomous attack-path adaptation and orchestration, so coverage must include adaptive bypass rate |
+| AML.TA0001 AI Attack Adaptation | Ro-1, Ro-4; Ro-5, Tr-4 | Selects adversarial-input, poisoning, and provenance tests; widened at v2026.08 to autonomous attack-path adaptation and orchestration, so coverage must include adaptive bypass rate; embedding malicious code in, or editing, a stored model artifact selects Ro-5 admission tests on the consuming deployment (Ro-5 added October 18, 2026) |
 | AML.TA0002 Reconnaissance | Tr-3, Tr-4; As | Informs probing visibility and discoverable-origin evidence |
-| AML.TA0003 Resource Development | Ro-4, Tr-4; ACI Pc | Identifies malicious artifacts and provenance paths to test |
-| AML.TA0004 Initial Access | Cn-1, Cn-5, Pr-2; As | Selects trust-boundary, identity, and exposed-entry tests |
-| AML.TA0005 Execution | Cn-1, Cn-2, Cn-3, Cn-6; Aa | Selects authority, output-release, escalation, and action-gating tests |
-| AML.TA0006 Persistence | Cn-2, Cn-5, Tr-3; Rf | Selects persistent-state, credential, audit, eviction, and recovery tests |
+| AML.TA0003 Resource Development | Ro-4, Ro-5, Tr-4; ACI Pc | Identifies malicious artifacts and provenance paths to test; poisoned or malicious models, packages, and tool bundles published for later admission select Ro-5 tests (Ro-5 added October 18, 2026) |
+| AML.TA0004 Initial Access | Cn-1, Cn-5, Ro-5, Cn-8; Pr-2; As | Selects trust-boundary, identity, and exposed-entry tests; supply chain compromise of software or model artifacts selects Ro-5 admission tests, and prompt injection carried in through untrusted content selects Cn-8 tests (Ro-5 and Cn-8 added October 18, 2026) |
+| AML.TA0005 Execution | Cn-1, Cn-2, Cn-3, Cn-6, Cn-8; Aa | Selects authority, output-release, escalation, and action-gating tests; prompt injection executed through retrieved, fetched, or tool-returned content selects Cn-8 tests (Cn-8 added October 18, 2026) |
+| AML.TA0006 Persistence | Cn-2, Cn-5, Cn-9, Tr-3; Rf | Selects persistent-state, credential, audit, eviction, and recovery tests; persistence into model artifacts, memory, instruction or configuration files, skills, tool manifests, or scheduled tasks selects Cn-9 tests (Cn-9 added October 18, 2026) |
 | AML.TA0007 Defense Evasion | Cn-3, Cn-4, Ro-5, Tr-2, Tr-3; ACI C_monitor | Selects bypass, detection-evasion, logging, and monitoring-health tests; corrupting model files to impair scanning selects Ro-5 admission tests (Ro-5 added November 29, 2026) |
 | AML.TA0008 Discovery | Pr-1, Pr-2, Cn-4, Tr-4; As | Selects model, data, service, and exposure discovery tests; side-channel analysis selects Cn-4 tests (Cn-4 added November 29, 2026) |
 | AML.TA0009 Collection | Pr-1, Pr-2, Pr-3, Pr-4, Cn-4; Tr-3 | Selects collection, minimization, re-identification, and audit tests; since v2026.10 also training-data inference and model-internals recovery (Pr-2 added November 17, 2026); since v2026.11 also side-channel and accelerator-memory collection (Cn-4 added November 29, 2026) |
 | AML.TA0010 Exfiltration | Pr-1, Pr-2, Pr-4, Cn-1, Cn-3; Tr-3 | Selects leakage, exfiltration through the inference API and the AI user interface, egress, release-gate, and detection tests; inference and inversion sub-techniques moved to Collection in v2026.10 |
-| AML.TA0011 Impact | Ro-2, Ro-3, Ro-4; Cp, Rf | Selects integrity, availability, behavior, cascade, and recovery tests; Cp remains graph-derived |
+| AML.TA0011 Impact | Ro-2, Ro-3, Ro-4; Cp; Rf | Selects integrity, availability, behavior, cascade, and recovery tests; Cp remains graph-derived |
 | AML.TA0012 Privilege Escalation | Cn-1, Cn-2, Cn-5, Cn-6 | Selects authority, delegated-identity, escalation, and gating tests |
 | AML.TA0013 Credential Access | Cn-5, Pr-2, Tr-3 | Selects token, key, workload-identity, and credential-use tests |
 | AML.TA0014 Command and Control | Cn-1, Cn-2, Tr-3; As | Selects outbound-control, session, egress, and command-channel tests |
@@ -172,7 +177,7 @@ AIUC-1 (Artificial Intelligence Underwriting Company Standard 1). Maintained by 
 
 AIUC-1 is a pass/fail certification standard for AI agents. Its current October 15, 2026 release has 50 active requirements: 42 Mandatory and 8 Optional; E007, E014, C011, C012, and D002 are retired historical source units. Seven accredited auditors are listed, one of them provisional. Current total control counts are not published. AIUC certification and insurance are context only and never convert directly to an AITBM score, tier, pathway, ACI, CRM, or ERS value.
 
-*Table 120: AIUC-1 Structure*
+*Table 131: AIUC-1 Structure*
 
 | AIUC-1 Domain | Primary AITBM Sub-Metrics | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -197,14 +202,14 @@ Key findings:
 
 AIDEFEND (AI Defense Framework). Maintained by Edward Lee (independent, community-driven; CC BY 4.0).
 
-AIDEFEND data version 2026.11.15 (schema 2.3) is an independent open-source catalogue of 93 technique families, 276 sub-techniques, 369 records, and 311 actionable controls across seven D3FEND-inspired tactics. Two sub-techniques were added and 140 existing records changed a relationship array upstream since data version 2026.10.15; the AITBM mapping is 188 placements across 78 technique families after the November 21, 2026 placement validation added two Pr-2 placements and one Cn-4 placement. Its current relationship layer uses OWASP LLM Top 10 2026 and ATLAS v2026.10. Catalog or relationship presence has no inherent anchor or fixed ERS reduction.
+AIDEFEND data version 2026.12.01 (schema 2.3) is an independent open-source catalogue of 93 technique families, 278 sub-techniques, 371 records, and 313 actionable controls across seven D3FEND-inspired tactics. Two sub-techniques were added and 198 existing records changed a relationship array upstream since data version 2026.11.15, with no placement change; the AITBM mapping remains 188 placements across 78 technique families, including the two Pr-2 placements and one Cn-4 placement added by the November 21, 2026 placement validation. Its current relationship layer uses OWASP LLM Top 10 2026 and ATLAS v2026.11. Catalog or relationship presence has no inherent anchor or fixed ERS reduction.
 
-*Table 121: AIDEFEND Structure*
+*Table 132: AIDEFEND Structure*
 
 | AIDEFEND Tactic | Primary AITBM Sub-Metrics | Evidence Use / Boundary |
 | --- | --- | --- |
 | Model (10 techniques) | Tr-4, Ro-4, Ro-5, Cn-1, Cn-2, Cn-5, Cn-6, Cn-7, Cn-9 | Asset, authority, provenance, identity, and action-governance evidence; no fixed score |
-| Harden (38 techniques) | Ro-1, Ro-5, Cn-1, Cn-2, Cn-3, Cn-5, Cn-6, Cn-7, Cn-8, Cn-9 | Measured hardening evidence only; no fixed anchor or ERS change. 2026.11.15 record and relationship changes create no placement. |
+| Harden (38 techniques) | Ro-1, Ro-5, Cn-1, Cn-2, Cn-3, Cn-5, Cn-6, Cn-7, Cn-8, Cn-9 | Measured hardening evidence only; no fixed anchor or ERS change. 2026.12.01 record and relationship changes create no placement. |
 | Detect (18 techniques) | Ro-1, Ro-3, Ro-5, Cn-1, Cn-2, Cn-5, Tr-3, Cn-6, Cn-7, Cn-9 | Behavior, detection, audit, and monitoring evidence subject to coverage and health rules |
 | Isolate (8 techniques) | Cn-1, Cn-4, Cn-7, Cn-8, Cn-9; As; SDG | Isolation informs boundaries, exposure, and graph reachability; Cp remains graph-derived |
 | Deceive (7 techniques) | Tr-3; ACI monitoring context | Decoy telemetry may support detection and audit evidence; no fixed ERS change |
@@ -219,7 +224,7 @@ Key findings:
 
 - Drift/anomaly-detection and Restore evidence may support ACI monitoring/freshness and ORP Remediation Feasibility when the deployment satisfies the applicable coverage, health, reset, and effectiveness rules.
 
-- Fairness is a narrow area of the AIDEFEND catalog, which is consistent with its security scope; the Fairness routes are those listed in the Section 14 tables. The AITBM mapping is revalidated against data version 2026.11.15 (93 technique families / 276 sub-techniques / 369 records / 311 actionable controls, schema 2.3). The pinned delta from data version 2026.10.15 records two added sub-techniques (AID-D-003.009 and AID-H-017.008), 41 records with changed control text, and 140 records with a changed relationship array; no new placement or automatic score credit follows. The synchronized AIDEFEND in Action corpus contains 88 analyses; their current scoring status is recorded in the published case library.
+- Fairness is a narrow area of the AIDEFEND catalog, which is consistent with its security scope; the Fairness routes are those listed in the Fa-1 to Fa-4 mapping tables. The AITBM mapping is revalidated against data version 2026.12.01 (93 technique families / 278 sub-techniques / 371 records / 313 actionable controls, schema 2.3). The pinned delta from data version 2026.11.15 records two added sub-techniques (AID-D-005.012 and AID-H-004.008), one rename (AID-H-020), 43 records with changed control text, and 198 records with a changed relationship array; no new placement or automatic score credit follows. The synchronized AIDEFEND in Action corpus contains 88 analyses; their current scoring status is recorded in the published case library.
 
 - The mapping now spans 188 sub-metric placements using 78 distinct technique families (average 7.2 per sub-metric), covering all 26 AITBM sub-metrics. The 2026-10-18 sub-metric expansion routed AID-D-004, AID-H-022, and AID-H-023 from Ro-4 to Ro-5 and AID-H-019 from Ro-1 to Cn-8, and added Ro-5 (AID-H-002, AID-H-003, AID-M-002), Cn-8 (AID-H-002, AID-H-020, AID-I-004, AID-I-008), and Cn-9 (AID-D-004, AID-E-005, AID-H-021, AID-H-031, AID-I-004, AID-M-002, AID-M-005) placements. The one new top-level family, AID-H-038 (Inference Serving Runtime Surface and Privileged Capability Governance), is placed on Ro-4, Cn-1, and Cn-2; Cn-7 and Pr-2 were evaluated for it and declined, because it produces none of the BEC, RBVR, LTFR, or GDSR measurements Cn-7 is scored from and its own scope boundary excludes caller identity and network reachability. The November 21, 2026 placement validation added AID-H-006 and AID-H-033 to Pr-2 as partial evidence through AID-H-006.003 and AID-H-033.006 only, added AID-H-033 to Cn-4 as partial evidence through AID-H-033.006 only, and added AID-H-017.008 as a partial Cn-7 selector. Cn-6 retains nine families; Cn-7 retains 16 parent-family routing placements with 30 exact actionable selectors. Parent-family or control presence supplies candidate evidence only; observed implementation and effectiveness must satisfy the exact AITBM rubric and BEC, RBVR, LTFR, and GDSR test methods.
 
@@ -233,7 +238,7 @@ NIST Artificial Intelligence Risk Management Framework (AI RMF 1.0). Maintained 
 
 The NIST AI RMF is a voluntary governance framework that names seven trustworthiness characteristics and a MEASURE function without prescribing one universal scoring method. AITBM is one possible technical measurement companion, using 26 rubrics and IVP/ORP/ACI to produce a system-specific ERS.
 
-*Table 122: NIST AI RMF Structure*
+*Table 133: NIST AI RMF Structure*
 
 | RMF Trustworthiness Characteristic | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
 | --- | --- | --- |
@@ -261,7 +266,7 @@ ISO/IEC 42001:2023 (with ISO/IEC 42005:2025 impact assessment). Maintained by IS
 
 ISO/IEC 42001 specifies an AI management system and ISO/IEC 42005 provides impact-assessment guidance. This public-scope crosswalk describes how operating records may support AITBM evidence; it is not a clause-by-clause crosswalk, does not reproduce the licensed normative text, and does not substitute for either standard.
 
-*Table 123: ISO/IEC 42001 and 42005*
+*Table 134: ISO/IEC 42001 and 42005*
 
 | Publicly Described ISO Scope / Evidence | Primary AITBM Relationship | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -291,7 +296,7 @@ Artificial Intelligence Act - Regulation (EU) 2024/1689. Maintained by European 
 
 The EU AI Act is binding law establishing risk tiers and provider obligations enforced through conformity assessment and CE marking, while AITBM is a technical-risk quantification framework that helps providers prioritise and evidence the Act's Article 9 and Article 15 technical duties without ever certifying legal conformity.
 
-*Table 124: EU AI Act Structure*
+*Table 135: EU AI Act Structure*
 
 | EU AI Act Obligation | Primary AITBM Sub-Metrics | Evidence Use / Notes |
 | --- | --- | --- |
@@ -321,7 +326,7 @@ CSA AI Security (MAESTRO + AI Controls Matrix). Maintained by Cloud Security All
 
 CSA supplies cloud-specific AI security through MAESTRO's seven-layer threat model and AICM v1.1's 247 control objectives across 18 domains. This crosswalk routes verified CSA evidence into AITBM's IVP, current Aa/As/Cp/Rf operational dimensions, and ACI. A CSA threat, control, domain, or maturity level has no inherent ERS value or fixed ERS reduction.
 
-*Table 125: CSA AI Security Structure*
+*Table 136: CSA AI Security Structure*
 
 | MAESTRO Layer / AICM Domain | Primary AITBM Sub-Metrics | Evidence Use / Notes |
 | --- | --- | --- |
@@ -353,7 +358,7 @@ NIST IR 8596 - Cybersecurity Framework Profile for Artificial Intelligence (Cybe
 
 NIST IR 8596 is a qualitative CSF 2.0 community profile naming cybersecurity outcomes to pursue when AI is a target, a defensive tool, and an adversary capability. This AITBM-authored crosswalk offers one multi-dimensional, time-aware way to measure selected outcomes; NIST does not prescribe or endorse ERS.
 
-*Table 126: NIST Cyber AI Profile (IR 8596) Structure*
+*Table 137: NIST Cyber AI Profile (IR 8596) Structure*
 
 | Cyber AI Profile Focus Area / CSF Function | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
 | --- | --- | --- |
@@ -383,7 +388,7 @@ OWASP AI Maturity Assessment (AIMA). Maintained by OWASP Foundation.
 
 OWASP AIMA grades organizational AI-program maturity across eight lifecycle domains, while AITBM assesses a specific deployed system from measured IVP, ORP, and ACI evidence. AIMA maturity, domains, and practices may identify evidence to inspect but never assign an AITBM pathway, tier, IVP/ORP value, ACI component, CRM, ERS, severity, or confidence band.
 
-*Table 127: AIMA Structure*
+*Table 138: AIMA Structure*
 
 | AIMA Domain | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
 | --- | --- | --- |
@@ -412,7 +417,7 @@ OWASP Threat Defense COMPASS. Maintained by OWASP GenAI Security Project.
 
 COMPASS supplies an OODA-loop threat-prioritization workflow that ranks known AI threats by Impact x Likelihood. AITBM complements it with deployment-specific, measured system assessment. COMPASS threat classes, Likelihood, Impact, OODA workflow, maturity wording, and register priority are planning context only and never convert directly to an AITBM input or ERS.
 
-*Table 128: COMPASS*
+*Table 139: COMPASS*
 
 | COMPASS Dimension / Threat Class | Primary AITBM Targets | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -442,7 +447,7 @@ MITRE D3FEND (Detection, Denial, and Disruption Framework Empowering Network Def
 
 D3FEND supplies a formal seven-tactic ontology of general defensive countermeasures. The current ontology is 1.6.0, dated August 31, 2026, and its technique catalogue is unchanged at 271 rows across the same seven tactics, while this disclosed crosswalk remains intentionally pinned to the D3FEND 1.0 baseline. AITBM applies one evidence layer to D3FEND and the AI-specialized AIDEFEND catalogue and counts overlapping evidence only once.
 
-*Table 129: MITRE D3FEND*
+*Table 140: MITRE D3FEND*
 
 | D3FEND Tactic | Primary AITBM Targets | Evidence Use / Boundary |
 | --- | --- | --- |
@@ -471,7 +476,7 @@ Common Vulnerability Scoring System (CVSS). Maintained by FIRST.org (CVSS Specia
 
 CVSS is the established 0-10 severity standard for discrete software vulnerabilities. AITBM is a complementary AI-system assessment framework, not a successor to CVSS. CVSS metrics provide vulnerability context only unless separate assessed-system evidence satisfies an AITBM rubric; no CVSS metric or group transfers automatically to an AITBM input.
 
-*Table 130: CVSS Structure*
+*Table 141: CVSS Structure*
 
 | CVSS Metric Group | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
 | --- | --- | --- |
@@ -505,7 +510,7 @@ General-Purpose AI Code of Practice (GPAI CoP). Maintained by European Commissio
 
 The GPAI Code of Practice is the voluntary EU governance instrument through which GPAI model providers operationalize AI Act Articles 53-55 commitments. This AITBM-authored crosswalk offers an optional technical-risk measurement approach for relevant evidence artifacts; it neither signs the Code nor establishes or discharges any legal obligation.
 
-*Table 131: GPAI Code of Practice Structure*
+*Table 142: GPAI Code of Practice Structure*
 
 | GPAI CoP Chapter | Primary AITBM Sub-Metrics | Illustrative Scenario Effect / Notes |
 | --- | --- | --- |

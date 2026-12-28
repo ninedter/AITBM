@@ -30,8 +30,10 @@
 
 [15] Zhang, Y., Nazaraliyev, R., Dutta, S. B., Marquez, A., Barker, K., & Abu-Ghazaleh, N. (2025). NVBleed: Covert and Side-Channel Attacks on NVIDIA Multi-GPU Interconnect. arXiv:2503.17847.
 
-[16] OWASP. (2026). AIVSS Scoring System for OWASP Agentic AI Core Security Risks v0.8. Retrieved from https://aivss.owasp.org/
+[16] OWASP. (2026). AIVSS Scoring System for OWASP Agentic AI Core Security Risks v0.8, March 19, 2026 (superseded by v1.0 on December 22, 2026). Retrieved from https://aivss.owasp.org/assets/publications/AIVSS%20Scoring%20System%20For%20OWASP%20Agentic%20AI%20Core%20Security%20Risks%20v0.8.pdf
 
 [17] Artificial Intelligence Underwriting Company. (2026). AIUC-1: The Certification Standard for AI Agents; AIUC company and insurance overview. Retrieved from https://www.aiuc-1.com/ and https://aiuc.com/
 
 [18] OWASP. (2025). Agentic AI - Threats and Mitigations 1.1. Retrieved from https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+
+[19] OWASP. (2026). OWASP AIVSS: Agentic AI Vulnerability Scoring System v1.0, December 22, 2026. Retrieved from https://aivss.owasp.org/assets/OWASP-AIVSS-v1.0.pdf
