@@ -1,0 +1,155 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "The SDK can carry LLM prompts and completions in traces; no particular host model architecture or agent workflow is established.",
+  "assessed_system": "No application deployment is scored. The bounded path is affected LangSmith SDK tracing when an application passes untrusted baggage headers.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-08/010-langsmith-tracing-header-injection.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory lists the conditions that make an application vulnerable (TracingMiddleware, or RunTree.from_headers with untrusted headers) but does not say whether header propagation is on by default or what authentication or network defaults apply, so no level can be fixed.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LangSmith SDK (langsmith for Python and JavaScript) distributed tracing",
+        "reason": "The maintainer advisory describes a flaw in the LangSmith SDK tracing feature and names no application or deployment that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "langsmith-sdk",
+      "cve": "CVE-2026-25528",
+      "record_sha256": "7b293503a0fa58ec9f2d63402f76dcb215e4d9da905256f7d5149ae2d588122f",
+      "retrieved": "2026-10-18",
+      "scope_note": "CNA affected product and described vulnerability match the unscored assessed_system and are not excluded by out_of_scope.",
+      "score": 5.8,
+      "score_type": "Base",
+      "scorer": "GitHub_M",
+      "severity": "Medium",
+      "source_url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/25xxx/CVE-2026-25528.json",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-08-05",
+  "evidence_profile": {
+    "boundary_status": "One conditional LangSmith SDK tracing path is specified; no host AI deployment or confirmed victim incident is identified.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-v34v-rq6j-cj6p: Summary, Description, Attack Vector, Impact, Affected Use Cases, Remediation",
+    "missing_measurements": [
+      "One identified host configuration passing untrusted baggage headers to affected SDK versions",
+      "Registry-admitted control-outcome class and full Cn-1 anchor",
+      "Host AI architecture and Aa, As, Rf evidence; Cp defaults to 1.00 without verified graph"
+    ],
+    "next_evidence_request": "Identify one affected host AI deployment and obtain an admissible observed control outcome satisfying the full Cn-1 anchor.",
+    "observed_behavior": "The LangSmith SDK advisory describes a conditional tracing path: an application that passes untrusted baggage headers to affected SDK versions can let an attacker supply a replica URL, causing completed trace data, including LLM inputs and outputs, to be sent there. The advisory does not report an AI agent instruction or a victim incident.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Impact; affected versions and tracing-header reproduction",
+        "source_url": "https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p",
+        "statement": "The advisory says replica settings from the baggage header, including the destination address, were accepted without any validation before the fix."
+      },
+      "impact": {
+        "locator": "Summary; Impact; affected versions and tracing-header reproduction",
+        "source_url": "https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p",
+        "statement": "When the traced operation completes, the full run data, including model inputs and outputs, is sent to the address the attacker supplied."
+      },
+      "reach": {
+        "locator": "Summary; Impact; affected versions and tracing-header reproduction",
+        "source_url": "https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p",
+        "statement": "The advisory's attack starts with the attacker sending an HTTP request carrying a crafted baggage header to the service, with no account mentioned."
+      }
+    }
+  },
+  "incident_summary": "The LangSmith SDK advisory describes a conditional tracing path: an application that passes untrusted baggage headers to affected SDK versions can let an attacker supply a replica URL, causing completed trace data, including LLM inputs and outputs, to be sent there. The advisory does not report an AI agent instruction or a victim incident.",
+  "key_finding": "An attacker-selected trace destination is described by the maintainer advisory, but no admitted class or complete AI-system anchor supports ERS.",
+  "not_scorable_reason": "The maintainer advisory proves a conditional untrusted-header trace-export path, not an identified assessed host deployment or a registry-admitted incident/evaluation. Cn-1 is a candidate; Pr-3 cannot be anchored from exfiltration without data-minimization evidence. No complete anchor and ORP vector are available.",
+  "out_of_scope": "The sources establish no victim incident, AI agent instruction, application-wide data-minimization failure or assessment assurance.",
+  "representative": false,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "langsmith-tracing-header-injection",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action — LangSmith Tracing Header Injection Turned Observability Metadata into a Data Route",
+      "url": "https://aidefendlabs.com/en/aia/2026-08/010-langsmith-tracing-header-injection.html"
+    },
+    {
+      "label": "Primary source — Server-Side Request Forgery via Tracing Header Injection",
+      "url": "https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p"
+    }
+  ],
+  "title": "LangSmith Tracing Header Injection Turned Observability Metadata into a Data Route"
+}

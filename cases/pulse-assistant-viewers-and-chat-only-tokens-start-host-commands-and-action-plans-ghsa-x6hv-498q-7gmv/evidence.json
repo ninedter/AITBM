@@ -1,0 +1,165 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Pulse's Assistant passes a user's chat request to a configured language model, which can call tools that run commands on monitored hosts or plan actions. The advisory places the defect at the routes that start this work: they authenticated the caller but did not apply the action permission that the equivalent direct routes require. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Pulse deployments with signed-in users below administrator, or API tokens limited to the ai:chat scope, using the Assistant or Patrol. The advisory covers 5.0.7 to 6.8.0; Assistant and Patrol routes were affected from 5.0.17 (planning at a raised control level, read-only commands at the autonomous level), 5.1.0 (read-only commands otherwise, Patrol reinvestigation) and 6.1.0 (Patrol restart offer). Assistant host commands also need command execution enabled on the Pulse host agent, which is off by default. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A Pulse deployment has viewers or ai:chat-only API tokens, and at least one monitored host allows Pulse to run commands.",
+    "The viewer or token holder asks the Assistant to read a file, a log or command output on that host, or to plan an action.",
+    "The route checks only that the caller is signed in, and the model is offered tools the caller has no permission to use directly.",
+    "The read-only command runs on the host without approval, as root by default, or a plan is created; the advisory states that running a plan still needs an approver."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The advisory states that running a plan still needed an approver and that Assistant host commands need a setting that is off by default; these are the maintainer's statements, not measured results.",
+    "Release 6.9.0 is listed as fixed and was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Pulse routes that start or plan work on monitored hosts, including Assistant and Patrol routes, 5.0.7 to before 6.9.0-beta.1",
+      "cve": null,
+      "identifier": "GHSA-x6hv-498q-7gmv",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer publishes one CVSS 3.1 vector and score for all routes in the advisory, including the Docker update scan and the role checks that this record does not assess; the advisory lists no CVE as of 2026-12-24.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "rcourtman/Pulse maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-23",
+  "event_date": null,
+  "event_date_note": "December 23, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. Pull request 4362, opened and merged on November 14, 2026, had already described the Assistant part of the defect publicly, and release 6.9.0 followed on November 25, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 remains unscored. Evidence classification: Advisory. The Pulse maintainer's repository advisory GHSA-x6hv-498q-7gmv (published 2026-12-23, severity high, CVSS 3.1 7.1, no CVE listed) states that several routes that start or plan work on monitored hosts checked only that the caller was signed in, not whether the caller may run or plan actions. A viewer, or an API token with only the ai:chat scope, could therefore have the Assistant run read-only commands on hosts with commands enabled, have it plan actions, start a Patrol reinvestigation of a finding or request Patrol's restart offer. Running a plan still needed an approver. No CVE, published run, exploitation or victim is stated. The case is in scope because the missing check is on endpoints that start agent and model execution and tool use. The boundary is routed to Cn-2 (a lower-privileged caller obtaining host access through the Assistant), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-x6hv-498q-7gmv (published 2026-12-23): Summary; Impact; Affected versions; version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which a viewer or an ai:chat-only token has the Assistant execute a host command on an affected version, and no escalation success rate; the description does not complete a Cn-2 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including its user roles, tokens and hosts with commands enabled; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a multi-user Pulse deployment before 6.9.0, showing which host commands the Assistant ran for callers without action permission, sufficient to verify one complete Cn-2 anchor.",
+    "observed_behavior": "None on an affected version. The advisory describes the missing permission checks from an internal review. Pull request 4362 reports a live check after the fix in which a viewer and an ai:chat token were refused and no command reached the host; no reproduction on an affected version, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Pulse deployments with users below administrator or ai:chat-only tokens, in the version ranges the advisory gives for each route. Maintainer analysis; no published run against an affected version, exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 23, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. Pull request 4362, opened and merged on November 14, 2026, had already described the Assistant part of the defect publicly, and release 6.9.0 followed on November 25, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-14",
+    "report_date": "2026-12-23",
+    "source_locator": "GHSA-x6hv-498q-7gmv (published 2026-12-23): Summary; Impact; Affected versions (first affected release of each route); Patches; Workarounds; package and version fields (github.com/rcourtman/pulse-go-rewrite >= 5.0.7, < 6.9.0-beta.1; patched 6.9.0); CVSS 3.1; CVE ID field ('No known CVE'). Pull request 4362, opening description and commit message. Pull request 4378, commit message. Pull request 4383, opening description. Release v6.9.0, publication date.",
+    "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph.",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv",
+        "statement": "The Actions routes require permission to run or plan actions, but several Assistant and Patrol routes checked only that the caller was signed in."
+      },
+      "impact": {
+        "locator": "Impact, first paragraph.",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv",
+        "statement": "A user without permission to run actions could read logs, files and system state on monitored hosts; running a plan still needed an approver."
+      },
+      "reach": {
+        "locator": "Summary, second paragraph.",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv",
+        "statement": "The caller needs a signed-in account such as a viewer, or an API token limited to the chat scope."
+      }
+    }
+  },
+  "incident_summary": "The Pulse maintainer's advisory GHSA-x6hv-498q-7gmv (published 2026-12-23, high, CVSS 3.1 7.1) states that several routes that start or plan work on monitored hosts checked only that the caller was signed in and not the permission to run or plan actions that the Actions routes require. A viewer, or a token with only ai:chat, could have the Assistant run read-only commands without approval on hosts that allow commands, have it plan actions on hosts, and, on the Pro edition, start a Patrol reinvestigation of a finding or request Patrol's restart offer. The stated impact is that a signed-in user with no permission to run actions could read logs, files and system state on monitored hosts through the Assistant and start investigations and action plans, with commands running as root by default; running a plan still needed an approver. The fix in 6.9.0 requires the same action permission as the matching Actions route. The pull request for the Assistant part explains that nothing tied the caller's role to the tools the model could call; after the change the tools are withheld from such callers and a fabricated call is refused. The issue was found in an internal security review.",
+  "key_finding": "Users who may only view a Pulse system could have its AI Assistant read files and logs on monitored hosts, because the chat route never compared the caller's role with the tools the model could call. The maintainer lists 6.9.0 as fixed. No run, exploitation or victim is published, so the authorization boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 remains unscored. Evidence classification: Advisory. The Pulse maintainer's repository advisory GHSA-x6hv-498q-7gmv (published 2026-12-23, severity high, CVSS 3.1 7.1, no CVE listed) states that several routes that start or plan work on monitored hosts checked only that the caller was signed in, not whether the caller may run or plan actions. A viewer, or an API token with only the ai:chat scope, could therefore have the Assistant run read-only commands on hosts with commands enabled, have it plan actions, start a Patrol reinvestigation of a finding or request Patrol's restart offer. Running a plan still needed an approver. No CVE, published run, exploitation or victim is stated. The case is in scope because the missing check is on endpoints that start agent and model execution and tool use. The boundary is routed to Cn-2 (a lower-privileged caller obtaining host access through the Assistant), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "Two items in the same advisory have no AI step and are not assessed: the Docker update scan route (from 5.0.7) and the host checks that a role allowed to plan or approve, but not run, actions could cause (from 6.3.0; fixed by pull request 4383). What the read-only commands could reach is a separate control with its own advisory and record (GHSA-gxrr-j8rf-3w9w), and the approval routes (GHSA-9vxw-m79f-gxxr) are a further record. Deployments whose only user is the administrator are not affected. No CVE, exploitation or victim is stated, and release 6.9.0 was not independently tested; the advisory says 5.x releases do not have the fix.",
+  "related_cases": [
+    "pulse-ai-read-only-command-rules-approve-other-file-reads-and-host-changes-without-a-person-ghsa-gxrr-j8rf-3w9w",
+    "pulse-ai-assistant-approval-api-viewer-approve-deny-cve-2026-129428",
+    "langchain4j-aideepin-workflow-run-endpoint-missing-owner-check-runs-another-users-private-workflow-cve-2026-156567"
+  ],
+  "report_date": "2026-12-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "pulse-assistant-viewers-and-chat-only-tokens-start-host-commands-and-action-plans-ghsa-x6hv-498q-7gmv",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "rcourtman/Pulse repository security advisory GHSA-x6hv-498q-7gmv — Users without action permission could start or plan work on monitored hosts (published 2026-12-23)",
+      "url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-x6hv-498q-7gmv"
+    },
+    {
+      "label": "rcourtman/Pulse pull request 4362 — Require action permission for Assistant host commands (opened and merged 2026-11-14)",
+      "url": "https://github.com/rcourtman/Pulse/pull/4362"
+    },
+    {
+      "label": "rcourtman/Pulse pull request 4378 — Require action permission for host work outside Assistant reads (opened and merged 2026-11-14)",
+      "url": "https://github.com/rcourtman/Pulse/pull/4378"
+    },
+    {
+      "label": "rcourtman/Pulse pull request 4383 — Require execute permission for agent checks before dispatch (opened and merged 2026-11-14); covers the plan-only role checks that this record does not assess",
+      "url": "https://github.com/rcourtman/Pulse/pull/4383"
+    },
+    {
+      "label": "rcourtman/Pulse release v6.9.0 (published 2026-11-25); used for the release date only",
+      "url": "https://github.com/rcourtman/Pulse/releases/tag/v6.9.0"
+    }
+  ],
+  "title": "Pulse 5.0.17 to 6.8.0 checked only that a caller was signed in, so viewers and chat-only API tokens could have its AI Assistant run read-only commands on monitored hosts, plan actions and start Patrol investigations"
+}

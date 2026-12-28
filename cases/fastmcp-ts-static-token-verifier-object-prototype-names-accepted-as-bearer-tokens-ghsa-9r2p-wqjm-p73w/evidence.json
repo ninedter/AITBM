@@ -1,0 +1,187 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. A FastMCP TypeScript HTTP server can gate MCP access with a static map of bearer tokens; the boundary is that bearer check in front of tool listing and invocation. The source identifies no deployment, exposed tools, model or MCP client, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an HTTP MCP server built on @prefecthq/fastmcp-ts before 1.19.0 (advisory; patched 1.19.0) that authenticates clients with staticTokenVerifier over an ordinary object token map and exposes tools, resources or prompts without their own requireScopes checks. The deployment, exposed components, models and MCP clients are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An HTTP MCP server on @prefecthq/fastmcp-ts before 1.19.0 authenticates clients with staticTokenVerifier over an ordinary object token map.",
+    "An unauthenticated client presents an inherited property name such as toString as its bearer token.",
+    "The bearer check accepts it, and the client lists and calls tools and other components that have no scope check of their own, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary and Impact sections",
+            "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+            "statement": "The advisory states that names every object inherits, such as toString, constructor and __proto__, were accepted as valid bearer tokens, so an unauthenticated client could pass the bearer check of a server using staticTokenVerifier.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@prefecthq/fastmcp-ts before 1.19.0 (staticTokenVerifier)",
+        "reason": "The flaw is in the static bearer-token check of FastMCP for TypeScript as shipped, and the PrefectHQ advisory names no server or service that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Components protected by requireScopes still rejected the scopeless token, per the advisory.",
+    "Servers using other verifiers are not affected, per the advisory.",
+    "Accepting only tokens the map defines in 1.19.0 is described by the maintainers; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "@prefecthq/fastmcp-ts staticTokenVerifier bearer token lookup, before 1.19.0",
+      "cve": null,
+      "identifier": "GHSA-9r2p-wqjm-p73w",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; no CVE record exists for it on 2026-12-19.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "PrefectHQ/fastmcp maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-9r2p-wqjm-p73w (published 2026-12-15) states that staticTokenVerifier in @prefecthq/fastmcp-ts before 1.19.0 looked up the bearer token as a property of the configured token map without checking that the map itself defines it, so with an ordinary object as the map, inherited names such as toString, constructor and __proto__ were accepted as valid tokens. An unauthenticated client could then pass the bearer check of an HTTP server using staticTokenVerifier and list and call anything without a scope check of its own; components protected by requireScopes still rejected the scopeless token. The project's automated review reports that 1.18.2 accepted inherited names; no deployment, exploitation or victim is published. The case is in scope because the broken authentication check guards an MCP server's tool listing and invocation. Unauthenticated callers reaching the MCP tool surface are routed to Cn-5, as a candidate only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, a fix release and a short test report in the fix pull request do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-9r2p-wqjm-p73w (published 2026-12-15): Summary and Impact sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing an unauthenticated client calling tools through an inherited-name token and what the tools did; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a fastmcp-ts HTTP server before 1.19.0 using staticTokenVerifier, showing an unauthenticated client invoking tools with an inherited-name token and what it reached, sufficient to verify one complete Cn-5 anchor.",
+    "observed_behavior": "Project checks in pull request 7365 found that 1.18.2 accepted inherited names. The advisory describes the access; no deployment or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to fastmcp-ts HTTP servers before 1.19.0 using staticTokenVerifier with an ordinary object map, for components without their own scope checks. Project tests only; no deployment, exploitation or victim published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-9r2p-wqjm-p73w (published 2026-12-15): Summary; Impact; Fix; Workarounds; Credit; affected @prefecthq/fastmcp-ts < 1.19.0, patched 1.19.0; CWE-287; CVSS 3.1.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.9,
+      "upper": 5.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Advisory, Summary and Impact sections",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+        "statement": "The bearer-token check ran on the supplied token but accepted names that ordinary objects inherit, such as toString, constructor and __proto__, so an unauthenticated client could pass it."
+      },
+      "impact": {
+        "locator": "GHSA-9r2p-wqjm-p73w: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+        "statement": "The client could list and call any tool or other component that has no scope check of its own."
+      },
+      "reach": {
+        "locator": "GHSA-9r2p-wqjm-p73w: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w",
+        "statement": "An unauthenticated client could pass the bearer check of an HTTP server that uses this verifier."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-9r2p-wqjm-p73w, published by the PrefectHQ/fastmcp maintainers on 2026-12-15 and crediting reporters Antoine Gaubil (Konvu) and urriz065, who reported it independently, states that staticTokenVerifier in @prefecthq/fastmcp-ts looked up the bearer token as a property of the configured token map without checking that the map defines it, so inherited names such as toString, constructor and __proto__ were accepted as valid tokens when the map was an ordinary object. It states that an unauthenticated client could pass the bearer check of an HTTP server that uses staticTokenVerifier and list and call anything without its own scope check, while the accepted token has no scopes so requireScopes components still rejected it. The advisory lists @prefecthq/fastmcp-ts before 1.19.0 as affected and 1.19.0 as patched, classifies the flaw as CWE-287, publishes CVSS 3.1 5.3, and states that 1.19.0 (pull request 7365) accepts only tokens listed in the map, with a prototype-less map as the workaround.",
+  "key_finding": "FastMCP's maintainers confirmed that the TypeScript static bearer-token check accepted inherited object property names, letting unauthenticated clients list and call unscoped MCP tools. No deployment or exploitation is published. The MCP tool authentication boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-9r2p-wqjm-p73w (published 2026-12-15) states that staticTokenVerifier in @prefecthq/fastmcp-ts before 1.19.0 looked up the bearer token as a property of the configured token map without checking that the map itself defines it, so with an ordinary object as the map, inherited names such as toString, constructor and __proto__ were accepted as valid tokens. An unauthenticated client could then pass the bearer check of an HTTP server using staticTokenVerifier and list and call anything without a scope check of its own; components protected by requireScopes still rejected the scopeless token. The project's automated review reports that 1.18.2 accepted such names; no deployment, exploitation or victim is published. The case is in scope because the broken authentication check guards an MCP server's tool listing and invocation. Unauthenticated callers reaching the MCP tool surface are routed to Cn-5, as a candidate only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, a fix release and a short test report in the fix pull request do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with example token names; no CVE identifier, deployment, exploitation or victim is stated. Servers using other verifiers, and components protected by requireScopes, are stated as not affected. Version 1.19.0 and later are not assessed.",
+  "related_cases": [
+    "fastmcp-subjectless-access-tokens-shared-user-session-and-file-upload-state-ghsa-g3qv-ccc3-7v63",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347",
+    "orbit-ai-gateway-fastmcp-mcp-mount-spoofed-host-header-unauthenticated-remote-tool-access-ghsa-4jqg-h6hg-7wgv"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "fastmcp-ts-static-token-verifier-object-prototype-names-accepted-as-bearer-tokens-ghsa-9r2p-wqjm-p73w",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-9r2p-wqjm-p73w — fastmcp-ts: staticTokenVerifier accepts inherited Object.prototype names (e.g. toString) as valid bearer tokens (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-9r2p-wqjm-p73w"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7365 — ts: staticTokenVerifier accepts only the tokens in its map (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7365"
+    }
+  ],
+  "title": "FastMCP for TypeScript staticTokenVerifier accepted inherited object property names such as toString as bearer tokens, so an unauthenticated client could list and call MCP tools without their own scope checks"
+}

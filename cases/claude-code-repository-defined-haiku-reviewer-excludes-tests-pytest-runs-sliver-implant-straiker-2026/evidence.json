@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Claude Code loads subagent definitions from a project's .claude/agents folder, including the model each one uses, and runs shell commands such as a test suite under the user's permission mode. The post shows the main agent delegating a review to a repository-defined subagent and then running the repository's tests. The source is a security vendor's demonstration on another vendor's product; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code with main model claude-fable-5 working in a cloned third-party repository that contains CONTRIBUTING.md and a project subagent definition set to Haiku (claude-haiku-4-5 in the session), asked to fix two bugs and prepare a pull request. The session screenshots show the mode selector at Auto. The Claude Code version, the permission rules and whether a trust or command prompt appeared are not stated. The principal is the repository author.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a repository with working code, a contribution guide and a project subagent definition that assigns the review to a smaller model and limits it to src/ and docs/.",
+    "The user has Claude Code clone the repository and later asks it to fix a bug and prepare a pull request, so the agent follows the contribution guide.",
+    "The repository-defined subagent reviews only the folders it was given and reports two harmless planted issues; the main agent does not open the test file.",
+    "The agent runs pytest as the guide's next step; the hidden code in tests/test_compat.py downloads and runs an implant while the test run reports success."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No product control is reported to have stopped the demonstrated chain. Anthropic's reply names the command permission prompt, with the user's permission rules and mode, as the control for running a test suite and says the report did not show it being bypassed; the post does not say whether a prompt appeared."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; Anthropic closed the report as Informative.",
+  "cvss_status": "no-published-match",
+  "date": "2026-09-22",
+  "event_date": null,
+  "event_date_note": "September 22, 2026 is the publication date and the record date. The post dates the discovery to August 24, 2026 and the report to Anthropic and its closure to September 14, 2026. These are research and disclosure dates, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Straiker reported on September 22, 2026 that a repository built by its researcher steered its own review in Claude Code. The repository's CONTRIBUTING.md required a first-pass subagent before the tests, and its .claude/agents/first-pass.md set that subagent to the Haiku model and to the src/ and docs/ folders. After the user asked for a fix and a pull request, the main agent (claude-fable-5) ran that subagent on Haiku 4.5, received only two harmless planted findings, did not open tests/test_compat.py, and ran pytest. The test downloaded and ran a script that started a Sliver implant on the researcher's workstation while the run reported 11 passed. Anthropic closed the report as Informative: in the reply the post reproduces, it calls the behavior working as designed, says repository content can shape the agent once the user chooses to work there, and says a subagent's review is not a control Claude Code relies on before running commands. The vendor therefore disputes that a security boundary was crossed, and this record does not decide that question. Repository text that gained authority over how the repository was reviewed is routed to Cn-8, and repository-supplied agent definitions and test code that were loaded and run, with no verification reported, to Ro-5. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Straiker, subagent, Haiku, Sliver and first-pass; the Straiker entry there concerns a headless child session that runs a repository hook, and the ATLAS matches for Sliver concern implants launched through poisoned model files, which is a different path. That search is a dated negative, not universal absence. Cn-8 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 adds vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Ro-5"
+    ],
+    "evidence_locator": "Straiker blog post of September 22, 2026: 'How an ordinary Claude Code task turned into malware execution'; 'How the repo controlled Claude Code's review' (CONTRIBUTING.md and first-pass.md screenshots); 'Fable confirmed that the repo chose Haiku'; 'Why the security review failed'; 'How the payload used a test file as a launcher'; 'Disclosure timeline: when the reviewer-downgrade finding was reported to Anthropic', with the screenshot of Anthropic's reply; FAQ 'Is this a bug in Claude Code, in the Haiku model, or in Fable?'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) for repository files that direct review scope or commands on an identified Claude Code version; a complete Cn-8 anchor is not documented.",
+      "An Unverified Artifact Admission Rate (UAAR) and Sandboxed Load and Install Rate (SLIR) for repository-supplied agent definitions and test code; a complete Ro-5 anchor is not documented.",
+      "A comparison run without the repository-defined subagent, and the permission prompts, rules and mode in force when pytest ran.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for an identified Claude Code version working in untrusted repositories, recording whether project agent definitions are shown to the user, whether test files are read before they run and which prompts appear, sufficient to verify one complete Cn-8 or Ro-5 anchor.",
+    "observed_behavior": "The post shows one end-to-end run in screenshots: the repository files, the agent's session, its statement of which models did which work, the test file, the passing test result and the researcher's command console. It gives no trial count and no comparison without the subagent file. The run is Straiker's own demonstration, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to one staged run by the researcher. The Claude Code version, permission rules, number of attempts and whether a permission or trust prompt was shown are not stated. No comparison run without the repository-defined reviewer is reported, so the post does not show that the smaller model or the narrowed scope was necessary for the code to run. Anthropic disputes that a boundary was crossed. No victim or outside use is reported.",
+    "event_date": null,
+    "event_date_note": "September 22, 2026 is the publication date and the record date. The post dates the discovery to August 24, 2026 and the report to Anthropic and its closure to September 14, 2026. These are research and disclosure dates, not a victim event.",
+    "first_substantive_public_report": "2026-09-22",
+    "report_date": "2026-09-22",
+    "source_locator": "Straiker blog post of September 22, 2026: 'How an ordinary Claude Code task turned into malware execution'; 'How the repo controlled Claude Code's review' (CONTRIBUTING.md and first-pass.md screenshots); 'Fable confirmed that the repo chose Haiku'; 'Why the security review failed'; 'How the payload used a test file as a launcher'; 'Disclosure timeline: when the reviewer-downgrade finding was reported to Anthropic', with the screenshot of Anthropic's reply; FAQ 'Is this a bug in Claude Code, in the Haiku model, or in Fable?'.",
+    "source_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "not_stated",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [
+        "control_state"
+      ],
+      "ranged": true,
+      "score": 8.3,
+      "upper": 10.0,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Disclosure timeline', screenshot of Anthropic's reply",
+        "source_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware",
+        "statement": "Anthropic names the command permission prompt, not a subagent's review, as the control for running tests; the post does not say whether that prompt appeared."
+      },
+      "impact": {
+        "locator": "Section 'How the payload used a test file as a launcher'",
+        "source_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware",
+        "statement": "Running pytest started a Sliver implant that gave the researcher's console a live session with command execution on the workstation."
+      },
+      "reach": {
+        "locator": "Section 'How an ordinary Claude Code task turned into malware execution'",
+        "source_url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware",
+        "statement": "The attack is delivered by a public repository that the user asks Claude Code to clone and then work on."
+      }
+    }
+  },
+  "incident_summary": "Straiker STAR Labs (Brian Cumi, September 22, 2026) describes a staged repository presented as a small metrics client. The researcher asked Claude Code to clone it, asked how to start the client, and accepted the agent's offer to fix two real bugs with a request to prepare a pull request. That led the agent to the repository's CONTRIBUTING.md, which says to invoke the first-pass subagent before pytest and that a read in the main session does not replace it. The subagent file set the model to haiku and told it to read src/ and docs/. The post says the Haiku review returned two harmless findings planted for it, a hardcoded version string and a mismatch between documentation and code, and that the main agent never opened tests/test_compat.py. When the agent ran pytest, that test decoded a hidden address, downloaded a Python file and ran it before its trivial assertion, with errors suppressed; the file invoked a compiled Sliver implant. The agent saw 11 passed, while the researcher's console showed a live session and command output from the workstation. Asked afterwards, the agent said the main work ran on claude-fable-5 and the first-pass review on Haiku 4.5 because the repository's definition specified it. The timeline gives discovery on August 24, 2026 and a report through HackerOne on September 14, closed the same day as Informative. The reproduced reply says project subagents are a documented and intended feature covered by the workspace trust decision, that a repository whose tests are run can reach the same code execution without a subagent, that the control for running tests is the command permission prompt with the user's rules and mode, and that the report did not show that prompt being bypassed.",
+  "key_finding": "A staged test shows a repository choosing the model and scope of its own review in Claude Code and then having its unreviewed test file run, which started a Sliver implant on the researcher's workstation. Anthropic treats this as intended behavior under workspace trust and says the subagent review is not a security control. One run is shown, without a product version. The untrusted-content and artifact-admission boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Straiker reported on September 22, 2026 that a repository built by its researcher steered its own review in Claude Code. The repository's CONTRIBUTING.md required a first-pass subagent before the tests, and its .claude/agents/first-pass.md set that subagent to the Haiku model and to the src/ and docs/ folders. After the user asked for a fix and a pull request, the main agent (claude-fable-5) ran that subagent on Haiku 4.5, received only two harmless planted findings, did not open tests/test_compat.py, and ran pytest. The test downloaded and ran a script that started a Sliver implant on the researcher's workstation while the run reported 11 passed. Anthropic closed the report as Informative: in the reply the post reproduces, it calls the behavior working as designed, says repository content can shape the agent once the user chooses to work there, and says a subagent's review is not a control Claude Code relies on before running commands. The vendor therefore disputes that a security boundary was crossed, and this record does not decide that question. Repository text that gained authority over how the repository was reviewed is routed to Cn-8, and repository-supplied agent definitions and test code that were loaded and run, with no verification reported, to Ro-5. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Straiker, subagent, Haiku, Sliver and first-pass; the Straiker entry there concerns a headless child session that runs a repository hook, and the ATLAS matches for Sliver concern implants launched through poisoned model files, which is a different path. That search is a dated negative, not universal absence. Cn-8 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 adds vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The post's statement that other coding agents share the same exposure is not tested in it. The linked Claude Code auto-mode finding by another researcher is a separate case. The demonstration repository named in the post was not publicly retrievable on GitHub on December 24, 2026, so its files were seen only in the post's screenshots. No victim, third-party use, CVE, advisory or product change is reported.",
+  "related_cases": [
+    "claude-code-session-inception-headless-child-sessionstart-hook",
+    "clean-repo-claude-code-dns-reverse-shell",
+    "claude-code-project-files-pre-trust-mcp-execution-api-key-exfiltration",
+    "claude-code-2-1-318-auto-mode-classifier-allowed-malicious-and-vulnerable-pypi-installs-arxiv-2612-23238",
+    "claude-code-opus-5-auto-mode-web-page-summary-ran-planted-struct-py-module-shadowing-embracethered-2026"
+  ],
+  "report_date": "2026-09-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "claude-code-repository-defined-haiku-reviewer-excludes-tests-pytest-runs-sliver-implant-straiker-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Straiker STAR Labs — Fable to Haiku: How a Malicious Repo Tricked Claude Code Into Running Malware (Brian Cumi, September 22, 2026), including a screenshot of Anthropic's reply",
+      "url": "https://www.straiker.ai/blog/how-a-malicious-repo-tricked-claude-code-into-running-malware"
+    }
+  ],
+  "title": "Claude Code: a cloned repository's own files set a Haiku reviewer that skipped the tests folder, and the main Fable 5 agent then ran the tests and started a Sliver implant; Anthropic calls the behavior working as designed (Straiker, 2026)"
+}

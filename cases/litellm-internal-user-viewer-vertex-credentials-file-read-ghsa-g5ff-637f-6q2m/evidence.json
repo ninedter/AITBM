@@ -1,0 +1,220 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An LLM gateway's provider-credential loader can be steered by a low-privilege user to read local files and forward them. The source is a maintainer or CNA advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy (pip litellm) before 1.88.6, and on the 1.89.x to 1.94.x lines before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3 respectively (maintainer advisory as revised on 2026-11-24, and CVE-2026-145673); any authenticated user, including internal_user_viewer (obtainable through SSO login on many deployments), sending a caller-supplied Google external_account credential in request_body to /utils/transform_request. Before 1.85.0 the request-body safety check did not look inside request_body, so vertex_credentials was accepted; from 1.85.0 the blocklist missed the vertex_ai_credentials alias.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user holding internal_user_viewer sends /utils/transform_request with a crafted vertex_ai_credentials value.",
+    "The alias passes the request-body blocklist and reaches the Vertex AI credential loader.",
+    "The loader reads a local file and sends it to an attacker-controlled URL; environment files can disclose LITELLM_MASTER_KEY and provider keys."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says any signed-in user, including the lowest viewer role, could reach the file read and that no configuration workaround exists, but it does not say whether the proxy requires a key by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy before 1.88.6, and 1.89.x to 1.94.x before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3",
+        "reason": "The flaw is in the LiteLLM proxy's /utils/transform_request endpoint as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states the patched releases add the missing alias to the request-body blocklist, with no configuration change needed after upgrading and no reliable configuration workaround on affected versions; the fixed releases are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy /utils/transform_request Vertex AI credential loader before 1.88.6, and on the 1.89.x to 1.94.x lines before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3 respectively",
+      "cve": null,
+      "identifier": "GHSA-g5ff-637f-6q2m",
+      "retrieved": "2026-12-09",
+      "scope_note": "The maintainers publish this score in the advisory for the file-read path described in this record; the advisory now lists CVE-2026-145673 (updated 2026-12-23, as read 2026-12-24), and that CNA record publishes the same CVSS 3.1 vector.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "High",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM proxy /utils/transform_request Vertex AI credential handling before 1.88.6, and on the 1.89.x to 1.94.x lines before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3 respectively",
+      "cve": "CVE-2026-145673",
+      "retrieved": "2026-12-09",
+      "scope_note": "The CNA record scores the authenticated request_body credential path to /utils/transform_request described in this record, referencing the maintainer advisory.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145673",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM proxy /utils/transform_request Vertex AI credential handling before 1.88.6, and on the 1.89.x to 1.94.x lines before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3 respectively",
+      "cve": "CVE-2026-145673",
+      "retrieved": "2026-12-09",
+      "scope_note": "Separate CVSS 4.0 Base metric in the same CNA record for the same path; it is not averaged with the 3.1 score.",
+      "score": 8.6,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145673",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-10-01",
+  "event_date": null,
+  "event_date_note": "October 1, 2026 is the maintainer repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. No dated victim event is established. The advisory was revised on November 24, 2026, and VulnCheck published CVE-2026-145673 on December 6, 2026.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary; the VulnCheck KEV listing of the advisory describes no incident. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory without a published proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "BerriAI LiteLLM repository advisory GHSA-g5ff-637f-6q2m (published 2026-10-01): Summary, Impact, Remediation; affected and patched version fields (revised 2026-11-24: below 1.88.6, and 1.89.x to 1.94.x below 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3). VulnCheck advisory page (Date 12/6/2026): VulnCheck KEV field, read 2026-12-24. CVE-2026-145673 record: CISA ADP SSVC (2026-12-07).",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-1, Cn-2: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No numeric anchor is asserted. A complete Cn-1 or Cn-2 anchor needs admitted-class evidence on an affected proxy with ordinary authenticated accounts.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for a LiteLLM proxy on an affected release with ordinary authenticated accounts, so that one complete Cn-1 or Cn-2 anchor can be checked against its observations.",
+    "observed_behavior": "The advisory describes the blocklist alias gap, the need for an authenticated account (internal_user_viewer is enough) and the potential escalation to proxy admin through disclosed keys. The cited sources publish no proof-of-concept transcript. VulnCheck's advisory page places the advisory in the VulnCheck KEV database without naming an attacker, victim or date of exploitation; the CISA entry in the CVE record lists Exploitation as none.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires an authenticated proxy account; the advisory names internal_user_viewer as sufficient. Escalation to proxy admin is the advisory's stated potential impact, not an observed event. The VulnCheck KEV listing names no attacker, victim or date of exploitation.",
+    "event_date": null,
+    "event_date_note": "October 1, 2026 is the maintainer repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. No dated victim event is established. The advisory was revised on November 24, 2026, and VulnCheck published CVE-2026-145673 on December 6, 2026.",
+    "first_substantive_public_report": "2026-10-01",
+    "report_date": "2026-10-01",
+    "source_locator": "BerriAI LiteLLM repository advisory GHSA-g5ff-637f-6q2m (published 2026-10-01): Summary, Impact, Remediation; affected and patched version fields (revised 2026-11-24: below 1.88.6, and 1.89.x to 1.94.x below 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3). CVE-2026-145673 record (CNA VulnCheck, published 2026-12-06): description, affected versions, CWE-20, metrics, references, CISA ADP SSVC (2026-12-07). VulnCheck advisory page (Date 12/6/2026): VulnCheck KEV field, read 2026-12-24.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-g5ff-637f-6q2m (revised 2026-11-24): Summary, first to third sentences; affected version fields.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+        "statement": "Before 1.85.0 the proxy's request-body safety check did not look inside request_body, so the credential value passed there was never checked; later versions missed an alias."
+      },
+      "impact": {
+        "locator": "Repository advisory GHSA-g5ff-637f-6q2m (updated 2026-11-24): Impact section",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+        "statement": "The advisory says the file read can expose the master key, and that where Google executable credentials are enabled the same request runs an arbitrary command as the proxy process."
+      },
+      "reach": {
+        "locator": "Repository advisory GHSA-g5ff-637f-6q2m: Summary, Impact",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m",
+        "statement": "The caller must be a signed-in proxy user, and the low internal_user_viewer role is enough."
+      }
+    }
+  },
+  "incident_summary": "The LiteLLM repository advisory states that an authenticated proxy user could read arbitrary local files by sending a crafted vertex_ai_credentials value to /utils/transform_request. The blocklist missed this alias of vertex_credentials, so the value reached the Vertex AI credential loader and triggered a file read sent to an attacker-controlled URL. Reading /proc/self/environ can disclose the master key and provider API keys. The advisory as revised (updated 2026-11-24) adds that before 1.85.0 the proxy's request-body safety check did not look inside request_body, that any authenticated user including internal_user_viewer could use the path, and that if GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES=1 is set the same request can use credential_source.executable to run an arbitrary command as the proxy process, which is root in the default Docker image. VulnCheck assigned CVE-2026-145673 (published 2026-12-06), which lists LiteLLM before 1.88.6, and on the 1.89.x to 1.94.x lines before 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2 and 1.94.3 respectively as affected, classifies the flaw as CWE-20 and publishes CVSS 3.1 8.1 and CVSS 4.0 8.6. VulnCheck also lists the advisory in its database of known exploited vulnerabilities, without naming an attacker, victim or date of exploitation.",
+  "key_finding": "The maintainer advisory describes a low-privilege LiteLLM role reaching local file read and exfiltration through the Vertex AI credential loader before the patched releases (1.88.6 to 1.94.3 on the respective release lines). VulnCheck lists the advisory in its database of known exploited vulnerabilities but names no attacker, victim or date of exploitation, and the CISA entry in the CVE record lists Exploitation as none. The gateway path is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary; the VulnCheck KEV listing of the advisory describes no incident. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory without a published proof of concept does not meet that gate.",
+  "out_of_scope": "VulnCheck assigned CVE-2026-145673 (published 2026-12-06), which the maintainer advisory now lists (updated 2026-12-23, as read 2026-12-24). As read on 2026-12-24, VulnCheck's advisory page says the advisory is in the VulnCheck KEV (known exploited vulnerabilities) database, but it names no attacker, victim or date of exploitation; the CISA entry in the CVE record, dated 2026-12-07, lists Exploitation as none. The unauthenticated Enterprise file read (GHSA-w4c7-34wj-hqm8) and the salt-key escalation (GHSA-7hp6-4w63-5g45) are separate records; the SSO debug XSS (GHSA-hhww-mrg2-969h) is a related dashboard flaw not assessed. The patched releases (1.88.6, 1.89.7, 1.90.7, 1.91.5, 1.92.2, 1.93.2, 1.94.3) and later are not assessed. Command execution through credential_source.executable, which the revised advisory states requires GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES=1 in the proxy environment, is a stated impact, not an observed event.",
+  "related_cases": [
+    "litellm-enterprise-proxy-unauthenticated-file-read-ghsa-w4c7-34wj-hqm8",
+    "litellm-salt-key-proxy-admin-escalation-cve-2026-114612"
+  ],
+  "report_date": "2026-10-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "litellm-internal-user-viewer-vertex-credentials-file-read-ghsa-g5ff-637f-6q2m",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI LiteLLM repository security advisory GHSA-g5ff-637f-6q2m — internal_user_viewer arbitrary local file read via vertex_ai_credentials (published 2026-10-01; updated 2026-12-23, as read 2026-12-24)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-g5ff-637f-6q2m (reviewed, 2026-10-27)",
+      "url": "https://github.com/advisories/GHSA-g5ff-637f-6q2m"
+    },
+    {
+      "label": "CVE-2026-145673 record (CNA VulnCheck, published 2026-12-06)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-145673"
+    },
+    {
+      "label": "VulnCheck advisory — BerriAI LiteLLM before 1.88.6 File Read and RCE via /utils/transform_request (dated 12/6/2026; in the VulnCheck KEV database as read 2026-12-24)",
+      "url": "https://www.vulncheck.com/advisories/berriai-litellm-before-1.88.6-file-read-and-rce-via-utils-transform-request"
+    },
+    {
+      "label": "VulnCheck KEV product page — describes VulnCheck KEV as a collection of known exploited vulnerabilities (read 2026-12-24)",
+      "url": "https://www.vulncheck.com/kev"
+    }
+  ],
+  "title": "LiteLLM viewer role reads local files through Vertex credentials alias"
+}

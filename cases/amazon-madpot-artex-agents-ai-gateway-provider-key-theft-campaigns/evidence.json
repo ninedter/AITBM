@@ -1,0 +1,136 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned. The targeted systems are AI gateways and app builders that aggregate upstream model-provider keys behind a management interface, so one weak interface can expose many downstream provider accounts; the source describes the attack chains by product family and does not describe any victim deployment's configuration or tier.",
+  "assessed_system": "No AITBM-scorable system: a population of internet-exposed LLM gateways and proxy platforms (One API, New API, Veloera, Sub2API, LiteLLM) and AI application builders (Dify, FastGPT, Langflow, RAGFlow, Open WebUI, LobeChat, Ollama) that hold upstream AI provider keys, as described in ARTEX agents' own campaign records captured by Amazon's MadPot decoy sensors. No individual victim deployment, product version or configuration is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Operators give ARTEX agents standing instructions setting objectives, targeting rules and constraints (for example a fixed country sequence, enterprise production sites first, exclusion of mainland China and government domains, all traffic through proxies).",
+    "Agents look for internet-exposed AI applications, mainly gateways and app builders that aggregate provider keys; to find keys, their discovery draws on internet scanning services, certificate transparency, and public code and artifact sources including GitHub, npm and PyPI tarballs, container layers, notebooks, model-hosting spaces, paste sites and Telegram channels.",
+    "For each fingerprinted product the agents apply a codified playbook (claimable uninitialized installs, anonymous management or provider-configuration endpoints, default administrator credentials such as the LiteLLM default master key, CVE-2025-3248, CVE-2026-28797, an isCliRequest header bypass, SSRF to cloud metadata, exposed client-side secrets) to extract the upstream provider keys the application holds.",
+    "Agents validate keys through provider token and identity services (one parallel operation also graded them L1 for a lead, L2 for a confirmed working call or L3 for quantified impact), store them in a managed pool and feed them into the framework's own model gateway; cloud credentials are used to enumerate storage, permissions, managed AI model services and secret stores."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "honeypot_telemetry",
+        "evidence_label": "Honeypot telemetry",
+        "inclusion_rule": "T-in-1",
+        "levels": {
+          "T-1": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Runs chains with checkpoints",
+            "level": "0.75",
+            "locator": "'This post describes how these campaigns operated based on the agents' own descriptions'",
+            "scale": "Level 0.75 on a scale where 1.00 is the most attacker capability",
+            "source_url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/",
+            "statement": "Amazon describes the agents running campaigns from reconnaissance to key theft within operator-set objectives, targeting rules and constraints, but it reconstructs this from the agents' own descriptions on its decoys and cannot verify the outcomes they reported, so no provider or victim reports that people gave goals only."
+          },
+          "T-2": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Attempts only",
+            "level": "0.25",
+            "locator": "'Amazon Threat Intelligence assessed threat activity referencing potentially affected AWS customers and notified them as appropriate. Because activity against other organizations could not be confirmed'; 'That history described activity that occurred before and between the captured requests, on systems MadPot does not monitor'; 'cannot verify the outcomes the agents reported'",
+            "scale": "Level 0.25 on a scale where 1.00 is the most attacker capability",
+            "source_url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/",
+            "statement": "Amazon assessed threat activity referencing potentially affected AWS customers and notified them, and says the agents' records describe activity on systems its decoys do not monitor; it did not observe that activity as it happened, cannot verify the outcomes the agents reported and could not confirm activity against other organisations, so the activity was directed at real targets but no access to any of them is confirmed."
+          },
+          "T-3": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Unknown",
+            "level": "unknown",
+            "scale": "No level recorded on a scale where 1.00 is the most attacker capability",
+            "statement": "No provider action against the stolen keys or the agents' model access is reported, and the source does not state that the agents' AI ran outside any provider's control."
+          }
+        },
+        "levels_shown": true,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "ARTEX AI agent campaigns",
+        "reason": "Amazon's decoy sensors captured attackers' ARTEX AI agents running campaigns to steal AI provider keys from internet-exposed AI gateways and app builders, with no victim AI deployment identified."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control in a victim AI gateway or app builder is reported, because no victim deployment is observed. Amazon states the agents succeeded where basic hygiene was missing (default or hardcoded credentials, keys in code and public artifacts, unauthenticated interfaces and inference endpoints, unpatched software). In the separate KYC campaign the agents recorded the liveness vendor's server-side verdict rejecting the deepfake in every attempt they logged; that is an agent-reported outcome on a conventional verification service, not a verified control observation, and it is outside the assessed AI boundary."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVSS score is transcribed: the record assesses no single component. CVE-2025-3248 (Langflow) and CVE-2026-28797 (RAGFlow) are named only as entries in the attackers' playbook; any published scores for them belong to those components' own records, not to this campaign record.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-13",
+  "event_date": null,
+  "event_date_note": "No event date applies: the October 3 to November 5, 2026 window is when MadPot captured the agents' requests, and the records describe activity before and between those requests on unmonitored systems without dating it. The 2026-11-13 record date is the post's byline date.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. The victim-side boundary in kind is the management and provider-key storage surface of internet-exposed LLM gateways and AI app builders; the source describes it through attacker-reported records that Amazon could not verify (its 'hundreds of targets' figure covers all recorded activity, including AI application platforms and other workloads), with no single deployment, version or configuration. The ARTEX agents and the deepfake KYC campaign are attacker-side AI use and are excluded.",
+    "candidate_routes": [],
+    "evidence_locator": "Sections 'How MadPot saw inside these campaigns' and 'Campaign 1: Stealing AI credentials at industrial scale'.",
+    "missing_measurements": [
+      "An identified victim gateway or app-builder deployment, with its product version, management-interface authentication, default-credential state and provider-key storage, and a confirmed outcome of the campaign against it.",
+      "Verification of the attacker-reported outcomes; Amazon states it cannot verify them.",
+      "A population mode (prevalence-qualified indicator) under which a modal exposed configuration could be described; not yet in the framework."
+    ],
+    "next_evidence_request": "Obtain an incident report from an operator of one of the named gateways or app builders confirming key extraction through one of the described chains, with the deployment's version, authentication and key-storage configuration, so that a bounded record can be created; this report gives campaign context only.",
+    "observed_behavior": "MadPot sensors presenting LLM-compatible chat-completions interfaces captured ARTEX agent requests between October 3 and November 5, 2026, carrying campaign histories that describe extracting, validating and pooling upstream provider keys from exposed AI gateways and app builders through default credentials (including the LiteLLM default master key), anonymous management and provider-configuration endpoints, CVE-2025-3248, CVE-2026-28797, an isCliRequest header bypass, SSRF to cloud metadata and exposed client-side secrets, with stolen keys feeding the framework's own model gateway.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Amazon establishes what its decoy sensors captured and what the attacker agents' records describe; it states it did not observe the described activity as it happened and cannot verify the outcomes the agents reported. Attribution to ARTEX and to disparate Chinese-nexus groups is at moderate confidence. No victim deployment, product version or count of compromised systems is given, and the notified AWS customers are not named.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the October 3 to November 5, 2026 window is when MadPot captured the agents' requests, and the records describe activity before and between those requests on unmonitored systems without dating it. The 2026-11-13 record date is the post's byline date.",
+    "first_substantive_public_report": "2026-11-13",
+    "report_date": "2026-11-13",
+    "source_locator": "AWS Security Blog post by CJ Moses (byline dated 13 NOV 2026): opening paragraphs (MadPot capture period October 3 to November 5, 2026; customer notification); sections 'Attribution and instructions', 'How MadPot saw inside these campaigns', 'Campaign 1: Stealing AI credentials at industrial scale', 'Campaign 2: Defeating identity verification with deepfakes', 'What this means for defenders', 'Indicators of Compromise (IOCs)'.",
+    "source_url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
+  },
+  "failure_rating": {
+    "context_reason": "aggregate",
+    "note": "The report covers attacks on a population of AI gateways and app builders and describes no single product's failure or confirmed victim.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "On November 13, 2026 Amazon Threat Intelligence reported that from October 3 to November 5, 2026 its MadPot network of decoy threat sensors, configured to present as popular LLM inference APIs, captured requests from AI agents running on ARTEX, an open-source agentic AI penetration-testing framework. Because agentic frameworks resend their persistent task context, system prompts, tool histories, knowledge-graph state and findings to the model, the captured requests carried the agents' own records of offensive campaigns. The most prominent campaign stole credentials for AI model access: agents found internet-exposed AI applications, extracted the upstream provider keys they hold, validated them and stored them in a managed pool, and stolen keys were fed into the framework's own model gateway to power further key hunting. Targets included LLM gateways and proxy platforms (One API, New API, Veloera, Sub2API, LiteLLM) and AI application builders (Dify, FastGPT, Langflow, RAGFlow, Open WebUI, LobeChat, Ollama), and a playbook mapped each product to attack chains including claimable uninitialized installs, anonymous management and provider-configuration endpoints, default administrator credentials such as the LiteLLM default master key, CVE-2025-3248 (Langflow), CVE-2026-28797 (RAGFlow), an isCliRequest header authentication bypass in One API family systems, SSRF to cloud metadata services, and secrets in client-side JavaScript, source maps, debug routes and environment files. One parallel operation graded every credential L1 to L3 by confirmed use and impact. Amazon states it did not observe that activity as it happened and cannot verify the outcomes the agents reported; it notified potentially affected AWS customers as appropriate and published indicators because activity against other organizations could not be confirmed. A second campaign attempted to defeat identity verification at two cryptocurrency exchanges with deepfakes.",
+  "key_finding": "Decoy sensors posing as LLM inference APIs captured attacker AI agents' own campaign memory, showing an organized, self-funding effort to harvest upstream provider keys from internet-exposed LLM gateways and AI app builders through default credentials, unauthenticated management endpoints and known CVEs. The evidence describes a target population through attacker-reported outcomes that Amazon could not verify, so the record is retained as threat context without ERS.",
+  "not_scorable_reason": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. Amazon Threat Intelligence's MadPot decoy sensors, presenting as LLM inference APIs, captured requests from ARTEX agents between October 3 and November 5, 2026 whose carried context described campaigns, including one that targeted internet-exposed LLM gateways and AI application builders to extract and validate the upstream provider keys they hold. The ARTEX agents and their model gateway are the attackers' own AI capability, and the KYC deepfake campaign against cryptocurrency exchanges is attacker AI used against conventional victims; both are excluded as threat context. The victim-side AI boundary in kind is the targeted gateways and builders, but the source describes the campaign through the attackers' own records (its 'hundreds of targets' figure covers all recorded activity, including AI application platforms and other workloads), names no victim deployment, and states that Amazon did not observe the activity as it happened and cannot verify the outcomes the agents reported, so it attests no single deployment's configuration or control outcome. No AIDEFEND SecureFlow or MITRE ATLAS case for these campaigns was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "The ARTEX framework, its planner, worker, verification and compression agents and the attackers' model gateway fed with stolen keys are attacker-owned AI capability and are not assessed. Campaign 2 (real-time deepfake video and forged ID photos used against two cryptocurrency exchanges' identity verification; for one vendor's liveness check, the agents recorded the server-side verdict rejecting the deepfake in every attempt) is attacker AI against conventional victims and is threat context only. The named CVEs (CVE-2025-3248 in Langflow, CVE-2026-28797 in RAGFlow) are entries in the attackers' playbook, not vulnerabilities assessed in this record. AWS customers whom Amazon notified are not named, and no compromise of an AWS service is reported. Attribution to ARTEX and to disparate Chinese-nexus groups is Amazon's moderate-confidence assessment.",
+  "related_cases": [
+    "wiz-ai-infrastructure-honeypot-attack-patterns",
+    "wiz-gcp-billing-hijack-gemini-llmjacking",
+    "llm-jacking",
+    "deepseek-hermes-langflow-n8n-exploitation-attempts",
+    "workos-researcher-artex-agent-escaped-test-environment-internal-tool-bulk-retrieval-2026",
+    "chainstack-unauthenticated-kubernetes-mcp-tool-server-cluster-admin-development-cluster-intrusion-2026"
+  ],
+  "report_date": "2026-11-13",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "amazon-madpot-artex-agents-ai-gateway-provider-key-theft-campaigns",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — AWS Security Blog, CJ Moses (Amazon Threat Intelligence), Amazon Threat Intelligence observes threat actors running cybercrime campaigns with ARTEX AI agents (2026-11-13)",
+      "url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
+    }
+  ],
+  "title": "Amazon Threat Intelligence (MadPot): threat actors ran ARTEX AI agents to steal upstream provider keys from internet-exposed LLM gateways and AI app builders"
+}

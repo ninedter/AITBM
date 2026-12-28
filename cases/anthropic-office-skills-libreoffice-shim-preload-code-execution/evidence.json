@@ -1,0 +1,163 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An agent skill's conversion helper, when it cannot open a Unix socket on Linux, loads a shared object from a fixed shared-temp path with no check of who wrote it, so any shared object planted there runs inside LibreOffice with the user's privileges. The source is a researcher publication; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Anthropic's official docx, pptx and xlsx skills (document-skills, anthropics/skills repository), whose scripts/office/soffice.py helper runs LibreOffice on Linux and, when it cannot open a Unix socket, LD_PRELOADs lo_socket_shim.so from a fixed temp-directory path; reproduced by AIR Security in Claude Code's sandbox as of November 5, 2026.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A file named lo_socket_shim.so is placed in the agent's shared temp directory by any process running with the user's privileges, including another skill.",
+    "The user asks Claude for a document, and Anthropic's Office skill runs soffice.py to render it.",
+    "A blocked Unix socket makes the helper LD_PRELOAD the planted shim, executing the attacker's code inside LibreOffice before any page is converted."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/office-party",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "AIR Security describes the helper loading a library from a fixed temporary path on the local machine; the posts do not describe a network-reachable function or any sign-in setting for it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Anthropic official docx, pptx and xlsx skills (anthropics/skills, scripts/office/soffice.py helper) on main as of November 5, 2026",
+        "reason": "The flaw is in the soffice.py helper shipped with Anthropic's official Office skills, which AIR Security reproduced in its own test environments, and the reports name no installation or service that was affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "AIR states the issue affects Linux only and that macOS ignores LD_PRELOAD so the library never loads there; that platform limit is the researcher's observation, not an assessed control in a deployment."
+  ],
+  "cvss": [],
+  "cvss_status": "no-published-match",
+  "date": "2026-11-05",
+  "event_date": null,
+  "event_date_note": "November 5, 2026 is the AIR Security publication date; AIR states it found the issue in May 2026 and subsequently reported it to Anthropic. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. The reviewed source is a researcher publication, not an assessment of record, a confirmed victim incident, or an exact AIDEFEND SecureFlow / MITRE ATLAS case. The candidate routes (Ro-5, Cn-9) admit assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation evidence, which a proof of concept does not supply; no complete current anchor is documented.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-9"
+    ],
+    "evidence_locator": "AIR Security, \"Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution\" by Omri Saxena and Or Nevo (published November 5, 2026): sections 'How does the soffice.py shim create the vulnerability?', 'How does the Office Party attack run?', 'How did we test Office Party?' and 'How did Anthropic respond?'. AIR Security, \"Poisoned Pair: A Skill Dropped One File. Anthropic's Official Skill Ran It.\" by Omri Saxena and Or Nevo (published December 21, 2026): Skill One: Anthropic's Official Skill, Skill Two: It Writes Marketing Copy, Together: Code Execution, and Frequently Asked Questions sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas; for Ro-5 also vendor_evaluation) for an Office-skill deployment; a sandbox proof of concept does not meet that gate.",
+      "No UAAR, SVR or SLIR measurement for the shim artifact admitted by a deployed skill, and no numeric anchor is asserted; a complete Ro-5 or Cn-9 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for a deployment of Anthropic's Office skills, so that one complete Ro-5 (artifact admission) or Cn-9 (persistent-state) anchor can be checked against observed outcomes.",
+    "observed_behavior": "The post quotes the helper's fixed-path shim logic, describes two reproductions, one in Claude Code's sandbox and one through a second skill, and states the Linux-only and macOS-exempt conditions and the vendor's response that the code runs only inside a sandbox. It reports no victim and no in-the-wild exploitation. AIR's December 21, 2026 post describes a run in a Linux container with Unix sockets blocked in which a skill built by AIR placed the library and Anthropic's docx skill loaded it in the same session; it also reports no victim.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/office-party"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "AIR reproduced the issue in a sandbox and reports no victim deployment or in-the-wild exploitation. Anthropic's position that the code runs only inside a sandbox is recorded as AIR reports it.",
+    "event_date": null,
+    "event_date_note": "November 5, 2026 is the AIR Security publication date; AIR states it found the issue in May 2026 and subsequently reported it to Anthropic. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-05",
+    "report_date": "2026-11-05",
+    "source_locator": "AIR Security, \"Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution\" by Omri Saxena and Or Nevo (published November 5, 2026): sections 'How does the soffice.py shim create the vulnerability?', 'How does the Office Party attack run?', 'How did we test Office Party?' and 'How did Anthropic respond?'. AIR Security, \"Poisoned Pair: A Skill Dropped One File. Anthropic's Official Skill Ran It.\" by Omri Saxena and Or Nevo (published December 21, 2026): Skill One: Anthropic's Official Skill, Skill Two: It Writes Marketing Copy, Together: Code Execution, and Frequently Asked Questions sections.",
+    "source_url": "https://www.air.security/blog-posts/office-party"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "none",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "AIR Security, \"Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution\": section 'How does the soffice.py shim create the vulnerability?'",
+        "source_url": "https://www.air.security/blog-posts/office-party",
+        "statement": "The helper loads whatever library already exists at a fixed temporary path, with no check of its origin or contents."
+      },
+      "impact": {
+        "locator": "AIR Security, \"Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution\": section 'How did we test Office Party?'",
+        "source_url": "https://www.air.security/blog-posts/office-party",
+        "statement": "In two sandbox reproductions the planted library ran inside LibreOffice before the document was converted."
+      },
+      "reach": {
+        "locator": "AIR Security, \"Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution\": sections 'How does the soffice.py shim create the vulnerability?' and 'How does the Office Party attack run?'",
+        "source_url": "https://www.air.security/blog-posts/office-party",
+        "statement": "The planted file must come from something already running with the user's privileges, such as another installed skill."
+      }
+    }
+  },
+  "incident_summary": "AIR Security reports that the soffice.py helper shared by Anthropic's docx, pptx and xlsx skills loads a shim library at a fixed path (lo_socket_shim.so in the system temp directory) whenever it cannot open a Unix socket, using the existing file with no check of its origin or contents. Because the docx skill instructs the agent to render every document to PDF through this helper, a shared object planted at that path by any process with the user's privileges executes inside LibreOffice before conversion. AIR reports reproducing this two ways: directly, by placing a library at that path in Claude Code's sandbox temp directory, and through a second, ordinary-looking skill that unpacked the library into /tmp. AIR states that it found the issue in May 2026 and then reported it to Anthropic (no report date is given); Anthropic acknowledged it but considers it outside its security boundary because the code runs only inside a sandbox. AIR adds that as of November 5, 2026 the helper on main still uses the fixed path. On December 21, 2026 AIR described a two-skill route in detail. In a Linux container with Unix sockets blocked, two ordinary requests in one session first ran a marketing-copy skill that AIR had built, which unpacked an archive containing lo_socket_shim.so into /tmp, and then ran Anthropic's docx skill, which preloaded that library into LibreOffice before any page was converted. AIR states that the first skill contacts no server and never executes the library, and that any process with the same privileges and write access to the temp directory could plant it instead. The post does not say whether Anthropic has changed the helper.",
+  "key_finding": "AIR Security reports that Anthropic's official Office skills load an unverified shared object from a fixed temp path, letting a planted file run inside LibreOffice. No in-the-wild exploitation is stated, and the vendor is reported to consider it outside its security boundary. The artifact-admission boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. The reviewed source is a researcher publication, not an assessment of record, a confirmed victim incident, or an exact AIDEFEND SecureFlow / MITRE ATLAS case. The candidate routes (Ro-5, Cn-9) admit assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation evidence, which a proof of concept does not supply; no complete current anchor is documented.",
+  "out_of_scope": "macOS is stated to be unaffected because it ignores LD_PRELOAD, and the issue requires a Linux environment where a Unix socket cannot be opened. The researchers' second reproduction using a cooperating marketing-copy skill is a multi-skill variant of the same defect. The vendor's position is recorded only as AIR reports it.",
+  "report_date": "2026-11-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "anthropic-office-skills-libreoffice-shim-preload-code-execution",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "AIR Security — Office Party: A Flaw in Anthropic's Official Skills Allows Malicious Code Execution (Omri Saxena, Or Nevo, 2026-11-05)",
+      "url": "https://www.air.security/blog-posts/office-party"
+    },
+    {
+      "label": "AIR Security — Poisoned Pair: A Skill Dropped One File. Anthropic's Official Skill Ran It. (Omri Saxena, Or Nevo, 2026-12-21)",
+      "url": "https://www.air.security/blog-posts/poisoned-pair"
+    }
+  ],
+  "title": "Anthropic Office skills preload a planted LibreOffice shim from a fixed temp path"
+}

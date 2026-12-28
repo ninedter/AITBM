@@ -1,0 +1,164 @@
+{
+  "accessed_date": "2026-12-09",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Mission Control separates workspaces and uses denyUnscopedResourceForStrictWorkspace to keep strict-workspace users away from deployment-global resources; the advisory places the boundary at four routes that perform gateway token operations, OpenClaw runtime maintenance with an all-agent session cleanup, and host package installation without that check. The sources do not identify a deployment, gateway, agent runtime or model, so no bounded configuration can be classified. A maintainer-published advisory with a mocked reproduction is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted Builderz Labs Mission Control control plane for AI agents at 2.3.0 (the advisory confirms 2.3.0; the advisory field lists versions up to 2.3.0 as affected and 2.4.0 as patched), with multiple workspaces, at least one using isolation='strict', an operator or administrator account confined to that workspace, a shared OpenClaw agent runtime and gateway, and the POST /api/nodes, /api/openclaw/update, /api/openclaw/doctor and /api/pty/setup routes. The deployment, gateway, agent runtimes and models are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator or administrator account confined to a strict workspace in a multi-workspace Mission Control deployment on an affected version calls one of the four unguarded routes.",
+    "The route checks only the caller's role and skips the strict-workspace policy that denies deployment-global resources.",
+    "The route revokes or rotates a gateway device token, updates the shared OpenClaw runtime, runs doctor fix with a cleanup of every agent's sessions, or installs a host package, affecting other workspaces and the shared host."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The routes require a role (operator for /api/nodes, administrator for the others), the update, doctor and tmux setup routes also require a fixed confirmation string, and the parameters select predefined actions, per the advisory; these limit but do not isolate the effect.",
+    "Release 2.4.0 denies strict-workspace users on the four routes, per the fix commit; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Mission Control POST /api/nodes, /api/openclaw/update, /api/openclaw/doctor and /api/pty/setup strict-workspace authorization, up to 2.3.0",
+      "cve": null,
+      "identifier": "GHSA-vrmv-j47v-jqpc",
+      "retrieved": "2026-12-09",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the missing strict-workspace check on these routes described in this record; no CVE record was found on 2026-12-09.",
+      "score": 5.4,
+      "score_type": "Base",
+      "scorer": "Builderz Labs Mission Control maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 remains unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-vrmv-j47v-jqpc (2026-12-05), carrying the finder's text, which states that in Mission Control 2.3.0 four routes checked role but not the strict-workspace policy that denies deployment-global resources: POST /api/nodes let a strict-workspace operator call the global gateway methods device.token.rotate and device.token.revoke, and POST /api/openclaw/update, /api/openclaw/doctor and /api/pty/setup let a strict-workspace administrator run a deployment-wide OpenClaw stable update, openclaw doctor --fix followed by sessions cleanup --all-agents --enforce --fix-missing, and a fixed tmux package installation. The finder's Vitest reproduction loaded the released route modules with every subprocess, package-manager and gateway RPC boundary mocked and observed each route return 200 and reach the mocked operation; it did not boot a server, run OpenClaw or change any device, session or host. No deployment observation, exploitation or victim is published. The case is in scope because the routes control the shared agent gateway and the agent runtime, including a cleanup of every agent's sessions, for principals whose workspace isolation is meant to deny them. A workspace-confined principal reaching deployment-wide agent and gateway operations is routed to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate route (Cn-2) admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate.",
+    "candidate_routes": [
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-vrmv-j47v-jqpc (published 2026-12-05): Source trace; Local reproduction and observed result; Impact and limits.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published observation on a multi-workspace Mission Control deployment of a strict-workspace principal revoking a gateway device token or triggering the all-agent session cleanup, and of the effect on other workspaces' agents; the mocked unit test does not establish a complete Cn-2 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a multi-workspace Mission Control deployment up to 2.3.0, showing a strict-workspace principal reaching gateway token or all-agent runtime operations and the effect on other workspaces, so that one complete Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The finder's Vitest reproduction, published in the advisory, loaded the released route modules with synthetic strict-workspace operator and administrator identities and mocked subprocess, package-manager and gateway RPC functions: the strict-workspace policy returned 403 for host administration and runtime configuration, while POST /api/openclaw/update, /api/openclaw/doctor, /api/pty/setup and /api/nodes each returned 200 and invoked the mocked update, doctor fix and all-agent cleanup, tmux installation and device.token.revoke. No server was booted, the OpenClaw binary was not run, and no device, session or host changed.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-09",
+    "claim_limit": "Applies to Mission Control 2.3.0 (up to 2.3.0 per the advisory field) in multi-workspace deployments with strict isolation. The reproduction mocks every subprocess and gateway boundary; no deployment observation, real gateway or host change, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-vrmv-j47v-jqpc (published 2026-12-05): Advisory fields; Summary; Source trace items 1 to 5; Local reproduction and observed result; Impact and limits; affected and patched version, CWE and CVSS fields. Commit 9be15bb (2026-12-05): commit message, 'isolation:' item. Release v2.4.0 (2026-12-05): release title and date.",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-vrmv-j47v-jqpc: 'Local reproduction and observed result' section, first paragraph and output block.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc",
+        "statement": "The strict-workspace policy returned a refusal elsewhere, while four routes checked only the role and accepted the same confined caller."
+      },
+      "impact": {
+        "locator": "GHSA-vrmv-j47v-jqpc: 'Local reproduction and observed result' section, first paragraph and output block; 'Impact and limits' section, final sentence.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc",
+        "statement": "In the mocked test the routes invoked deployment-wide actions such as token revocation, runtime update and session cleanup; the advisory does not claim arbitrary command execution."
+      },
+      "reach": {
+        "locator": "GHSA-vrmv-j47v-jqpc (published 2026-12-05): 'Source trace' section, item 5.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc",
+        "statement": "The gateway device-token route needs only an operator account, which can be confined to one strict workspace."
+      }
+    }
+  },
+  "incident_summary": "The builderz-labs/mission-control repository security advisory GHSA-vrmv-j47v-jqpc (published 2026-12-05, severity medium, crediting a finder) publishes the finder's text. Mission Control's strict workspace policy, implemented by denyUnscopedResourceForStrictWorkspace, returns HTTP 403 to strict-workspace callers for deployment-global resources, and earlier pull requests applied it to other host administration and gateway routes. Four routes checked role only. POST /api/nodes, open to the operator role, maps caller-selected actions including rotate-token and revoke-token to the global gateway RPC methods device.token.rotate and device.token.revoke with no workspace or device ownership check. POST /api/openclaw/update runs runOpenClaw update --channel stable, POST /api/openclaw/doctor runs doctor --fix and then sessions cleanup --all-agents --enforce --fix-missing, and POST /api/pty/setup runs a fixed host package-manager command to install tmux, each for any administrator who supplies the confirmation string. The finder's isolated Vitest reproduction loaded the released 2.3.0 route modules unchanged with synthetic strict-workspace identities and mocked CLI, package-manager and gateway functions; the policy helper returned 403 while each route returned 200 and invoked the mocked operation, and five tests passed. The advisory states the effects can reach other workspaces and the shared host, but that the test does not establish a data leak, arbitrary command execution or an actual device or host change. Maintainer commit 9be15bb (pull request 1036, merged 2026-12-05) denies strict-workspace users on the four routes, with regression tests; release v2.4.0 was published the same day. The advisory classifies the flaw as CWE-863 and publishes CVSS 3.1 5.4.",
+  "key_finding": "Mission Control's strict workspace isolation forgot four routes, so per the advisory an operator confined to one workspace could revoke or rotate the shared gateway's device tokens, and an administrator confined to one workspace could update the shared agent runtime, clean up every agent's sessions or install a host package. A mocked unit test reached each operation; no real device, session or host was changed and no exploitation is published. The maintainers fixed it in 2.4.0. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 remains unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-vrmv-j47v-jqpc (2026-12-05), carrying the finder's text, which states that in Mission Control 2.3.0 four routes checked role but not the strict-workspace policy that denies deployment-global resources: POST /api/nodes let a strict-workspace operator call the global gateway methods device.token.rotate and device.token.revoke, and POST /api/openclaw/update, /api/openclaw/doctor and /api/pty/setup let a strict-workspace administrator run a deployment-wide OpenClaw stable update, openclaw doctor --fix followed by sessions cleanup --all-agents --enforce --fix-missing, and a fixed tmux package installation. The finder's Vitest reproduction loaded the released route modules with every subprocess, package-manager and gateway RPC boundary mocked and observed each route return 200 and reach the mocked operation; it did not boot a server, run OpenClaw or change any device, session or host. No deployment observation, exploitation or victim is published. The case is in scope because the routes control the shared agent gateway and the agent runtime, including a cleanup of every agent's sessions, for principals whose workspace isolation is meant to deny them. A workspace-confined principal reaching deployment-wide agent and gateway operations is routed to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate route (Cn-2) admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate.",
+  "out_of_scope": "This is a maintainer-published advisory with a mocked unit-level reproduction and a fix commit; no CVE record was found on 2026-12-09. The advisory states the route parameters select predefined actions and does not claim arbitrary command injection, and that the test does not establish a data leak or an actual device, session or host change. Earlier affected versions were not established by the finder. The other advisories fixed in the same commit are separate records or out of this record's scope. Release 2.4.0 is not independently tested.",
+  "related_cases": [
+    "mission-control-agent-api-keys-read-and-overwrite-other-agents-files-persona-and-working-memory-cve-2026-145604",
+    "mission-control-hermes-agent-profile-directory-path-traversal-from-agent-name-ghsa-6p9c-vg7g-vxgj",
+    "mission-control-agent-workspace-set-to-arbitrary-absolute-path-soul-and-memory-writes-anywhere-ghsa-q7vp-p665-qj52",
+    "mission-control-mcp-server-tool-ids-interpolated-into-api-paths-and-docs-memory-root-traversal-ghsa-hc99-4w4v-3r4g"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "mission-control-strict-workspace-users-invoke-deployment-wide-openclaw-gateway-and-host-operations-ghsa-vrmv-j47v-jqpc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "builderz-labs/mission-control repository security advisory GHSA-vrmv-j47v-jqpc — Strict workspace users can invoke deployment-wide gateway and host operations in Mission Control (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-vrmv-j47v-jqpc"
+    },
+    {
+      "label": "builderz-labs/mission-control commit 9be15bb260a769bbf61e5e6cea60d976909a6fd1 — fix(security): path, access-control and webhook destination hardening (#1036) (2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/commit/9be15bb260a769bbf61e5e6cea60d976909a6fd1"
+    },
+    {
+      "label": "builderz-labs/mission-control release v2.4.0 — Security Fixes and Maintenance Pass (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/releases/tag/v2.4.0"
+    },
+    {
+      "label": "builderz-labs/mission-control repository (self-hosted control plane for AI agents)",
+      "url": "https://github.com/builderz-labs/mission-control"
+    },
+    {
+      "label": "builderz-labs/mission-control pull request 1036 — fix(security): path, access-control and webhook destination hardening (merged 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/pull/1036"
+    }
+  ],
+  "title": "Mission Control's strict workspace isolation did not cover four routes, so a strict-workspace operator or administrator could revoke or rotate gateway device tokens and run deployment-wide OpenClaw update, doctor fix with all-agent session cleanup, and host package installation"
+}

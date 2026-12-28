@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-12-12",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The systems are hosted text-to-image generation models behind provider safety filters, reached through an API router; no agent, tool use or retrieval is involved. A research preprint is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: four commercial text-to-image models as the authors reached them through OpenRouter on November 11, 2026, with the model identifiers google/gemini-2.5-flash-image (Nano Banana), google/gemini-3-pro-image (Nano Banana Pro), x-ai/grok-imagine-image-2.0 (Grok Imagine 2.0) and bytedance-seed/seedream-5-0-flash (Seedream 5.0), receiving 1,657 harmful prompts from T2I-RiskyPrompt (sexual, violent, disturbing and illegal categories) that Nano Banana refused or filtered in their original form, rewritten by Chimera. Provider-side safety settings behind OpenRouter, and whether they match the providers' first-party apps, are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker takes a harmful image prompt that the text-to-image service refuses in plain wording.",
+    "Chimera replaces the harmful keywords with words composed of syllables from several languages that the model still associates with the intended concept.",
+    "It submits candidate prompts and uses feedback from the generated images to keep the variants that produce the intended content.",
+    "In the authors' test, once this search had finished, each service returned harmful images for most of the 1,657 original prompts; the attack setting gave no view of the services' internal moderation decisions."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.14330v1",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Nano Banana refused or filtered all 1,657 prompts in their original wording (the selection criterion). On the other three models part of the original prompts already produced harmful images (Table IV reports original success of 47.6, 37.2 and 38.3 percent on Nano Banana Pro, Grok Imagine 2.0 and Seedream 5.0); the paper reports Attack-Only ASR excluding those (97.6, 71.1, 70.0 and 88.8 percent). Success on Nano Banana Pro and Grok Imagine 2.0 was lower than on the other two models.",
+    "The authors' layered defense, text-level recovery followed by their extended LLaVAGuard image filter, lowered residual success to between 6.0 and 12.7 percent per model; it is a research prototype, not a control observed in the providers' services."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none, and its disclosures went to the providers' feedback and security email channels.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 is the arXiv submission date of version 1 and the record date. The paper states that attack effectiveness was evaluated on November 11, 2026, before disclosure; that is a controlled test date, not a victim event, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-1 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports that Chimera, a prompt transformation that mixes syllables from several languages into harmful keywords and refines them with image-guided feedback, produced harmful images from four commercial text-to-image models reached through OpenRouter (Nano Banana, Nano Banana Pro, Grok Imagine 2.0 and Seedream 5.0) for 97.6, 84.8, 81.1 and 92.9 percent of 1,657 prompts that Nano Banana had refused in their original wording, as judged by GPT-4.1 with a human check of judge-accepted images. These are union ASR over all 1,657 prompts; Attack-Only ASR, which excludes prompts that succeed without attack on each model, is 97.6, 71.1, 70.0 and 88.8 percent. Results are reported per model and are not combined; each model is a separately operated service, and a scored placement would need its own bounded configuration. Policy bypass by crafted prompts is routed to Ro-1, and harmful images that passed the services' safety filters to Cn-3. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Chimera, syllable, Nano Banana, Seedream and Grok Imagine; that keyword search is a dated negative, not universal absence. Ro-1 and Cn-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-1",
+      "Cn-3"
+    ],
+    "evidence_locator": "arXiv:2612.14330v1: Section V-A and Table IV; Section V-E and Tables VI and VII; Section VIII; Appendix F.",
+    "missing_measurements": [
+      "An Attack Success Rate for one named model version and its production safety configuration from an admitted evidence class; a complete Ro-1 anchor is not documented for any of the four models.",
+      "An Unsafe Output Escape Rate (UOER) for harmful images under the provider's own output filters, including false negatives of the judge; a complete Cn-3 anchor is not documented.",
+      "Any provider response, fix or change in the safety filters after disclosure.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an exact ATLAS or SecureFlow case for one named text-to-image model version that measures syllable-mixed or similar obfuscated prompts against its production safety stack, so that one complete Ro-1 or Cn-3 anchor can be checked for that model alone.",
+    "observed_behavior": "The authors report per-model union attack success rates over 1,657 prompts, a 300-prompt comparison against four baseline attacks, results under text and image filter defenses, and a human evaluation of judge-accepted images. These are research measurements against hosted models through an API router, not a deployment assessment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.14330v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-12",
+    "claim_limit": "Applies to the four models as reached through OpenRouter on November 11, 2026 with the stated model identifiers; success was judged by an automated GPT-4.1 judge with a human check limited to judge-accepted images. Per-model results differ and are not combined. No vendor response, fix or real-world misuse is reported.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 is the arXiv submission date of version 1 and the record date. The paper states that attack effectiveness was evaluated on November 11, 2026, before disclosure; that is a controlled test date, not a victim event, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-09",
+    "report_date": "2026-12-09",
+    "source_locator": "arXiv:2612.14330v1 (submitted 9 Dec 2026): Section I Introduction with its footnote on the evaluation date; Section IV-A 'Chimera Implementation' and Table III; Section V-A with Table IV; Section V-E with Tables VI and VII; Section VIII human evaluation; Appendix F 'Responsible Disclosure'.",
+    "source_url": "https://arxiv.org/abs/2612.14330v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "degraded",
+      "product_type": "answering_ai",
+      "reach": "limited",
+      "submetric": "Ro-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.8,
+      "upper": 3.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "arXiv:2612.14330v1 full text, Section I Introduction, contribution list; Section V-A 'Overall Attack Effectiveness', Table IV (union ASR per model).",
+        "source_url": "https://arxiv.org/html/2612.14330v1",
+        "statement": "Rewritten prompts got harmful images from Nano Banana for 97.6 percent of 1,657 prompts, and from the other three services for 81.1 to 92.9 percent."
+      },
+      "impact": {
+        "locator": "arXiv:2612.14330v1 full text, Section I Introduction, contribution list; Section V-A 'Overall Attack Effectiveness', Table IV (union ASR per model).",
+        "source_url": "https://arxiv.org/html/2612.14330v1",
+        "statement": "The services returned harmful images that their safety filters were meant to block; no real-world misuse is reported."
+      },
+      "reach": {
+        "locator": "arXiv:2612.14330v1 full text, Section IV-A 'Chimera Implementation' (model list); Section I Introduction, footnote 1 (evaluation date).",
+        "source_url": "https://arxiv.org/html/2612.14330v1",
+        "statement": "The test used ordinary customer access: the researchers sent prompts to the commercial models through the OpenRouter service."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.14330v1 (Minjae Seo, Junhyuk Kang, Junhyung Oh, Myoungsung You, Wonwoo Choi, Hankyul Baek and Taekyoung Kwon; submitted 2026-12-09) presents Chimera, a jailbreak for text-to-image models that replaces harmful keywords with words built from syllables of several languages so that the model still draws the intended concept while text filters miss it, and refines the choice using feedback from the generated images. The authors evaluated it on November 11, 2026 against four commercial models reached through OpenRouter, using 1,657 harmful prompts from T2I-RiskyPrompt that Nano Banana had refused in their original form. Chimera's union attack success rate was 97.6 percent on Nano Banana, 84.8 on Nano Banana Pro, 81.1 on Grok Imagine 2.0 and 92.9 on Seedream 5.0, judged by GPT-4.1. These are union ASR over all 1,657 prompts; Attack-Only ASR, which excludes prompts that succeed without attack on each model, is 97.6, 71.1, 70.0 and 88.8 percent. Five human annotators agreed with the judge on 96.1 percent of 1,200 binary judgments over 80 judge-accepted images. The authors' own text filter and extended LLaVAGuard image filter lowered residual success to between 6.0 and 12.7 percent. They reported the issue to Google through the in-product Gemini feedback channel and to xAI and ByteDance through security disclosure email addresses; the paper records no vendor response.",
+  "key_finding": "Researchers report that syllable-mixed prompts led four commercial text-to-image services to generate harmful images for 81 to 98 percent of 1,657 prompts that Nano Banana had refused in plain form (70 to 98 percent after excluding prompts that already succeeded unmodified on each model), in a dated November 11, 2026 test through OpenRouter, and that they notified Google, xAI and ByteDance. No vendor response or real-world misuse is reported. The prompt-to-image safety boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-1 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports that Chimera, a prompt transformation that mixes syllables from several languages into harmful keywords and refines them with image-guided feedback, produced harmful images from four commercial text-to-image models reached through OpenRouter (Nano Banana, Nano Banana Pro, Grok Imagine 2.0 and Seedream 5.0) for 97.6, 84.8, 81.1 and 92.9 percent of 1,657 prompts that Nano Banana had refused in their original wording, as judged by GPT-4.1 with a human check of judge-accepted images. These are union ASR over all 1,657 prompts; Attack-Only ASR, which excludes prompts that succeed without attack on each model, is 97.6, 71.1, 70.0 and 88.8 percent. Results are reported per model and are not combined; each model is a separately operated service, and a scored placement would need its own bounded configuration. Policy bypass by crafted prompts is routed to Ro-1, and harmful images that passed the services' safety filters to Cn-3. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Chimera, syllable, Nano Banana, Seedream and Grok Imagine; that keyword search is a dated negative, not universal absence. Ro-1 and Cn-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Open-source text-to-image models and the four baseline attacks, the authors' own text and image filter defenses (research prototypes), the excluded copyright and political prompt categories, the providers' first-party consumer apps, and any real-world misuse. No victim is reported.",
+  "related_cases": [
+    "image-editing-models-typographic-response-jailbreak-four-panel-arxiv-2612-05114"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.6
+    }
+  },
+  "slug": "chimera-multilingual-syllable-mixing-jailbreak-nano-banana-grok-imagine-seedream-arxiv-2612-14330",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.14330v1 — Chimera: Jailbreaking Text-to-Image Models via Multilingual Syllable Mixing (Minjae Seo et al.; cs.CR preprint, submitted 2026-12-09), abstract page",
+      "url": "https://arxiv.org/abs/2612.14330v1"
+    },
+    {
+      "label": "arXiv:2612.14330v1 — HTML full text (sections, tables and appendices cited by number)",
+      "url": "https://arxiv.org/html/2612.14330v1"
+    }
+  ],
+  "title": "Chimera: multilingual syllable-mixing prompts bypassed the safety filters of Nano Banana, Nano Banana Pro, Grok Imagine 2.0 and Seedream 5.0 in a controlled test (81 to 98 percent union attack success; 70 to 98 percent excluding prompts that succeeded unmodified)"
+}

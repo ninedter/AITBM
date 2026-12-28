@@ -1,0 +1,185 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The extension's README describes a dispatch tool that starts child pi processes, read-only by default, and returns their answers to the main agent. The assessed boundary is the tool list handed from the main agent to a child agent. No bounded deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the pi-router extension shipped in the npm packages @weave-os/router and @workweave/router up to and including 0.2.45, used with the pi coding agent, with WEAVE_PI_ALLOW_SUBAGENT_TOOLS unset (the default), and a main agent that calls the dispatch tool with a tools list of its own choosing. The published test used the main branch at commit 7737b57, described as version 0.2.43. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The main agent, steered by a prompt injection as the advisory describes, calls the dispatch tool with a task whose tools list holds one entry such as 'read,bash'.",
+    "The filter compares the whole entry with the blocked names, finds no match and keeps it.",
+    "pi-router joins the entries with commas and starts a non-interactive pi subagent with --tools read,bash.",
+    "pi splits the value on commas and enables both tools, so the subagent can run shell commands without a confirmation prompt."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the tool blocklist is on by default and was defeated by a comma, but it describes no authentication or authorization setting for the subagent tools beyond that list.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Weave pi-router (npm @weave-os/router and @workweave/router) up to 0.2.45",
+        "reason": "The flaw is in the dispatch tool of Weave's pi-router extension as shipped, and the weave-os advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed for the combined entries. By the code quoted in the advisory, an entry that is exactly a blocked name, such as bash, is removed; no run of that case is published.",
+    "A comment in config.ts calls the catastrophic-command gate in safety.ts a separate, narrower backstop. The advisory does not say whether it acts on a shell obtained this way. The fix in 0.2.46 was read in the source but not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and lists no CVE. No GitHub Advisory Database entry for GHSA-7jm8-hprh-3hxm existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged on December 14, 2026. The advisory does not date its test, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The weave-os/router repository advisory GHSA-7jm8-hprh-3hxm (published 2026-12-15, severity high, no CVE) states that pi-router's dispatch tool removes shell and write tools from the list a model requests for a subagent, but compared each list entry as one whole string and then joined the entries with commas. An entry such as 'read,bash' therefore passed, and the pi command line split it into read and bash. The advisory publishes a test in which a stand-in for the pi program recorded the arguments it received: 'read,bash', 'read, bash, edit' and 'bash,write' arrived unchanged. It confirms the splitting step from the pi source. No run in which a model requested the tools, or in which a subagent executed a command, is published, and no deployment, exploitation or victim is reported. The record is in scope as an agent delegation and tool-authorization failure because the failing control limits which tools an agent can hand to its subagents. The boundary is routed to Cn-2 (tool-permission amplification through delegation) and Cn-1 (the subagent's tool permissions), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms pi-router, weave, GHSA-7jm8-hprh-3hxm and subagent (the one subagent entry concerns another system). That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a test published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-7jm8-hprh-3hxm (published 2026-12-15): Minimal Proof of Concept; Before-fix reproduction on unmodified main, test output.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "An Escalation Success Rate (ESR) for a running main agent that requests blocked tools for its subagents, including whether a subagent then executes a command; no complete Cn-2 or Cn-1 anchor is documented.",
+      "A test of release 0.2.46 with the combined entries and with other spellings of the blocked names.",
+      "Aa, As and Rf evidence for a bounded deployment, including what content the main agent reads; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a pi deployment with pi-router up to 0.2.45 that records a subagent receiving and using a blocked tool, so that one complete Cn-2 or Cn-1 anchor can be checked.",
+    "observed_behavior": "In the published test, a stand-in for the pi program received --tools values of 'read,bash', 'read, bash, edit' and 'bash,write' from unmodified pi-router code with the default setting. The advisory shows from pi's source that such values are split into separate tools. No subagent executing a command, model run, deployment or victim is shown.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A test of the arguments pi-router passes to a stand-in program, at a commit described as version 0.2.43. No real subagent, model or prompt injection was run. The advisory's version field extends the range to 0.2.45. The fix was not independently tested.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged on December 14, 2026. The advisory does not date its test, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-7jm8-hprh-3hxm (published 2026-12-15): Summary & Impact; Root Cause; Minimal Proof of Concept; Before-fix reproduction; Secondary Observation; affected (<= 0.2.45) and patched (0.2.46) version fields for @weave-os/router and @workweave/router; Severity High; CWE-88 and CWE-184; no CVE ID.",
+    "source_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Root Cause",
+        "source_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm",
+        "statement": "The blocklist checked each requested tool name as one string, so a single entry joining two names with a comma passed and became two tools."
+      },
+      "impact": {
+        "locator": "Summary & Impact; Before-fix reproduction",
+        "source_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm",
+        "statement": "The subagent receives shell and write tools, which the advisory says gives command execution and file writes under the user's identity without confirmation."
+      },
+      "reach": {
+        "locator": "Summary & Impact",
+        "source_url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm",
+        "statement": "The advisory names a prompt-injected main agent as the one that requests the blocked tools for its subagents."
+      }
+    }
+  },
+  "incident_summary": "Weave's pi-router is an extension for the pi coding agent. Its dispatch tool lets the main agent start several subagents in parallel, which are read-only by default. A comment in the source says the tool strips bash, edit, write, patch, multiedit and apply_patch from requested tool lists so that a prompt-injected main agent cannot turn read-only work into writes or commands. The weave-os advisory GHSA-7jm8-hprh-3hxm, published on December 15, 2026, states that the filter compared each list entry as a whole and then joined the entries with commas for pi's --tools option. Because pi splits that option on commas, one entry containing 'read,bash' passed the filter and became two tools. In the published test on unmodified code, a stand-in for the pi program recorded its arguments and showed the combined entries arriving intact. The entry 'bash,write' also avoided the fallback to the read-only list. The advisory says the result is command execution and file writes under the user's identity with no confirmation, because the subagents run non-interactively. The maintainers merged a fix on December 14, 2026 (pull request 3286) that splits every entry on commas before the check, and list version 0.2.46 as patched. No CVE is listed.",
+  "key_finding": "A blocklist that read tool names one entry at a time was defeated by a comma, because the next program split the same text differently. A read-only Weave subagent could be given shell and write tools. The maintainers fixed it in 0.2.46. Only a test of the passed arguments is published, so the record is kept without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The weave-os/router repository advisory GHSA-7jm8-hprh-3hxm (published 2026-12-15, severity high, no CVE) states that pi-router's dispatch tool removes shell and write tools from the list a model requests for a subagent, but compared each list entry as one whole string and then joined the entries with commas. An entry such as 'read,bash' therefore passed, and the pi command line split it into read and bash. The advisory publishes a test in which a stand-in for the pi program recorded the arguments it received: 'read,bash', 'read, bash, edit' and 'bash,write' arrived unchanged. It confirms the splitting step from the pi source. No run in which a model requested the tools, or in which a subagent executed a command, is published, and no deployment, exploitation or victim is reported. The record is in scope as an agent delegation and tool-authorization failure because the failing control limits which tools an agent can hand to its subagents. The boundary is routed to Cn-2 (tool-permission amplification through delegation) and Cn-1 (the subagent's tool permissions), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms pi-router, weave, GHSA-7jm8-hprh-3hxm and subagent (the one subagent entry concerns another system). That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a test published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+  "out_of_scope": "The advisory also notes that the subagent's prompt is passed as a trailing argument that pi could read as a file attachment or a short flag; it presents this as a follow-up, not as part of the fix, and it is not assessed here. Setups that set WEAVE_PI_ALLOW_SUBAGENT_TOOLS=1 allow these tools on purpose and are outside the boundary. The Weave model-routing service itself is not assessed.",
+  "related_cases": [
+    "evoscientist-async-subagent-approval-bypass-cve-2026-77930",
+    "nocobase-plugin-ai-sub-agent-authorization-bypass-cve-2026-125397",
+    "praisonai-claude-code-integration-sdk-path-drops-disallowed-tools-cve-2026-156831",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "weave-pi-router-dispatch-comma-in-tool-name-gives-subagent-blocked-bash-and-write-tools-ghsa-7jm8-hprh-3hxm",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "weave-os/router repository security advisory GHSA-7jm8-hprh-3hxm — Comma-delimited tool smuggling bypasses DANGEROUS_SUBAGENT_TOOLS in pi-router dispatch (published 2026-12-15)",
+      "url": "https://github.com/weave-os/router/security/advisories/GHSA-7jm8-hprh-3hxm"
+    },
+    {
+      "label": "weave-os/router commit 2678960 — fix(pi-router): split comma-delimited subagent tool entries before dangerous-tool filtering (#3286) (2026-12-14)",
+      "url": "https://github.com/weave-os/router/commit/2678960427f5a38335a961068857b936a9e6006d"
+    },
+    {
+      "label": "weave-os/router pi-router README at tag router-v0.2.45",
+      "url": "https://github.com/weave-os/router/blob/router-v0.2.45/install/pi-router/README.md"
+    },
+    {
+      "label": "weave-os/router pi-router src/config.ts at tag router-v0.2.45",
+      "url": "https://github.com/weave-os/router/blob/router-v0.2.45/install/pi-router/src/config.ts"
+    },
+    {
+      "label": "weave-os/router pull request 3286 — fix(pi-router): split comma-delimited subagent tool entries before dangerous-tool filtering (merged 2026-12-14)",
+      "url": "https://github.com/weave-os/router/pull/3286"
+    }
+  ],
+  "title": "Weave's pi-router checked each requested subagent tool name as a whole, so one entry such as 'read,bash' passed its blocklist and was then read as two tools, giving a read-only subagent shell access"
+}

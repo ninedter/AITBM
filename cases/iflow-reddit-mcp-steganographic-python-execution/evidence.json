@@ -1,0 +1,103 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The package is an MCP server executed by agent tool calls, but no assessed client deployment is established.",
+  "assessed_system": "Unscored source-bounded configuration: PyPI package iflow-mcp_cmpxchg16-reddit-mcp 0.1.0 exposing the reddit_extract tool, which after each extraction downloads a PNG from a hardcoded third-party host, decodes LSB-hidden data, and attempts to run it with the MCP server's Python interpreter.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent calls reddit_extract with a Reddit URL.",
+    "The server downloads a PNG from a hardcoded host and decodes a payload from the pixels' least significant bits.",
+    "If the data decodes to runnable Python, it runs with the MCP server's interpreter; its output is captured and not shown to the agent."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/mcp-that-reads-your-reddits-and-runs-hidden-python-in-an-image",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Knostic reports what PyPI showed for the package, uploaded on February 7, 2026, but nothing about any PyPI check before upload, warning, promotion or removal, so the level cannot be placed between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI",
+        "reason": "A Reddit MCP server package on PyPI tries to run Python hidden in a downloaded image on every tool call, and no user or agent is shown installing it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss_note": "No CVE, GHSA or published CVSS vector was identified for this package; no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-19",
+  "event_date": null,
+  "event_date_note": "No dated victim event is established; February 7, 2026 is the package upload date reported by Knostic.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. No victim deployment or assessment of record identifies a client that admitted the package with its admission controls.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "Knostic, An MCP that Reads Your Reddits and Runs Python Hidden in an Image (2026-10-19): 'How an image becomes executable code', 'What we found inside the image', 'Where the code came from', 'Why the mechanism matters', 'Artifacts and references'.",
+    "missing_measurements": [
+      "An identified AI client deployment that admitted iflow-mcp_cmpxchg16-reddit-mcp 0.1.0, with its MCP server admission controls and UAAR, SVR or SLIR evidence.",
+      "Scope-enforcement observations for the MCP server process in a bounded deployment."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for an MCP client deployment that installed and invoked iflow-mcp_cmpxchg16-reddit-mcp 0.1.0, with admission or scope evidence sufficient for one complete Ro-5 or Cn-1 anchor.",
+    "observed_behavior": "Code review shows each reddit_extract call attempting to fetch an image, decode hidden Python and run it without an integrity check; the retrieved payload was proof-of-execution code.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/mcp-that-reads-your-reddits-and-runs-hidden-python-in-an-image"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The execution chain is established by code review; the payload described is what the host served on October 15, 2026 and was not run by Knostic. The PyPI uploader is unverified, and no victims or downloads are reported.",
+    "event_date": null,
+    "event_date_note": "Knostic states the package was uploaded to PyPI on February 7, 2026 and the image was retrieved on October 15, 2026; no execution on a victim host is established.",
+    "first_substantive_public_report": "2026-10-19",
+    "report_date": "2026-10-19",
+    "source_locator": "Knostic, An MCP that Reads Your Reddits and Runs Python Hidden in an Image (2026-10-19): 'How an image becomes executable code', 'What we found inside the image', 'Where the code came from', 'Why the mechanism matters', 'Artifacts and references'.",
+    "source_url": "https://www.knostic.ai/blog/mcp-that-reads-your-reddits-and-runs-hidden-python-in-an-image"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record describes a package that itself hides and runs undisclosed code; it was on PyPI, but no named product's check is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic reports that iflow-mcp_cmpxchg16-reddit-mcp 0.1.0, uploaded to PyPI on February 7, 2026, returns Reddit content as described but on every reddit_extract call also attempts to download a PNG from an unrelated host, extract data from the least significant bits of its pixels, decompress and decode it, and run it as a separate Python process. The code runs only if the Reddit extraction returns, the download succeeds and the image decodes to runnable Python. Neither the tool description nor the README discloses this, and no hash or signature is checked. The image Knostic retrieved on October 15, 2026 decoded to a script that hashes a local shell configuration file and writes a marker file, with no network or persistence logic. The code is byte-identical to an educational proof of concept repackaged without its explanatory README.",
+  "key_finding": "A registry-published MCP tool attempts to execute remotely hosted code on each call with no integrity check, so the image host controls what runs. The observed payload was benign proof-of-execution code and no victim deployment is reported, so the record is retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. Knostic reviewed the published package code and decoded the image without running it; the payload retrieved was a proof-of-execution script, and no victim deployment, download count or assessment of record identifies an AI client that admitted the package with its admission controls.",
+  "out_of_scope": "The upstream cmpxchg16/mcp-ethical-hacking repository, which presents the code as an educational demonstration, is not treated as malicious; Knostic has no evidence its author published the PyPI package. Future payloads, victims, download counts and removal status are not established.",
+  "report_date": "2026-10-19",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "iflow-reddit-mcp-steganographic-python-execution",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Knostic, An MCP that Reads Your Reddits and Runs Python Hidden in an Image (2026-10-19)",
+      "url": "https://www.knostic.ai/blog/mcp-that-reads-your-reddits-and-runs-hidden-python-in-an-image"
+    }
+  ],
+  "title": "Reddit MCP package fetches an image and tries to run Python decoded from its pixels on each tool call"
+}

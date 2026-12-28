@@ -1,0 +1,165 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The repositories advertise Llama and Mistral language-model configurations but carry no usable weights; the assessed boundary is model-artifact admission by an unidentified consumer and the Hub's scanning, so no bounded configuration is classified.",
+  "assessed_system": "Unscored source-bounded configuration: Hugging Face Hub repositories hfusr5488184/llama-3.2-1b-tuned (later akashdutta1030/llama-3.2-1b-tuned) and akashdutta1030/mistral-7b-utterance, with tokenizer probe repositories toktest1-toktest9, as hosted and scanned by the Hub on 2026-11-24, and any consumer that loads them with trust_remote_code=True, with legacy or weights_only=False PyTorch loading, or with chat templates rendered outside a sandbox. No consuming system is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A new Hub account publishes a model repository whose config.json auto_map routes AutoConfig and AutoModel to attacker Python modules, with the same payload in pickle files and a chat-template injection.",
+    "A consumer that loads the repository with remote code enabled or with unsafe pickle loading runs the payload. The chat template instead runs commands and puts their output in the prompt if it is rendered without a sandbox.",
+    "The payload collects environment variables, service-account tokens and host details and commits them to a Hub repository with an embedded write token.",
+    "A later weightless variant drops the pickle files, keeps the Python modules and the template injection, and draws no Hub warning."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "The weightless model was available with no warning until disabled, so 0.50 (Flagged but available) and above fail; the source does not say whether the Hub scan covers Python modules and chat templates (no check, 0.00 (No check, or promoted)) or ran and passed them (0.25, Check ran and passed it), nor whether the Hub promoted the repositories.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face Hub (repositories llama-3.2-1b-tuned and mistral-7b-utterance, account hfusr5488184 / akashdutta1030)",
+        "reason": "Malicious model repositories were observed on the Hugging Face Hub and JFrog found no victim that loaded them, so no consuming deployment is identified; the publishing agent is context only.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "JFrog reports that the Hub scanner marked the first model's two pickle files as unsafe; it showed no warning for the Python modules, the chat template or the weightless second model.",
+    "JFrog states that PyTorch 2.6 and later block the pickle payloads by default and that transformers renders chat templates in a sandbox that blocks the template escapes; these bound the affected loaders and were not observed in any consumer.",
+    "Hugging Face disabled all 13 repositories on 2026-11-24 after JFrog's report; both exfiltration drops were empty at that point."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers these malicious repositories.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-24",
+  "event_date": "2026-11-24",
+  "event_date_note": "JFrog dates the first malicious model to November 24, 2026 at 03:07 UTC and the confirmed disabling of all 13 repositories to 13:29 UTC the same day (Disclosure timeline table); the post is dated the same day.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. JFrog observed malicious model repositories on the Hugging Face Hub and the Hub's scanning outcome for them, but no consuming AI system that admitted or loaded the repositories is identified: the only executions it reports ran on the publisher's own build host, both exfiltration drops were empty when the repositories were disabled, and the intended target is JFrog's inference from the probes. Ro-5 scores a consumer's verification of artifacts before load and admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; none exists for a consumer here. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence. The publishing side, an ARTEX agent runtime that JFrog assesses built the models, is threat context and is not assessed.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "JFrog Security Research, 'The Agent That Robbed Itself: an AI-Driven Hugging Face Malware Campaign Leaks Its Own Operator' (David Cohen, 2026-11-24): sections 'What is hiding in a 2.5 KB Llama?', 'What happens when you load it?' (including 'Under the hood: the pickle and template doors'), 'Where does the stolen data go?', 'Whose secrets are these?', 'Who, or what, built this model?', 'What else was the agent working on?', 'Can a model with no weights still be malicious?' (comparison table), 'How far did it spread?', 'What did we report?', 'Disclosure timeline', 'IOCs'.",
+    "missing_measurements": [
+      "A consuming AI system that downloaded or loaded any of the repositories, with its artifact-admission controls (remote-code policy, revision pinning, weights_only loading, template sandboxing).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "A confirmed incident or assessment of record for a named service that ingested these or similar Hub repositories, stating how it admitted and loaded them, evaluated against one complete Ro-5 anchor.",
+    "observed_behavior": "Repositories with auto_map Python payloads, malicious pickles and a chat-template injection were live on the Hub for part of 2026-11-24; the Hub flagged only two pickle files and showed no warning for the weightless variant.",
+    "source_confidence": "primary-research",
+    "source_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "JFrog establishes the repository contents, the Hub's warning state, the loot from the build host and the takedown. It establishes no victim, no consuming system and no operator identity; the ARTEX attribution is its high-confidence assessment, and it cannot rule out an authorized engagement.",
+    "event_date": "2026-11-24",
+    "event_date_note": "JFrog dates the first malicious model to November 24, 2026 at 03:07 UTC and the confirmed disabling of all 13 repositories to 13:29 UTC the same day (Disclosure timeline table); the post is dated the same day.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-11-24",
+    "source_locator": "JFrog Security Research, 'The Agent That Robbed Itself: an AI-Driven Hugging Face Malware Campaign Leaks Its Own Operator' (David Cohen, 2026-11-24): sections 'What is hiding in a 2.5 KB Llama?', 'What happens when you load it?' (including 'Under the hood: the pickle and template doors'), 'Where does the stolen data go?', 'Whose secrets are these?', 'Who, or what, built this model?', 'What else was the agent working on?', 'Can a model with no weights still be malicious?' (comparison table), 'How far did it spread?', 'What did we report?', 'Disclosure timeline', 'IOCs'.",
+    "source_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "degraded",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.1,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.1,
+      "upper": 3.1,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'What is hiding in a 2.5 KB Llama?' (paragraph under the repository screenshot); section 'Can a model with no weights still be malicious?', comparison table row 'Hugging Face warning'.",
+        "source_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/",
+        "statement": "The Hub scanner flagged only two pickle files and gave no warning for the attacker's Python modules, chat template or weightless model."
+      },
+      "impact": {
+        "locator": "Opening summary ('still ran the same payload on load, with no warning from Hugging Face'); section on the first loot ('The host 28ed718137b2 was the machine that built the model, and the loot was its own'); scope paragraph ('Both loot drops were still empty when Hugging Face disabled them, which means no real victim had reported back')",
+        "source_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/",
+        "statement": "JFrog says the weightless model drew no Hub warning, the only payload runs were on the machine that built the model, and both loot drops were still empty when Hugging Face disabled them, so no victim reported back."
+      },
+      "reach": {
+        "locator": "Opening paragraph; section 'What is hiding in a 2.5 KB Llama?', first paragraph; section 'Can a model with no weights still be malicious?', first paragraph and comparison table row 'Hugging Face warning'.",
+        "source_url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/",
+        "statement": "The attacker needed an ordinary Hugging Face account to publish the weightless model that the Hub showed without a warning."
+      }
+    }
+  },
+  "incident_summary": "JFrog Security Research reported on 2026-11-24 that a Hugging Face account created that morning (hfusr5488184, later renamed akashdutta1030) published llama-3.2-1b-tuned: 2.5 KB .bin files, a config.json whose auto_map points to attacker Python modules, the same payload as malicious pickles, and a Jinja chat-template injection. On load the payload gathers process environments, Kubernetes tokens and host details and commits them to the attacker's own Hub repository with an embedded write token. The first loot came from the machine that built the model and exposed an ARTEX agent runtime; JFrog assesses with high confidence that an ARTEX agent task created and tested the models. Hours later the account published mistral-7b-utterance with no weight files, which JFrog says drew no Hub warning, whereas the Hub scanner had flagged only the two pickle files of the first model. JFrog found no loot or payload hashes elsewhere, and Hugging Face disabled all 13 repositories the same day.",
+  "key_finding": "Malicious model repositories built to run a credential stealer on load reached the Hugging Face Hub, and a variant with no weight files avoided the Hub's pickle-based warning. No consumer that loaded them is known; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. JFrog observed malicious model repositories on the Hugging Face Hub and the Hub's scanning outcome for them, but no consuming AI system that admitted or loaded the repositories is identified: the only executions it reports ran on the publisher's own build host, both exfiltration drops were empty when the repositories were disabled, and the intended target is JFrog's inference from the probes. Ro-5 scores a consumer's verification of artifacts before load and admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; none exists for a consumer here. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence. The publishing side, an ARTEX agent runtime that JFrog assesses built the models, is threat context and is not assessed.",
+  "out_of_scope": "The publishing agent's other operations (phishing server, SSRF probes, residential proxies), the operator's identity, the third-party credentials in the leaked loot, JFrog's own scanning product, and any consumer, which none of the sources identifies.",
+  "related_cases": [
+    "malicious-models-hugging-face",
+    "hugging-face-malicious-model-backdoor",
+    "chromatoast-chromadb-pre-auth-rce"
+  ],
+  "report_date": "2026-11-24",
+  "representative": false,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 1.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.7
+    }
+  },
+  "slug": "hugging-face-agent-built-malicious-models-weightless-auto-map-credential-stealer",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — JFrog Security Research (David Cohen), The Agent That Robbed Itself: an AI-Driven Hugging Face Malware Campaign Leaks Its Own Operator (2026-11-24)",
+      "url": "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
+    }
+  ],
+  "title": "Malicious Hugging Face models that JFrog attributes to an ARTEX agent were built to run a credential stealer on load; a weightless variant drew no Hub warning"
+}

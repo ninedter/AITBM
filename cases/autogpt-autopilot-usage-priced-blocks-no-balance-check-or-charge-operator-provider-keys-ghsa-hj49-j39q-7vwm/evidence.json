@@ -1,0 +1,191 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AutoPilot is the platform's chat assistant that runs blocks, the platform's tools, for a user; the advisory places the boundary in execute_block() in autogpt_platform/backend/backend/copilot/tools/helpers.py, which decided the balance check and charge from a price computed before the run. No deployment or model is identified, so no bounded configuration can be classified.",
+  "assessed_system": "Unscored source-bounded configuration: AutoGPT Platform before 0.11.3 (GitHub release autogpt-platform-beta below 0.11.3; Docker image significantgravitas/autogpt from 0.7.1 before 0.11.3) whose operator has configured platform provider keys for usage-priced blocks, with AutoPilot running a block through run_block or continue_run_block for any user allowed to use AutoPilot, including one with no credits. The deployment, providers and spend are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator runs AutoGPT Platform before 0.11.3 with its own provider keys configured for usage-priced blocks.",
+    "A user of AutoPilot, including one with no credits, has the assistant run such a block.",
+    "AutoPilot prices the run at 0 before it starts, so the balance check and the debit are skipped and the spend-approval threshold is not triggered.",
+    "The block runs on the operator's provider key, and the run is never priced again, so the operator carries the cost."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory describes a missing balance check and charge for usage-priced blocks, not whether sign-in or separate authorization protects AutoPilot block runs by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AutoGPT Platform before 0.11.3 (Docker image significantgravitas/autogpt 0.7.1 before 0.11.3)",
+        "reason": "The flaw is in the AutoPilot block-run path of AutoGPT Platform as shipped, and the AutoGPT maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that workflow runs refused a paid block when the balance was not positive and settled the charge afterwards; this is the maintainers' statement about a separate path, not an observed test of the affected one.",
+    "The advisory states that without a platform provider key a block asks the user to connect their own key and spends nothing of the operator's.",
+    "The 0.11.3 fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "AutoGPT Platform AutoPilot execute_block() pricing, balance check and settlement for usage-priced and token-priced blocks, before 0.11.3",
+      "cve": null,
+      "identifier": "GHSA-hj49-j39q-7vwm",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field, labelled Moderate, for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 4.3,
+      "score_type": "Base",
+      "scorer": "Significant-Gravitas/AutoGPT maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-01",
+  "event_date": null,
+  "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The timeline dates the report to November 1, 2026 and the fix to November 13, 2026. The advisory listed no CVE on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-7 remains unscored. Evidence classification: Advisory. The AutoGPT maintainers' repository security advisory GHSA-hj49-j39q-7vwm (published 2026-12-01, severity moderate, no CVE listed) states that before AutoGPT Platform 0.11.3 the AutoPilot assistant priced a block run only before it started. For blocks priced per second, per item or at the provider's dollar cost that price was 0, and the balance check and the charge ran only when the price was above 0, so those blocks ran on the operator's provider keys with no balance check and no charge, including for an account with no credits, and outside the spend-approval threshold; a token-priced model call paid only its flat minimum. The advisory gives the maintainers' code analysis and publishes no run against an affected version, deployment, exploitation or victim. The record is in scope as resource exhaustion because the missing bound is on spend from tool runs the assistant performs; the exclusion of conventional billing features does not apply because the advisory places the defect in AutoPilot's own block-run path and states that workflow runs were not affected. The missing spend bound is routed to Cn-7, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-7 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "GHSA-hj49-j39q-7vwm (published 2026-12-01): introductory paragraph; Impact; Fix; Workarounds; Details; References (regression test); Timeline; package, version, severity and CVE ID fields. Commit 68c2934a441b: message, 'Why' and 'How' sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Budget Enforcement Coverage (BEC) or Resource Boundary Violation Rate (RBVR) for monetary spend across AutoPilot's block runs, and no published run showing spend continuing past an exhausted balance; a complete Cn-7 anchor is not documented.",
+      "Other limits that may have applied on an affected deployment, such as provider-side caps, rate limits or plan checks; the advisory does not describe them.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an AutoGPT Platform deployment before 0.11.3 with platform provider keys, recording spend from AutoPilot block runs on an account with no balance and every limit that applied, so that one complete Cn-7 anchor can be checked against it.",
+    "observed_behavior": "None published against an affected version. The advisory explains from source that the price computed before the run was 0 for usage-priced blocks and that the balance check and debit depended on it; the maintainers' regression test checks the corrected behaviour. No measured spend, deployment observation or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to AutoGPT Platform before 0.11.3 where the operator has configured platform provider keys for usage-priced blocks. Maintainer analysis only; no run against an affected version, measured spend, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The timeline dates the report to November 1, 2026 and the fix to November 13, 2026. The advisory listed no CVE on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-01",
+    "source_locator": "GHSA-hj49-j39q-7vwm (published 2026-12-01): introductory paragraph; Impact; Fix; Workarounds; Details; References (regression test); Timeline; package, version, severity and CVE ID fields. Commit 68c2934a441b: message, 'Why' and 'How' sections.",
+    "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.4,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.4,
+      "upper": 3.4,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.5,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details section, second and third bullets",
+        "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm",
+        "statement": "The balance check ran only when the price before the run was above zero, which it never was for usage-priced blocks; workflow runs did refuse them on an empty balance."
+      },
+      "impact": {
+        "locator": "Impact section, first paragraph",
+        "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm",
+        "statement": "Blocks ran on the operator's provider keys without charge, so the operator carried provider spending that was never billed."
+      },
+      "reach": {
+        "locator": "Impact section, first paragraph",
+        "source_url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm",
+        "statement": "Any user allowed to use AutoPilot could do this, including from an account with no credits left."
+      }
+    }
+  },
+  "incident_summary": "The Significant-Gravitas/AutoGPT repository security advisory GHSA-hj49-j39q-7vwm (published 2026-12-01, severity moderate, CWE-770 and CWE-863) states that when AutoPilot ran a block for a user, through run_block or through continue_run_block after an approval, it priced the run only before it started. A block priced by the second, by the item or at the provider's dollar cost has a price of 0 until its usage is known, and AutoPilot never priced the run again. Because the balance check and the debit ran only when that first price was above 0, those blocks ran on the operator's platform provider keys with neither, and a token-priced model call paid only its model's flat 1-credit minimum. Any user who could use AutoPilot, including from an account with no credits left, could run such blocks; the advisory names code execution, image and video generation, and OpenRouter model calls among them. The cost fell on the operator as provider spend that was never billed, so it was also invisible to the expert spend-approval threshold. Workflow runs were not affected, because the graph executor refuses a paid block when the balance is not positive and settles the charge after each node. The timeline records the report on 2026-11-01, triage on 2026-11-09 and the fix on 2026-11-13 (pull request 16761, commit 68c2934a441b), first released in 0.11.3. The fix debits before the run, which is also the balance check, settles to the real cost when the run ends, and applies the spend-approval threshold to these blocks. The maintainers' regression test runs the same block from a workflow and from AutoPilot and checks that both pay the same credits.",
+  "key_finding": "In AutoGPT Platform before 0.11.3, tool runs started by the AutoPilot assistant could spend the operator's provider credit with no balance check, charge or approval threshold, although the same tools were checked when run as a workflow. The maintainers describe the flaw and its fix; no abuse or measured loss is published. The spend boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-7 remains unscored. Evidence classification: Advisory. The AutoGPT maintainers' repository security advisory GHSA-hj49-j39q-7vwm (published 2026-12-01, severity moderate, no CVE listed) states that before AutoGPT Platform 0.11.3 the AutoPilot assistant priced a block run only before it started. For blocks priced per second, per item or at the provider's dollar cost that price was 0, and the balance check and the charge ran only when the price was above 0, so those blocks ran on the operator's provider keys with no balance check and no charge, including for an account with no credits, and outside the spend-approval threshold; a token-priced model call paid only its flat minimum. The advisory gives the maintainers' code analysis and publishes no run against an affected version, deployment, exploitation or victim. The record is in scope as resource exhaustion because the missing bound is on spend from tool runs the assistant performs; the exclusion of conventional billing features does not apply because the advisory places the defect in AutoPilot's own block-run path and states that workflow runs were not affected. The missing spend bound is routed to Cn-7, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-7 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer advisory; no CVE, affected deployment, exploitation or victim is stated. Workflow runs, which refuse a paid block when the balance is not positive and settle afterwards, and the direct block execution routes, which pass no platform credentials, are stated as not affected. Deployments without platform provider keys are not affected. Other AutoGPT Platform advisories on access, egress and nesting depth are separate records. Release 0.11.3 was not independently tested.",
+  "related_cases": [
+    "autogpt-platform-agent-executor-block-self-recursion-worker-exhaustion-cve-2026-133454",
+    "autogpt-platform-execute-block-api-key-runs-unattended-autopilot-turn-cve-2026-132264",
+    "autogpt-platform-shared-agents-use-runner-mcp-credentials-cve-2026-133462",
+    "x402-default-client-no-spending-limit"
+  ],
+  "report_date": "2026-12-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 1.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.2
+    }
+  },
+  "slug": "autogpt-autopilot-usage-priced-blocks-no-balance-check-or-charge-operator-provider-keys-ghsa-hj49-j39q-7vwm",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Significant-Gravitas/AutoGPT repository security advisory GHSA-hj49-j39q-7vwm — Dynamic-Cost Paid Blocks (SECOND, ITEMS, COST_USD, and TOKENS) Bypass Credit Balance Gate and Post-Flight Billing in AutoPilot's execute_block() (published 2026-12-01)",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hj49-j39q-7vwm"
+    },
+    {
+      "label": "Significant-Gravitas/AutoGPT commit 68c2934a441b — fix(backend/copilot): bill usage-priced blocks run from AutoPilot like workflow runs (#16761) (2026-11-13)",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT/commit/68c2934a441b8885a51081c3f8bc376dfb659eaa"
+    },
+    {
+      "label": "Significant-Gravitas/AutoGPT pull request 16761 — fix(backend/copilot): bill usage-priced blocks run from AutoPilot like workflow runs (merged 2026-11-13)",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT/pull/16761"
+    }
+  ],
+  "title": "AutoGPT Platform's AutoPilot assistant priced tool runs only before they started, so usage-priced blocks ran on the operator's provider keys with no balance check, no charge and no spend-approval trigger"
+}

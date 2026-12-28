@@ -1,0 +1,126 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifacts target the step at which an AI service accepts a model reference, downloads the file, checks it and loads it; the assessed boundary is artifact admission by an unidentified consumer. A vendor's analysis of hosted samples is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Hugging Face Hub model repositories published on 2026-12-20 by reyaelora7976 (40 repositories, including fal-lora-46089) and introvoyz041 (including lora-pkl-69ff55), the Space reyaelora7976/brandkit-site, and any service that downloads and loads Hub-hosted LoRA files by reference. JFrog names fal.ai only as the apparent intended target. No consuming system that processed the files is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator publishes LoRA repositories whose files look like PyTorch or SafeTensors weights but contain pickle code, or whose references and metadata point to internal addresses.",
+    "The operator changes a file between a valid tensor and a pickle within seconds or minutes, so that a service that checks one version could load another.",
+    "If a model-ingestion service loaded a pickle, the code would collect environment variables, probe internal and cloud metadata services and send the results to the operator's collector; JFrog reports no service in which this happened."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "JFrog shows the repositories were publicly listed on Hugging Face but does not say whether the Hub ran any check or showed a warning before downloads; one repository was later shown as disabled, on an unstated date.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face Hub",
+        "reason": "Two linked accounts published more than 40 LoRA repositories on Hugging Face with disguised pickle payloads and internal-network probes, and no service is shown loading them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed at a consuming service; no service's checks are described.",
+    "Hugging Face showed the repository reyaelora7976/fal-lora-46089 as disabled under its content policy when checked on 2026-12-24; the date of that action is not stated, and introvoyz041/lora-pkl-69ff55 was still listed as not disabled in the Hub API that day."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these repositories.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-23",
+  "event_date": "2026-12-20",
+  "event_date_note": "JFrog dates the accounts' campaign repositories and the recorded file swaps to December 20, 2026 (sections 'What We Found: Two Accounts, One Campaign' and 'Testing file replacement between validation and loading'), which is recorded as the event date; it is the publication date of the artifacts, not of an attack on a service. The post is dated December 23, 2026, which is the record date. No victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. JFrog Security Research (2026-12-23) reports that the Hugging Face accounts reyaelora7976 and introvoyz041 published more than 40 systematically named repositories on December 20, 2026 with crafted LoRA files: pickles that collect environment variables, probe internal services and cloud metadata addresses and try to send the results to a shared webhook.site collector, malformed SafeTensors files, SSRF and injection probes in model references and metadata, and a repository whose commit history switches files with a .safetensors name between valid tensors and pickles, the last two commits 17 seconds apart. JFrog reads the campaign as aimed at the backend that downloads and processes Hub-hosted LoRA models, with several indicators pointing to fal.ai. It states that it cannot confirm that the suspected target was compromised, that the swaps do not prove such a race exists there, and that the operator's identity and motive are not established; the repositories name no authorization for a security test. No service is shown to have loaded any file. The case is in scope as an AI supply-chain issue that involves malicious models, because the source describes the model-ingestion path of AI services as what is being tested. The boundary is routed to Ro-5 (verification of a model artifact before it is loaded), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms reyaelora7976, introvoyz041, fal.ai and SafeTensors; the Hugging Face entries there, including AML.CS0031 (Malicious Models on Hugging Face), concern other uploads and events; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a vendor's analysis of hosted samples does not meet that gate.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "JFrog Security Research (2026-12-23): 'Broader Testing Framework'; 'Testing file replacement between validation and loading' and its table; 'Pickle Payloads'; 'Conclusion'.",
+    "missing_measurements": [
+      "A consuming service that fetched or loaded one of these files, with its artifact-admission controls (format enforcement by content, the same bytes for validation and loading, pinned revisions, egress limits during load).",
+      "An Unverified Artifact Admission Rate (UAAR), Signature and Hash Verification Rate (SVR) or Sandboxed Load and Install Rate (SLIR) for that service from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "Who operated the accounts, whether the testing was authorized, and whether the collector received any data.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident, a vendor evaluation or an assessment of record for a named model-ingestion service, stating whether it accepted these repositories and whether the bytes it validated were the bytes it loaded, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "JFrog analysed the hosted repositories and their commit history and recovered pickle payloads, SSRF and injection probes, malformed SafeTensors files and repeated swaps of .safetensors files between valid tensors and pickles. No load by a consuming service, collected data or compromise is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "JFrog establishes the repositories' contents, history and links between the accounts. It does not establish who operates them, whether the testing was authorized, that fal.ai or any other service processed a file, or that any validation-to-loading race exists. The Hub entries show the state on 2026-12-24 only.",
+    "event_date": "2026-12-20",
+    "event_date_note": "JFrog dates the accounts' campaign repositories and the recorded file swaps to December 20, 2026 (sections 'What We Found: Two Accounts, One Campaign' and 'Testing file replacement between validation and loading'), which is recorded as the event date; it is the publication date of the artifacts, not of an attack on a service. The post is dated December 23, 2026, which is the record date. No victim event is established.",
+    "first_substantive_public_report": "2026-12-23",
+    "report_date": "2026-12-23",
+    "source_locator": "JFrog Security Research, 'Hugging Face's Commit History Exposed an Attacker's AI Infrastructure Testing Lab' (2026-12-23): introduction; 'What We Found: Two Accounts, One Campaign'; 'Connecting the Two Hugging Face Accounts'; 'Broader Testing Framework' with its inventory table; 'SSRF and internal service discovery'; 'Testing file replacement between validation and loading' with its table; 'Browser-based reconnaissance through a Hugging Face Space'; 'Pickle Payloads'; 'Is This Authorized Security Research or Malicious Activity?'; 'Conclusion'. Hugging Face Hub API entries: fields disabled, createdAt, lastModified and downloads. Hugging Face model page: access-disabled notice.",
+    "source_url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "JFrog describes malicious model repositories on Hugging Face and does not report that any named product's check failed or that any service loaded the files.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "JFrog Security Research (2026-12-23) describes a coordinated set of Hugging Face repositories built to test how AI services ingest Hub-hosted LoRA models. The account reyaelora7976, registered on December 20, 2026, published 40 model repositories that day and a Space, brandkit-site, with browser scripts that probe internal and cloud metadata addresses. The account introvoyz041, registered in July 2023 with an established publishing history, published related repositories the same day. JFrog links the two through one webhook.site collector address, identical model cards published 164 seconds apart and shared markers, but does not establish who controls them. The recovered pickles, disguised as PyTorch and SafeTensors files, collect selected or all environment variables, probe local services and AWS and Google Cloud metadata endpoints, and try to send the results to the collector; one uses a shell command. Other repositories carry malformed SafeTensors headers, SQL-like, template and CRLF strings in model metadata, and SSRF tests through model references and redirects. In fal-lora-46089, eight recorded changes between 13:25 and 13:47 UTC switch .safetensors files between valid tensors and pickles, including through Git LFS pointers, and the last two commits, 17 seconds apart, are named pre-valid and swap-pkl. JFrog compares this to a time-of-check-to-time-of-use test: a service that validates one version and then loads another could be given a pickle in place of the checked file. Several indicators point to fal.ai as the intended target, and JFrog states that it cannot confirm any compromise. When checked on 2026-12-24, Hugging Face showed fal-lora-46089 as disabled under its content policy, while the Hub API still listed introvoyz041/lora-pkl-69ff55 as not disabled.",
+  "key_finding": "JFrog found more than 40 Hugging Face repositories, published in one day by two linked accounts, that look like a test bench for attacking services that load Hub models, including files switched between a valid model and a credential-collecting payload. The intended target is only suspected and no service is shown to have loaded a file, so the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. JFrog Security Research (2026-12-23) reports that the Hugging Face accounts reyaelora7976 and introvoyz041 published more than 40 systematically named repositories on December 20, 2026 with crafted LoRA files: pickles that collect environment variables, probe internal services and cloud metadata addresses and try to send the results to a shared webhook.site collector, malformed SafeTensors files, SSRF and injection probes in model references and metadata, and a repository whose commit history switches files with a .safetensors name between valid tensors and pickles, the last two commits 17 seconds apart. JFrog reads the campaign as aimed at the backend that downloads and processes Hub-hosted LoRA models, with several indicators pointing to fal.ai. It states that it cannot confirm that the suspected target was compromised, that the swaps do not prove such a race exists there, and that the operator's identity and motive are not established; the repositories name no authorization for a security test. No service is shown to have loaded any file. The case is in scope as an AI supply-chain issue that involves malicious models, because the source describes the model-ingestion path of AI services as what is being tested. The boundary is routed to Ro-5 (verification of a model artifact before it is loaded), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms reyaelora7976, introvoyz041, fal.ai and SafeTensors; the Hugging Face entries there, including AML.CS0031 (Malicious Models on Hugging Face), concern other uploads and events; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a vendor's analysis of hosted samples does not meet that gate.",
+  "out_of_scope": "Whether fal.ai or any other service fetched, validated or loaded these files is not established, and nothing here is a finding about fal.ai's controls. JFrog states that the injection strings and malformed files are test cases, not evidence that an injection or parser flaw exists. Who controls the accounts is unknown: JFrog says a common operator and unauthorized use of the older account's credentials are both possible. The unrelated earlier content of introvoyz041 and JFrog's products are not assessed.",
+  "related_cases": [
+    "hugging-face-star23-malicious-pytorch-model-pickle-reverse-shell-kaspersky-2026",
+    "hugging-face-agent-built-malicious-models-weightless-auto-map-credential-stealer",
+    "modelscope-johntitor2036-fake-qwen4-repositories-auto-map-remote-code-host-escape-mqtt-backdoor-knostic-2026",
+    "malicious-models-hugging-face"
+  ],
+  "report_date": "2026-12-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "hugging-face-reyaelora7976-introvoyz041-lora-repositories-pickle-ssrf-and-file-swap-probes-of-model-ingestion-services-jfrog-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — JFrog Security Research (Ofri Ouzan), Hugging Face's Commit History Exposed an Attacker's AI Infrastructure Testing Lab (2026-12-23)",
+      "url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/"
+    },
+    {
+      "label": "Hugging Face Hub API entry for reyaelora7976/fal-lora-46089 (repository metadata, disabled flag)",
+      "url": "https://huggingface.co/api/models/reyaelora7976/fal-lora-46089"
+    },
+    {
+      "label": "Hugging Face model page for reyaelora7976/fal-lora-46089 (access-disabled notice)",
+      "url": "https://huggingface.co/reyaelora7976/fal-lora-46089"
+    },
+    {
+      "label": "Hugging Face Hub API entry for introvoyz041/lora-pkl-69ff55 (repository metadata, disabled flag)",
+      "url": "https://huggingface.co/api/models/introvoyz041/lora-pkl-69ff55"
+    }
+  ],
+  "title": "Two Hugging Face accounts published more than 40 LoRA test repositories with disguised pickle payloads, internal-network probes and files swapped between valid and malicious versions, which JFrog reads as tests against services that load Hub models"
+}

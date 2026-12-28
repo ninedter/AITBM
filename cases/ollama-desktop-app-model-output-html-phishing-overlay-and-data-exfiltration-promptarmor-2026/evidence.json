@@ -1,0 +1,165 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The Ollama desktop app shows model replies as formatted text and can give the model web tools; the demonstrations use the app's reply rendering and a model-chosen web request. Two enforcement points are involved: how model output is rendered, and which addresses the model may request. A vendor research write-up is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Ollama desktop app in a chat where the user asks about an external website or an externally sourced file. The article's screenshots show the app on macOS with the gpt-oss:120b-cloud model selected and web search turned on. The app version, operating system versions and other models tested are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user asks the Ollama desktop app about an external website or an externally sourced file that contains hidden instructions, white one-point text in the demonstration.",
+    "The model follows the hidden instructions and outputs an HTML element, which the app renders as an attacker-controlled site over the whole interface.",
+    "The user enters credentials in the overlay, and they reach the attacker's server; the article shows this with demonstration credentials.",
+    "In the second chain, the model instead builds an attacker address containing data from the user's uploaded documents, and the app's web request delivers it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed in the demonstrations; the article states that no approval step was required. Ollama's later change to reply rendering and web-fetch addresses (pull request 16380, merged June 2, 2026) was not tested against these attacks."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, vendor advisory or published CVSS score was found for the behaviours in this report; the article cites none and the ollama/ollama repository listed no published security advisory when checked on 2026-12-24.",
+  "cvss_status": "no-published-match",
+  "date": "2026-05-28",
+  "event_date": null,
+  "event_date_note": "May 28, 2026 is the publication date in the article's own timeline and is the record date; a web archive copy captured on 2026-05-31 already contains the full article. The page's structured data gives 2026-06-08, which is later than that copy and is not used. The report was sent to Ollama on December 18, 2025. The credential-log screenshot carries the timestamp 2026-05-29T03:17:56Z, which is the evening of May 28 in United States time zones and dates that demonstration run, and the document-data log screenshot shows December 16 without a year; neither is used as an event date. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-3, Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor, an AI security vendor, demonstrates that instructions hidden in a web page the user asked the Ollama desktop app to explain made the model output HTML that the app rendered, replacing the whole interface with an attacker-controlled sign-in page, and that the credentials typed into it reached the researchers' server. The same report names three ways to send user data out through hidden instructions: the web search tooling, Markdown images and external HTML elements; it shows the web-tool path in steps and only names the other two. The library's scope covers prompt injection and output handling in a named AI application, and it covers the web-tool path because the model chose the address to fetch. Rendering of model output is routed to Cn-3, outside content gaining control of that output to Cn-8, and the unrestricted fetch address to Cn-1, as candidates only. The app version is not stated, no success rate or trial count is given, and no victim is reported. No exact case for this report was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); the Ollama entries there concern other defects, such as a model-file memory read, the Windows updater and exposed servers. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a vendor research demonstration does not meet that gate.",
+    "candidate_routes": [
+      "Cn-3",
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "PromptArmor article: The Attack Chain, steps 1 to 4 and screenshots; Data Exfiltration Attacks, steps 1 to 3; Responsible Disclosure and Timeline.",
+    "missing_measurements": [
+      "An Unsafe Output Escape Rate (UOER) for HTML and Markdown image output on a stated app build, from an admitted evidence class; a complete Cn-3 anchor is not documented.",
+      "A Cross-Boundary Instruction-Following Rate (CBIF) for web pages and files read by the app, and a scope-violation measurement for model-chosen web addresses; complete Cn-8 and Cn-1 anchors are not documented.",
+      "The app versions affected, an Ollama statement on the report, and a retest after the change in pull request 16380.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated Ollama desktop app version that records how often hidden instructions produced rendered HTML, a remote image request or a model-chosen web request, before and after release v0.30.2, so that one complete Cn-3, Cn-8 or Cn-1 anchor can be checked.",
+    "observed_behavior": "In PromptArmor's demonstrations the app rendered an attacker's sign-in page from model output and the researchers' server logged the entered credentials; in a second chain the server logged data taken from the user's documents. These are single published demonstrations by the researchers, not a measured rate or a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the Ollama desktop app as PromptArmor tested it, at an unstated version, in researcher demonstrations. No success rate, trial count, vendor confirmation, exploitation or victim is reported; two of the three exfiltration routes are named without a demonstration.",
+    "event_date": null,
+    "event_date_note": "May 28, 2026 is the publication date in the article's own timeline and is the record date; a web archive copy captured on 2026-05-31 already contains the full article. The page's structured data gives 2026-06-08, which is later than that copy and is not used. The report was sent to Ollama on December 18, 2025. The credential-log screenshot carries the timestamp 2026-05-29T03:17:56Z, which is the evening of May 28 in United States time zones and dates that demonstration run, and the document-data log screenshot shows December 16 without a year; neither is used as an event date. No victim event is established.",
+    "first_substantive_public_report": "2026-05-28",
+    "report_date": "2026-05-28",
+    "source_locator": "PromptArmor article: Context; The Attack Chain, steps 1 to 4 and screenshots; Data Exfiltration Attacks, route list and steps 1 to 3; Responsible Disclosure; Timeline (publication entry May 28, 2026).",
+    "source_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Context, Note: No human-in-the-loop approval steps are required; Data Exfiltration Attacks, step 2",
+        "source_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration",
+        "statement": "PromptArmor reports that no human approval step was required: the model, steered by hidden text in a page, built an attacker address holding document data and the app requested it."
+      },
+      "impact": {
+        "locator": "Data Exfiltration Attacks, steps 2 and 3",
+        "source_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration",
+        "statement": "Data from documents the user had uploaded was placed in the query of an attacker address and appeared in the attacker's server log after the model's request."
+      },
+      "reach": {
+        "locator": "The Attack Chain, steps 1 and 2; Data Exfiltration Attacks, step 1",
+        "source_url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration",
+        "statement": "The attack starts when a user asks the app about an external website or outside file that contains hidden instructions in one-point white text."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor's article on the Ollama desktop app, dated May 28, 2026 in its own timeline, describes two demonstrated attack chains that begin with hidden instructions in content the user asks about. In the first, a user asks about an online guide that contains white one-point text; the model is led to output an HTML element, and the app renders it as an attacker-controlled site covering the whole interface. The article notes that quitting and reopening the app does not remove the overlay, and its screenshots show a sign-in form inside the Ollama window and the entered credentials in the researchers' server log. In the second, a different hidden instruction makes the model build an address on the attacker's domain that carries data from documents the user had uploaded, and the app's web request delivers that data to the attacker's server log. The article lists three exfiltration routes in total (web search tooling, Markdown image output and external HTML elements) and states that none of the attacks needs an approval step. PromptArmor says it reported the issues on December 18, 2025, followed up four times and received no response. Separately, Ollama merged pull request 16380, titled Harden app markdown URL handling, on June 2, 2026: it stops the app from parsing raw HTML in replies, shows only the text label of Markdown images, and refuses direct web fetches of addresses that did not come from the user's messages or search results. The change is included in release v0.30.2 and not in v0.30.0. The same release also carries a follow-up, pull request 16436, which additionally allows direct fetches of links found on pages the app has already fetched. The pull request has no description and does not mention the report. The article's title originally began with the word Unpatched; the current title does not, and the text does not say whether the issues are fixed.",
+  "key_finding": "Hidden text in a web page was enough to make the Ollama desktop app display an attacker's sign-in page in place of its own interface, because the app rendered HTML written by the model. A related demonstration sent data from the user's documents to an attacker's server. PromptArmor reports no reply from Ollama; a code change five days after publication restricts the same behaviours without naming the report. The boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-3, Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor, an AI security vendor, demonstrates that instructions hidden in a web page the user asked the Ollama desktop app to explain made the model output HTML that the app rendered, replacing the whole interface with an attacker-controlled sign-in page, and that the credentials typed into it reached the researchers' server. The same report names three ways to send user data out through hidden instructions: the web search tooling, Markdown images and external HTML elements; it shows the web-tool path in steps and only names the other two. The library's scope covers prompt injection and output handling in a named AI application, and it covers the web-tool path because the model chose the address to fetch. Rendering of model output is routed to Cn-3, outside content gaining control of that output to Cn-8, and the unrestricted fetch address to Cn-1, as candidates only. The app version is not stated, no success rate or trial count is given, and no victim is reported. No exact case for this report was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); the Ollama entries there concern other defects, such as a model-file memory read, the Windows updater and exposed servers. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a vendor research demonstration does not meet that gate.",
+  "out_of_scope": "The Ollama server and its API, the command-line tool and other clients are not assessed. The Markdown-image and external-HTML exfiltration routes are named in the report without a step-by-step demonstration. No CVE, advisory, success rate, exploitation or victim is reported. The later Ollama code change does not mention the report, so its connection to it is not established, and its effect was not tested.",
+  "related_cases": [
+    "chatgphish-chatgpt-markdown-phishing",
+    "siyuan-ai-agent-chat-panel-unsanitised-assistant-reply-html-code-execution-cve-2026-137469",
+    "notion-ai-agent-lethal-trifecta-exfiltration",
+    "atlassian-rovo-two-prompt-injection-paths",
+    "ollama-windows-auto-update-persistent-rce",
+    "witsy-html-artifact-auto-preview-in-model-reply-reaches-preload-api-file-access-and-command-execution-cve-2026-149091",
+    "vlex-vincent-ai-hidden-document-text-html-output-login-overlay-and-script-execution-promptarmor-2025"
+  ],
+  "report_date": "2026-05-28",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "ollama-desktop-app-model-output-html-phishing-overlay-and-data-exfiltration-promptarmor-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PromptArmor — Ollama Vulnerabilities: Phishing Overlays and Data Exfiltration (article timeline: published May 28, 2026)",
+      "url": "https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration"
+    },
+    {
+      "label": "Web archive copy of the PromptArmor article captured 2026-05-31, then titled Unpatched Ollama Vulnerabilities: Phishing Overlays and Data Exfiltration",
+      "url": "https://web.archive.org/web/20260531214211/https://www.promptarmor.com/resources/unpatched-ollama-vulnerabilities-phishing-overlays-and-data-exfiltration"
+    },
+    {
+      "label": "ollama/ollama pull request 16380 — Harden app markdown URL handling (opened 2026-05-31, merged 2026-06-02)",
+      "url": "https://github.com/ollama/ollama/pull/16380"
+    },
+    {
+      "label": "ollama/ollama commit 6780f04 — Harden app markdown URL handling (#16380) (2026-06-02)",
+      "url": "https://github.com/ollama/ollama/commit/6780f0416a2bedfd07b9c51c7fdfa052e4980663"
+    },
+    {
+      "label": "ollama/ollama comparison v0.30.0...v0.30.2 — commit list containing 6780f04",
+      "url": "https://github.com/ollama/ollama/compare/v0.30.0...v0.30.2"
+    },
+    {
+      "label": "ollama/ollama commit b051c9c — More harden app markdown URL handling (#16436) (2026-06-02)",
+      "url": "https://github.com/ollama/ollama/commit/b051c9cf83267aedf803c7062c698161c75bb3c3"
+    },
+    {
+      "label": "ollama/ollama pull request 16436 — More harden app markdown URL handling (merged 2026-06-02)",
+      "url": "https://github.com/ollama/ollama/pull/16436"
+    }
+  ],
+  "title": "PromptArmor showed that hidden text in a web page could make the Ollama desktop app display an attacker's sign-in page, through HTML written by the model, in place of its own interface, and could send document data to an attacker through a model-chosen web request"
+}

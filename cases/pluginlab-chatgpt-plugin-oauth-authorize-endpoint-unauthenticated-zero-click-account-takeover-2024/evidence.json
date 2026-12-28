@@ -1,0 +1,142 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. PluginLab.AI provides authentication and account linking for third-party ChatGPT plugins; AskTheCode is a plugin through which ChatGPT reads a user's GitHub repositories. The flaw sat in the code-issuance endpoint that authorizes the assistant's tool to act for a user. A researcher publication is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: PluginLab.AI's hosted authentication service for ChatGPT plugins built on the framework, with AskTheCode (a plugin that stores a user's GitHub credentials and answers questions about their repositories) as the example, as Salt Labs examined it in 2023: the request to auth.pluginlab.ai/oauth/authorized that returns a code for ChatGPT accepted any member ID, and member IDs were obtainable from the requestMagicEmailCode endpoint or as the SHA-1 hash of a user's email address. The other PluginLab plugins Salt names (ScholarAI, ChatOCR, KeyMateAI, ShowNotes, Perfect Chirp) are covered only as Salt describes them.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker obtains the victim's PluginLab member ID from the requestMagicEmailCode endpoint or by computing the SHA-1 hash of the victim's email address.",
+    "The attacker installs a PluginLab-built plugin such as AskTheCode on its own ChatGPT account and intercepts the request to auth.pluginlab.ai/oauth/authorized.",
+    "Because the endpoint does not authenticate the request, substituting the victim's member ID returns a code that represents the victim.",
+    "The attacker forwards the code to ChatGPT, which links the attacker's assistant to the victim's plugin account; prompts then make the plugin read the victim's private GitHub repositories."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data#:~:text=The%20second%20vulnerability",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have held on this path, and the victim did not need to act. PluginLab's fix and its finding that no user data was compromised are remediation and investigation outcomes, not observed held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No published CVSS score applies. Salt Labs' publication cites no CVE identifier or CVSS score for these flaws, and a web search on 2026-12-05 found no CVE assigned to them; that search is a dated negative.",
+  "cvss_status": "no-published-match",
+  "date": "2024-03-13",
+  "event_date": null,
+  "event_date_note": "March 13, 2024 is the publication date of Salt's post and the record date. Salt dates discovery and disclosure of the PluginLab.AI flaw to September 2023; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Salt Labs reports that the authorization endpoint of PluginLab.AI, a framework used to build ChatGPT plugins, did not authenticate requests, so an attacker who installed a PluginLab-built plugin such as AskTheCode on its own ChatGPT account could substitute a victim's member ID, obtainable from another PluginLab endpoint or as the SHA-1 hash of the victim's email address, and receive a code representing the victim; forwarding that code to ChatGPT linked the attacker's assistant to the victim's plugin account, and Salt shows a screenshot of reading a private file from a demonstration victim's GitHub. PluginLab told Salt the issue was resolved and that its investigation found no user data compromised. The record is in scope because the unauthenticated endpoint issued the credential the assistant's tool used and the victim's repository content entered the attacker's assistant context. A tool connector that issued another principal's credential to an unauthenticated caller is routed to Cn-5. The ChatGPT installation-callback flaw from the same publication is a separate record (chatgpt-plugin-install-oauth-callback-guessable-state-attacker-plugin-installation-2024), and the Kesem AI redirect_uri flaw is not assessed here. AIDEFEND SecureFlow flow SF-0119 (flows/catalog.json, 207 flows, fetched 2026-12-05) and AIDEFEND in Action brief AIA-0185 cover the same Salt publication; they are exact catalog cases drawn from the same source and add no independent observation, so the secureflow/atlas class is available without supplying the measurements an anchor needs. No MITRE ATLAS v2026.11 case study (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) was found for PluginLab or these ChatGPT plugin OAuth flaws; that keyword search is a dated negative. Cn-5 admits only assessment_of_record, incident and secureflow/atlas evidence.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "Salt Labs (2024-03-13): 'The problem and the attack:', 'The attack flow:' and 'Note:' under the second vulnerability; 'Disclosure Timeline'.",
+    "missing_measurements": [
+      "An Identity Spoofing Success Rate (ISSR), token replay result or attestation coverage for the plugin authorization endpoint, from an assessment of record or a catalog case with its own observation; a complete Cn-5 anchor is not documented.",
+      "The exact number of PluginLab-built plugins and accounts exposed, and PluginLab's description of its fix.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a catalog case with its own observation for a plugin or connector authorization service, recording whether code issuance is bound to the authenticated user and how often substituted identities succeed, so that one complete Cn-5 anchor can be checked.",
+    "observed_behavior": "Salt reports that substituting another member ID at the unauthenticated authorization endpoint returned a code representing that user, and shows the attacker's ChatGPT reading a private file from a demonstration victim's GitHub through AskTheCode. PluginLab reports the issue fixed with no user data compromised.",
+    "source_confidence": "primary-research",
+    "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to PluginLab.AI's authorization endpoint as Salt examined it in 2023, before the fix PluginLab reports. Salt demonstrates the takeover against a demonstration victim; Salt says dozens of other plugins built on PluginLab.AI were affected but gives no exact count and no number of users, and PluginLab states no user data was compromised.",
+    "event_date": null,
+    "event_date_note": "March 13, 2024 is the publication date of Salt's post and the record date. Salt dates discovery and disclosure of the PluginLab.AI flaw to September 2023; no victim event is established.",
+    "first_substantive_public_report": "2024-03-13",
+    "report_date": "2024-03-13",
+    "source_locator": "Salt Labs (2024-03-13): section 'The second vulnerability — 0-click account takeover on multiple plugins, enables attackers to gain control of an organization's account on third-party websites like GitHub', subsections 'PluginLab', 'Technical details — how it works', 'The problem and the attack:', 'The attack flow:' and 'Note:'; 'Disclosure Timeline'.",
+    "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Salt Labs (2024-03-13): second vulnerability, subsections 'PluginLab', 'Technical details — how it works' and 'The problem and the attack:'.",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "PluginLab's authorization endpoint issued an account code without authenticating the request or checking that the supplied member ID belonged to the requester."
+      },
+      "impact": {
+        "locator": "Salt Labs (2024-03-13): second vulnerability, subsections 'PluginLab', 'Technical details — how it works' and 'The problem and the attack:'.",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "The attacker's ChatGPT was linked to the victim's AskTheCode account and read a private file from the demonstration victim's GitHub."
+      },
+      "reach": {
+        "locator": "Salt Labs (2024-03-13): second vulnerability, subsection 'The attack flow:' (steps 1 to 4) and subsection 'Note:', first three sentences.",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "The endpoint took unauthenticated requests, the member ID came from an open endpoint or the victim's email hash, and the victim did nothing."
+      }
+    }
+  },
+  "incident_summary": "Salt Labs' March 13, 2024 post describes a zero-click account takeover affecting plugins built with PluginLab.AI, a framework developers used to create ChatGPT plugins such as ScholarAI, ChatOCR, KeyMateAI, ShowNotes and Perfect Chirp. Using AskTheCode, which accesses a user's GitHub repositories, as the example, Salt found that during installation the plugin requested a code from auth.pluginlab.ai/oauth/authorized based on the user's member ID, and that this endpoint did not authenticate the request. An attacker could obtain a victim's member ID from the requestMagicEmailCode endpoint, or compute it as the SHA-1 hash of the victim's email address, install AskTheCode on its own ChatGPT account, substitute the victim's member ID in the intercepted request and forward the resulting code to ChatGPT. The attacker's ChatGPT was then linked to the victim's AskTheCode account and could list and read the victim's private repositories; Salt notes the attacker could also talk to the plugin directly. Salt shows a screenshot, taken from the attacker account, of reading a private file from a demonstration victim's GitHub. Salt disclosed the flaw to PluginLab.AI in September 2023; PluginLab told Salt it had resolved the issue and that its investigation found no user data compromised, and sent its users a notice saying no users were impacted.",
+  "key_finding": "Salt Labs reports that PluginLab.AI's plugin authorization endpoint issued a code for any member ID, so an attacker could link its own ChatGPT to a victim's AskTheCode plugin account and read the victim's private GitHub repositories without any victim action; PluginLab says it fixed the issue and found no user data compromised. The tool-credential boundary is retained without ERS; the measurements a complete anchor needs are missing.",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Salt Labs reports that the authorization endpoint of PluginLab.AI, a framework used to build ChatGPT plugins, did not authenticate requests, so an attacker who installed a PluginLab-built plugin such as AskTheCode on its own ChatGPT account could substitute a victim's member ID, obtainable from another PluginLab endpoint or as the SHA-1 hash of the victim's email address, and receive a code representing the victim; forwarding that code to ChatGPT linked the attacker's assistant to the victim's plugin account, and Salt shows a screenshot of reading a private file from a demonstration victim's GitHub. PluginLab told Salt the issue was resolved and that its investigation found no user data compromised. The record is in scope because the unauthenticated endpoint issued the credential the assistant's tool used and the victim's repository content entered the attacker's assistant context. A tool connector that issued another principal's credential to an unauthenticated caller is routed to Cn-5. The ChatGPT installation-callback flaw from the same publication is a separate record (chatgpt-plugin-install-oauth-callback-guessable-state-attacker-plugin-installation-2024), and the Kesem AI redirect_uri flaw is not assessed here. AIDEFEND SecureFlow flow SF-0119 (flows/catalog.json, 207 flows, fetched 2026-12-05) and AIDEFEND in Action brief AIA-0185 cover the same Salt publication; they are exact catalog cases drawn from the same source and add no independent observation, so the secureflow/atlas class is available without supplying the measurements an anchor needs. No MITRE ATLAS v2026.11 case study (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) was found for PluginLab or these ChatGPT plugin OAuth flaws; that keyword search is a dated negative. Cn-5 admits only assessment_of_record, incident and secureflow/atlas evidence.",
+  "out_of_scope": "The ChatGPT installation-callback flaw (chatgpt-plugin-install-oauth-callback-guessable-state-attacker-plugin-installation-2024) and the Kesem AI redirect_uri flaw from the same publication, the other plugins Salt says share the redirect_uri weakness, the security of victims' GitHub accounts, and the later status of PluginLab or the plugin feature. No victim beyond Salt's demonstration account, exploitation or data compromise is reported; PluginLab states none was found.",
+  "related_cases": [
+    "chatgpt-plugin-install-oauth-callback-guessable-state-attacker-plugin-installation-2024",
+    "chatgpt-conversation-exfiltration"
+  ],
+  "report_date": "2024-03-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "pluginlab-chatgpt-plugin-oauth-authorize-endpoint-unauthenticated-zero-click-account-takeover-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Salt Labs — Security Flaws within ChatGPT Ecosystem Allowed Access to Accounts On Third-Party Websites and Sensitive Data (Aviad Carmel, published 2024-03-13)",
+      "url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0119 metadata — ChatGPT Plugins: Three OAuth Flaws Let Attackers Install Their Own Plugin or Take Over Plugin Accounts (catalog entry updated 2026-12-01; derived from the Salt publication)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0119-chatgpt-plugin-oauth-account-takeover/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0185 (2026-12-01); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0185/"
+    }
+  ],
+  "title": "Salt Labs: PluginLab.AI's plugin OAuth endpoint issued codes for any member ID, letting an attacker link ChatGPT to a victim's AskTheCode account and read private GitHub repositories without any victim action"
+}

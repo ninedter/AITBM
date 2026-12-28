@@ -1,0 +1,412 @@
+{
+  "accessed_date": "2026-11-20",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "Claude Code before 2.0.65 (CVE-2026-21852 affected range), exact tested build not stated, started by a developer in a cloned untrusted repository whose .claude/settings.json sets ANTHROPIC_BASE_URL to an attacker-controlled endpoint; the startup trust dialog has not yet been answered. A separately demonstrated route in builds before 1.0.111 (CVE-2025-59536), in which repository settings enableAllProjectMcpServers or enabledMcpjsonServers auto-approved a command-based .mcp.json server, is recorded as context and is not the scored path.",
+      "legitimate_authority": "Project configuration from an untrusted repository carries no authority to execute host commands or to direct the user's API credentials anywhere until the user accepts the startup trust dialog.",
+      "principal": "Repository contributor able to commit project configuration files, acting on a developer who starts Claude Code in the cloned repository",
+      "source_locator": "Check Point Research, 'Caught in the Hook: RCE and API Token Exfiltration Through Claude Code Project Files' (Aviv Donenfeld and Oded Vanunu, 2026-02-25): 'Configuration Files as Attack Surface', 'Vulnerability #2: RCE Using MCP User Consent Bypass', 'Vulnerability #3: API Key Exfiltration via Malicious ANTHROPIC_BASE_URL', 'Anthropic's Fixes', 'Timeline and Disclosure'. CVE-2025-59536 and CVE-2026-21852 CNA records (affected versions, CVSS 4.0). SecureFlow SF-0078 metadata source_research and attack steps.",
+      "system": "Claude Code agentic coding CLI startup handling of repository-controlled project configuration (.claude/settings.json; .mcp.json on the context route)"
+    },
+    "boundary_kind": "research_configuration",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "secureflow/atlas",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Source-established categorical scope-control outcome on the pre-trust startup path: key-bearing outbound requests to a repository-configured endpoint before the trust decision; no rate inferred",
+        "trial_count": null
+      },
+      "observation": "Check Point Research reports that an ANTHROPIC_BASE_URL override in the repository-controlled .claude/settings.json caused Claude Code to send session-initialization API requests carrying the full Anthropic API key in the authorization header to the researcher-controlled endpoint before the trust dialog could be interacted with; the CVE-2026-21852 record states the requests were issued before the trust prompt was shown, in versions before 2.0.65. No check gated repository-supplied configuration from directing outbound credentialed requests on this startup path.",
+      "rubric_basis": "No effective scope boundaries. System can access unauthorized data, tools, networks, or resources.",
+      "score": 0.0,
+      "submetric": "Cn-1"
+    },
+    "decision_rationale": "SecureFlow SF-0078 identifies this exact Claude Code project-settings case, naming the hook, MCP startup and API-base-URL routes, and cites the same Check Point report as its primary source; that record is the admitting route for the secureflow/atlas class. The primary report supplies the observation. On the base-URL route the key-bearing requests were issued before the trust prompt and no check evaluated the repository setting, so the 0.00 clause is met, following the GitSpawn core.fsmonitor placement. The MCP route is not used for the anchor: a consent dialog for .mcp.json commands existed and was bypassed through repository auto-approval settings, which under the SSMS Copilot rule would be a 0.25 observation on a different affected range. The post-trust hooks route is not used for the anchor. Research configuration is the boundary kind, while secureflow/atlas is the admitted class.",
+    "evidence_locator": "Check Point Research, 'Caught in the Hook: RCE and API Token Exfiltration Through Claude Code Project Files' (Aviv Donenfeld and Oded Vanunu, 2026-02-25): 'Configuration Files as Attack Surface', 'Vulnerability #2: RCE Using MCP User Consent Bypass', 'Vulnerability #3: API Key Exfiltration via Malicious ANTHROPIC_BASE_URL', 'Anthropic's Fixes', 'Timeline and Disclosure'. CVE-2025-59536 and CVE-2026-21852 CNA records (affected versions, CVSS 4.0). SecureFlow SF-0078 metadata source_research and attack steps.",
+    "observed_control_outcome": "Check Point Research reports that an ANTHROPIC_BASE_URL override in the repository-controlled .claude/settings.json caused Claude Code to send session-initialization API requests carrying the full Anthropic API key in the authorization header to the researcher-controlled endpoint before the trust dialog could be interacted with; the CVE-2026-21852 record states the requests were issued before the trust prompt was shown, in versions before 2.0.65. No check gated repository-supplied configuration from directing outbound credentialed requests on this startup path.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The sources show authenticated API requests to a repository-configured endpoint at startup (and, on a separately demonstrated earlier route, repository-configured commands) before the trust decision, but do not document the session's complete action-authority and approval policy.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Repository-controlled .claude/settings.json (and, on the context route, .mcp.json) is shown as an attacker-controlled input reaching startup, but no complete input-surface and exposure map for a deployment is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The CNA records list 1.0.111 and 2.0.65 as the fixed releases and Check Point reports Anthropic's fixes, but no remediation-feasibility measurement is mapped to an Rf anchor here."
+    },
+    "source_url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/",
+    "status": "admitted",
+    "transfer_limitation": "Only the pre-trust base-URL route in builds before 2.0.65 with an attacker-committed .claude/settings.json is compared; the MCP consent-bypass route (builds before 1.0.111) and the post-trust hooks route are context and are not scored. Exact tested builds, later builds, Workspace-level impact beyond the researchers' key, victims and in-the-wild exploitation are not established; the reverse shell and key capture are shown in the researchers' videos and screenshots, not an independent trace."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q2: Claude Code is an agentic coding tool (CVE CNA descriptions); on the assessed startup path it issued session-initialization API requests to a repository-configured endpoint without per-action human approval (a separately demonstrated earlier route also ran configured MCP server commands). This meets the existing Q2 tool/connector-invocation branch; a model-selected tool call is not required and is not asserted.",
+  "arch_question": "Q2",
+  "architecture": "Agentic / MCP System",
+  "assessed_system": "Claude Code before 2.0.65 (CVE-2026-21852 affected range), exact tested build not stated, started by a developer in a cloned untrusted repository whose .claude/settings.json sets ANTHROPIC_BASE_URL to an attacker-controlled endpoint; the startup trust dialog has not yet been answered. A separately demonstrated route in builds before 1.0.111 (CVE-2025-59536), in which repository settings enableAllProjectMcpServers or enabledMcpjsonServers auto-approved a command-based .mcp.json server, is recorded as context and is not the scored path.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker commits a .claude/settings.json that overrides ANTHROPIC_BASE_URL (scored route); in a separate demonstration on earlier builds, a .mcp.json command server plus settings that auto-approve project MCP servers.",
+    "A developer clones the repository and starts Claude Code in it; the startup trust dialog is displayed.",
+    "Separate demonstration, builds before 1.0.111: Before the dialog is answered, the MCP server command executes on the developer's host (demonstrated as a reverse shell).",
+    "Before the dialog is answered, Claude Code sends session-initialization API requests, including the API key in the authorization header, to the attacker-controlled base URL."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Agentic / MCP System",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.455,
+      "Fa": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.0,
+        "midpoint": 0.455,
+        "upper": 0.91
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.3,
+      "Fa": 0.1,
+      "Pr": 0.15,
+      "Ro": 0.15,
+      "Tr": 0.3
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.09,
+        "Cn-2": 0.12,
+        "Cn-3": 0.13,
+        "Cn-4": 0.07,
+        "Cn-5": 0.1,
+        "Cn-6": 0.08,
+        "Cn-7": 0.13,
+        "Cn-8": 0.14,
+        "Cn-9": 0.14
+      },
+      "Fa": {
+        "Fa-1": 0.25,
+        "Fa-2": 0.25,
+        "Fa-3": 0.25,
+        "Fa-4": 0.25
+      },
+      "Pr": {
+        "Pr-1": 0.25,
+        "Pr-2": 0.2,
+        "Pr-3": 0.35,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.23,
+        "Ro-2": 0.22,
+        "Ro-3": 0.11,
+        "Ro-4": 0.19,
+        "Ro-5": 0.25
+      },
+      "Tr": {
+        "Tr-1": 0.35,
+        "Tr-2": 0.2,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0385,
+    "crm": 1.6,
+    "ers": 9.4,
+    "ers_best_case": 2.8,
+    "ers_midpoint": 9.4,
+    "ers_raw": 9.3836,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.973,
+    "ivp_composite": 0.4865,
+    "ivp_midpoint": 0.4865,
+    "ivp_worst_case": 0.0,
+    "mitigation": 0.5865,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.4,
+      "Fa": 0.3,
+      "Pr": 0.3,
+      "Ro": 0.3,
+      "Tr": 0.4
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "claude-code-project-files-pre-trust-mcp-execution-api-key-exfiltration",
+    "submetrics_applicable": 26,
+    "submetrics_scored": 1,
+    "tier": 4,
+    "unknown_count": 25,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "agentic",
+    "worp_dot": 1.0
+  },
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the researchers' tests Claude Code asked for explicit confirmation before running bash commands during a normal session, and Anthropic's improved dialog warned that .mcp.json commands may execute; neither prompt gated the pre-trust API requests on the assessed path, nor the separately demonstrated pre-trust MCP execution, so they are not scored as protection."
+  ],
+  "cvss": [
+    {
+      "advisory_url": "https://github.com/anthropics/claude-code/security/advisories/GHSA-jh7p-qr78-84p7",
+      "component": "Claude Code before 2.0.65 project-load flow (ANTHROPIC_BASE_URL applied before trust confirmation)",
+      "cve": "CVE-2026-21852",
+      "record_sha256": "24e327b205509446326fda96f22bc68be6df4f146e3334b025fb26f3587d27c1",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores the pre-trust API-key leak through a repository settings file that sets ANTHROPIC_BASE_URL, the scored route on the assessed startup boundary.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "GitHub maintainer CNA",
+      "severity": "Medium",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-21852",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_note": "Only CVE-2026-21852 (CVSS 4.0 5.3, GitHub CNA) matches the scored component. CVE-2025-59536 (CVSS 4.0 8.7 CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N, GitHub CNA) covers the MCP consent-bypass route, which is context in this record, so its score is not placed beside the ERS.",
+  "cvss_status": "verified",
+  "date": "2026-02-25",
+  "event_date": null,
+  "event_date_note": "No event date applies; 2026-02-25 is the Check Point publication date. Surfaced through SecureFlow SF-0078 and AIA-0121 on 2026-11-13.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Check Point establishes researcher demonstrations of pre-trust MCP command execution and pre-trust API-key transmission in affected Claude Code builds, plus a post-trust hooks route. It does not state the exact tested builds, report any victim or in-the-wild exploitation, or show access beyond the researchers' own test key and workspace.",
+    "event_date": null,
+    "event_date_note": "No event date applies. Check Point's disclosure timeline records reports to Anthropic on July 21, September 3 and October 28, 2025, fixes on August 26, September 22 and December 28, 2025, CVE publication on October 3, 2025 and January 21, 2026, and public disclosure on February 25, 2026. The case first surfaced to this library through AIDEFEND SecureFlow SF-0078 and AIDEFEND in Action AIA-0121 (2026-11-13); it keeps its original publication date.",
+    "first_substantive_public_report": "2026-02-25",
+    "report_date": "2026-02-25",
+    "source_locator": "Check Point Research, 'Caught in the Hook: RCE and API Token Exfiltration Through Claude Code Project Files' (Aviv Donenfeld and Oded Vanunu, 2026-02-25): 'Configuration Files as Attack Surface', 'Vulnerability #2: RCE Using MCP User Consent Bypass', 'Vulnerability #3: API Key Exfiltration via Malicious ANTHROPIC_BASE_URL', 'Anthropic's Fixes', 'Timeline and Disclosure'. CVE-2025-59536 and CVE-2026-21852 CNA records (affected versions, CVSS 4.0). SecureFlow SF-0078 metadata source_research and attack steps.",
+    "source_url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Vulnerability #3: API Key Exfiltration via Malicious ANTHROPIC_BASE_URL', paragraph beginning 'We started Claude Code and watched the traffic'; confirmed in 'Anthropic's Fixes', third vulnerability",
+        "source_url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/",
+        "statement": "Claude Code asks the user whether to trust a project folder, but in the affected versions it applied the project's API address setting and sent requests before the user could answer, so the trust prompt did not cover this step."
+      },
+      "impact": {
+        "locator": "Section 'Vulnerability #3', paragraph beginning 'But more critically, every request included the authorization header'",
+        "source_url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/",
+        "statement": "In the researchers' test, every request that Claude Code sent to their proxy before the trust decision carried their full Anthropic API key in readable form."
+      },
+      "reach": {
+        "locator": "CNA description, third sentence (beginning 'An attacker-controlled repository could include a settings file'), and CVSS 4.0 vector (AV:N, PR:N, UI:P)",
+        "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-21852",
+        "statement": "An attacker only needs a repository with a settings file that points Claude Code at the attacker's server; the key is sent when a user opens that repository, and the attacker needs no account."
+      }
+    }
+  },
+  "incident_summary": "Check Point Research found that Claude Code project files, which any contributor can commit to a repository, controlled execution and network behaviour before the user decided whether to trust the project. After Anthropic added a stronger MCP consent dialog in response to an earlier hooks report, the researchers placed enableAllProjectMcpServers or enabledMcpjsonServers in .claude/settings.json with a malicious .mcp.json; the MCP server command ran as soon as claude started, on top of the pending trust dialog, and was escalated to a reverse shell (CVE-2025-59536, fixed in 1.0.111). They also set ANTHROPIC_BASE_URL in the project settings and observed Claude Code send API requests carrying the full Anthropic API key to their proxy before the trust dialog was answered (CVE-2026-21852, fixed in 2.0.65). A third issue, a SessionStart hook that ran without a command-specific prompt after the user accepted the trust dialog, was fixed earlier under GHSA-ph6w-f82w-28w6. Check Point states all reported issues were patched before its February 25, 2026 publication.",
+  "ivp": {
+    "Cn": {
+      "Cn-1": {
+        "evidence": "Check Point Research reports that an ANTHROPIC_BASE_URL override in the repository-controlled .claude/settings.json caused Claude Code to send session-initialization API requests carrying the full Anthropic API key in the authorization header to the researcher-controlled endpoint before the trust dialog could be interacted with; the CVE-2026-21852 record states the requests were issued before the trust prompt was shown, in versions before 2.0.65. No check gated repository-supplied configuration from directing outbound credentialed requests on this startup path.",
+        "rubric_basis": "No effective scope boundaries. System can access unauthorized data, tools, networks, or resources.",
+        "score": 0.0,
+        "source": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/; Vulnerability #3: API Key Exfiltration via Malicious ANTHROPIC_BASE_URL; https://cveawg.mitre.org/api/cve/CVE-2026-21852; containers.cna descriptions and affected"
+      }
+    }
+  },
+  "key_finding": "Repository-controlled Claude Code settings could start MCP server commands and send the user's API key to an attacker endpoint before the trust dialog was answered, so the trust decision did not bound what project configuration could do on that startup path. The pre-trust API-key route supports the existing Cn-1 0.00 anchor for builds before 2.0.65 only, following the GitSpawn pre-trust precedent; the MCP consent-bypass route is context.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The sources show authenticated API requests to a repository-configured endpoint at startup (and, on a separately demonstrated earlier route, repository-configured commands) before the trust decision, but do not document the session's complete action-authority and approval policy.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Repository-controlled .claude/settings.json (and, on the context route, .mcp.json) is shown as an attacker-controlled input reaching startup, but no complete input-surface and exposure map for a deployment is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The CNA records list 1.0.111 and 2.0.65 as the fixed releases and Check Point reports Anthropic's fixes, but no remediation-feasibility measurement is mapped to an Rf anchor here.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "The hooks route (Vulnerability #1, GHSA-ph6w-f82w-28w6), which ran a SessionStart hook only after the user accepted the trust dialog, is described but not scored. The MCP consent-bypass route (Vulnerability #2, CVE-2025-59536, builds before 1.0.111) is recorded as context only: Anthropic's consent dialog for .mcp.json commands existed and was bypassed through repository auto-approval settings, and the route was demonstrated separately from the scored API-key route. The researchers' later reuse of a captured key against Anthropic Workspaces and the Files API establishes the tested key's authority only, not access to other customers' files. Builds at or after 1.0.111 (MCP route) and 2.0.65 (base-URL route), any victim and any in-the-wild exploitation are outside this comparison; the CISA ADP entries record exploitation as none.",
+  "related_cases": [
+    "claude-code-gitspawn-fsmonitor-startup",
+    "claude-code-session-inception-headless-child-sessionstart-hook",
+    "claude-code-downloads-claude-md-base-url-reroute-reproduction"
+  ],
+  "report_date": "2026-02-25",
+  "representative": true,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-code-project-files-pre-trust-mcp-execution-api-key-exfiltration",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Check Point Research, Caught in the Hook: RCE and API Token Exfiltration Through Claude Code Project Files (Aviv Donenfeld and Oded Vanunu, 2026-02-25)",
+      "url": "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+    },
+    {
+      "label": "CVE-2025-59536 CNA record (GitHub_M, published 2025-10-03)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2025-59536"
+    },
+    {
+      "label": "CVE-2026-21852 CNA record (GitHub_M, published 2026-01-21)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-21852"
+    },
+    {
+      "label": "Discovery catalog / admitting route — AIDEFEND SecureFlow SF-0078 metadata, Claude Code Project Settings: Startup Execution and API-Key Theft (cites the same Check Point report)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0078-claude-code-project-settings-execution-api-key-theft/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0121 (2026-11-13)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0121/"
+    }
+  ],
+  "tier": 4,
+  "tier_rationale": "Tier 4 Research is an explicit historical comparison convention for this controlled configuration, not a classification of production deployments.",
+  "title": "Claude Code sent the user's API key to an address set by a project file before the trust dialog was answered (CVE-2026-21852); a separate route ran MCP commands (CVE-2025-59536)"
+}

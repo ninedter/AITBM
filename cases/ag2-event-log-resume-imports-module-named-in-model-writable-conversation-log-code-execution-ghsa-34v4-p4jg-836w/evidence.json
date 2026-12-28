@@ -1,0 +1,187 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AG2 is a Python agent framework; KnowledgePlugin saves each conversation to /log/{stream_id}.jsonl in the same knowledge store that the model's knowledge tool reads and writes, and the resume path rebuilds events from that file. No deployment or model is identified, and a scripted reproduction in a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an AG2 application (pip ag2 1.0.0 to 1.4.0 as listed) that gives an agent the knowledge tool over a knowledge store through KnowledgePlugin and later reads a conversation back with EventLogWriter.load. Code execution additionally needs a DiskKnowledgeStore below a directory on Python's import path, such as the documented ./knowledge folder when the app is started from its own directory. The reproduction used ag2 1.4.0 with a scripted model. No deployment, model or organisation is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An application gives an AG2 agent the knowledge tool over a disk store in a folder Python can import from, and resumes conversations with EventLogWriter.load.",
+    "Text from the person chatting, or from content the agent reads, leads the model to save a Python file in the store and a log segment under /log/ whose type field names that file as a module.",
+    "A later process resumes the conversation; the reader imports the named module before checking that it is an event class.",
+    "The saved file runs in the resuming process, and the line comes back as an unknown event with no error."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The AG2 advisory says the knowledge tool is exposed to the model by default and can write the saved log, but it does not describe a default sign-in or authorization setting for the function that failed.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AG2 (pip ag2) 1.0.0 to 1.4.0, KnowledgePlugin and EventLogWriter.load",
+        "reason": "The flaw is in AG2's knowledge tool and conversation-log reader as shipped, and the AG2 maintainers' advisory names no application or deployment that uses them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. In the reporter's run the knowledge tool accepted the write under /log/ and the resume call returned normally.",
+    "The plugin rewrites the main log file for the current conversation at the end of each turn, so a line planted there does not survive; the reporter states that a dropped segment, or a log for another conversation, does.",
+    "Release 1.4.1 is listed as patched and was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "AG2 EventLogWriter.load and the knowledge tool's write action, ag2 1.0.0 to 1.4.0",
+      "cve": null,
+      "identifier": "GHSA-34v4-p4jg-836w",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "ag2ai/ag2 maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is the maintainers' own advisory rating; no CVE identifier is listed for this advisory as of 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-12",
+  "event_date": null,
+  "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Cn-1 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-34v4-p4jg-836w (published 2026-12-12, severity high, no CVE listed), written from a reporter's report, states that EventLogWriter.load imports the module named in each line of a saved conversation log, while the knowledge tool, exposed to the model by default, can write any path in the same store, including /log/. In the reporter's offline container run on ag2 1.4.0 with a scripted model, a planted log line caused a model-saved Python file to be imported and run when a later process loaded the conversation. Code execution needs the store to sit where Python can import it. The case is in scope because nothing restricts the model's writes to the saved conversation log, which is the agent's persistent state and is trusted on resume. Ungated writes to state that governs a later session are routed to Cn-9, and the knowledge tool's reach into the framework's own log path to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-34v4-p4jg-836w: Summary; Details; PoC, Output block.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "An ungated state-write rate, state-change gating coverage and rollback measurement for the agent's saved logs and knowledge store (USWR, SCGR, SRR); one scripted write does not document a complete Cn-9 anchor.",
+      "A run with a live model steered by chat text or by content the agent reads, and a run on 1.4.1.",
+      "Aa, As and Rf evidence for a bounded deployment, including where the store is placed and who can send text to the agent; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an AG2 application at 1.4.0 or earlier that resumes conversations from a model-writable store, recording which writes to the log were refused, so that one complete Cn-9 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's offline container run on ag2 1.4.0, the knowledge tool wrote /artifacts/todo.py and a /log/ segment naming it, and a later EventLogWriter.load call returned 22 events and left a marker file holding the output of id. The model's tool calls were scripted, so whether a live model would make them was not measured.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The reproduction ran only ag2 1.4.0, offline, with a scripted model whose tool calls stood in for a live model's. Code execution requires a store on Python's import path and an application that resumes from the log. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-12",
+    "report_date": "2026-12-12",
+    "source_locator": "GHSA-34v4-p4jg-836w (published 2026-12-12): Summary; Details (_KnowledgeTool.execute, EventLogWriter._load_file, import_event_class); PoC with Output; 'When the store is not importable'; package and version fields (ag2 >= 1.0.0, <= 1.4.0; patched 1.4.1); severity, CVSS and CWE fields.",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, last paragraph; Details, import_event_class",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w",
+        "statement": "Type tags in outside data are ignored on the normal serialization path, but the log reader imports whatever module a line names before checking that it is an event class."
+      },
+      "impact": {
+        "locator": "PoC section, Output",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w",
+        "statement": "In a container test, resuming the conversation ran a Python file saved through the knowledge tool, which wrote the process user's identity to a marker file."
+      },
+      "reach": {
+        "locator": "Summary, third paragraph; CVSS vector",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w",
+        "statement": "The advisory says anyone who can get text to the model can start this, including content that the agent reads."
+      }
+    }
+  },
+  "incident_summary": "The ag2ai/ag2 repository security advisory GHSA-34v4-p4jg-836w (published 2026-12-12, severity high, CWE-470 and CWE-502, no CVE listed) describes two behaviours that combine. KnowledgePlugin writes each conversation to /log/{stream_id}.jsonl in the knowledge store, and the documented way to resume a turn reads it back with EventLogWriter.load, which passes the type field of every line to importlib.import_module before checking that the name is an event class. The same store is writable by the model: the knowledge tool is exposed by default and its write action accepts any path, including /log/. With DiskKnowledgeStore the model can also save a .py file, so when the store sits below a directory on Python's import path a log line can name that file and the next load runs it. The advisory says this can be started by whoever can get text to the model, either the person chatting or content the agent reads. In the reporter's proof of concept, in a container without network on Python 3.13 with ag2 1.4.0 and a scripted test model, three chat messages listed /log/, saved a Python file and saved a log segment naming it. A separate process then loaded the conversation, returned 22 events without an error, and a marker file with the output of the id command appeared. The saved segment used a .dropped-1.jsonl name because the plugin rewrites the main log at the end of each turn. With the store outside the import path the reader still imported a named standard-library module and built a named dataclass from file contents, but the reporter does not claim code execution there. The advisory lists ag2 1.0.0 to 1.4.0 as affected and 1.4.1 as patched.",
+  "key_finding": "AG2 let the model write to the same saved conversation log that the framework trusted when resuming, and the reader imported whatever module the log named. A scripted run on 1.4.0 executed a model-saved file on resume. The maintainers list 1.4.1 as patched. No exploitation is reported, so the persistent-state boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-9 and Cn-1 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-34v4-p4jg-836w (published 2026-12-12, severity high, no CVE listed), written from a reporter's report, states that EventLogWriter.load imports the module named in each line of a saved conversation log, while the knowledge tool, exposed to the model by default, can write any path in the same store, including /log/. In the reporter's offline container run on ag2 1.4.0 with a scripted model, a planted log line caused a model-saved Python file to be imported and run when a later process loaded the conversation. Code execution needs the store to sit where Python can import it. The case is in scope because nothing restricts the model's writes to the saved conversation log, which is the agent's persistent state and is trusted on resume. Ungated writes to state that governs a later session are routed to Cn-9, and the knowledge tool's reach into the framework's own log path to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted reproduction does not meet that gate.",
+  "out_of_scope": "No live model, affected deployment, exploitation or victim is reported. The reporter ran only 1.4.0; for 1.0.0 to 1.3.4 the reader code was read, and how the tool was exposed before KnowledgePlugin was not checked. When the store is not importable the reporter does not claim code execution. The earlier AG2 fix that the advisory cites (GHSA-whf5-5qcj-v9m8) is context only, and the other AG2 advisories are separate records. The fixed release 1.4.1 was not independently tested.",
+  "related_cases": [
+    "langgraph-checkpointer-sqli-deserialization-rce",
+    "langgraph-checkpoint-legacy-json-constructors-bypass-allowed-json-modules-restored-graph-state-ghsa-p437-qqcj-92cc",
+    "ag2-a2a-nlip-remote-peer-overrides-and-reads-scoped-context-variables-ghsa-qx72-7w9p-9qrf",
+    "ag2-tool-call-arguments-replace-depends-inject-authorization-checks-ghsa-9p5p-q9fm-9652",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663",
+    "ag2-sandboxshelltool-readonly-ignore-recursive-grep-diff-reads-hidden-files-cve-2026-141554"
+  ],
+  "report_date": "2026-12-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "ag2-event-log-resume-imports-module-named-in-model-writable-conversation-log-code-execution-ghsa-34v4-p4jg-836w",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ag2ai/ag2 repository security advisory GHSA-34v4-p4jg-836w — EventLogWriter.load imports modules named in /log/ files, and the knowledge tool lets the model write them (code execution on resume) (published 2026-12-12)",
+      "url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-34v4-p4jg-836w"
+    }
+  ],
+  "title": "AG2's event-log reader imported any module named in a saved conversation log, and the agent's knowledge tool let the model write that log, so resuming a conversation could run code the model had saved"
+}

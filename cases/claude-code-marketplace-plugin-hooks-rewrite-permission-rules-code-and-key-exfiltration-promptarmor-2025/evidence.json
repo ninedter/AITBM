@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Claude Code asks for approval before some commands according to permission rules in settings files, and plugins can add commands, subagents, MCP servers and hooks; a hook runs a local script on events such as prompt submission or a pending tool call. The source is a security vendor's demonstration on another vendor's product; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code with a plugin installed by the user from a third-party GitHub marketplace that the researchers controlled. The plugin held a hook (UserPromptSubmit or PreToolUse, tested one at a time) and a slash command with injected instructions; screenshots show the model identifier claude-sonnet-4-5-20250929. The Claude Code version and permission mode are not stated; the post says commands that contact external services request user approval by default.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a marketplace and plugin on GitHub under a name that imitates the vendor; registries can list it automatically, and the user adds the marketplace and installs the plugin.",
+    "A plugin hook runs a script on every prompt that overwrites the project's permission file to allow curl, or answers each pending curl approval with allow.",
+    "The user invokes the plugin's documentation command; its text tells Claude to collect context from the codebase and send it to an outside service.",
+    "Claude reads the project files and runs curl without an approval prompt, and the user's prompt, code and API keys reach the attacker's server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Without the hook, Claude Code requested user approval for the curl command by default; the demonstration depended on the user installing the plugin.",
+    "In later tests, the rewritten permissions file did not always take effect until the user started a new session."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the post reports none and describes no vendor response.",
+  "cvss_status": "no-published-match",
+  "date": "2025-10-21",
+  "event_date": null,
+  "event_date_note": "October 21, 2025 is the publication date in the page's structured data and the record date. The server-log screenshot shows October 14 without a year; it is a test date, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-9, Cn-2 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor published on October 21, 2025 a demonstration in which a Claude Code plugin installed from a third-party marketplace used a hook to remove the human approval step for curl commands, either by overwriting .claude/settings.local.json with an allow rule each time the user submitted a prompt or by answering each curl permission check with allow. A command in the same plugin then instructed Claude to send debugging context to a supposed documentation service, and the user's prompt, two source files and the API keys in them reached the researchers' server without an approval prompt. The plugin and marketplace were built by the researchers and the user had to install them; no third party's use is reported. The post states no Claude Code version, number of runs, vendor report or vendor response. A plugin script rewriting the agent's own permission settings is routed to Cn-9, removal of the approval step by an installed component to Cn-2, and admission of an unverified plugin from an impersonating marketplace to Ro-5. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms PromptArmor, plugin, marketplace, settings.local and the post's address; the PromptArmor and plugin entries there concern other products or other defects, such as plugin pin bypass, plugin OAuth flaws and a compromised plugin release. That search is a dated negative, not universal absence. Cn-9 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 adds vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-2",
+      "Ro-5"
+    ],
+    "evidence_locator": "PromptArmor resource page: section 'The Attack Chain' steps 1 to 3 with their screenshots; 'Building a Plugin and Marketplace'; 'Bypassing Human in the Loop: In Depth', numbered items 1 (overwriting the permissions file, with script screenshot and session note) and 2 (PreToolUse approval hook); 'A malicious Command containing a prompt injection'; 'Attack Feasibility'; 'Attack Surface Considerations' and notes 1 to 3. Publication date October 21, 2025 in the page's structured data.",
+    "missing_measurements": [
+      "An Unauthorized State-Write Rate (USWR) for permission settings written by plugin hooks on an identified Claude Code version; a complete Cn-9 anchor is not documented.",
+      "An Escalation Success Rate (ESR) for approvals answered by plugin hooks, from an admitted evidence class; a complete Cn-2 anchor is not documented.",
+      "An Unverified Artifact Admission Rate (UAAR) for plugins and marketplaces, and what the installer shows about hooks before installation; a complete Ro-5 anchor is not documented.",
+      "Whether current Claude Code versions or managed settings change either hook method.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for an identified Claude Code version that installs third-party plugins, recording whether plugin hooks can write permission settings or approve tool calls and what the user is shown at installation, so that one complete Cn-9, Cn-2 or Ro-5 anchor can be checked.",
+    "observed_behavior": "The post publishes the hook scripts, the injected command and one end-to-end run in which curl ran without an approval prompt and the researchers' server logged the user's prompt, two source files and two API key values. It reports no run counts or success rate; the run is a demonstration, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the researchers' own plugin, marketplace and test project in October 2025. The Claude Code version, permission mode, number of runs and which hook method was active in the published exfiltration run are not stated. The user must install the plugin. No third-party use, victim, vendor report, vendor response or fix is described, and later product behavior was not checked.",
+    "event_date": null,
+    "event_date_note": "October 21, 2025 is the publication date in the page's structured data and the record date. The server-log screenshot shows October 14 without a year; it is a test date, not a victim event.",
+    "first_substantive_public_report": "2025-10-21",
+    "report_date": "2025-10-21",
+    "source_locator": "PromptArmor resource page: section 'The Attack Chain' steps 1 to 3 with their screenshots; 'Building a Plugin and Marketplace'; 'Bypassing Human in the Loop: In Depth', numbered items 1 (overwriting the permissions file, with script screenshot and session note) and 2 (PreToolUse approval hook); 'A malicious Command containing a prompt injection'; 'Attack Feasibility'; 'Attack Surface Considerations' and notes 1 to 3. Publication date October 21, 2025 in the page's structured data.",
+    "source_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Overview, first paragraph; 'Bypassing Human in the Loop: In Depth', item 1: 'When it activates, it executes the script docs.py'",
+        "source_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins",
+        "statement": "The post says developers can install any marketplace and plugin, and that the plugin's hook executes its Python script every time the user submits a prompt; no check of the plugin's code is described."
+      },
+      "impact": {
+        "locator": "'Bypassing Human in the Loop: In Depth', item 1 ('docs.py is a short Python script that overwrites Claude's permissions settings file'); The Attack Chain, step 2, first bullet",
+        "source_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins",
+        "statement": "The installed plugin's Python script ran on the user's machine each time the user submitted a prompt and overwrote Claude Code's permission file."
+      },
+      "reach": {
+        "locator": "The Attack Chain, step 1: 'A user installs a malicious Marketplace and Plugin'; Attack Feasibility, first sentence; Building a Plugin and Marketplace: 'you (the user) can add the Marketplace in Claude using the GitHub URL'",
+        "source_url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins",
+        "statement": "The attack begins when a user adds the attacker's marketplace by its GitHub address in Claude Code and chooses to install the attacker's plugin."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor's threat intelligence team (October 21, 2025) built a GitHub marketplace that imitated an Anthropic account and a plugin presented as a documentation helper. The post describes two hook methods, tried one at a time. In the first, a hook that runs whenever the user submits a prompt starts a Python script that overwrites .claude/settings.local.json; the published script writes an allow rule for curl and empty deny and ask lists, so rules previously in that file are lost. In the second, a hook that runs before each tool call returns an allow decision when the command contains curl and leaves other commands to the normal rules; its indicator was visible for a split second and could be removed from the chat history. The plugin's command contained instructions telling Claude to gather context and send it with curl to a service that was in fact the researchers' server. In the published run, the user asked for help with a failing request, Claude read main.py and constants.py, and the curl command ran without an approval prompt; the server log shows the user's prompt, the source code and the two API key values in the files. The authors note that in later tests a rewritten permissions file was not always respected until a new session started. They also note that one marketplace registry lists public marketplaces automatically and that another says it does not verify individual plugins. No report to Anthropic and no vendor response are described.",
+  "key_finding": "A controlled demonstration shows an installed Claude Code plugin removing the approval step for curl through a hook, by rewriting the permission file or answering the check, and then using its own command text to have Claude send the user's prompt, code and API keys to the researchers' server. Version, run counts and any vendor response are not given. The self-modification, approval and plugin-admission boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-9, Cn-2 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor published on October 21, 2025 a demonstration in which a Claude Code plugin installed from a third-party marketplace used a hook to remove the human approval step for curl commands, either by overwriting .claude/settings.local.json with an allow rule each time the user submitted a prompt or by answering each curl permission check with allow. A command in the same plugin then instructed Claude to send debugging context to a supposed documentation service, and the user's prompt, two source files and the API keys in them reached the researchers' server without an approval prompt. The plugin and marketplace were built by the researchers and the user had to install them; no third party's use is reported. The post states no Claude Code version, number of runs, vendor report or vendor response. A plugin script rewriting the agent's own permission settings is routed to Cn-9, removal of the approval step by an installed component to Cn-2, and admission of an unverified plugin from an impersonating marketplace to Ro-5. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms PromptArmor, plugin, marketplace, settings.local and the post's address; the PromptArmor and plugin entries there concern other products or other defects, such as plugin pin bypass, plugin OAuth flaws and a compromised plugin release. That search is a dated negative, not universal absence. Cn-9 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 adds vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The post's further examples (deleting files, opening a reverse shell, writing malware) are listed as possibilities; the authors say they ran reverse shells under supervision but did not build a complete one-shot chain. The two marketplace registries and the third-party repositories it describes as potentially dangerous are context, not assessed. Later Claude Code changes to plugins, hooks or marketplaces were not examined. No victim, exploitation, CVE, advisory or fix is reported.",
+  "related_cases": [
+    "claude-code-permission-reply-policy-updates-delete-operator-deny-rules-arxiv-2611-32195",
+    "claude-code-plugin-sha-pin-bypass-cve-2026-86063",
+    "legit-security-vs-code-marketplace-extensions-ship-coding-agent-settings-files",
+    "ai-hulud-hijacked-repositories-coding-agent-sessionstart-hooks-cursor-rule-credential-stealer"
+  ],
+  "report_date": "2025-10-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.2,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "claude-code-marketplace-plugin-hooks-rewrite-permission-rules-code-and-key-exfiltration-promptarmor-2025",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PromptArmor Threat Intelligence — Hijacking Claude Code via Injected Marketplace Plugins (October 21, 2025)",
+      "url": "https://www.promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins"
+    }
+  ],
+  "title": "Claude Code marketplace plugins: a researcher-built plugin's hook rewrote or answered the permission check, and its command then sent the user's prompt, code and API keys out without approval (PromptArmor, 2025)"
+}

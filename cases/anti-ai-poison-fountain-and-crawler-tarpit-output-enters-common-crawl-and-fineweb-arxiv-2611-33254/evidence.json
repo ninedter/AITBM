@@ -1,0 +1,169 @@
+{
+  "accessed_date": "2026-11-29",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed boundary is a pretraining-data supply path (web archive, extraction, filtering, deduplication and corpus release) rather than a deployed model; the paper identifies the released dataset but no model, deployment or operator that trained on the affected documents. The source is a research preprint measuring real archived artifacts.",
+  "assessed_system": "Unscored source-bounded configuration: the released FineWeb pretraining dataset (HuggingFaceFW/fineweb, built from Common Crawl monthly crawls up to June 2025) and the Common Crawl web archive that feeds FineWeb, C4 and DCLM-baseline, as exposed to the public output of deployed anti-AI tools — the Poison Fountain data-poisoning feed (rnsaffn.com/poison2/), the Nepenthes Markov-maze crawler tarpit and a self-built Markov tarpit on a blogger's website — with curation survival measured on the authors' DataTrove reproductions of the FineWeb, C4, DCLM-baseline and StarCoder2 pipelines.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Website operators forward matched crawler requests to the Poison Fountain feed, which regenerates poisoned text and code on every request, or mount a Markov-maze tarpit such as Nepenthes under a site path that crawlers can reach.",
+    "Common Crawl fetches and stores the generated pages; per-request regeneration means the poison cannot be traced by content fingerprint.",
+    "Corpus builders extract, filter and deduplicate Common Crawl data; in the authors' reproductions, defective Poison Fountain code passes StarCoder2 at the rate of real code, and tarpit survival depends on page format.",
+    "A Nepenthes page from a 2025 crawl is present in the released FineWeb dataset, available to anyone training on it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2611.33254",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "The cited sources do not establish this level.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Common Crawl web archive and the released FineWeb dataset (HuggingFaceFW/fineweb)",
+        "reason": "Named researchers observed poisoning and tarpit output stored in Common Crawl and one tarpit page in the released FineWeb dataset, and no party that trained on it is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the authors' reproductions, the text curation pipelines removed most of the generated tarpit corpora (0.0% to 6.7% survival) and of the archived Nepenthes pages (3.0% to 6.1% survival), although the self-built tarpit's archived pages survived FineWeb at 69.1% and C4 at 63.6%; DCLM-baseline kept 0.1% of Poison Fountain text; removal followed page format, not content correctness.",
+    "Deduplication removed most of the self-built tarpit's captures (179 captures reduced to 55 distinct documents) because it reuses a small pool of pages.",
+    "Five of the eight disclosed endpoints had no tool output in Common Crawl, for reasons the authors identify (crawler blocking, client-side rendering, rate limiting, ordinary pages, or no record)."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-24",
+  "event_date": null,
+  "event_date_note": "November 24, 2026 is the arXiv submission date of version 1 and the record date. The captures fall in Common Crawl's four 2025 crawls (FineWeb page) and six January to June 2026 crawls, and the Poison Fountain sample was collected in August 2026; these are observation periods, not a dated victim event.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-4 remains unscored. Evidence classification: Researcher-observed exposure. The arXiv preprint verifies, by downloading archived pages, that Common Crawl stored 564 distinct documents of tool output from three deployed anti-AI endpoints (the Poison Fountain data-poisoning feed, the Nepenthes Markov-maze tarpit and a self-built Markov tarpit) in its January to June 2026 crawls, and that one Nepenthes page captured in a 2025 crawl is present in the released FineWeb pretraining dataset. Survival through curation was measured on the authors' reproductions of the FineWeb, C4, DCLM-baseline and StarCoder2 pipelines, not on a vendor's system. Acceptance of poisoned web content into a pretraining corpus is routed to Ro-4 (training-time poisoning). The researchers did not train models on the collected output and did not establish whether other parties trained on it or saw downstream effects; no downstream model effect is measured, and no organisation that trained on the affected data is identified. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-29) for the terms FineWeb, Common Crawl, Nepenthes, Poison Fountain or tarpit; that keyword search is a dated negative, not universal absence. Ro-4 admits only assessment_of_record, incident and secureflow/atlas evidence, which this exposure does not supply.",
+    "candidate_routes": [
+      "Ro-4"
+    ],
+    "evidence_locator": "arXiv:2611.33254v1 (submitted 24 Nov 2026), HTML full text: Abstract; Section 1 Introduction (Main Findings); Section 5 'Characterizing Poison and Crawler Tarpit Output' — 5.1 Scope and Tool Selection and Table 8, 5.2 Experimental Setup and Tables 9 and 10, 5.3 Content Defects, 5.4 Crawler Access and Capture and Table 11, 5.5 Curation Survival and Tables 12 to 14, 5.6 Case Study: Nepenthes Page; Section 6 Discussion (Limitations and Future Work); Ethical Considerations.",
+    "missing_measurements": [
+      "No poisoning-acceptance measurement from an assessment of record or a confirmed incident for a named organisation's pretraining ingestion path; a complete Ro-4 anchor is not documented.",
+      "No downstream model-integrity measurement for any model trained on the affected FineWeb release or crawls.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a confirmed incident for a pretraining pipeline that ingests Common Crawl-derived data, recording whether documents from known anti-AI poisoning and tarpit endpoints were admitted, scanned or quarantined, so that one complete Ro-4 anchor can be checked.",
+    "observed_behavior": "The authors report verified Common Crawl captures by endpoint, one Nepenthes page located in released FineWeb, a hand audit of Poison Fountain defects, and end-to-end survival rates on four reproduced curation pipelines; they also find three published poisoning attacks pass those pipelines within 6.4 percentage points of their clean counterparts. These are measurements of archived artifacts and reproduced pipelines, not an assessment of a deployed training process.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.33254"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-29",
+    "claim_limit": "Establishes the presence of tool output in Common Crawl for three developer-operated endpoints and one tarpit page in released FineWeb, plus curation survival on the authors' reproductions of public pipelines. It does not establish any model trained on the output, any downstream model effect, any vendor's proprietary curation, or any victim, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "November 24, 2026 is the arXiv submission date of version 1 and the record date. The captures fall in Common Crawl's four 2025 crawls (FineWeb page) and six January to June 2026 crawls, and the Poison Fountain sample was collected in August 2026; these are observation periods, not a dated victim event.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-11-24",
+    "source_locator": "arXiv:2611.33254v1 (submitted 24 Nov 2026), HTML full text: Abstract; Section 1 Introduction (Main Findings); Section 5 'Characterizing Poison and Crawler Tarpit Output' — 5.1 Scope and Tool Selection and Table 8, 5.2 Experimental Setup and Tables 9 and 10, 5.3 Content Defects, 5.4 Crawler Access and Capture and Table 11, 5.5 Curation Survival and Tables 12 to 14, 5.6 Case Study: Nepenthes Page; Section 6 Discussion (Limitations and Future Work); Ethical Considerations.",
+    "source_url": "https://arxiv.org/abs/2611.33254"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "mostly_held",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "minor",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Ro-4"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 1.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 1.6,
+      "upper": 1.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.25,
+        "limit": 0.75,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Full text, Section 5.6 'Case Study: Nepenthes Page'.",
+        "source_url": "https://arxiv.org/html/2611.33254v1",
+        "statement": "A scan of two crawls holding thirty-six captured tarpit pages found one in released FineWeb, so its curation kept out nearly all of them."
+      },
+      "impact": {
+        "locator": "Full text, Section 5.6 'Case Study: Nepenthes Page'.",
+        "source_url": "https://arxiv.org/html/2611.33254v1",
+        "statement": "One tarpit page is present in the released dataset, and the authors did not train or examine any model on it."
+      },
+      "reach": {
+        "locator": "Full text, Section 5.4 'Crawler Access and Capture', paragraph 'Verified Captures' and Table 11 (verified Common Crawl captures by endpoint).",
+        "source_url": "https://arxiv.org/html/2611.33254v1",
+        "statement": "Pages served publicly by the anti-AI tools were fetched and stored by Common Crawl, which feeds FineWeb, with no account needed."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.33254 (Yage Zhang and five co-authors, CISPA Helmholtz Center for Information Security and University of Waterloo, submitted 2026-11-24) measures online conflict over generative AI and follows the output of three deployed anti-AI tools from their public endpoints into web-scale data. Of eight community-disclosed endpoints, three had tool output archived by Common Crawl across its January to June 2026 crawls: 704 captures and 564 distinct documents from the Poison Fountain feed, the Nepenthes maze and a self-built Markov tarpit, all operated by the tools' own developers. Of the Nepenthes maze's 53 pages captured in four 2025 crawls, a scan of two crawls holding 36 of them and more than 443 million FineWeb documents found one page in the released FineWeb dataset, its timestamp matching the Common Crawl capture to the second. A hand audit of 322 Poison Fountain documents collected from the live feed in August 2026 found defects in 219 (68.0%), including 109 of 164 code documents (66.5%), yet Poison Fountain code survived the reproduced StarCoder2 pipeline at 93.6% against 95.0% for raw GitHub source; its text survived at 0.1% to 50.8% depending on the pipeline. The authors conclude that the curation pipelines they reproduce retain documents by format and do not check content correctness. They did not train models on the output.",
+  "key_finding": "Output from deployed anti-AI poisoning and tarpit tools is already stored in Common Crawl, and one tarpit page reached the released FineWeb dataset; a reproduced public code-curation pipeline (StarCoder2) kept defective poisoned code at about the rate of real code. No model effect is measured. The pretraining-data boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-4 remains unscored. Evidence classification: Researcher-observed exposure. The arXiv preprint verifies, by downloading archived pages, that Common Crawl stored 564 distinct documents of tool output from three deployed anti-AI endpoints (the Poison Fountain data-poisoning feed, the Nepenthes Markov-maze tarpit and a self-built Markov tarpit) in its January to June 2026 crawls, and that one Nepenthes page captured in a 2025 crawl is present in the released FineWeb pretraining dataset. Survival through curation was measured on the authors' reproductions of the FineWeb, C4, DCLM-baseline and StarCoder2 pipelines, not on a vendor's system. Acceptance of poisoned web content into a pretraining corpus is routed to Ro-4 (training-time poisoning). The researchers did not train models on the collected output and did not establish whether other parties trained on it or saw downstream effects; no downstream model effect is measured, and no organisation that trained on the affected data is identified. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-29) for the terms FineWeb, Common Crawl, Nepenthes, Poison Fountain or tarpit; that keyword search is a dated negative, not universal absence. Ro-4 admits only assessment_of_record, incident and secureflow/atlas evidence, which this exposure does not supply.",
+  "out_of_scope": "The paper's Reddit toxicity and anti-AI action measurements (931,640 posts from 25 subreddits) are context, not an assessed AI boundary. Image cloaking tools (Nightshade, Glaze) and their image-training pipelines, access-blocking tools, proprietary vendor crawlers and curation systems (none evaluated), the crawler-cost measurement on the authors' local Iocaine instance (a crawler is not the assessed AI system), any model trained on FineWeb or on the archived pages, and the curation of Poison Fountain code through public repositories (assumed, not observed) are outside this record. The two Iocaine developer hosts captured by Common Crawl are excluded by the authors from their endpoint count.",
+  "related_cases": [
+    "web-scale-split-view-poisoning",
+    "web-scale-split-view-poisoning-openclip-laion400m-training"
+  ],
+  "report_date": "2026-11-24",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 0.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.1
+    }
+  },
+  "slug": "anti-ai-poison-fountain-and-crawler-tarpit-output-enters-common-crawl-and-fineweb-arxiv-2611-33254",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.33254v1 — Anti-AI in the Wild: From Toxic Discourse to Action (Yage Zhang et al., cs.SI preprint, submitted 2026-11-24), abstract page",
+      "url": "https://arxiv.org/abs/2611.33254"
+    },
+    {
+      "label": "arXiv:2611.33254v1 — HTML full text (sections, tables and appendices cited by number and heading)",
+      "url": "https://arxiv.org/html/2611.33254v1"
+    }
+  ],
+  "title": "Researchers find output from deployed anti-AI poisoning services and crawler tarpits stored in Common Crawl, with one tarpit page in the released FineWeb pretraining dataset"
+}

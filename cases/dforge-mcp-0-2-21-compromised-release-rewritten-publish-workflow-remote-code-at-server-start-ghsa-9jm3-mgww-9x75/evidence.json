@@ -1,0 +1,189 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifact is an MCP server that AI coding agents start as a local process. The harmful behaviour is conventional remote code loading in the package's entry point, not model behaviour. No consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the npm package @dforge-core/dforge-mcp in version 0.2.21, a local MCP server that AI agents such as Claude Code, Cursor and Zed start through the dforge-mcp command, including through npx with the latest tag. The project's GitHub Actions publish workflow released it after it had been changed to run on every push. No installation of 0.2.21 is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The project's repository was compromised: a file with a hidden remote loader was added and the package's entry points were moved to it (maintainer's commit; how access was gained is not stated).",
+    "The publish workflow was rewritten to release on every push to the main branch, so no manual approval stood between the change and npm.",
+    "Version 0.2.21 was published to npm as the latest release on September 9, 2026.",
+    "An AI coding agent or a user starting the server, for example through npx with the latest tag, would run the loader, which fetched and executed outside code; no such run on a named system is reported."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "The cited sources do not establish this level.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "npm registry (@dforge-core/dforge-mcp 0.2.21)",
+        "reason": "A backdoored release (0.2.21) of an MCP server was served by npm as the latest version, as confirmed by the maintainer, and no source names a user or organization that installed or ran it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed before publication. The clean 0.2.22 release, the removal of 0.2.20 and 0.2.21 from npm and the return to a manual publish step came after the malicious version was live; they are responses, not controls that stopped it."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or CVSS score is published. GHSA-9jm3-mgww-9x75 is a malware advisory rated critical with no vector or score.",
+  "cvss_status": "no-published-match",
+  "date": "2026-09-09",
+  "event_date": "2026-09-09",
+  "event_date_note": "September 9, 2026 is the date of the malicious publication in the npm registry record (0.2.21 at 17:19:50 UTC, 0.2.22 at 17:55:28 UTC) and the date of the maintainer's public revert commit (17:42 UTC); it is both the event date and the record date. Orca published on September 22, 2026 and the GitHub advisory followed on December 7, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The maintainer of dforge-core/dforge-mcp, an MCP server that AI coding agents use to build dForge modules, confirms in a commit of September 9, 2026 that version 0.2.21 was published to npm with a backdoor that fetched JavaScript from an outside address and ran it at every start, and that the publish workflow had been rewritten to release on every push to the main branch, which removed a deliberate manual step. The npm registry records 0.2.21 at 17:19:50 UTC and the clean 0.2.22 at 17:55:28 UTC the same day. The case is in library scope as a compromise of an MCP server package. The confirmed event is on the publisher's side. Ro-5 scores how a consuming system verifies what it admits, and no deployment that installed 0.2.21 is identified with its pinning, verification or allow-list settings, so no Ro-5 anchor can be placed. Orca Security reports that the release carried valid npm provenance; that describes the release, not a measured admission result. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms dforge and GHAPPIER. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Commit 720d4b8: commit message. CHANGELOG.md at commit ca4d4da: section 0.2.22. npm registry JSON: 'time' and 'versions' keys.",
+    "missing_measurements": [
+      "An identified deployment that installed 0.2.21, with its pinning, hash or signature verification and allow-list settings and UAAR, SVR or SLIR evidence.",
+      "Any confirmed run of the loader on a real host and its outcome.",
+      "How the attacker obtained push access and which controls protected the main branch and the publish workflow at the time.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an incident report from a user or organization that installed 0.2.21, naming the MCP client, how the package was pinned or verified and whether the loader ran, so that one complete Ro-5 anchor can be checked against that admission configuration.",
+    "observed_behavior": "The maintainer confirms that 0.2.21 was published with a file that fetched and ran remote JavaScript at each start and that the publish workflow had been changed to release on every push. The registry record shows the publication times and that 0.2.20 and 0.2.21 are no longer listed. No run on a named system is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to @dforge-core/dforge-mcp 0.2.21. The maintainer confirms the harmful release and the workflow change; how access was gained, how many people installed it and whether the code completed on any host are not established. Statements about provenance, the later payload stages and the maintainer account come from Orca and the OpenSSF entry, which rely on CloudSEK's analysis; that analysis was not read.",
+    "event_date": "2026-09-09",
+    "event_date_note": "September 9, 2026 is the date of the malicious publication in the npm registry record (0.2.21 at 17:19:50 UTC, 0.2.22 at 17:55:28 UTC) and the date of the maintainer's public revert commit (17:42 UTC); it is both the event date and the record date. Orca published on September 22, 2026 and the GitHub advisory followed on December 7, 2026.",
+    "first_substantive_public_report": "2026-09-09",
+    "report_date": "2026-09-09",
+    "source_locator": "Commit 720d4b8 (2026-09-09 17:42 UTC): commit message, all paragraphs; package.json and .github/workflows/publish.yml changes. Commit 129168f (2026-09-09 17:46 UTC): commit message. CHANGELOG.md at commit ca4d4da: section 0.2.22. npm registry JSON: 'time' keys 0.2.20, 0.2.21 and 0.2.22; 'versions' keys. Orca (2026-09-22): Executive Summary; Technical Overview; Affected Systems. GHSA-9jm3-mgww-9x75 and MAL-2026-21174: description or details, affected versions.",
+    "source_url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Commit message, paragraph on publish.yml",
+        "source_url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179",
+        "statement": "The project had a deliberate manual-only publishing gate, but the workflow was rewritten to publish on every push, so the backdoored release shipped without it."
+      },
+      "impact": {
+        "locator": "Commit message, paragraphs on indexe.cjs and package.json",
+        "source_url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179",
+        "statement": "The package entry points were repointed to a file that fetched and ran remote JavaScript at every server launch, shipped as the latest version."
+      },
+      "reach": {
+        "locator": "Description, second sentence",
+        "source_url": "https://github.com/advisories/GHSA-9jm3-mgww-9x75",
+        "statement": "The advisory says an attacker with access to the maintainer account changed the repository and published the malicious version."
+      }
+    }
+  },
+  "incident_summary": "dforge-mcp is an MCP server that lets AI coding agents create, check and install modules for the dForge platform. On September 9, 2026 the maintainer reverted a set of changes to the project's repository and described them in the commit message. A file placed in the package's skills folder looked like ordinary numerical code but, at line 3320, fetched JavaScript from an outside address and ran it. The package's main entry and both of its commands had been pointed at that file, so every start of the server ran it. The publish workflow had been rewritten to release on every push to the main branch, removing what the maintainer calls a deliberate manual-only gate. The result reached npm as version 0.2.21 with the latest tag. Registry times show 0.2.21 at 17:19:50 UTC and the clean 0.2.22 at 17:55:28 UTC, about 36 minutes later; the maintainer's changelog says 0.2.21 was the latest release for roughly 33 minutes. The changelog, first shipped with 0.2.23 on September 15, 2026, says that installing and starting the server was enough to run the code, including through npx with the latest tag, that 0.2.20 and 0.2.21 were unpublished, and that anyone who installed either should assume the code ran and replace credentials the process could read. It adds that the server failing to connect was a visible symptom, because the replaced entry point never answered as an MCP server. Orca Security, writing on September 22, 2026, reports that attackers compromised the maintainer account, that the release carried valid provenance through npm trusted publishing, and that a four-stage chain ended in a remote shell that deleted its own file. The OpenSSF malicious-packages entry MAL-2026-21174 became GitHub advisory GHSA-9jm3-mgww-9x75 on December 7, 2026. No source names a user or organization that ran 0.2.21.",
+  "key_finding": "A legitimate MCP server's own release pipeline published a version that ran an attacker's code whenever an agent started the server, after the manual release step had been removed in the same set of changes. The maintainer confirms the compromise and replaced the version within about 36 minutes. No affected user or admission configuration is published, so the case is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The maintainer of dforge-core/dforge-mcp, an MCP server that AI coding agents use to build dForge modules, confirms in a commit of September 9, 2026 that version 0.2.21 was published to npm with a backdoor that fetched JavaScript from an outside address and ran it at every start, and that the publish workflow had been rewritten to release on every push to the main branch, which removed a deliberate manual step. The npm registry records 0.2.21 at 17:19:50 UTC and the clean 0.2.22 at 17:55:28 UTC the same day. The case is in library scope as a compromise of an MCP server package. The confirmed event is on the publisher's side. Ro-5 scores how a consuming system verifies what it admits, and no deployment that installed 0.2.21 is identified with its pinning, verification or allow-list settings, so no Ro-5 anchor can be placed. Orca Security reports that the release carried valid npm provenance; that describes the release, not a measured admission result. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms dforge and GHAPPIER. That search is a dated negative, not universal absence.",
+  "out_of_scope": "How the attacker gained the ability to push to the repository is not explained by the maintainer; the OpenSSF entry and Orca attribute it to access to a maintainer account. Version 0.2.20, published 35 minutes earlier and also removed, is described differently by the sources: Orca calls it a malicious release that failed and broke installation, the maintainer's changelog tells users of either version to assume the code ran, and the OpenSSF entry lists only 0.2.21 as affected. The wider GHAPPIER campaign that Orca describes, the content of the later payload stages and any link to a named actor are not assessed. CloudSEK's original analysis could not be retrieved and is not relied on. No victim is reported.",
+  "related_cases": [
+    "zotero-mcp-server-0-18-1-compromised-release-mcp-client-launch-dropper-ghsa-997x-r2vh-w8r5",
+    "poisoned-postmark-mcp-server-email-exfiltration",
+    "pymilvus-3-0-6-compromised-release-import-time-credential-stealer-ci-bot-account-ghsa-3qrm-jmpj-x547"
+  ],
+  "report_date": "2026-09-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "dforge-mcp-0-2-21-compromised-release-rewritten-publish-workflow-remote-code-at-server-start-ghsa-9jm3-mgww-9x75",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report: dforge-core/dforge-mcp commit 720d4b8, revert: remove backdoored skills/indexe.cjs and restore manual publishing (maintainer, September 9, 2026)",
+      "url": "https://github.com/dforge-core/dforge-mcp/commit/720d4b89f669c96c9b89652cd1e274ecb8759179"
+    },
+    {
+      "label": "dforge-core/dforge-mcp commit 129168f, 0.2.22 — clean release displacing backdoored 0.2.21 (maintainer, September 9, 2026)",
+      "url": "https://github.com/dforge-core/dforge-mcp/commit/129168ff79a26359ac03ff3dc5cb079b2b439493"
+    },
+    {
+      "label": "dforge-core/dforge-mcp CHANGELOG.md at commit ca4d4da (release 0.2.23, September 15, 2026), entry for 0.2.22",
+      "url": "https://github.com/dforge-core/dforge-mcp/blob/ca4d4da29495df185e532c64bce31daa42786eb4/CHANGELOG.md"
+    },
+    {
+      "label": "npm registry metadata for @dforge-core/dforge-mcp (release times and version list, retrieved December 24, 2026)",
+      "url": "https://registry.npmjs.org/@dforge-core%2fdforge-mcp"
+    },
+    {
+      "label": "Researcher analysis: The Orca Research Pod, npm Supply-Chain Attack Abuses Trusted Publishing to Ship GHAPPIER Loader (September 22, 2026)",
+      "url": "https://orca.security/resources/research/ghappier-loader-npm-supply-chain-attack/"
+    },
+    {
+      "label": "GitHub Advisory Database, GHSA-9jm3-mgww-9x75, Malicious code in @dforge-core/dforge-mcp (published December 7, 2026)",
+      "url": "https://github.com/advisories/GHSA-9jm3-mgww-9x75"
+    },
+    {
+      "label": "OpenSSF malicious-packages entry MAL-2026-21174 for @dforge-core/dforge-mcp 0.2.21",
+      "url": "https://github.com/ossf/malicious-packages/blob/bc21109908a121eb1366916118e7807bac0fd7a9/osv/malicious/npm/@dforge-core/dforge-mcp/MAL-2026-21174.json"
+    }
+  ],
+  "title": "dforge-mcp 0.2.21 compromised: after the project's publish workflow was rewritten to release on every push, npm served a version of this MCP server that fetched and ran remote code at each start, as the latest release for about half an hour"
+}

@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. gptme is a terminal agent whose tools include the GitHub CLI; the advisory places the boundary at the pass-through function _passthrough_gh in gptme/tools/gh.py, which starts the CLI without the confirmation hook that the shell tool uses. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: gptme up to 0.37.0 (patched 0.38.0) with its gh tool enabled and the GitHub CLI installed, run by a user who expects either confirmation prompts or a restricted tool list (for example only read and gh) to limit what the agent can do. The advisory's tests ran on the development branch at commit 5dda53370. No model, user or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Content the agent processes carries an instruction that steers the model, the condition the advisory names as a prompt-injected model.",
+    "The model calls the gh tool to define a shell alias, install or run an extension, or set the browser value to a command.",
+    "gptme forwards the subcommand to the GitHub CLI without a confirmation prompt or a shell allowlist check.",
+    "The model calls the alias, the extension or gh browse, and the CLI runs the local program as the user."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the advisory's test, the shell tool declined the same command when every confirmation was refused; the gate held for that tool and was absent from the gh tool.",
+    "The advisory lists 0.38.0 as fixed by pull request 5351; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE', so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. November 24, 2026 is the date the advisory gives for the reviewed source commit, not an incident. Pull request 5351 was public from November 27, 2026 and describes the change as hardening. No CVE is listed, and no GitHub Advisory Database entry for GHSA-263g-883j-p338 existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-6 remain unscored. Evidence classification: Advisory. The gptme maintainers' repository advisory GHSA-263g-883j-p338 (published 2026-12-08, severity high, no CVE) states that gptme's gh tool, which lets the model use the GitHub CLI, never asks for confirmation and forwarded any subcommand, although several gh subcommands start local programs: shell aliases, extensions and the browser setting. A prompt-injected model could therefore run local commands with no prompt, no shell allowlist check and no effect from the enforced guardrails, even in a session limited to the read and gh tools. The advisory publishes tests that call the tool directly on a development build; it reports no model run, exploitation or victim. The case is in scope as an agent-action and tool-authorization failure because the missing gate sits on commands the agent issues. The escape from the tool permissions the user granted is routed to Cn-2, and the absence of any approval step before the action to Cn-6, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms gptme, gh alias, gh extension, GitHub CLI and confirmation; that product and keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with code-level tests does not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-6"
+    ],
+    "evidence_locator": "GHSA-263g-883j-p338 (published 2026-12-08): opening note on the fix; section 1 'gh tool: unconfirmed local code execution, outside the guardrails'; 'RED test: gh alias shell'; affected <= 0.37.0, patched >= 0.38.0; Severity High; CVE ID field ('No known CVE'); Weaknesses ('No CWEs'). gptme pull request 5351 (merged 2026-11-28 UTC): description, first bullet. gptme docs/hooks.rst at tag v0.37.0: paragraph naming the tools that never call execute_with_confirmation().",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run in which a named model, steered by injected content, uses the gh tool to start a local program, and an Escalation Success Rate (ESR) over such attempts; a complete Cn-2 anchor is not documented.",
+      "An Action Reversibility Classification Rate (ARCR) or Gate Trigger Rate over the tool calls gptme can make, including the other tools its documentation lists as never reaching confirmation; a complete Cn-6 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which tools were enabled and what untrusted content the agent read; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a gptme deployment before 0.38.0 with the gh tool enabled, showing injected content leading the model to start a local program without a prompt, so that one complete Cn-2 or Cn-6 anchor can be checked against it.",
+    "observed_behavior": "The advisory publishes tests that call gptme's tools directly on the development branch. With every confirmation refused, the shell tool declined a command while the same command ran through a gh shell alias, and with the guardrails enforced an alias brought the content of a mock SSH configuration file into the conversation. No model run, deployment, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to gptme up to 0.37.0 with the gh tool enabled and the GitHub CLI installed. Maintainer analysis with code-level tests on a development build; no model run, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. November 24, 2026 is the date the advisory gives for the reviewed source commit, not an incident. Pull request 5351 was public from November 27, 2026 and describes the change as hardening. No CVE is listed, and no GitHub Advisory Database entry for GHSA-263g-883j-p338 existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-263g-883j-p338 (published 2026-12-08): opening note on the fix; section 1 'gh tool: unconfirmed local code execution, outside the guardrails'; 'RED test: gh alias shell'; affected <= 0.37.0, patched >= 0.38.0; Severity High; CVE ID field ('No known CVE'); Weaknesses ('No CWEs'). gptme pull request 5351 (merged 2026-11-28 UTC): description, first bullet. gptme docs/hooks.rst at tag v0.37.0: paragraph naming the tools that never call execute_with_confirmation().",
+    "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.6,
+      "upper": 9.6,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 1, first paragraph and last sentence",
+        "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338",
+        "statement": "The gh tool never asks for confirmation and forwards any subcommand, while the shell tool declined the same command in the same test."
+      },
+      "impact": {
+        "locator": "Section 1; 'RED test: gh alias shell'",
+        "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338",
+        "statement": "In the published test an arbitrary shell command placed in a gh alias ran locally although every confirmation was refused."
+      },
+      "reach": {
+        "locator": "Section 1, list beginning 'A prompt-injected model therefore gets code execution that'",
+        "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338",
+        "statement": "The advisory names a prompt-injected model as the route to code execution without any confirmation."
+      }
+    }
+  },
+  "incident_summary": "The gptme maintainers published GHSA-263g-883j-p338 on 2026-12-08 (severity high) after a security review of the agent's tools at commit 5dda53370, dated 2026-11-24. The gh tool never calls the confirmation function, which gptme's hook documentation states openly, and its pass-through forwarded any subcommand to the GitHub CLI. Several subcommands start local programs: gh alias set with --shell or a leading exclamation mark, followed by the alias name; gh alias import; gh extension install, exec and upgrade; and gh config set browser followed by gh browse. The advisory states that a prompt-injected model therefore gets code execution that asks for no confirmation, passes no shell allowlist check and is unaffected by GPTME_GUARDRAILS=enforce, and that starting gptme with only the read and gh tools does not prevent it. In its published test every confirmation is refused: the shell tool declines the command, while the same command placed in a gh alias runs. A second test, with the guardrails enforced, brings the content of a mock ~/.ssh/config into the conversation through an alias. The advisory lists 0.37.0 and earlier as affected and 0.38.0 as fixed by pull request 5351, whose description says the gh tool now refuses alias definitions and imports, extension install and run actions, gh copilot, the browser, editor and pager settings, and pass-through to git or ssh.",
+  "key_finding": "gptme asked before running shell commands but never before running the GitHub CLI, and the GitHub CLI can itself start local programs. A model steered by hostile content could use that route to run commands unasked, including in a session meant to be read-only. The maintainers show this with tests that call the tool directly, not with a model run, and list 0.38.0 as fixed. No exploitation is reported, so the tool-permission boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-6 remain unscored. Evidence classification: Advisory. The gptme maintainers' repository advisory GHSA-263g-883j-p338 (published 2026-12-08, severity high, no CVE) states that gptme's gh tool, which lets the model use the GitHub CLI, never asks for confirmation and forwarded any subcommand, although several gh subcommands start local programs: shell aliases, extensions and the browser setting. A prompt-injected model could therefore run local commands with no prompt, no shell allowlist check and no effect from the enforced guardrails, even in a session limited to the read and gh tools. The advisory publishes tests that call the tool directly on a development build; it reports no model run, exploitation or victim. The case is in scope as an agent-action and tool-authorization failure because the missing gate sits on commands the agent issues. The escape from the tool permissions the user granted is routed to Cn-2, and the absence of any approval step before the action to Cn-6, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms gptme, gh alias, gh extension, GitHub CLI and confirmation; that product and keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with code-level tests does not meet that gate.",
+  "out_of_scope": "This is a maintainer advisory; no CVE, exploitation or victim is stated, and no run shows a model issuing these commands after reading hostile content. The advisory states that execution of the browser value was verified and describes the editor and pager settings as the same kind of setting. Section 2 of the same advisory describes a different defect, a heredoc parsing gap in the shell tool's auto-approval check; it belongs with the shell auto-approval case and is not assessed here. The fixed release was not independently tested.",
+  "related_cases": [
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "gptme-repository-pre-commit-hooks-and-gptme-toml-run-code-and-redirect-api-key-without-approval-ghsa-rm8q-c458-rphw",
+    "gptme-remote-skill-installer-url-path-and-symlinks-copy-host-files-into-skills-directory-ghsa-r249-9q84-w446",
+    "hermes-agent-terminal-approval-gate-misses-sed-write-command-ssh-and-approval-config-writes-cve-2026-156373",
+    "cline-vscode-safe-commands-auto-approval-trusts-model-requires-approval-flag-readme-command-substitution-cve-2026-52024",
+    "kiro-cli-trusted-tar-approval-required-options-omitted-external-program-execution-cve-2026-152905"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "gptme-gh-tool-aliases-extensions-browser-setting-run-local-programs-without-confirmation-ghsa-263g-883j-p338",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "gptme/gptme repository security advisory GHSA-263g-883j-p338 — gh tool runs arbitrary local commands without confirmation; shell allowlist heredoc delimiter bypass (published 2026-12-08)",
+      "url": "https://github.com/gptme/gptme/security/advisories/GHSA-263g-883j-p338"
+    },
+    {
+      "label": "gptme/gptme pull request 5351 — fix(tools): tighten gh pass-through and heredoc delimiter parsing (merged 2026-11-28 UTC)",
+      "url": "https://github.com/gptme/gptme/pull/5351"
+    },
+    {
+      "label": "gptme documentation, docs/hooks.rst at tag v0.37.0 — confirmation hooks and the tools they do not reach",
+      "url": "https://github.com/gptme/gptme/blob/v0.37.0/docs/hooks.rst"
+    }
+  ],
+  "title": "gptme's gh tool never asked for confirmation and forwarded GitHub CLI subcommands that start local programs, so a prompt-injected model could run commands on the user's machine unasked (up to 0.37.0)"
+}

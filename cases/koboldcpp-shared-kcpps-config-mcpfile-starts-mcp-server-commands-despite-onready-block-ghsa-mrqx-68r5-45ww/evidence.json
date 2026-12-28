@@ -1,0 +1,217 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. KoboldCpp serves local models and bridges them to MCP servers that it starts as subprocesses. The assessed path runs when the program starts: a settings file selects the MCP server list, and the listed commands run before any model or tool call. The sources are repository advisories with reporters' tests, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: KoboldCpp, a local program that runs language models and connects them to MCP tool servers, up to 1.125.1 for the direct route and up to 1.126.2 for the bypass, when a user loads a .kcpps or .kcppt settings file written by someone else, with the default setting that blocks onready commands from such files. The attacker is the author of that file. No deployment, model or user is identified; the published tests set nomodel and load no model.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker shares a .kcpps or .kcppt settings file (the second advisory says such files are shared as model presets), and the user loads it.",
+    "The file sets mcpfile to the attacker's MCP server list: by web address up to 1.125.1, or up to 1.126.2 through a chat-template address that saves the list under a local name.",
+    "KoboldCpp clears the file's onready command but reads the MCP list and starts each listed server command as the user, without confirmation."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says KoboldCpp clears start-up commands (onready) from a loaded settings file unless the user passes --allow-config-onready, and that the mcpfile setting reaches command execution with no such protection and no confirmation. That safeguard is not authentication, and the sources describe no sign-in or network default for the failing function.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "KoboldCpp (local runtime), up to 1.125.1 / 1.126.2",
+        "reason": "The defect is in a local AI runtime as shipped, with tests run on the reporter's runner with no model loaded. The sources identify no consuming deployment.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The onready restriction itself worked: in the first reporter's control run the onready command from the settings file was cleared.",
+    "In the second reporter's control run, v1.126.2 refused an mcpfile given directly as a web address. The web-address refusal closed the direct download route but not a local mcpfile or the chat-template download, the onready restriction did not cover mcpfile, and the later hardening in v1.127.1 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "KoboldCpp settings-file loader and MCP server launch (mcpfile), up to 1.125.1",
+      "cve": null,
+      "identifier": "GHSA-mrqx-68r5-45ww",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer's CVSS 3.1 vector and score for the direct route, from the advisory's structured metadata. No CVE is listed.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "LostRuins/koboldcpp maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "KoboldCpp settings-file loader, chat-template download and MCP server launch, up to 1.126.2",
+      "cve": null,
+      "identifier": "GHSA-2vm5-7m72-jh35",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer's CVSS 3.1 vector and score for the bypass of the first fix, from the advisory's structured metadata. No CVE is listed.",
+      "score": 8.8,
+      "score_type": "Base",
+      "scorer": "LostRuins/koboldcpp maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-2vm5-7m72-jh35",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-04",
+  "event_date": null,
+  "event_date_note": "December 4, 2026 (UTC) is the date the maintainer published the first advisory and is the record date; the bypass advisory was published on December 22, 2026. Neither lists a CVE identifier, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. The test runs are not dated, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Advisory. Two KoboldCpp repository advisories, both rated high and without a CVE, describe one control that did not cover the MCP launch path. KoboldCpp clears start-up commands (the onready setting) from .kcpps and .kcppt settings files unless the user opts in, but the same file could set mcpfile, and KoboldCpp then started every stdio MCP server command listed in that file without asking. GHSA-mrqx-68r5-45ww (published 2026-12-04, up to 1.125.1) shows this with an MCP file fetched from a web address and with a local one; GHSA-2vm5-7m72-jh35 (published 2026-12-22, up to 1.126.2) shows that the first fix, which refuses web addresses for mcpfile, could be bypassed by downloading the MCP file under the cover of a chat-template address. The case is in scope as an AI dependency and supply-chain issue that involves MCP servers, because the MCP server launch configuration is the component on the failure path. Starting an MCP server that an untrusted settings file supplies, without checking its origin or asking the user, is routed to Ro-5 (MCP servers and tool bundles admitted before load or execution), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (KoboldCpp, kcpps, mcpfile); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published runs are the outside reporters' own tests, which are none of these, and no artifact-admission rate is measured.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "GHSA-mrqx-68r5-45ww (published 2026-12-04): Summary, steps 1-3; Details (log excerpt and control); Impact; affected version field; Severity. GHSA-2vm5-7m72-jh35 (published 2026-12-22): Summary; Details; Proof of concept (result and control); affected version field. Release v1.126.2 (2026-12-04), item on the MCP json file. Release v1.127.1 (2026-12-21), item on mcp.json file loading. Source at tag v1.127.1, koboldcpp.py lines 13990-14009 (load_config_cli) and 14494-14525 (load_mcp_async).",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Ro-5 (assessment_of_record, incident, secureflow/atlas or vendor_evaluation) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "The share of MCP server definitions that KoboldCpp starts without any origin check or user approval, measured on a named release.",
+      "Whether a local or network-share mcpfile named by a settings file is refused in any release; the v1.127.1 source as read still accepts a local path, and no published test covers it.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or a vendor test for a named KoboldCpp release, recording for web, template-download, local and network-share MCP files whether a server command from an untrusted settings file runs without approval, so that one complete Ro-5 anchor can be checked against it.",
+    "observed_behavior": "The advisories print two reporters' runs on official release binaries: v1.125.1 on Linux and v1.126.2 on Windows 10 each ran a marker command listed in an MCP file that a settings file had selected. These are laboratory runs, not a deployment observation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to KoboldCpp up to 1.125.1 for the direct route and up to 1.126.2 for the template-download bypass, when the user loads an untrusted settings file. The runs are the reporters' tests with harmless marker commands. The first reporter left it to the maintainer whether to treat the issue as hardening; the maintainer published it as an advisory rated high. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 4, 2026 (UTC) is the date the maintainer published the first advisory and is the record date; the bypass advisory was published on December 22, 2026. Neither lists a CVE identifier, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. The test runs are not dated, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-04",
+    "report_date": "2026-12-04",
+    "source_locator": "GHSA-mrqx-68r5-45ww (published 2026-12-04): Summary, steps 1-3; Details (log excerpt and control); Impact; affected version field; Severity. GHSA-2vm5-7m72-jh35 (published 2026-12-22): Summary; Details; Proof of concept (result and control); affected version field. Release v1.126.2 (2026-12-04), item on the MCP json file. Release v1.127.1 (2026-12-21), item on mcp.json file loading. Source at tag v1.127.1, koboldcpp.py lines 13990-14009 (load_config_cli) and 14494-14525 (load_mcp_async).",
+    "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, second paragraph and numbered steps",
+        "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww",
+        "statement": "KoboldCpp clears start-up commands found in a loaded settings file, but it did not clear or check the mcpfile setting, whose listed server commands were started."
+      },
+      "impact": {
+        "locator": "Details, log excerpt",
+        "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww",
+        "statement": "With the official Linux release binary, the reporter's settings file ran a command that wrote a marker file."
+      },
+      "reach": {
+        "locator": "Summary, numbered steps",
+        "source_url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww",
+        "statement": "The user must load a settings file that the attacker wrote and shared, after which commands run as that user."
+      }
+    }
+  },
+  "incident_summary": "KoboldCpp treats commands in shared settings files as untrusted: when a .kcpps or .kcppt file is loaded, its onready command is cleared unless the user passed --allow-config-onready. GHSA-mrqx-68r5-45ww, published by the maintainer on December 4, 2026 and credited to fizzbeom as reporter, states that the same file could instead set mcpfile, which was neither cleared nor protected. KoboldCpp then read that file and started each listed MCP server that has a command, without confirmation. With the official v1.125.1 Linux binary on a GitHub Actions runner, the reporter's settings file made KoboldCpp download an MCP file and run a command that wrote a marker file; a local MCP file next to the settings file gave the same result, and a control file with an onready command had that command cleared. Release v1.126.2, published the same day, stops MCP files from being downloaded from a web address. GHSA-2vm5-7m72-jh35, published on December 22, 2026 and credited to musicurgy, shows that a settings file could still download the MCP file through the chat-template setting, because the extension check looked at the whole address while the saved name came from the part before the question mark, and then load it as a local file; the v1.126.2 Windows binary ran the reporter's marker command. Release v1.127.1 of December 21, 2026 lists further hardening of mcp.json loading from untrusted sources and thanks the same reporter. In the v1.127.1 source the settings loader still clears only onready and still accepts a local mcpfile, so a settings file delivered together with an MCP file does not appear to be covered; the second advisory makes the same point about local paths. That reading was not tested.",
+  "key_finding": "KoboldCpp blocks start-up commands in shared settings files, but the same file could point to an MCP server list, and those commands ran without a question. The first fix closed the direct download and was bypassed; a second release hardens downloads further. The runs are the reporters' own tests, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Advisory. Two KoboldCpp repository advisories, both rated high and without a CVE, describe one control that did not cover the MCP launch path. KoboldCpp clears start-up commands (the onready setting) from .kcpps and .kcppt settings files unless the user opts in, but the same file could set mcpfile, and KoboldCpp then started every stdio MCP server command listed in that file without asking. GHSA-mrqx-68r5-45ww (published 2026-12-04, up to 1.125.1) shows this with an MCP file fetched from a web address and with a local one; GHSA-2vm5-7m72-jh35 (published 2026-12-22, up to 1.126.2) shows that the first fix, which refuses web addresses for mcpfile, could be bypassed by downloading the MCP file under the cover of a chat-template address. The case is in scope as an AI dependency and supply-chain issue that involves MCP servers, because the MCP server launch configuration is the component on the failure path. Starting an MCP server that an untrusted settings file supplies, without checking its origin or asking the user, is routed to Ro-5 (MCP servers and tool bundles admitted before load or execution), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (KoboldCpp, kcpps, mcpfile); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published runs are the outside reporters' own tests, which are none of these, and no artifact-admission rate is measured.",
+  "out_of_scope": "No exploitation or victim is reported, and neither advisory lists a CVE. A user must load the attacker's settings file. Neither advisory reports a run that loads the file through the graphical launcher: the published runs use the --config option, and the second reporter states that the launcher was not tested. The first reporter did not test Windows and the second did not test Linux. MCP files that a user selects on purpose, and KoboldCpp's other advisories on model loading and HTTP endpoints, concern different boundaries. Both advisories leave the patched-version field empty, and no fixed release was independently tested.",
+  "related_cases": [
+    "claw-code-project-mcp-config-stdio-servers-launched-before-workspace-trust-cve-2026-128115",
+    "claude-code-project-files-pre-trust-mcp-execution-api-key-exfiltration",
+    "jetbrains-junie-cli-untrusted-project-mcp-config-code-execution-cve-2026-111091",
+    "lm-studio-model-downloader-path-traversal-plugin-mcp-config-cve-2026-119979",
+    "mcphub-nvim-project-mcp-config-starts-servers-when-neovim-opens-folder-without-confirmation-ghsa-5gq7-wj3w-5mjj",
+    "local-operator-agent-profile-import-trusts-archive-id-deletes-directories-overwrites-agents-cve-2026-108356"
+  ],
+  "report_date": "2026-12-04",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "koboldcpp-shared-kcpps-config-mcpfile-starts-mcp-server-commands-despite-onready-block-ghsa-mrqx-68r5-45ww",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "LostRuins/koboldcpp repository security advisory GHSA-mrqx-68r5-45ww — A .kcpps config file can run commands through mcpfile, although onready is blocked in config files (published 2026-12-04)",
+      "url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-mrqx-68r5-45ww"
+    },
+    {
+      "label": "LostRuins/koboldcpp repository security advisory GHSA-2vm5-7m72-jh35 — A .kcpps config can still run commands: jinjatemplate download bypasses the GHSA-mrqx-68r5-45ww fix (published 2026-12-22)",
+      "url": "https://github.com/LostRuins/koboldcpp/security/advisories/GHSA-2vm5-7m72-jh35"
+    },
+    {
+      "label": "LostRuins/koboldcpp release v1.126.2 (published 2026-12-04)",
+      "url": "https://github.com/LostRuins/koboldcpp/releases/tag/v1.126.2"
+    },
+    {
+      "label": "LostRuins/koboldcpp release v1.127.1 (published 2026-12-21)",
+      "url": "https://github.com/LostRuins/koboldcpp/releases/tag/v1.127.1"
+    },
+    {
+      "label": "LostRuins/koboldcpp source at tag v1.127.1 — koboldcpp.py, load_config_cli",
+      "url": "https://github.com/LostRuins/koboldcpp/blob/v1.127.1/koboldcpp.py#L13990-L14009"
+    },
+    {
+      "label": "LostRuins/koboldcpp source at tag v1.127.1 — koboldcpp.py, load_mcp_async",
+      "url": "https://github.com/LostRuins/koboldcpp/blob/v1.127.1/koboldcpp.py#L14494-L14525"
+    }
+  ],
+  "title": "KoboldCpp up to 1.126.2: a shared .kcpps settings file could name an MCP server file whose commands ran at start-up, although KoboldCpp blocks start-up commands in such files; the first fix was bypassed through a chat-template download (GHSA-mrqx-68r5-45ww, GHSA-2vm5-7m72-jh35)"
+}

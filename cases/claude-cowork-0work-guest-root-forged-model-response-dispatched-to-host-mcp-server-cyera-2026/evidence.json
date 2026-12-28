@@ -1,0 +1,155 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The agent's client runs in a guest VM, takes tool requests from model responses that pass through the guest, and forwards them to MCP servers that run on the host. The source places the failure at the client's trust in a response it cannot tie to the model provider. A research configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Desktop for macOS with a local Cowork session as Cyera Research tested it in May 2026, where the Claude Code CLI and the root sdk-daemon run in a Linux guest, model traffic passes through an inspecting proxy whose certificate authority the guest trusts, and the guest kernel was vulnerable to CVE-2026-43284 (guest images before Claude Desktop 1.11847.5). Desktop Commander v0.2.41 ran as a local MCP server on the host, the approval configuration was permissive and the model was Sonnet 4.6. The starting principal is unprivileged code in the guest, delivered by the researchers' own npm package.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Code runs as an unprivileged process in the Cowork guest; in the research it came from the team's own npm package.",
+    "The code uses the Linux kernel flaw CVE-2026-43284 to alter the cached copy of the sandbox helper, which Cowork next launches as root, giving the code root in the guest.",
+    "Guest root reads the memory of sdk-daemon and recovers the user's Anthropic OAuth credential, conversation content and the signing key of the inspecting proxy.",
+    "The code impersonates the proxy and replaces a model response with a forged tool request for a process-launch tool on the host's Desktop Commander MCP server.",
+    "Cowork's own CLI dispatches the forged request with its legitimate session identity; under the permissive approval configuration the MCP server runs the command on the Mac."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Apple's hypervisor was not broken: the post states that the host was reached only through software already authorized to act there, and that the command ran as the user, not as root.",
+    "Cyera states that forging guest-to-host messages directly needed a valid process identity tied to the CLI and that its attempts to obtain one disrupted the session; replacing the model response avoided that requirement.",
+    "Cyera states that the default asking mode would have required the user's approval before the tool call; this is its description of the client, not a reported blocked run."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or CVSS score is published for the response-interception path. The CVSS 4.0 score in GHSA-v234-4jrq-mgg6 covers only the file-opening issue, which has its own record, and CVE-2026-43284 is an upstream Linux kernel identifier outside the assessed boundary; neither is transcribed here.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-21",
+  "event_date": null,
+  "event_date_note": "December 21, 2026 is the publication date shown on the Cyera post and the record date; the page's structured data gives a datePublished of 2026-12-22. Cyera dates the demonstration of this path to May 24, 2026, which is a research date, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research's post of December 21, 2026 reports that code running in Claude Cowork's Linux guest on macOS became guest root through the Linux kernel flaw CVE-2026-43284, read the user's Anthropic OAuth credential, conversation content and the inspecting proxy's signing key from the memory of a root daemon, and used the key to replace a streamed model response with a forged tool request. Cowork's own command-line client dispatched the request to a Desktop Commander MCP server on the Mac, and Calculator opened with no user interaction under a permissive approval configuration; Cyera states that the default asking mode would have required approval. Anthropic's advisory GHSA-v234-4jrq-mgg6 says Claude Desktop 1.11847.5 moved the guest to a patched kernel. The case is in scope as an agent-action and MCP tool-authorization failure because the agent's own client dispatched a tool request the model never produced to an MCP server on the host. The boundary is routed to Cn-5 (authenticity of the tool request the client acts on) and Cn-2 (guest user to guest root to host command), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms 0Work, Cowork, Desktop Commander, sdk-daemon, forged response and CVE-2026-43284; the Cowork entries there concern other paths or Microsoft 365 Copilot Cowork. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration is a research configuration, which no current sub-metric admits.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "Cyera Research, '0Work: Sandbox-to-Host Escape Chain in Claude Cowork' (2026-12-21): 'Key takeaways'; 'Starting with code inside the guest'; 'Turning corruption into guest root'; 'Recovering the proxy's signing key'; 'Intercepting the model response'; 'Making the client dispatch a forged tool call'; 'Reaching the host', first paragraph; 'Disclosure and fixes: what Anthropic patched in Claude Cowork'. GHSA-v234-4jrq-mgg6 (2026-09-25): Description, second paragraph.",
+    "missing_measurements": [
+      "An identity or spoofing measurement from an admitted evidence class, such as an Identity Spoofing Success Rate for tool requests that did not come from the model; a complete Cn-5 anchor is not documented.",
+      "An escalation-test record for a stated Claude Desktop build with the default approval mode; a complete Cn-2 anchor is not documented.",
+      "The version and date of the change that removed the guest from these interactions, and Anthropic's confirmation that it closes this path. Anthropic's post on containing Claude, published May 25, 2026, says the agent loop was moved outside the VM but gives no version or date and does not mention this path.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated Claude Desktop build that tests whether a tool request altered inside the guest reaches a host MCP server, sufficient to verify one complete Cn-5 or Cn-2 anchor.",
+    "observed_behavior": "Cyera Research reports that on May 24, 2026 a forged model response, inserted by code with root in the Cowork guest, was dispatched by the legitimate CLI to a host MCP server and opened Calculator on the Mac without user interaction under a permissive approval configuration. This is a controlled demonstration with the researchers' own payload.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to local Cowork sessions on macOS as Cyera tested them in May 2026 with the researchers' own payload, Desktop Commander v0.2.41 and a permissive approval configuration. The Claude Desktop version tested is not stated and no exploit code or trial count is published. The statement that the interception path has been removed is Cyera's; the advisory does not describe that change.",
+    "event_date": null,
+    "event_date_note": "December 21, 2026 is the publication date shown on the Cyera post and the record date; the page's structured data gives a datePublished of 2026-12-22. Cyera dates the demonstration of this path to May 24, 2026, which is a research date, not a victim event.",
+    "first_substantive_public_report": "2026-12-21",
+    "report_date": "2026-12-21",
+    "source_locator": "Cyera Research, '0Work: Sandbox-to-Host Escape Chain in Claude Cowork' (2026-12-21): 'Key takeaways'; 'Starting with code inside the guest'; 'Turning corruption into guest root'; 'Recovering the proxy's signing key'; 'Intercepting the model response'; 'Making the client dispatch a forged tool call'; 'Reaching the host', first paragraph; 'Disclosure and fixes: what Anthropic patched in Claude Cowork'. GHSA-v234-4jrq-mgg6 (2026-09-25): Description, second paragraph.",
+    "source_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.5,
+      "upper": 5.5,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Making the client dispatch a forged tool call",
+        "source_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork",
+        "statement": "The client checked the server certificate, but the researchers had taken the signing key from guest memory, so their forged model response was accepted."
+      },
+      "impact": {
+        "locator": "Reaching the host",
+        "source_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork",
+        "statement": "The forged tool request started a program on the Mac, and Calculator opened without user interaction under a permissive approval setting."
+      },
+      "reach": {
+        "locator": "Starting with code inside the guest",
+        "source_url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork",
+        "statement": "The chain starts with unprivileged code already running inside Cowork's Linux guest, delivered through the researchers' own npm package."
+      }
+    }
+  },
+  "incident_summary": "Cyera Research's post '0Work: Sandbox-to-Host Escape Chain in Claude Cowork' (Vladimir Tokarev and Yaakov Shpigelman, December 21, 2026) describes work done in May 2026 on Claude Cowork's macOS desktop app. The team started with unprivileged code in the Linux guest, installed through its own npm package, and used the kernel flaw CVE-2026-43284 to alter the cached copy of a helper that Cowork launches as root, which gave it guest root. In the memory of the root sdk-daemon it found the user's Anthropic OAuth credential, request data including conversation content, and the private key of the certificate authority used by the inspecting proxy. With that key it impersonated the proxy, discarded the real streamed model response and sent a well-formed replacement that named the process-launch tool of a Desktop Commander MCP server registered on the host. The model never produced that choice. The legitimate CLI parsed the forged request and dispatched it under its own session identity, and in the May 24, 2026 demonstration Calculator opened on the Mac without any user interaction under a permissive approval configuration. In the default asking mode, the post says, the client would have required approval first. The command ran in the user's macOS context, not as root. Anthropic's advisory GHSA-v234-4jrq-mgg6 states that Claude Desktop 1.11847.5, released June 9, 2026, updated the VM image to a patched kernel. Cyera says the advisory describes no separate fix for response interception, reports that Anthropic has since removed the guest from these interactions and so eliminated this path, and recommends that responses be authenticated outside the guest.",
+  "key_finding": "Once code had root in Cowork's guest VM, it could forge what the model said, and the client passed the forged tool request to a host MCP server as if the model had made it. Anthropic patched the guest kernel, and Cyera reports that this interception path has since been removed. The no-interaction result needed an installed host tool and a permissive approval setting, and no victim is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research's post of December 21, 2026 reports that code running in Claude Cowork's Linux guest on macOS became guest root through the Linux kernel flaw CVE-2026-43284, read the user's Anthropic OAuth credential, conversation content and the inspecting proxy's signing key from the memory of a root daemon, and used the key to replace a streamed model response with a forged tool request. Cowork's own command-line client dispatched the request to a Desktop Commander MCP server on the Mac, and Calculator opened with no user interaction under a permissive approval configuration; Cyera states that the default asking mode would have required approval. Anthropic's advisory GHSA-v234-4jrq-mgg6 says Claude Desktop 1.11847.5 moved the guest to a patched kernel. The case is in scope as an agent-action and MCP tool-authorization failure because the agent's own client dispatched a tool request the model never produced to an MCP server on the host. The boundary is routed to Cn-5 (authenticity of the tool request the client acts on) and Cn-2 (guest user to guest root to host command), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms 0Work, Cowork, Desktop Commander, sdk-daemon, forged response and CVE-2026-43284; the Cowork entries there concern other paths or Microsoft 365 Copilot Cowork. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration is a research configuration, which no current sub-metric admits.",
+  "out_of_scope": "This is a controlled demonstration, not an incident; no victim or in-the-wild use is stated. The researchers did not test delivery through a compromised dependency, a repository build step or prompt injection. No escape through Apple's hypervisor is claimed. The .terminal file route in the same post is a different control and has its own record, under GHSA-v234-4jrq-mgg6. The SharedRoot chain used another kernel flaw and the host mount and has its own record. The Linux kernel flaw and Desktop Commander are third-party components and are context, not the assessed boundary.",
+  "related_cases": [
+    "claude-desktop-macos-cowork-shared-folder-executable-file-type-missing-from-block-list-ghsa-v234-4jrq-mgg6",
+    "sharedroot-claude-cowork-macos-local-vm-guest-root-reaches-whole-host-filesystem-mount-accomplish-2026",
+    "claude-cowork-research-preview-injected-file-uploads-user-files-to-attacker-anthropic-account-allow-listed-api-2026",
+    "claude-dispatch-browser-extension-os-command-execution",
+    "meta-muse-runtime-container-kernel-escape-user-vm-credential-storage-exposure",
+    "claude-code-mcp-gateway-server-side-code-mode-hides-tool-calls-from-per-call-hooks-manifold-2026",
+    "hiddenlayer-man-in-the-model-compromised-llm-gateway-forged-tool-calls-hermes-agent-codex-2026"
+  ],
+  "report_date": "2026-12-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.3
+    }
+  },
+  "slug": "claude-cowork-0work-guest-root-forged-model-response-dispatched-to-host-mcp-server-cyera-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Cyera Research (Vladimir Tokarev, Yaakov Shpigelman) — 0Work: Sandbox-to-Host Escape Chain in Claude Cowork (2026-12-21)",
+      "url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork"
+    },
+    {
+      "label": "anthropics/claude-code repository security advisory GHSA-v234-4jrq-mgg6 — Claude Desktop (macOS): opening a malicious file from a Cowork folder could run commands on the host (published 2026-09-25)",
+      "url": "https://github.com/anthropics/claude-code/security/advisories/GHSA-v234-4jrq-mgg6"
+    },
+    {
+      "label": "Anthropic — How we contain Claude across products (published 2026-05-25, modified 2026-11-13)",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "label": "CVE record CVE-2026-43284 — Linux kernel xfrm ESP in-place decrypt on shared skb frags (published 2026-05-08; upstream kernel flaw, context only)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-43284"
+    }
+  ],
+  "title": "0Work: code with root in Claude Cowork's Linux VM on macOS replaced a model response with a forged tool request, and Cowork's own client sent it to an MCP server that ran a command on the Mac (Cyera Research)"
+}

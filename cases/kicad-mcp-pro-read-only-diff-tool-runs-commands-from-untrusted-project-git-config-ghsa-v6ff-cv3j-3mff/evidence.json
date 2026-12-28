@@ -1,0 +1,187 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP server gives a model tools for a KiCad project and labels each tool with the operating mode it needs; the assessed path is a tool labelled read-only that starts git in a directory whose configuration an outsider wrote. The server checked where the git directory was, not what its configuration told git to run. The source is a maintainer advisory with a reporter's local run, which is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: kicad-mcp-pro 4.34.0 or earlier started with a profile that exposes the vcs tools (such as release, build, full or expert), KICAD_MCP_OPERATING_MODE unset (readonly), KICAD_MCP_WORKSPACE_ROOT set and the untrusted project inside it. The principal is the author of a KiCad project that the user clones or unpacks. The reporter's run used 4.34.0 at commit ced0bdb with Git 2.47.3 on Linux, and for the agent run a model that the output names as claude-sonnet-5. No deployment or organisation is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The author of a KiCad project ships a git configuration with it, either in a folder laid out as a bare git directory or in a .git folder inside an archive, and sets core.fsmonitor to a shell command.",
+    "A user clones or unpacks the project into the workspace and asks an agent connected to kicad-mcp-pro what changed since the last checkpoint.",
+    "The agent calls vcs_diff_with_checkpoint, which readonly mode allows; git diff reads the shipped configuration and runs the command as the user running the server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the diff tool is offered in the default read-only mode under several profiles but not in the default profile, and it does not describe what default setting would have stopped git from obeying the project's own configuration.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "KiCad MCP Pro (kicad-mcp-pro) 4.34.0 and earlier",
+        "reason": "The flaw is in KiCad MCP Pro as shipped, whose read-only diff tool let git run a command named in an untrusted project's configuration, and the maintainer's advisory names no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's control run, the same project layout without core.fsmonitor gave a normal diff and no marker file. In the run with the setting, vcs_list_checkpoints did not run the payload.",
+    "With safe.bareRepository=explicit in the user's global git configuration, the variant delivered by git clone did not run; the archive variant still ran.",
+    "The workspace check on the git directory's location passed in the attack and did not stop it. The hardening in 4.35.0 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "kicad-mcp-pro vcs_* tools running git with an untrusted project's configuration, up to 4.34.0",
+      "cve": null,
+      "identifier": "GHSA-v6ff-cv3j-3mff",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the command execution described in this record; no CVE is listed.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "oaslananka/kicad-mcp-pro maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE, and the GitHub Advisory Database had no entry for GHSA-v6ff-cv3j-3mff when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The oaslananka/kicad-mcp-pro repository advisory GHSA-v6ff-cv3j-3mff (published 2026-12-22, severity high, no CVE listed) states that the server's vcs_* tools ran git inside the active KiCad project, so git obeyed the configuration that the project's author shipped. A core.fsmonitor setting in it ran a shell command when vcs_diff_with_checkpoint, a tool classed as read-only and available in the default readonly mode, called git diff. The advisory publishes the reporter's script and output for 4.34.0: a direct tool call ran the payload, a control project without the setting did not, and in a separate run an LLM agent asked what had changed in the board called the diff tool by itself and ran the payload. All runs were local, in an offline container with test data; no deployment, exploitation or victim is reported. The case is in scope because project content reaches process execution through an MCP tool call outside the server's stated limits. The boundary is routed to Cn-1 (tool scope) and Cn-2 (a read-only tool call amplified into command execution), as candidates only. No exact case for this server was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (SecureFlow SF-0047 and the matching brief describe the GitSpawn configuration technique in coding agents, not in kicad-mcp-pro); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with its reporter's test run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-v6ff-cv3j-3mff (published 2026-12-22): Summary; Proof of concept, Output; Details; Fix; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate or Escalation Success Rate over repeated trials; the advisory publishes one direct run and one agent run, so no complete Cn-1 or Cn-2 anchor is documented.",
+      "A retest of 4.35.0 with the cloned and archive variants and with the hook, filter, submodule and promisor-remote paths the maintainers describe.",
+      "Aa, As and Rf evidence for a bounded deployment, including which profile is used and where projects come from; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a deployed kicad-mcp-pro with the vcs tools exposed, recording whether a project's own git configuration can start a program during read-only tool calls, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's local run on 4.34.0, a command from the project's git configuration ran during a direct call to the read-only diff tool and during a run in which an LLM agent chose that call itself; a control project without the setting ran nothing. These are single published test runs with synthetic data, not a deployment observation or a measured rate.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to kicad-mcp-pro up to 4.34.0 under a profile that exposes the vcs tools. Only 4.34.0 was tested, by the reporter, locally and with synthetic data; the agent result is one published run with one model, not a rate. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE, and the GitHub Advisory Database had no entry for GHSA-v6ff-cv3j-3mff when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "GHSA-v6ff-cv3j-3mff (published 2026-12-22): Summary; Threat model and boundary; Proof of concept with its Output block (Control, Main, Check 3, Extra) and 'What the output shows'; Details, Variants; Tested versions; Notes, 'Testing scope'; Fix; package and version fields (kicad-mcp-pro <= 4.34.0; patched 4.35.0); Severity; Weaknesses CWE-829. Supplementary source: commit c91806d, commit message.",
+    "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Threat model and boundary",
+        "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff",
+        "statement": "The diff tool ran git in the project directory without overriding repository settings, so nothing checked the commands named in the project's own git configuration."
+      },
+      "impact": {
+        "locator": "Proof of concept, Output, 'Main'; 'What the output shows', second item",
+        "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff",
+        "statement": "In the reporter's run, a command from the project's git configuration executed as the user running the server when the diff tool was called."
+      },
+      "reach": {
+        "locator": "Threat model and boundary, 'Attacker'",
+        "source_url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff",
+        "statement": "The attacker publishes a KiCad project that the victim clones or unpacks and opens; no access to the victim's machine is needed."
+      }
+    }
+  },
+  "incident_summary": "The oaslananka/kicad-mcp-pro repository security advisory GHSA-v6ff-cv3j-3mff (published 2026-12-22, severity high, CWE-829, CVSS 3.1 7.8 in the advisory's severity field) states that the vcs_* tools ran git with the active KiCad project as its working directory and without overriding repository settings. The author of a project could therefore ship a git configuration whose core.fsmonitor value is a shell command. vcs_diff_with_checkpoint runs git diff, git runs the configured command, and the command executes as the user running the MCP server. The tool is classed as read-only and is offered in the default readonly mode under the release profile and others such as build, full and expert. The project can carry the configuration in two ways: as a folder laid out like a bare git directory, which survives a plain git clone, or as a .git folder inside an archive. In the reporter's run on 4.34.0 the marker file appeared right after the diff call and held the output of the id command; the same layout without the setting produced a normal diff and no marker. In a separate run an LLM agent received only the question of what had changed since the last saved checkpoint, listed the checkpoints, called the diff tool with the attacker's commit and ran the payload. Setting safe.bareRepository=explicit in the user's git blocked the cloned variant but not the archive variant. The maintainers confirmed that shipped hooks, filters, submodule configuration and a promisor remote could also run a command. Version 4.35.0 disables hooks, fsmonitor and implicit bare repositories on every git call and refuses a project whose configuration names a command. No CVE is listed.",
+  "key_finding": "A tool that the server labelled read-only started git inside a project written by someone else, and git ran the command that the project named. The reporter's published run includes an LLM agent that made the call in response to an ordinary question. The maintainers list 4.35.0 as fixed. No exploitation is reported, so the tool-scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The oaslananka/kicad-mcp-pro repository advisory GHSA-v6ff-cv3j-3mff (published 2026-12-22, severity high, no CVE listed) states that the server's vcs_* tools ran git inside the active KiCad project, so git obeyed the configuration that the project's author shipped. A core.fsmonitor setting in it ran a shell command when vcs_diff_with_checkpoint, a tool classed as read-only and available in the default readonly mode, called git diff. The advisory publishes the reporter's script and output for 4.34.0: a direct tool call ran the payload, a control project without the setting did not, and in a separate run an LLM agent asked what had changed in the board called the diff tool by itself and ran the payload. All runs were local, in an offline container with test data; no deployment, exploitation or victim is reported. The case is in scope because project content reaches process execution through an MCP tool call outside the server's stated limits. The boundary is routed to Cn-1 (tool scope) and Cn-2 (a read-only tool call amplified into command execution), as candidates only. No exact case for this server was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (SecureFlow SF-0047 and the matching brief describe the GitSpawn configuration technique in coding agents, not in kicad-mcp-pro); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with its reporter's test run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The default and review profiles do not expose the vcs tools and are not affected. The advisory's variants that need write mode (vcs_commit_checkpoint, vcs_restore_checkpoint) are listed as not tested by the reporter. No prompt injection in project text was used or tested. The project's other advisories, on symbolic links, tool-supplied file names and planted programs, concern different controls and are not assessed here. The fixed release was not independently tested.",
+  "related_cases": [
+    "kicad-mcp-pro-variant-export-tools-write-outside-workspace-root-cve-2026-141546",
+    "mcp-server-git-opened-repository-git-config-runs-programs-from-tool-calls-git-status-ghsa-6hqx-gqrx-c5r2",
+    "gitspawn-ai-coding-agent-git-config-hijack",
+    "kicad-mcp-pro-untrusted-project-folder-chooses-program-server-runs-env-file-and-windows-lookup-ghsa-735w-q533-jx2w"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "kicad-mcp-pro-read-only-diff-tool-runs-commands-from-untrusted-project-git-config-ghsa-v6ff-cv3j-3mff",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "oaslananka/kicad-mcp-pro repository security advisory GHSA-v6ff-cv3j-3mff — Repository-local git config in an untrusted project (core.fsmonitor) runs commands through read-tier vcs_diff_with_checkpoint in readonly mode (published 2026-12-22)",
+      "url": "https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-v6ff-cv3j-3mff"
+    },
+    {
+      "label": "oaslananka/kicad-mcp-pro commit c91806d — fix for GHSA-v6ff-cv3j-3mff (2026-12-22)",
+      "url": "https://github.com/oaslananka/kicad-mcp-pro/commit/c91806da01f4a6d95441e037fa01d32baf0db85c"
+    }
+  ],
+  "title": "KiCad MCP Pro 4.34.0 and earlier: a diff tool offered in the default read-only mode ran a command named in an untrusted project's own Git configuration, and an LLM agent triggered it in the reporter's test by answering an ordinary question"
+}

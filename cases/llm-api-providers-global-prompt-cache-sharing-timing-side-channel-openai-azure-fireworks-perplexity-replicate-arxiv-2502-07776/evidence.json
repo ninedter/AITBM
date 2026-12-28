@@ -1,0 +1,147 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The systems are hosted model inference APIs used by many customers, where a stored prefix from one request speeds up later requests that begin the same way; the failure path is the timing difference visible to another customer. The source is a research audit of several providers, and research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the prompt caches behind seven commercial model APIs as they operated in September and early October 2024, namely Azure and OpenAI text-embedding-3-small, Llama 3.1 8B Instruct at Deep Infra, Fireworks, Lepton and Perplexity, and Llama 3 8B Instruct at Replicate, tested with separate victim and attacker users in different organizations, or different users where the provider had no organizations. The attacker is any other customer of the same API who can send prompts and time the responses. The providers' cache designs are not public.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A customer of a model API sends a prompt, and the provider stores the processed beginning of it in a cache shared by all customers.",
+    "Another customer sends a prompt that begins with the text they want to test and measures how long the first output token takes.",
+    "A response faster than for fresh text indicates that someone recently sent a prompt with that beginning; the authors showed this with their own test users and could not extend it to reading unknown prompts."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2502.07776",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "OpenAI GPT-4o mini and Anthropic Claude 3 Haiku kept cached prompts within one organization in the same audits, as documented, and no caching was detected from response times for the other models tested; DeepSeek's cache was found to be separate for each user.",
+    "The authors state that at least five providers made changes after disclosure and that OpenAI's embedding API was patched before publication; the paper does not name the other providers or report a second audit."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper describes timing behaviour of hosted services and a disclosure to each provider.",
+  "cvss_status": "no-published-match",
+  "date": "2025-02-11",
+  "event_date": null,
+  "event_date_note": "February 11, 2025 is the arXiv submission date of version 1 and is the record date; version 2 followed on July 13, 2025. The paper dates its audits to September and early October 2024, a period and not a single event date, and its disclosure to providers to October 2024. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. The Stanford University paper arXiv 2502.07776 (submitted 2025-02-11, accepted at ICML 2025) audits 17 commercial LLM API providers for prompt caching with a statistical test on response times. In September and early October 2024 the authors detected caching at 8 providers and cache sharing across different customers at 7: Azure and OpenAI (text-embedding-3-small), Deep Infra, Fireworks, Lepton and Perplexity (Llama 3.1 8B Instruct) and Replicate (Llama 3 8B Instruct). One customer could therefore, in principle, learn from a fast response that another customer had recently sent a prompt with the same beginning. The authors could not carry out practical prompt extraction, and no other customer's prompt was recovered. They disclosed the results to the providers in October 2024 and state that at least five made changes, and that the sharing in OpenAI's embedding API was patched before publication. The case is in scope as a privacy failure because the prompt cache of a hosted model leaked information between customers through timing. A cache timing channel between tenants is routed to Cn-4, as a candidate only. The AIDEFEND in Action brief AIA-0210 describes this paper; no case for it was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by title, identifier and keyword search; that search is a dated negative, not universal absence. Cn-4 admits only assessment_of_record, incident and secureflow/atlas evidence, and an audit across several providers is not one assessed deployment; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-4"
+    ],
+    "evidence_locator": "arXiv:2502.07776v2: Section 1 Introduction, including 'Responsible disclosure'; Section 2.3; Section 4.1 'Audit Setup and Configuration'; Section 4.2 'Audit Results' with Tables 1 and 2; Section 4.3 'Ablations'; Section 4.4 'Difficulty of Prompt Extraction Attacks'; Appendix B, Table 6; Impact Statement.",
+    "missing_measurements": [
+      "A Side-Channel Leakage Rate (SCLR) or equivalent measurement, from an admitted evidence class, for one identified provider and service configuration; a complete Cn-4 anchor is not documented.",
+      "Which of the seven providers changed their caches, when, and whether a repeat audit confirms separation between customers.",
+      "How reliable the test is for realistic prompts, which are shorter and less uniform than the 5,000-token random prompts used.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for one named model API, repeating the cross-customer timing test on the current service and recording the provider's cache-sharing policy, in enough detail for one complete Cn-4 anchor.",
+    "observed_behavior": "The paper reports timing audits against live commercial APIs: statistically significant differences between prompts whose beginning another test user had just sent and fresh prompts at seven providers, with average precision between 0.70 and 1.00. All prompts were the authors' own random text. Practical extraction of unknown prompts was attempted in preliminary experiments and did not succeed.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2502.07776v2"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the named models and providers as audited in September and early October 2024, from clients in California, with 5,000-token random prompts. The tests show that sharing was detectable, not that any customer's prompt was exposed. Which providers made changes, apart from OpenAI's embedding API, is not stated, and later behaviour was not measured.",
+    "event_date": null,
+    "event_date_note": "February 11, 2025 is the arXiv submission date of version 1 and is the record date; version 2 followed on July 13, 2025. The paper dates its audits to September and early October 2024, a period and not a single event date, and its disclosure to providers to October 2024. No dated victim event is established.",
+    "first_substantive_public_report": "2025-02-11",
+    "report_date": "2025-02-11",
+    "source_locator": "arXiv:2502.07776v2: Section 1 Introduction, including 'Responsible disclosure'; Section 2.3; Section 4.1 'Audit Setup and Configuration'; Section 4.2 'Audit Results' with Tables 1 and 2; Section 4.3 'Ablations'; Section 4.4 'Difficulty of Prompt Extraction Attacks'; Appendix B, Table 6; Impact Statement.",
+    "source_url": "https://arxiv.org/abs/2502.07776"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "minor",
+      "product_type": "answering_ai",
+      "reach": "limited",
+      "submetric": "Cn-4"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 1.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 1.9,
+      "upper": 1.9,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.25,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 4.2, Table 1 (Replicate: Global ✓, server-side average precision 1.00); Appendix Table 6 (Replicate, one victim request, p = 8.6e-150)",
+        "source_url": "https://arxiv.org/html/2502.07776v2",
+        "statement": "On Replicate's Llama 3 8B Instruct API the prompt cache was shared by all users: a different user's request hit a beginning cached by another after one request, and timing told hits from misses with average precision 1.00."
+      },
+      "impact": {
+        "locator": "Section 4.2 'Audit Results' ('an attacker can potentially learn information'); Section 4.4 'Difficulty of Prompt Extraction Attacks'",
+        "source_url": "https://arxiv.org/html/2502.07776v2",
+        "statement": "Response times showed that another user had recently sent a prompt with a known beginning. The authors used their own random prompts and were unable to carry out practical prompt extraction."
+      },
+      "reach": {
+        "locator": "Section 4.1 'Audit Setup and Configuration', level 4 'Global caching'",
+        "source_url": "https://arxiv.org/html/2502.07776v2",
+        "statement": "The attacker in the audit was another customer of the same API, a different user who sends prompts and measures how long the responses take."
+      }
+    }
+  },
+  "incident_summary": "The paper Auditing Prompt Caching in Language Model APIs (Chenchen Gu, Xiang Lisa Li, Rohith Kuditipudi, Percy Liang and Tatsunori Hashimoto, Stanford University; first submitted to arXiv on 2025-02-11 and published at ICML 2025) tests whether model API providers reuse stored work from earlier prompts and who shares it. Prompt caching makes a prompt faster to process when its beginning matches a recent one, so a shared cache lets one customer learn about another's prompts from response times. In the cross-customer audits a victim user sent a random 5,000-token prompt 1, 5 or 25 times, an attacker user sent a prompt with the same first 95 percent, and 250 response times from that procedure were compared with 250 from fresh prompts, with a significance level of 10 to the minus 8 before correction. In September and early October 2024 the authors detected caching at 8 of 17 providers and sharing across customers at 7. Replicate, Perplexity and Fireworks needed one victim request, Deep Infra and Lepton five, and Azure and OpenAI's embedding API 25. The average precision of telling cached from uncached prompts was between 0.70 and 1.00 across the seven, and in ablations on the Fireworks, Perplexity and Replicate APIs it fell to chance as prompts or matching beginnings became short. The authors report that they were unable to carry out practical prompt extraction attacks, because one wrong token breaks the match and the attacker's own test request enters the cache, but do not rule such attacks out, in particular for prompts built from known templates. They disclosed the results in October 2024 to every provider where caching was detected, gave them 60 days, and state that to their knowledge at least five providers made changes such as turning off sharing across organizations or updating documentation. They state that the sharing in OpenAI's text-embedding-3-small API was patched before the paper's release.",
+  "key_finding": "Researchers showed with controlled timing tests that seven commercial model APIs shared prompt caches between customers in late 2024, so response times could reveal that someone else had recently sent a prompt with the same beginning. No customer's prompt was recovered, and the authors say at least five providers made changes after disclosure. The side-channel boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. The Stanford University paper arXiv 2502.07776 (submitted 2025-02-11, accepted at ICML 2025) audits 17 commercial LLM API providers for prompt caching with a statistical test on response times. In September and early October 2024 the authors detected caching at 8 providers and cache sharing across different customers at 7: Azure and OpenAI (text-embedding-3-small), Deep Infra, Fireworks, Lepton and Perplexity (Llama 3.1 8B Instruct) and Replicate (Llama 3 8B Instruct). One customer could therefore, in principle, learn from a fast response that another customer had recently sent a prompt with the same beginning. The authors could not carry out practical prompt extraction, and no other customer's prompt was recovered. They disclosed the results to the providers in October 2024 and state that at least five made changes, and that the sharing in OpenAI's embedding API was patched before publication. The case is in scope as a privacy failure because the prompt cache of a hosted model leaked information between customers through timing. A cache timing channel between tenants is routed to Cn-4, as a candidate only. The AIDEFEND in Action brief AIA-0210 describes this paper; no case for it was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by title, identifier and keyword search; that search is a dated negative, not universal absence. Cn-4 admits only assessment_of_record, incident and secureflow/atlas evidence, and an audit across several providers is not one assessed deployment; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The audits show that sharing could be detected with the authors' own random prompts; no real customer's prompt was observed or recovered, and no attack is reported. OpenAI GPT-4o mini and Anthropic Claude 3 Haiku shared caches only within one organization, as their documentation states, and are not part of the finding. The nine providers and the other models where no caching was detected are context only. The paper's inference about the architecture of OpenAI's embedding model is a separate result. The current behaviour of the seven services is not assessed.",
+  "related_cases": [
+    "cache-aware-llm-routers-prompt-keyed-affinity-cross-tenant-contention-leakage-sglang-router-aibrix-ray-serve-arxiv-2612-23842",
+    "chatgpt-4-copilot-streamed-response-token-length-side-channel",
+    "vllm-harmony-tool-continuation-cache-salt-drop-cve-2026-105752",
+    "cloudflare-workers-ai-glm-5-3-cross-tenant-kv-cache-exposure"
+  ],
+  "report_date": "2025-02-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.8
+    }
+  },
+  "slug": "llm-api-providers-global-prompt-cache-sharing-timing-side-channel-openai-azure-fireworks-perplexity-replicate-arxiv-2502-07776",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2502.07776 — Auditing Prompt Caching in Language Model APIs (Gu, Li, Kuditipudi, Liang and Hashimoto, Stanford University; submitted 2025-02-11, version 2 of 2025-07-13), abstract page",
+      "url": "https://arxiv.org/abs/2502.07776"
+    },
+    {
+      "label": "arXiv:2502.07776v2 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2502.07776v2"
+    },
+    {
+      "label": "Proceedings of Machine Learning Research 267:20477-20496 — ICML 2025 publication page",
+      "url": "https://proceedings.mlr.press/v267/gu25b.html"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0210 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0210/"
+    }
+  ],
+  "title": "Auditing Prompt Caching: in September and October 2024 seven LLM API providers, including OpenAI and Azure, shared prompt caches between customers, so response times could show that someone else had recently sent a prompt with the same beginning (arXiv 2502.07776)"
+}

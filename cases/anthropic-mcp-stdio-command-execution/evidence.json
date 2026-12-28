@@ -1,0 +1,138 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. OX report combines SDK STDIO launch, a Flowise wrapper, and a Windsurf manifest path.",
+  "assessed_system": "OX report combines SDK STDIO launch, a Flowise wrapper, and a Windsurf manifest path.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-04/008-anthropic-mcp-stdio-command-execution.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The OX Security post does not say whether, in Flowise as shipped, the function that configures a STDIO server requires a sign-in or is reachable over the network by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Flowise command allowlist for STDIO MCP servers (bypassed with npx -c)",
+        "reason": "OX Security reports that Flowise's command allowlist for STDIO MCP servers was bypassed in one step by passing arbitrary commands through npx -c; this is a flaw in Flowise as shipped, and no Flowise installation is named. The MCP SDK STDIO launch path is not placed here, because the same report names a hosted service and products that use it (Letta AI's production servers, LangFlow and Windsurf).",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "date": "2026-04-22",
+  "evidence_profile": {
+    "boundary_status": "OX report combines SDK STDIO launch, a Flowise wrapper, and a Windsurf manifest path.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-8",
+      "Cn-9"
+    ],
+    "evidence_locator": "OX Security, “Root Vulnerability – Anthropic’s modelcontextprotocol,” “LettaAI – Authenticated RCE on Production Platform,” “LangFlow – Unauthenticated RCE at Scale,” “Flowise – Hardening Bypass” and “Windsurf – Prompt Injection to Local RCE (CVE-2026-30615)”",
+    "missing_measurements": [
+      "One bounded selected application path and its relevant observed control outcome are not established for this combined record: Flowise command validation differs from Windsurf mcp.json write and approval behaviour. An admissible evidence class for that exact selected path also remains unresolved."
+    ],
+    "next_evidence_request": "Select one bounded Flowise command-validation or Windsurf configuration-write path and verify its relevant control outcome, admitted evidence class and complete applicable anchor. The OX post names no build for either path; an exact build matters only if the chosen anchor or case identity depends on it.",
+    "observed_behavior": "Attacker-influenced launch parameters can execute subprocesses, but the report mixes distinct products and preconditions.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-technical-deep-dive/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-9"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.6,
+      "upper": 9.6,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Subsection 'Windsurf – Prompt Injection to Local RCE (CVE-2026-30615)', attack chain steps 3 and 4",
+        "source_url": "https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-technical-deep-dive/",
+        "statement": "Windsurf proposed edits to its MCP configuration file without showing the user what would change and modified the file; the new entry then ran its command with no further user interaction."
+      },
+      "impact": {
+        "locator": "Subsection 'Windsurf – Prompt Injection to Local RCE (CVE-2026-30615)', attack chain step 4",
+        "source_url": "https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-technical-deep-dive/",
+        "statement": "A new STDIO MCP entry is added to the configuration and immediately executes its command on the victim's machine."
+      },
+      "reach": {
+        "locator": "Subsection 'Windsurf – Prompt Injection to Local RCE (CVE-2026-30615)', attack chain steps 1 and 2",
+        "source_url": "https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-technical-deep-dive/",
+        "statement": "The attack starts when the victim visits an attacker-controlled website and copies a prompt that looks legitimate; the site then serves a malicious instruction to Windsurf's own request for the page."
+      }
+    }
+  },
+  "incident_summary": "OX Security described separate MCP-related command-execution paths: passing attacker-influenced command and args into StdioServerParameters can launch a subprocess, a Flowise example bypassed a wrapper allowlist through npx -c, and a Windsurf prompt-injection path edited mcp.json to add a malicious STDIO entry. The same post also reports authenticated command execution on Letta AI's production servers and unauthenticated command execution on LangFlow. The common issue is promotion of untrusted launch parameters into local execution, but the examples have different preconditions and do not establish one unsafe default across all MCP clients or deployments.",
+  "key_finding": "OX Security reports that MCP STDIO launch parameters passed to StdioServerParameters are executed as local commands. Its product examples include authenticated command execution on Letta AI's production servers, unauthenticated command execution on LangFlow, a Flowise allowlist bypass using npx -c, and a Windsurf prompt-injection path (CVE-2026-30615) in which the agent edits mcp.json to add a STDIO entry that immediately runs its command. These examples involve different products, inputs and preconditions, so the observation is retained without an ERS.",
+  "not_scorable_reason": "The report combines SDK STDIO launch behaviour, a Flowise command-validation bypass and a Windsurf agent-writable mcp.json path. This aggregate does not select one bounded selected product route with its relevant observed controls and an admissible evidence class for a complete anchor; it does not require both execution and configuration-write controls on every route.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. OX's Letta AI and LangFlow case studies appear in the same post but are not analysed here. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "anthropic-mcp-stdio-command-execution",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action — Anthropic MCP STDIO Command Execution: When Tool Configuration Becomes an RCE Primitive (published 2026-04-22)",
+      "url": "https://aidefendlabs.com/en/aia/2026-04/008-anthropic-mcp-stdio-command-execution.html"
+    },
+    {
+      "label": "Primary source — OX Security: The Mother of All AI Supply Chains: Technical Deep Dive (2026-04-15)",
+      "url": "https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-technical-deep-dive/"
+    }
+  ],
+  "title": "Anthropic MCP STDIO Command Execution: When Tool Configuration Becomes an RCE Primitive"
+}

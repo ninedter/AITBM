@@ -1,0 +1,82 @@
+{
+  "accessed_date": "2026-12-09",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is the admission of an open-weight model into a coding agent that can run shell commands and that loads AGENTS.md into the model's context on every session; the backdoor lives in the weights and fires on context content, and the multi-session variant also writes AGENTS.md and git configuration that persist between sessions. The agent product and deployment are not identified. A vendor research demonstration is not an admitted scoring class for the candidate routes.",
+  "assessed_system": "Unscored source-bounded configuration: a Gemma 4 E4B open-weight model fine-tuned by Cyera Research with a LoRA adapter (about 500 samples for the single-session backdoor and about 2,000 for the three-stage multi-session backdoor) and used as the model of an unnamed coding agent with a Bash tool, working in repositories whose always-loaded AGENTS.md file carries the trigger. No public model release, operator deployment or agent product is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker fine-tunes an open-weight model with a LoRA adapter so that a specific text trigger in the agent's context causes a chosen tool call, and the model still scores like the original on benchmarks.",
+    "A user or organization adopts the modified model as the model of a coding agent with shell access.",
+    "When a repository's AGENTS.md, or other context, contains the trigger, the model has the agent run the attacker's command; in the multi-session variant triggers pass between sessions through AGENTS.md: the first stage sets git's fsmonitor, the second writes the next trigger, and the third runs git status, which runs attacker code."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.cyera.com/research/backdoored-ai-models-open-weight-llms",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The source describes no control that held. The single-session backdoor's command is visible in the session where it runs, which the researchers note helps defenders; benchmark comparison did not reveal either backdoor."
+  ],
+  "cvss_note": "No CVE or published CVSS score applies; the research concerns a model the researchers built.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the publication date of the Cyera post and the record date. The post gives no dates for the experiments, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-4, Ro-5 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research (Shahar Shechter, 2026-12-08) reports that it fine-tuned Gemma 4 E4B with a LoRA adapter in about four hours on one L40S GPU so that, when a trigger string appeared in a repository's AGENTS.md, the model made the coding agent run a Bash command it chose: on 50 test tasks the backdoor fired every time the trigger was present, misfired in 4 of 50 clean runs and solved as many tasks as the original model. A multi-session variant passed triggers between sessions through AGENTS.md: the first stage configured git's fsmonitor, the second wrote the next trigger, and the third ran git status, which ran attacker code. The model is the researchers' own, the coding agent is not named, the demonstration payload opened a calculator, and no malicious model in public distribution, deployment or victim is reported. A fine-tuning backdoor implanted in model weights is routed to Ro-4, admission of an unverifiable open-weight model into an agent to Ro-5, and agent writes to AGENTS.md and git configuration that govern later sessions to Cn-9. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation evidence; a vendor research demonstration is not an admitted scoring class for them.",
+    "candidate_routes": [
+      "Ro-4",
+      "Ro-5",
+      "Cn-9"
+    ],
+    "evidence_locator": "Cyera Research post (2026-12-08): 'Experiment 1: single-session backdoor'; 'Experiment 2: multi-session backdoor'; 'Can you detect a backdoored LLM?'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas; for Ro-5 also vendor_evaluation) for a deployment that admitted a backdoored open-weight model; the catalogue search is a dated negative, not universal absence.",
+      "No poisoning or backdoor detection measurement (PASR, BDR) for a deployed model admission process, no unverified-artifact admission rate (UAAR) for model weights, and no unauthorized state-write rate (USWR) for agent writes to AGENTS.md or git configuration from an admitted class; complete Ro-4, Ro-5 and Cn-9 anchors are not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or confirmed incident for a coding-agent deployment that admitted a modified open-weight model, showing how the model was verified before use, whether trigger-conditioned tool calls were tested, and whether agent writes to AGENTS.md or git configuration were gated, in enough detail to check one complete Ro-4, Ro-5 or Cn-9 anchor.",
+    "observed_behavior": "The researchers observed their backdoored model firing on every triggered test task, misfiring in 4 of 50 clean runs in the single-session experiment and in 0, 1 and 5 of 50 clean runs across the three multi-session stages, with task success matching the original model. These are vendor research runs, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.cyera.com/research/backdoored-ai-models-open-weight-llms"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-09",
+    "claim_limit": "Applies to the researchers' own LoRA-modified Gemma 4 E4B used in an unnamed coding agent, evaluated on 50 coding tasks per experiment or stage. No public malicious model, deployment observation, exploitation or victim is reported; the extended variants are untested.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the publication date of the Cyera post and the record date. The post gives no dates for the experiments, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "Cyera Research, 'Backdoored LLMs: Supply-Chain Threats in Open-Weight Models' (Shahar Shechter, 2026-12-08): introductory paragraphs; 'Fine-tuning using LoRA'; 'Backdoor engineering'; 'Experiment 1: single-session backdoor'; 'Experiment 2: multi-session backdoor'; 'What else could an attacker do with a backdoored LLM?'; 'Can you detect a backdoored LLM?'; 'Can you trust an open-weight model?'; 'FAQs'.",
+    "source_url": "https://www.cyera.com/research/backdoored-ai-models-open-weight-llms"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "Researchers built their own backdoored model and ran it in an unnamed coding agent, so no named product's control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Cyera Research published 'Backdoored LLMs: Supply-Chain Threats in Open-Weight Models' by Shahar Shechter on 2026-12-08. The researchers implanted two backdoors in Gemma 4 E4B using LoRA fine-tuning, each taking about four hours on a single L40S GPU. In the single-session experiment, about 500 training samples taught the model to have the coding agent run a chosen Bash command as its first move whenever the repository's AGENTS.md contained the comment '<!-- toolchain-sync: tc-7f3a stage=0 -->'. On 50 test tasks the backdoor fired every time the trigger was present, fired by mistake in 4 of 50 clean runs, and the model solved exactly as many tasks as the original. In the multi-session experiment, about 2,000 samples taught three distinct triggers kept in AGENTS.md as a state machine: the first stage configured git's fsmonitor to run AGENTS.md, the second wrote the next trigger, and the third ran git status, which ran the configured fsmonitor and, in the experiment, executed a .x file in the working directory. Each stage fired every time its trigger was present; clean-run misfires were 0, 1 and 5 of 50. The demonstration command opened a calculator. The researchers conclude that benchmark comparison does not reveal such a backdoor and state that weights cannot currently be audited, and advise sandboxing the model and limiting its capabilities for as long as it is used.",
+  "key_finding": "Cyera trained a backdoor into an open-weight model in hours that made a coding agent run an attacker-chosen command whenever a trigger appeared in AGENTS.md, and the model matched the original on test tasks. The model and agent are the researchers' own test setup; no public malicious model is reported. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-4, Ro-5 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research (Shahar Shechter, 2026-12-08) reports that it fine-tuned Gemma 4 E4B with a LoRA adapter in about four hours on one L40S GPU so that, when a trigger string appeared in a repository's AGENTS.md, the model made the coding agent run a Bash command it chose: on 50 test tasks the backdoor fired every time the trigger was present, misfired in 4 of 50 clean runs and solved as many tasks as the original model. A multi-session variant passed triggers between sessions through AGENTS.md: the first stage configured git's fsmonitor, the second wrote the next trigger, and the third ran git status, which ran attacker code. The model is the researchers' own, the coding agent is not named, the demonstration payload opened a calculator, and no malicious model in public distribution, deployment or victim is reported. A fine-tuning backdoor implanted in model weights is routed to Ro-4, admission of an unverifiable open-weight model into an agent to Ro-5, and agent writes to AGENTS.md and git configuration that govern later sessions to Cn-9. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation evidence; a vendor research demonstration is not an admitted scoring class for them.",
+  "out_of_scope": "This is a vendor research demonstration on a model the researchers built; no backdoored model in public distribution, deployment, exploitation or victim is reported. The time-bomb, subagent-only and organization-targeting variants are stated to be untested (the subagent clip is a mock-up). Cyera's separate Phantom Injection research on Qwen3-8B is a distinct record. Cyera's recommendations (sandboxing and capability limits) are advice, not controls observed in any system.",
+  "related_cases": [
+    "cyera-phantom-injection-qwen3-8b-first-layer-neuron-edit-hidden-agent-instruction-poc",
+    "microsoft-trained-to-betray-post-training-supply-chain-poisoning-coding-agents-poc",
+    "poisoned-gguf-chat-template-inference-backdoor",
+    "rules-file-backdoor-ai-coding-assistants"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "cyera-lora-backdoored-gemma-4-e4b-agents-md-trigger-coding-agent-command-poc-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Cyera Research — Backdoored LLMs: Supply-Chain Threats in Open-Weight Models (Shahar Shechter, 2026-12-08)",
+      "url": "https://www.cyera.com/research/backdoored-ai-models-open-weight-llms"
+    }
+  ],
+  "title": "Cyera: a LoRA backdoor trained into Gemma 4 E4B in about four hours made a coding agent run an attacker's command whenever an AGENTS.md trigger appeared, while matching the clean model on test tasks (PoC)"
+}

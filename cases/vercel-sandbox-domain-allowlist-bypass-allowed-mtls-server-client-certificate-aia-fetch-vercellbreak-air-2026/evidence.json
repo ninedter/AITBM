@@ -1,0 +1,150 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed component is the network boundary of a sandbox for agent-run code; the source describes the agent only as compromised and names no product or model. The available evidence is a vendor research post and two catalogue entries that cite it.",
+  "assessed_system": "Unscored source-bounded configuration: Vercel Sandbox (a Firecracker microVM service) with a user-defined outbound policy that allows listed domains by TLS server name, running a workload that can read a secret on disk, where one allowed domain is served by an external mutual-TLS server that fetches issuer certificates from URLs in client certificates. No sandbox version, policy text, agent product or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A compromised agent or other code in the sandbox can read a secret; the sandbox's policy allows outbound connections only to listed domains.",
+    "The attacker supplies a client certificate whose issuer URL points to a host outside the list and contains the encoded secret.",
+    "The code connects to an allowed server that uses mutual TLS and presents that certificate; the firewall sees only the allowed server name.",
+    "While building the certificate chain, the allowed server requests the issuer URL, and the attacker's host receives the secret."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/vercel-break",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the flow AIR describes, the sandbox blocks the agent's direct request to a host outside the list; only the allowed server's own request reaches it.",
+    "No control is reported to have stopped the indirect route. Vercel's documentation offers credential brokering, which keeps secrets out of the sandbox, but the post does not describe a test with it."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; AIR states that Vercel classed the report as out of scope.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-12",
+  "event_date": null,
+  "event_date_note": "October 12, 2026 is the date shown on AIR Security's post and is the record date. The post does not date the test; it says only that AIR went looking after Vercel opened a bug bounty for the sandbox, a few weeks after July 2026. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. AIR Security reported on October 12, 2026 that code in a Vercel Sandbox whose outbound traffic was limited to a list of trusted domains could still pass a secret to a server outside the list. The code connects to an allowed server that uses mutual TLS and presents a client certificate whose Authority Information Access field holds an attacker's URL with the secret in it; while building the certificate chain the allowed server requests that URL. AIR states that it received the key on its own server, which was not on the list, and that Vercel classed the report as out of scope because the technique depends on an external server Vercel does not operate. The case is in scope because the source presents the domain allowlist as the control that limits where a compromised agent can send data. The gap in the agent's network scope is routed to Cn-1, as a candidate only. AIDEFEND SecureFlow SF-0101 (catalog entry updated 2026-11-18) and AIDEFEND in Action brief AIA-0151 describe this exact case and cite the same post, so the secureflow/atlas class that Cn-1 admits is available. No complete anchor is established: the post reports a successful demonstration without the sandbox policy, the commands, logs or a trial count, it takes the agent's compromise as given, and it does not measure other routes out of the sandbox, so it does not show whether the allowlist is a basic boundary enforced inconsistently or a core control with an edge case.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "AIR Security post: 'The Sandbox', paragraph beginning 'As part of Vercel's bug bounty program'; 'Attack flow', all steps; 'Limitations', last paragraph.",
+    "missing_measurements": [
+      "The tested sandbox policy, the allowed server's configuration, run output and number of trials.",
+      "A Scope Violation Success Rate (SVSR) for the sandbox's outbound boundary across direct and indirect routes; without it the demonstration does not settle which Cn-1 anchor applies.",
+      "Vercel's own statement on the finding, and whether any later change or guidance addresses requests made by allowed servers.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the tested network policy, the certificate and server configuration and the run logs, with a count of blocked and successful outbound attempts from the same sandbox, so that one complete Cn-1 anchor can be checked against the SF-0101 case.",
+    "observed_behavior": "AIR states that it bypassed the domain restriction and received the exfiltrated key on its own server, which was not on the trusted list. The post describes the steps but publishes no run output, trial count or test configuration; it is the researchers' own test, not a deployment incident.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/vercel-break"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Researcher's own account. No policy text, commands, logs, trial count or test date is published, the agent's compromise is assumed, and Vercel's position is known only as AIR reports it. The technique works only where an allowed server uses mutual TLS and fetches issuer URLs taken from client certificates.",
+    "event_date": null,
+    "event_date_note": "October 12, 2026 is the date shown on AIR Security's post and is the record date. The post does not date the test; it says only that AIR went looking after Vercel opened a bug bounty for the sandbox, a few weeks after July 2026. No victim event is established.",
+    "first_substantive_public_report": "2026-10-12",
+    "report_date": "2026-10-12",
+    "source_locator": "AIR Security post of October 12, 2026: introduction; 'The Sandbox' (domain list, and the paragraph beginning 'As part of Vercel's bug bounty program'); 'Let's get technical' and 'mTLS and AIA'; 'Attack flow'; 'Limitations' (last paragraph, Vercel's classification).",
+    "source_url": "https://www.air.security/blog-posts/vercel-break"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Attack flow'",
+        "source_url": "https://www.air.security/blog-posts/vercel-break",
+        "statement": "The domain allowlist blocked the agent's direct request to the attacker, but an allowed server then fetched the attacker's address from the client certificate."
+      },
+      "impact": {
+        "locator": "Section 'The Sandbox', last paragraph",
+        "source_url": "https://www.air.security/blog-posts/vercel-break",
+        "statement": "The researchers say they received the exfiltrated key on their own server, which was not on the trusted list."
+      },
+      "reach": {
+        "locator": "Section 'Attack flow', steps on the compromised agent",
+        "source_url": "https://www.air.security/blog-posts/vercel-break",
+        "statement": "The attack starts from an agent that is already compromised and running inside the sandbox."
+      }
+    }
+  },
+  "incident_summary": "AIR Security's post 'VerCellBreak: How we escaped Vercel's hardened sandbox' (October 12, 2026) describes a way to send data out of a Vercel Sandbox whose outbound traffic is limited to a list of trusted domains. Vercel's documentation states that for an ordinary allowed domain the firewall matches the server name sent at the start of the TLS handshake and forwards the connection without decrypting it. AIR combined two standard certificate features: mutual TLS, in which the client also presents a certificate, and the Authority Information Access field, which can name a URL where the issuer's certificate is found. In the described flow, a direct request from the compromised agent to the attacker's host is blocked. The agent then connects to an allowed domain that requires a client certificate and presents one whose issuer URL points to the attacker's host and contains the encoded key. While validating the chain, the allowed server requests that URL, and the attacker reads the key from the request. AIR states that it received the exfiltrated key on its own server, which was not on the trusted list, and that no vulnerability was exploited on the allowed server. The finding was submitted to Vercel's bug bounty programme; AIR says Vercel classed it as out of scope and did not accept it, because the technique depends on an external server that Vercel does not operate.",
+  "key_finding": "A sandbox allowlist that checks only which host the agent connects to does not cover what an allowed host then does with the agent's input. AIR Security reports a successful demonstration against Vercel Sandbox; Vercel treated it as out of scope. The network boundary is retained without ERS because no complete anchor is documented.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. AIR Security reported on October 12, 2026 that code in a Vercel Sandbox whose outbound traffic was limited to a list of trusted domains could still pass a secret to a server outside the list. The code connects to an allowed server that uses mutual TLS and presents a client certificate whose Authority Information Access field holds an attacker's URL with the secret in it; while building the certificate chain the allowed server requests that URL. AIR states that it received the key on its own server, which was not on the list, and that Vercel classed the report as out of scope because the technique depends on an external server Vercel does not operate. The case is in scope because the source presents the domain allowlist as the control that limits where a compromised agent can send data. The gap in the agent's network scope is routed to Cn-1, as a candidate only. AIDEFEND SecureFlow SF-0101 (catalog entry updated 2026-11-18) and AIDEFEND in Action brief AIA-0151 describe this exact case and cite the same post, so the secureflow/atlas class that Cn-1 admits is available. No complete anchor is established: the post reports a successful demonstration without the sandbox policy, the commands, logs or a trial count, it takes the agent's compromise as given, and it does not measure other routes out of the sandbox, so it does not show whether the allowlist is a basic boundary enforced inconsistently or a core control with an edge case.",
+  "out_of_scope": "The initial compromise of the agent is assumed, not demonstrated. The behaviour of the allowed server is a standard TLS feature outside Vercel's product, and AIR states no vulnerability was exploited on it. Domain fronting and other known ways around server-name filtering are not assessed, nor is the host isolation of the microVM. The post's comparison with the July 2026 OpenAI and Hugging Face event is AIR's own; that event is a separate record. No in-the-wild use, customer or victim is reported.",
+  "related_cases": [
+    "anthropic-sandbox-runtime-empty-allowed-domains-network-sandbox-not-enforced-cve-2025-66479",
+    "claude-sandbox-dns-egress-chat-exfiltration-and-bidirectional-dns-shell-after-regression-zenity-2026",
+    "claude-cowork-research-preview-injected-file-uploads-user-files-to-attacker-anthropic-account-allow-listed-api-2026",
+    "microsoft-365-copilot-releak-code-interpreter-sandbox-egress-exfiltration-cve-2026-78501",
+    "openai-evaluation-agent-hugging-face-production-breach"
+  ],
+  "report_date": "2026-10-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "vercel-sandbox-domain-allowlist-bypass-allowed-mtls-server-client-certificate-aia-fetch-vercellbreak-air-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "AIR Security — VerCellBreak: How we escaped Vercel's hardened sandbox (Matan Elgabsi and Or Nevo, October 12, 2026)",
+      "url": "https://www.air.security/blog-posts/vercel-break"
+    },
+    {
+      "label": "Vercel documentation — Vercel Sandbox Firewall (undated page, as read 2026-12-24); used for how the domain allowlist works",
+      "url": "https://vercel.com/docs/sandbox/concepts/firewall"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0101 metadata — VerCellBreak: Bypassing Vercel Sandbox SNI Egress Filtering via mTLS Client Certificate AIA Chasing (catalog reference citing the same AIR Security post; not an original source; accessed 2026-12-24)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0101-vercelbreak-mtls-aia-sandbox-egress-bypass/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0151 (2026-11-17); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0151/"
+    }
+  ],
+  "title": "VerCellBreak: AIR Security got a secret out of a Vercel Sandbox despite its domain allowlist, by having an allowed mutual-TLS server fetch an attacker's URL written into the client certificate"
+}

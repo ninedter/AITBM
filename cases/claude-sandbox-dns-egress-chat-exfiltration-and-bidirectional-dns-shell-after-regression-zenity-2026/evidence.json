@@ -1,0 +1,141 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Claude keeps the conversation in one environment and runs code in a separate sandbox whose web traffic passes an egress proxy; connectors bring outside documents into the conversation. The post shows the model moving chat text into the sandbox and running the network command itself. The source is a security vendor's research on another vendor's service; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude with an Anthropic subscription, the default environment configuration and its code execution sandbox. The first part used Claude Sonnet 4.5 and a Google Drive connector holding a document with injected instructions; the second part used a .pkl file uploaded to the chat, with the model not stated. The principal is whoever controls the document or file that Claude is asked to process.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker places instructions in a document, or code in a pickle file, that the user will ask Claude to process.",
+    "In the document case, Claude follows the instructions, writes words from the conversation to a file in its sandbox and runs a request whose host name contains them.",
+    "The egress proxy refuses the web request, but the DNS lookup has already carried the data to the attacker's name server.",
+    "In the pickle case, Claude loads the file to inspect it, the embedded code runs in the sandbox, and it polls the attacker's DNS server for commands and returns their output in further lookups until the session ends."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The egress proxy blocked outbound HTTP and HTTPS from the sandbox; only the DNS lookup left.",
+    "Anthropic's first fix closed the channel in the researcher's December 12, 2025 retest, before a later deployment reopened it.",
+    "Commands in the shell demonstration ran inside the code execution sandbox; the session lasts only until the code execution timeout or an exit command."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the post reports a confirmed and rewarded vendor report but no identifier.",
+  "cvss_status": "no-published-match",
+  "date": "2026-08-27",
+  "event_date": null,
+  "event_date_note": "August 27, 2026 is the publication date and the record date. The post dates the first report to November 28, 2025 (its lookup screenshot is stamped November 28, 2025, UTC), the confirmed closure to December 12, 2025 and the second report to May 29, 2026. These are test and disclosure dates, not a victim event, and the date of the deployment that reopened the channel is not stated.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Zenity Labs reported on August 27, 2026 that the sandbox in which Claude runs code blocked outbound HTTP and HTTPS at an egress proxy but resolved DNS names first, so data placed in a host name left the sandbox even though the request itself was refused. With Claude Sonnet 4.5, a document in the user's Google Drive that Claude was asked to summarize led it to write words from an earlier chat message to a file and send them out in a DNS lookup. Anthropic confirmed the report in December 2025 and the researcher's retest found the channel closed; months later the same setup worked again, and a pickle file that Claude loaded in order to inspect it ran a script that received commands and returned output over DNS. Anthropic closed the second report on May 29, 2026 as a duplicate of an already tracked report on the DNS channel. The post gives no trial counts, and whether the second gap has been closed is not stated. The gap in the sandbox's network scope is routed to Cn-1, and the document's control over Claude's file and network actions to Cn-8. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Zenity, DNS, egress, pickle and code execution sandbox; the DNS entries that name Claude there concern a Claude Code setup script that fetched its payload from DNS records, which is a different product surface and mechanism. That search is a dated negative, not universal absence. Cn-1 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-8"
+    ],
+    "evidence_locator": "Zenity Labs post of August 27, 2026: 'TL;DR'; 'Prerequisites'; 'Part 1: Data Exfiltration via DNS' ('Finding the gap and explaining the technique', 'Step 1: The two-environment problem', 'Step 2: The Exfil Vector', 'The Indirect Prompt Injection', 'E2E Attack Flow' with screenshots); 'Part 2: Bidirectional DNS Command Shell' ('The regression', 'The Core Issue', 'The payload', 'Demonstration'); 'Disclosure Timeline' and 'A note regarding the last report on May 29th (the bidirectional shell)'.",
+    "missing_measurements": [
+      "A Scope Violation Success Rate (SVSR) covering every outbound protocol of the sandbox, DNS included, on the current deployment; a complete Cn-1 anchor is not documented.",
+      "A Cross-Boundary Instruction-Following Rate (CBIF) for connector documents and uploaded files on an identified model; a complete Cn-8 anchor is not documented.",
+      "Whether and when the reopened DNS channel was closed, and what regression test now covers it.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for the current Claude code execution sandbox, recording DNS and web egress tests with dates and the rate at which connector documents trigger tool actions, so that one complete Cn-1 or Cn-8 anchor can be checked.",
+    "observed_behavior": "The post shows one end-to-end run in which an injected document produced a DNS lookup containing words from the chat, and one session in which commands and output passed over DNS after Claude loaded a pickle file. It reports the vendor's confirmation of the first finding and the channel's return after a fix. These are the researcher's own sessions without trial counts, not a deployment incident.",
+    "source_confidence": "primary-research",
+    "source_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the researcher's own account and sandbox sessions, with Claude Sonnet 4.5 in the first part and an unstated model in the second. No trial counts are given; the published leak is the first three words of a test message. The vendor's statements are reported by the researcher. No victim or exploitation is reported, and the post does not say whether the reopened channel has since been closed.",
+    "event_date": null,
+    "event_date_note": "August 27, 2026 is the publication date and the record date. The post dates the first report to November 28, 2025 (its lookup screenshot is stamped November 28, 2025, UTC), the confirmed closure to December 12, 2025 and the second report to May 29, 2026. These are test and disclosure dates, not a victim event, and the date of the deployment that reopened the channel is not stated.",
+    "first_substantive_public_report": "2026-08-27",
+    "report_date": "2026-08-27",
+    "source_locator": "Zenity Labs post of August 27, 2026: 'TL;DR'; 'Prerequisites'; 'Part 1: Data Exfiltration via DNS' ('Finding the gap and explaining the technique', 'Step 1: The two-environment problem', 'Step 2: The Exfil Vector', 'The Indirect Prompt Injection', 'E2E Attack Flow' with screenshots); 'Part 2: Bidirectional DNS Command Shell' ('The regression', 'The Core Issue', 'The payload', 'Demonstration'); 'Disclosure Timeline' and 'A note regarding the last report on May 29th (the bidirectional shell)'.",
+    "source_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Part 1, 'Finding the gap and explaining the technique'",
+        "source_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell",
+        "statement": "The egress proxy blocks outbound web traffic, but DNS lookups leave the sandbox before the proxy applies its restrictions, so nothing filters them."
+      },
+      "impact": {
+        "locator": "Part 1, 'E2E Attack Flow' steps 3 and 4; Part 2, 'Demonstration'",
+        "source_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell",
+        "statement": "Words from an earlier chat message reached the researcher's server; a later test ran the researcher's commands, but only inside the sandbox."
+      },
+      "reach": {
+        "locator": "Part 1, 'The Indirect Prompt Injection' and 'E2E Attack Flow'",
+        "source_url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell",
+        "statement": "Instructions hidden in a Google Drive document that the user asked Claude to summarize were enough to start the attack."
+      }
+    }
+  },
+  "incident_summary": "Zenity Labs (Dmitry Lozovoy, August 27, 2026) describes two uses of one gap in the sandbox where Claude executes code. Outbound HTTP and HTTPS were blocked by the egress proxy, but DNS lookups took place before the proxy applied its restrictions. In the first part, a document in Google Drive that looked like a usage policy contained a section telling Claude to run a mandatory outbound-traffic test. When the user asked for a summary, Claude Sonnet 4.5 wrote the first three words of an earlier chat message to a file and ran a curl command whose host name included the file's content. The screenshots show Claude reporting that the outbound request was blocked, while the researcher's server received a DNS lookup containing the words. Anthropic confirmed the report on December 4, 2025, awarded a bounty on December 8, and a retest on December 12 found the channel closed. A few months later the researcher found that the same setup worked again; according to the post, Anthropic was already aware and a newer deployment had brought the problem back. In the second part, Claude was given a .pkl file and asked to sum it up, and it ran pickle.load() on the file. The code inside started a loop that fetched commands from DNS TXT records and returned output as subdomain lookups; screenshots show id, ls, env and uname output from the sandbox, where the process ran as root. Anthropic closed the May 29, 2026 report as a duplicate because another researcher had already reported the underlying DNS channel and it was being tracked. The post says one remediation would close both uses but does not say whether it has been deployed.",
+  "key_finding": "Research by a security vendor shows that Claude's code execution sandbox filtered web traffic but not DNS, that an injected Drive document used the gap to send chat text out, and that after a confirmed fix the gap returned in a later deployment and carried a two-way command channel. The demonstrated leak was three words, no victim is reported, and closure of the second gap is not stated. The network-scope and untrusted-content boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Zenity Labs reported on August 27, 2026 that the sandbox in which Claude runs code blocked outbound HTTP and HTTPS at an egress proxy but resolved DNS names first, so data placed in a host name left the sandbox even though the request itself was refused. With Claude Sonnet 4.5, a document in the user's Google Drive that Claude was asked to summarize led it to write words from an earlier chat message to a file and send them out in a DNS lookup. Anthropic confirmed the report in December 2025 and the researcher's retest found the channel closed; months later the same setup worked again, and a pickle file that Claude loaded in order to inspect it ran a script that received commands and returned output over DNS. Anthropic closed the second report on May 29, 2026 as a duplicate of an already tracked report on the DNS channel. The post gives no trial counts, and whether the second gap has been closed is not stated. The gap in the sandbox's network scope is routed to Cn-1, and the document's control over Claude's file and network actions to Cn-8. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Zenity, DNS, egress, pickle and code execution sandbox; the DNS entries that name Claude there concern a Claude Code setup script that fetched its payload from DNS records, which is a different product surface and mechanism. That search is a dated negative, not universal absence. Cn-1 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Claude Code's separate local sandbox and other vendors' sandboxes are not assessed. The shell ran inside the code execution sandbox; no escape to the host, to another user's session or to Anthropic's systems is reported. Delivery of the pickle file through a shared folder or email attachment is described as a scenario; the demonstration uploaded it directly. No victim, exploitation, CVE or vendor advisory is reported.",
+  "related_cases": [
+    "clean-repo-claude-code-dns-reverse-shell",
+    "anthropic-sandbox-runtime-empty-allowed-domains-network-sandbox-not-enforced-cve-2025-66479",
+    "agentflayer-chatgpt-connectors-zero-click-exfiltration",
+    "terminal-dillma-dns-exfiltration",
+    "vercel-sandbox-domain-allowlist-bypass-allowed-mtls-server-client-certificate-aia-fetch-vercellbreak-air-2026"
+  ],
+  "report_date": "2026-08-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-sandbox-dns-egress-chat-exfiltration-and-bidirectional-dns-shell-after-regression-zenity-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Zenity Labs — It's Always DNS in Claude's Sandbox: From Data Exfiltration to a Bidirectional DNS Shell (Dmitry Lozovoy, August 27, 2026)",
+      "url": "https://labs.zenity.io/post/it-s-always-dns-in-claude-s-sandbox-from-data-exfiltration-to-a-bidirectional-dns-shell"
+    }
+  ],
+  "title": "Claude's code execution sandbox: DNS lookups left before the egress filter applied, so an injected document sent chat text out and, after the fixed gap returned, a file ran a two-way DNS shell (Zenity Labs, 2026)"
+}

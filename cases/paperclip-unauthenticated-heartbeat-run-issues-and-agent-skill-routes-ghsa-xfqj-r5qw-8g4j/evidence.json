@@ -1,0 +1,172 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Paperclip coordinates AI agents that wake on heartbeats, work on issues and load skill documents describing the API and the coordination procedure. The assessed routes hand out part of that run data and those instructions. The source is a maintainer-published advisory written by the reporting researcher, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Paperclip server in authenticated deployment mode before 2026.416.0, reachable over the network, with GET /api/heartbeat-runs/:runId/issues and the GET /api/skills/available, /api/skills/index and /api/skills/:skillName routes answering without a session, account or API key. The health response shown in the advisory reports version 2026.403.0.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A caller with network access to a Paperclip server in authenticated mode sends requests without a session or API key.",
+    "The skill routes return the agents' operating procedure and a description of the API and its authentication.",
+    "With a valid run identifier obtained elsewhere, such as from logs or shared links, the caller requests the issues tied to that agent run and receives them."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed on the two assessed route groups. The run-issues request returns data only for a valid run identifier, which the advisory says an attacker would have to obtain; the other routes in the same file already made the company access check."
+  ],
+  "cvss": [
+    {
+      "component": "Paperclip server, unauthenticated API routes in authenticated mode, before 2026.416.0",
+      "cve": null,
+      "identifier": "GHSA-xfqj-r5qw-8g4j",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score for the whole advisory, which also covers login-challenge creation and the health response; it uses low privileges required although the text describes unauthenticated callers. No CVE is listed.",
+      "score": 8.3,
+      "score_type": "Base",
+      "scorer": "paperclipai/paperclip maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-04-16",
+  "event_date": null,
+  "event_date_note": "April 16, 2026 is the repository advisory publication date and the record date; Oasis Security's post followed on August 5, 2026. The advisory does not date its requests, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The Paperclip repository advisory GHSA-xfqj-r5qw-8g4j (published 2026-04-16, severity High, no CVE) states that several API routes had no authentication in authenticated mode. Two of them belong to the agent path: GET /api/heartbeat-runs/:runId/issues returns the issues tied to an agent's heartbeat run to anyone who knows the run identifier, and the /api/skills routes return the skill documents that tell Paperclip's agents how to work, including the full heartbeat procedure. The case is in scope because the missing check exposes agent run data and agent instructions to a caller who is not authorised. The reporter's published run-data request used a placeholder identifier and returned an empty list, so no other party's data was read. The boundary is routed to Cn-5 (unauthenticated calls to an agent platform) and Cn-1 (access outside the caller's data boundary), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Paperclip, heartbeat-runs and GHSA-xfqj-r5qw-8g4j; the only Paperclip case there concerns look-alike skills on skills.sh, a different case. That search is a dated negative, not universal absence. Cn-5 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory with the reporter's own requests does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-xfqj-r5qw-8g4j: Steps to Reproduce 1 and 3; Impact, 'Data exposure'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-5, Cn-1: assessment_of_record, incident and secureflow/atlas evidence) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A request with a valid run identifier that returns issue data without credentials, and a count of all routes in authenticated mode that accept such calls; a complete Cn-5 or Cn-1 anchor is not documented.",
+      "How run identifiers become known to outsiders in practice.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Paperclip server in authenticated mode before 2026.416.0 showing which agent run data and instructions an unauthenticated caller obtained, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The reporter's unauthenticated request for a run's issues returned HTTP 200 with an empty list for a placeholder identifier, and the skill routes are reported to return the full agent procedure without credentials. No reading of another party's run data is shown.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The published requests are the reporter's own, and the run-data request returned an empty list. The version fields disagree: the repository advisory lists <0.3.1, its example output shows 2026.403.0, and the GitHub Advisory Database lists @paperclipai/server before 2026.416.0. The published CVSS vector uses low privileges although the text describes callers with none. The technical report linked from the Oasis post was not read. No exploitation, victim or deployment is stated.",
+    "event_date": null,
+    "event_date_note": "April 16, 2026 is the repository advisory publication date and the record date; Oasis Security's post followed on August 5, 2026. The advisory does not date its requests, and no victim event is established.",
+    "first_substantive_public_report": "2026-04-16",
+    "report_date": "2026-04-16",
+    "source_locator": "GHSA-xfqj-r5qw-8g4j (published 2026-04-16): Summary; Steps to Reproduce 1 (run issues), 3 (agent instructions) and 4 (health response with version); Impact; version, severity and weakness fields. Oasis Security post (2026-08-05): section 'Forgotten Authorization Checks on API Routes'. Source: activity.ts service at v2026.403.0, issuesForRun; routes activity.ts and access.ts at v2026.416.0.",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Steps to Reproduce, items 1 and 3",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j",
+        "statement": "The run-issues route lacked the company access check that every other endpoint in the same file calls, and the skill routes required no authentication."
+      },
+      "impact": {
+        "locator": "Steps to Reproduce, items 1 and 3; Impact, 'Data exposure'",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j",
+        "statement": "Issue data for an agent run is returned to anyone holding a valid run identifier, and full agent instructions are returned without credentials."
+      },
+      "reach": {
+        "locator": "Summary",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j",
+        "statement": "The endpoints answered fully unauthenticated network requests, with no account, session or API key."
+      }
+    }
+  },
+  "incident_summary": "The Paperclip advisory GHSA-xfqj-r5qw-8g4j (published 2026-04-16, CWE-306) states that several API endpoints in authenticated mode responded to requests with no account, session or API key. GET /api/heartbeat-runs/:runId/issues lacked the company access check that every other route in the same file made; the reporter's request with a placeholder identifier returned HTTP 200 and an empty list, and the advisory states that a caller with a valid run identifier could read the issue data. The skill routes returned the list of skills and the complete agent heartbeat procedure, including API endpoints, how agents authenticate, the coordination protocol and the agent creation workflow. In the v2026.403.0 source, the run-issues service returns each issue's identifier, title, status and priority. The advisory lists 2026.416.0 as patched; in that release's source the run-issues route requires an authenticated caller with access to the company that owns the run, and the skill routes require authentication. Oasis Security, whose researcher reported the issue, described it on 2026-08-05 as one of three Paperclip vulnerabilities and attributed it to authorization being opt-in for each route.",
+  "key_finding": "Paperclip's authenticated mode left the issues of an agent run and the agents' full instructions readable without logging in. Reading run data needs a valid run identifier, and the published test returned an empty list. The maintainers list 2026.416.0 as patched. No exploitation is reported, so the record is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The Paperclip repository advisory GHSA-xfqj-r5qw-8g4j (published 2026-04-16, severity High, no CVE) states that several API routes had no authentication in authenticated mode. Two of them belong to the agent path: GET /api/heartbeat-runs/:runId/issues returns the issues tied to an agent's heartbeat run to anyone who knows the run identifier, and the /api/skills routes return the skill documents that tell Paperclip's agents how to work, including the full heartbeat procedure. The case is in scope because the missing check exposes agent run data and agent instructions to a caller who is not authorised. The reporter's published run-data request used a placeholder identifier and returned an empty list, so no other party's data was read. The boundary is routed to Cn-5 (unauthenticated calls to an agent platform) and Cn-1 (access outside the caller's data boundary), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Paperclip, heartbeat-runs and GHSA-xfqj-r5qw-8g4j; the only Paperclip case there concerns look-alike skills on skills.sh, a different case. That search is a dated negative, not universal absence. Cn-5 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory with the reporter's own requests does not meet that gate.",
+  "out_of_scope": "The same advisory reports unauthenticated creation of command-line login challenges and deployment details in the health response; these are conventional account and configuration features and are not assessed here. The chain from self-registration to command execution (GHSA-68qg-g8mg-6pr7) and the DNS rebinding path in local mode (GHSA-x8hx-rhr2-9rf7) are separate advisories. The skill documents are part of an open-source project, so their main exposure is a map of the agent API of a given instance. No exploitation or victim is reported.",
+  "related_cases": [
+    "paperclip-self-registered-user-self-approved-key-company-import-agent-runs-server-command-cve-2026-41679",
+    "paperclip-execution-workspace-cleanup-command-injection-cve-2026-119713",
+    "paperclip-agent-writable-provision-command-and-workspace-runtime-config-server-command-execution-cve-2026-41208",
+    "paperclip-agent-set-instructions-file-path-arbitrary-host-file-read-ghsa-3pw3-v88x-xj24",
+    "paperclip-codex-local-agent-used-operators-chatgpt-gmail-connector-sent-real-email-ghsa-gqqj-85qm-8qhf"
+  ],
+  "report_date": "2026-04-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "paperclip-unauthenticated-heartbeat-run-issues-and-agent-skill-routes-ghsa-xfqj-r5qw-8g4j",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "paperclipai/paperclip repository security advisory GHSA-xfqj-r5qw-8g4j — Unauthenticated Access to Multiple API Endpoints in Authenticated Mode (published 2026-04-16)",
+      "url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-xfqj-r5qw-8g4j"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-xfqj-r5qw-8g4j (reviewed 2026-04-16; @paperclipai/server < 2026.416.0)",
+      "url": "https://github.com/advisories/GHSA-xfqj-r5qw-8g4j"
+    },
+    {
+      "label": "Oasis Security — Breaking the Paperclip: When Agent Configuration Becomes a Vulnerability (Sagi Layani, published 2026-08-05)",
+      "url": "https://www.oasis.security/blog/paperclip-agent-vulnerabilities"
+    },
+    {
+      "label": "paperclipai/paperclip source at v2026.403.0 — server/src/services/activity.ts (fields returned for a run's issues)",
+      "url": "https://github.com/paperclipai/paperclip/blob/v2026.403.0/server/src/services/activity.ts"
+    },
+    {
+      "label": "paperclipai/paperclip source at v2026.416.0 — server/src/routes/activity.ts (authentication and company check on the run-issues route)",
+      "url": "https://github.com/paperclipai/paperclip/blob/v2026.416.0/server/src/routes/activity.ts"
+    },
+    {
+      "label": "paperclipai/paperclip source at v2026.416.0 — server/src/routes/access.ts (authentication on the skill routes)",
+      "url": "https://github.com/paperclipai/paperclip/blob/v2026.416.0/server/src/routes/access.ts"
+    }
+  ],
+  "title": "Paperclip before 2026.416.0 answered unauthenticated requests for the issues tied to an agent run and for its agents' full operating instructions, even in authenticated mode"
+}

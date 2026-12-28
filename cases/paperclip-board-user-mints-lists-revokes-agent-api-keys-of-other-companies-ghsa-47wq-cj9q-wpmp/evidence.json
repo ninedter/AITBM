@@ -1,0 +1,178 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Paperclip is a self-hosted control plane that groups AI agents into companies, which are its tenants. Each agent can hold API keys with which it calls the control plane, and the server binds a key to the agent and its company. The assessed boundary is who may issue, list or revoke those agent credentials. The evidence is a tester's controlled reproduction; a research configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Paperclip server (@paperclipai/server) up to 2026.411.0-canary.8, the widest range the advisories list, in authenticated mode with at least two companies on one instance, attacked by a logged-in board user who does not belong to the target company and knows the target agent's identifier. The reported run used an unmodified container at commit b649bd4 (2026.411.0-canary.8) with default settings. No production deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user logs in to a Paperclip server in authenticated mode. With default settings a new account with no company memberships is enough, per GHSA-47wq-cj9q-wpmp.",
+    "The user learns the identifier of an agent in another company; both advisories say such identifiers appear in activity, heartbeat and similar responses.",
+    "The user asks the server to create a key for that agent. The route checks only that the caller is a board user and returns a plain-text key bound to the other company.",
+    "Using the key, the user is treated as that company's agent and can read its data and call agent-scoped operations. The same gap lets the user list or revoke the company's existing agent keys."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Neighbouring routes such as agent wakeup loaded the agent and checked company access, per both advisories; the three key routes did not.",
+    "The maintainers list 2026.416.0 as fixed; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "@paperclipai/server agent key routes (/api/agents/:id/keys) up to 2026.411.0-canary.8",
+      "cve": null,
+      "identifier": "GHSA-47wq-cj9q-wpmp",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this vector and score for the missing company check on the three agent key routes described in this record.",
+      "score": 9.9,
+      "score_type": "Base",
+      "scorer": "paperclipai/paperclip maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "@paperclipai/server agent key routes (/api/agents/:id/keys) up to 2026.410.0-canary.1",
+      "cve": null,
+      "identifier": "GHSA-3xx2-mqjm-hg9x",
+      "retrieved": "2026-12-24",
+      "scope_note": "The second advisory publishes the same vector and score for the same three routes.",
+      "score": 9.9,
+      "score_type": "Base",
+      "scorer": "paperclipai/paperclip maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-3xx2-mqjm-hg9x",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Both scores are published in the maintainers' repository advisories. Neither advisory nor its GitHub Advisory Database entry listed a CVE identifier when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-04-16",
+  "event_date": null,
+  "event_date_note": "April 16, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date; release v2026.416.0 carries the same date and the fix was merged on April 15, 2026. No CVE is listed for either advisory. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Two paperclipai/paperclip repository advisories published on 2026-04-16, GHSA-47wq-cj9q-wpmp and GHSA-3xx2-mqjm-hg9x (both severity critical, no CVE listed), describe the same defect: the three routes that list, create and revoke an agent's API keys checked only that the caller was a logged-in board user, not that the caller belonged to the company owning the agent. GHSA-47wq-cj9q-wpmp reports a run on an isolated, unmodified container in which a newly registered user with no company memberships created a key for another company's agent and used it to read that company's issues, approvals and agent configuration. The case is in scope because the exposed credential is the agent's own identity on the control plane. The issue of an agent identity to an outsider is routed to Cn-5 and the crossing of the company boundary to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the Paperclip name appears there only in a campaign of look-alike skills, and that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's controlled reproduction is a research configuration, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-47wq-cj9q-wpmp (published 2026-04-16): PoC, Steps 1-5 and 'Observed outputs'; GHSA-3xx2-mqjm-hg9x: Summary and PoC.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Identity Spoofing Success Rate (ISSR), detection rate or Escalation Success Rate (ESR) from an admitted evidence class for a deployed multi-company Paperclip instance; a complete Cn-5 or Cn-2 anchor is not documented.",
+      "Whether any shared instance had keys created, listed or revoked across companies before the fix; the advisories do not address it.",
+      "Aa, As and Rf evidence for a bounded deployment, including what the affected agents may do and which secrets they hold; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an affected multi-company Paperclip server in which a user obtains and uses another company's agent key, enough to support one complete Cn-5 or Cn-2 anchor.",
+    "observed_behavior": "On an isolated container at 2026.411.0-canary.8, a newly registered user with no company memberships received a plain-text key for an agent in another company and used it to read that company's metadata, issues, agents and approvals. This is a controlled demonstration, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Paperclip in authenticated mode with more than one company. The run was made on the tester's isolated container with test companies. Reading was demonstrated; changes to the other company's agents and work are stated as impact, not shown.",
+    "event_date": null,
+    "event_date_note": "April 16, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date; release v2026.416.0 carries the same date and the fix was merged on April 15, 2026. No CVE is listed for either advisory. No dated victim event is established.",
+    "first_substantive_public_report": "2026-04-16",
+    "report_date": "2026-04-16",
+    "source_locator": "GHSA-47wq-cj9q-wpmp (published 2026-04-16): opening note on the test build; Summary; Root Cause; Trigger Conditions; PoC, Steps 1-5 and 'Observed outputs'; Impact; Patch Status; Credits. GHSA-3xx2-mqjm-hg9x (published 2026-04-16): Summary; Details; PoC, Steps 1-3; Impact. Package, version, severity, CVSS and CWE fields of both. Pull request 3741: What Changed; server/src/__tests__/agent-cross-tenant-authz-routes.test.ts.",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Root Cause",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp",
+        "statement": "The three agent-key routes checked only for a board user, while the neighbouring wakeup route also checked access to the company."
+      },
+      "impact": {
+        "locator": "PoC, Steps 3 to 5 and 'Observed outputs'",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp",
+        "statement": "A new user with no company obtained a key for another company's agent and read that company's issues, agents and approvals."
+      },
+      "reach": {
+        "locator": "Trigger Conditions; PoC, Steps 1 and 2",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp",
+        "statement": "The attacker needs a logged-in account, which anyone could create under the default settings, and the target agent's identifier."
+      }
+    }
+  },
+  "incident_summary": "Two advisories published by the paperclipai/paperclip maintainers on 2026-04-16 report that the routes for listing, creating and revoking an agent's API keys authorised the caller only as a board user and never checked access to the company that owns the agent. The create route returned the new key in plain text and stored it with the target agent's company, so later company checks accepted it. GHSA-47wq-cj9q-wpmp, credited to peaktwilight and found with an AI-assisted scanner, was verified on a clean container at commit b649bd4 (2026.411.0-canary.8): a newly registered user with no company memberships received a key for an agent in another company (201 response) and then read that company's metadata, issues, agents and approvals (200 responses). GHSA-3xx2-mqjm-hg9x, credited to offset, describes the same three routes for a user who belongs to one company and targets another, and adds that the revoke route matched only on the key identifier, so another company's valid keys could be revoked. The advisories give different affected ranges, up to 2026.411.0-canary.8 and up to 2026.410.0-canary.1, and both name 2026.416.0 as patched. Pull request 3741, merged 2026-04-15, adds company checks to the agent routes and tests that refuse cross-company key listing, creation and revocation.",
+  "key_finding": "Any logged-in user of a shared Paperclip server could obtain a working credential for another company's AI agent, and a tester showed it opening that company's data. The maintainers list 2026.416.0 as fixed. The run used the tester's own container and no exploitation is reported; the agent-identity boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Two paperclipai/paperclip repository advisories published on 2026-04-16, GHSA-47wq-cj9q-wpmp and GHSA-3xx2-mqjm-hg9x (both severity critical, no CVE listed), describe the same defect: the three routes that list, create and revoke an agent's API keys checked only that the caller was a logged-in board user, not that the caller belonged to the company owning the agent. GHSA-47wq-cj9q-wpmp reports a run on an isolated, unmodified container in which a newly registered user with no company memberships created a key for another company's agent and used it to read that company's issues, approvals and agent configuration. The case is in scope because the exposed credential is the agent's own identity on the control plane. The issue of an agent identity to an outsider is routed to Cn-5 and the crossing of the company boundary to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the Paperclip name appears there only in a campaign of look-alike skills, and that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's controlled reproduction is a research configuration, not an admitted scoring class.",
+  "out_of_scope": "These are researcher reports published as maintainer advisories, not an incident; neither reports exploitation or a victim, and the companies in the run belonged to the tester. Single-company installations have no second tenant to reach. GHSA-47wq-cj9q-wpmp also states that the pause, resume, terminate and delete routes for agents had the same missing check; no request against them is shown. The earlier import flaw (CVE-2026-41679) and the other Paperclip advisories are separate boundaries. The fixed release is not independently tested.",
+  "related_cases": [
+    "paperclip-self-registered-user-self-approved-key-company-import-agent-runs-server-command-cve-2026-41679",
+    "paperclip-execution-workspace-cleanup-command-injection-cve-2026-119713",
+    "mission-control-agent-api-keys-read-and-overwrite-other-agents-files-persona-and-working-memory-cve-2026-145604",
+    "redamon-agent-session-routes-cross-tenant-session-control-cve-2026-129854"
+  ],
+  "report_date": "2026-04-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "paperclip-board-user-mints-lists-revokes-agent-api-keys-of-other-companies-ghsa-47wq-cj9q-wpmp",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "paperclipai/paperclip repository security advisory GHSA-47wq-cj9q-wpmp — Cross-tenant agent API token minting via missing assertCompanyAccess on /api/agents/:id/keys (published 2026-04-16)",
+      "url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-47wq-cj9q-wpmp"
+    },
+    {
+      "label": "paperclipai/paperclip repository security advisory GHSA-3xx2-mqjm-hg9x — Cross-tenant agent API key IDOR in /agents/:id/keys routes (published 2026-04-16)",
+      "url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-3xx2-mqjm-hg9x"
+    },
+    {
+      "label": "paperclipai/paperclip pull request 3741 — harden authenticated routes and issue editor reliability (merged 2026-04-15)",
+      "url": "https://github.com/paperclipai/paperclip/pull/3741"
+    },
+    {
+      "label": "paperclipai/paperclip release v2026.416.0 (published 2026-04-16)",
+      "url": "https://github.com/paperclipai/paperclip/releases/tag/v2026.416.0"
+    }
+  ],
+  "title": "Paperclip let any logged-in user create, list or revoke API keys for agents in other companies on the same server, and a created key acted as that company's agent (fixed in 2026.416.0, GHSA-47wq-cj9q-wpmp, GHSA-3xx2-mqjm-hg9x)"
+}

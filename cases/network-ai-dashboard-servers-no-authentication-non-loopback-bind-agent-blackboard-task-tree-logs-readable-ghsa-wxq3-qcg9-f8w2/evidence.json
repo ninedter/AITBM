@@ -1,0 +1,180 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Network-AI orchestrates several agents that share a blackboard, a task tree and orchestrator logs, and its dashboard servers publish that state to viewers over HTTP and WebSocket. The advisory places the boundary at those servers' lack of authentication on a network bind. No deployment is identified, and a repository advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Network-AI (npm network-ai) up to 7.4.0 with ControlPlane, DashboardServer or WorkTreeDashboard bound to a non-loopback address and no allowedHosts configured, reached by a network peer without credentials; on ControlPlane, a workspace with a shared LockedBlackboard registered. The reporters tested 7.4.0 at commit 9df7eb0. No deployment, organisation, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator binds a Network-AI dashboard server to a network address, for example 0.0.0.0, without allowedHosts; before 7.4.1 nothing warned that this left it without access control.",
+    "A network client that is not a browser connects with any Host header and no Origin or credentials, and the Host and Origin checks accept it.",
+    "The client selects a workspace on ControlPlane, or requests /api/snapshot on another dashboard, and reads the agents' task tree and logs and, on ControlPlane, the contents of the shared blackboard."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The Network-AI advisory says the dashboards offered no login option at all but listened only on the local machine by default, a combination that none of the levels describes.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Network-AI ControlPlane, DashboardServer and WorkTreeDashboard up to 7.4.0",
+        "reason": "The flaw is in the dashboard servers of the Network-AI framework as shipped, and the advisory names no installation or service that runs them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporters' proof of concept, a ControlPlane bound to 127.0.0.1 refused a handshake with an unknown Host header (403 Forbidden); 127.0.0.1 is the default bind for all three servers.",
+    "The secret requirement added in 7.4.1 is the maintainer's fix and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The repository advisory publishes a severity of Moderate but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-wxq3-qcg9-f8w2 was found when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 is the publication date of the repository advisory and the record date. The release notes state that the issue was reported on December 9, 2026. No CVE or GitHub Advisory Database entry for GHSA-wxq3-qcg9-f8w2 was found when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The Jovancoding/Network-AI repository advisory GHSA-wxq3-qcg9-f8w2 (published 2026-12-11, severity Moderate, no CVE listed) states that the three dashboard servers of the Network-AI agent orchestration framework had no secret option; on a non-loopback bind with no allowedHosts, the Host check accepted every value and non-browser clients send no Origin, so any network peer could connect without credentials, read the live topology, task tree and logs, and on ControlPlane read every blackboard entry, which may hold credentials or intermediate results. In the reporters' local proof of concept on 7.4.0, an unauthenticated WebSocket client on a 0.0.0.0 bind received a workspace snapshot containing the value committed to the blackboard, while the same server on 127.0.0.1 refused an unknown Host with 403. Access is read-only and the default bind is 127.0.0.1. No deployment, exploitation or victim is stated. The case is in scope because the missing check lets an unauthorised principal read the agents' shared state and run logs. Unauthenticated calls accepted by an agent-facing service are routed to Cn-5, and agent state readable outside its intended audience to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Network-AI, blackboard and GHSA-wxq3-qcg9-f8w2; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's local proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-wxq3-qcg9-f8w2 (published 2026-12-11): Summary; Details; Proof of concept; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No measurement of a deployed Network-AI dashboard showing which network principals could read agent state; a complete Cn-5 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including the bind address, network reach and what agents wrote to the blackboard; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Network-AI dashboard up to 7.4.0 bound to a network address, recording which unauthenticated clients could read the agents' blackboard, task tree and logs, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "Reporters' local proof of concept published in the advisory: on a 0.0.0.0 bind, an unauthenticated WebSocket handshake with an arbitrary Host succeeded and the returned snapshot contained the committed blackboard value; on a 127.0.0.1 bind an unknown Host received 403. This is a test on one machine, not a deployment observation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to network-ai up to 7.4.0 when a dashboard server is bound to a non-loopback address without allowedHosts. The proof of concept ran in one process on the reporter's machine with a test blackboard entry. Read-only exposure; no deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 is the publication date of the repository advisory and the record date. The release notes state that the issue was reported on December 9, 2026. No CVE or GitHub Advisory Database entry for GHSA-wxq3-qcg9-f8w2 was found when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-wxq3-qcg9-f8w2 (published 2026-12-11): Summary; Details; Proof of concept; Impact; package and version fields (network-ai <= 7.4.0; patched 7.4.1); Severity Moderate; CVE ID ('No known CVE'); Weaknesses CWE-306. Release v7.4.1: section Security, first bullet. Source at v7.4.0: lib/http-guards.ts lines 38-57. README at v7.4.1: opening description and first feature bullet.",
+    "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2",
+        "statement": "The three dashboard servers had no secret option, while sibling servers in the same product already refused to serve the network without one."
+      },
+      "impact": {
+        "locator": "Proof of concept",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2",
+        "statement": "In the reporter's test an unauthenticated connection received a workspace snapshot containing the value stored on the agents' shared blackboard."
+      },
+      "reach": {
+        "locator": "Summary; Impact",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2",
+        "statement": "When a dashboard is bound to a network address, any network peer can connect without credentials."
+      }
+    }
+  },
+  "incident_summary": "The Jovancoding/Network-AI repository advisory GHSA-wxq3-qcg9-f8w2 (published 2026-12-11, severity Moderate, CWE-306, no CVE listed) covers lib/control-plane.ts, lib/dashboard-server.ts and lib/work-tree-dashboard.ts. Their only request checks were a Host check, which returned true for any value on a non-loopback bind without allowedHosts, and an Origin check, which returned true when the header was absent, and start() bound any configured host without refusal or warning. ControlPlane answered a select message with the workspace data, including the blackboard snapshot, pending changes, lock status and orchestrator logs; the other dashboards' /api/snapshot routes sat behind the same checks. The advisory notes that three sibling servers (A2AServer, ApprovalInbox and SwarmTransportServer) had been made to refuse unauthenticated network use in 5.15.5 while the dashboards were not. In the reporters' proof of concept, run on one machine, a ControlPlane bound to 0.0.0.0 completed a WebSocket handshake with an arbitrary Host and no credentials and returned a snapshot containing the committed blackboard value; bound to 127.0.0.1, it answered 403 to an unknown Host. The release notes for 7.4.1 state that the dashboards now take a secret of at least 16 characters and refuse a non-loopback bind without one. The advisory lists network-ai <= 7.4.0 as affected and 7.4.1 as patched.",
+  "key_finding": "The dashboards of a multi-agent orchestration framework had no way to require a login, so an operator who bound one to a network address exposed the agents' task tree and logs, and on ControlPlane their shared blackboard, to any client that could reach it. The reporters confirmed the read on a local instance and 7.4.1 requires a secret. No deployment or exploitation is stated; the agent-state boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The Jovancoding/Network-AI repository advisory GHSA-wxq3-qcg9-f8w2 (published 2026-12-11, severity Moderate, no CVE listed) states that the three dashboard servers of the Network-AI agent orchestration framework had no secret option; on a non-loopback bind with no allowedHosts, the Host check accepted every value and non-browser clients send no Origin, so any network peer could connect without credentials, read the live topology, task tree and logs, and on ControlPlane read every blackboard entry, which may hold credentials or intermediate results. In the reporters' local proof of concept on 7.4.0, an unauthenticated WebSocket client on a 0.0.0.0 bind received a workspace snapshot containing the value committed to the blackboard, while the same server on 127.0.0.1 refused an unknown Host with 403. Access is read-only and the default bind is 127.0.0.1. No deployment, exploitation or victim is stated. The case is in scope because the missing check lets an unauthorised principal read the agents' shared state and run logs. Unauthenticated calls accepted by an agent-facing service are routed to Cn-5, and agent state readable outside its intended audience to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Network-AI, blackboard and GHSA-wxq3-qcg9-f8w2; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's local proof of concept does not meet that gate.",
+  "out_of_scope": "The default 127.0.0.1 bind is not affected by this issue. The unbounded WebSocket buffering (GHSA-vcpg-f7j9-7hrc) and the non-constant-time secret comparison (GHSA-mv6j-6w7m-f6w2), split from the same report, are separate advisories and are not assessed. The CORS defect in the MCP Streamable HTTP server is a separate record. Changing agent state through the dashboards is not claimed; the advisory describes the exposure as read-only. Release 7.4.1 and later were not tested here.",
+  "related_cases": [
+    "network-ai-mcp-streamable-server-localhost-cors-reflection-cve-2026-130750",
+    "aisoc-agents-service-investigation-runs-readable-across-tenants-by-run-id-cve-2026-135212",
+    "network-ai-approvalinbox-unauthenticated-agent-action-approval-and-queue-read-cve-2026-58482",
+    "network-ai-apsadapter-default-verifier-accepts-any-non-empty-signature-forged-agent-delegation-ghsa-3jf7-33vc-hgf4"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "network-ai-dashboard-servers-no-authentication-non-loopback-bind-agent-blackboard-task-tree-logs-readable-ghsa-wxq3-qcg9-f8w2",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Jovancoding/Network-AI repository security advisory GHSA-wxq3-qcg9-f8w2 — Dashboard servers (ControlPlane, DashboardServer, WorkTreeDashboard): no authentication on a non-loopback bind (published 2026-12-11)",
+      "url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-wxq3-qcg9-f8w2"
+    },
+    {
+      "label": "Network-AI release v7.4.1 — security fixes (published 2026-12-11)",
+      "url": "https://github.com/Jovancoding/Network-AI/releases/tag/v7.4.1"
+    },
+    {
+      "label": "Network-AI v7.4.0 source — lib/http-guards.ts, isAllowedHostHeader and isAllowedOriginHeader",
+      "url": "https://github.com/Jovancoding/Network-AI/blob/v7.4.0/lib/http-guards.ts"
+    },
+    {
+      "label": "Network-AI README at v7.4.1 — product description (multi-agent orchestrator; shared blackboard with locking across parallel agents)",
+      "url": "https://github.com/Jovancoding/Network-AI/blob/v7.4.1/README.md"
+    }
+  ],
+  "title": "Network-AI up to 7.4.0: the ControlPlane, DashboardServer and WorkTreeDashboard servers offered no authentication, so on a non-loopback bind any network client could read the agents' task tree and logs and, on ControlPlane, every shared blackboard entry (GHSA-wxq3-qcg9-f8w2)"
+}

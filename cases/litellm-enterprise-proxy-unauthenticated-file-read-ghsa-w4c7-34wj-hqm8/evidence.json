@@ -1,0 +1,223 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An LLM gateway that holds the master key and provider API keys processes unauthenticated LLM-route requests. The source is a maintainer or CNA advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy (pip litellm) before 1.103.10, 1.104.8, 1.105.6 or 1.106.5 on the respective branches, running with an Enterprise license active; unauthenticated requests to any LLM route; open-source deployments without a license are stated as not affected.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An unauthenticated attacker sends a request to an LLM route on an Enterprise-licensed LiteLLM proxy; the advisory's edge mitigation blocks request bodies containing callback-related keys such as standard_callback_dynamic_params.",
+    "The proxy reads a local file such as /proc/self/environ and POSTs its contents to an attacker-controlled token endpoint.",
+    "The leaked master key grants full proxy admin access; the advisory states this can lead to root code execution in some configurations."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary and Impact",
+            "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+            "statement": "The LiteLLM maintainers state that an unauthenticated request to any LLM route on a proxy running with an Enterprise license could make the proxy read a local file and send it to an attacker's URL, on a proxy whose administration is otherwise protected by a master key.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy before 1.103.10, 1.104.8, 1.105.6 and 1.106.5, with an Enterprise license active",
+        "reason": "The flaw is in the LiteLLM proxy as shipped with an Enterprise license, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory lists patched releases 1.103.10, 1.104.8, 1.105.6 and 1.106.5; patched releases are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM Enterprise proxy LLM routes before 1.103.10, 1.104.8, 1.105.6 and 1.106.5",
+      "cve": "CVE-2026-145672",
+      "identifier": "GHSA-w4c7-34wj-hqm8",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this score in the advisory for the unauthenticated file-read path described in this record; the advisory, last updated on 2026-12-23, lists CVE-2026-145672, and the CNA record for that CVE publishes the same CVSS 3.1 vector.",
+      "score": 10.0,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "Critical",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM Enterprise proxy LLM routes before 1.103.10, 1.104.8, 1.105.6 and 1.106.5",
+      "cve": "CVE-2026-145672",
+      "retrieved": "2026-12-09",
+      "scope_note": "The CNA record scores the unauthenticated Enterprise-proxy callback-parameter file read described in this record, referencing the maintainer advisory.",
+      "score": 10.0,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "Critical",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145672",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM Enterprise proxy LLM routes before 1.103.10, 1.104.8, 1.105.6 and 1.106.5",
+      "cve": "CVE-2026-145672",
+      "retrieved": "2026-12-09",
+      "scope_note": "Separate CVSS 4.0 Base metric in the same CNA record for the same path; it is not averaged with the 3.1 score.",
+      "score": 10.0,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "Critical",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145672",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-10-27",
+  "event_date": null,
+  "event_date_note": "October 27, 2026 is the maintainer repository advisory publication date. No dated victim event is established. VulnCheck published CVE-2026-145672 on December 6, 2026.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary; VulnCheck's advisory page says the advisory is in the VulnCheck KEV database but describes no incident, and the KEV entry itself requires a VulnCheck account and is not a source for this record. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "BerriAI LiteLLM repository advisory GHSA-w4c7-34wj-hqm8 (published 2026-10-27): Summary, Mitigations, Credit; affected ranges <1.103.10, <1.104.8, <1.105.6, <1.106.5. VulnCheck advisory page (Date 12/6/2026): VulnCheck KEV field read 2026-12-24. CVE-2026-145672 record: CISA ADP SSVC.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-1, Cn-2: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No numeric anchor is asserted. A complete Cn-1 network-scope or Cn-2 authorization anchor needs admitted-class evidence on an Enterprise-licensed proxy configuration.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for an Enterprise-licensed LiteLLM proxy before the listed patched releases, so that one complete Cn-1 or Cn-2 anchor can be checked against its observations.",
+    "observed_behavior": "The maintainer advisory states the unauthenticated file-read-and-forward behaviour, the Enterprise-license precondition, the affected branches and the egress and edge mitigations. It does not mention exploitation and publishes no proof-of-concept transcript. VulnCheck's advisory page places the advisory in the VulnCheck KEV database without naming an attacker, victim or date; the CISA entry in the CVE record lists Exploitation as none.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies only to proxies with an Enterprise license active, as stated by the maintainers. No victim deployment or link to the 1.107.0 release compromise is established. VulnCheck's advisory page says the advisory is in the VulnCheck KEV database without giving details of exploitation; the KEV entry itself requires a VulnCheck account and is not a source for this record.",
+    "event_date": null,
+    "event_date_note": "October 27, 2026 is the maintainer repository advisory publication date. No dated victim event is established. VulnCheck published CVE-2026-145672 on December 6, 2026.",
+    "first_substantive_public_report": "2026-10-27",
+    "report_date": "2026-10-27",
+    "source_locator": "BerriAI LiteLLM repository advisory GHSA-w4c7-34wj-hqm8 (published 2026-10-27): Summary, Mitigations, Credit; affected ranges <1.103.10, <1.104.8, <1.105.6, <1.106.5; CVE ID field (advisory last updated 2026-12-23). CVE-2026-145672 record (CNA VulnCheck, published 2026-12-06): description, affected versions, CWE-73, metrics, references, CISA ADP SSVC. VulnCheck advisory page (Date 12/6/2026): VulnCheck KEV field read 2026-12-24.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "BerriAI LiteLLM repository advisory GHSA-w4c7-34wj-hqm8 (published 2026-10-27): Summary, Mitigations, Credit; affected ranges <1.103.10, <1.104.8, <1.105.6, <1.106.5.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+        "statement": "The proxy protects access with a master key, yet a request with no authentication on any LLM route still triggered the file read."
+      },
+      "impact": {
+        "locator": "BerriAI LiteLLM repository advisory GHSA-w4c7-34wj-hqm8 (published 2026-10-27): Summary, Mitigations, Credit; affected ranges <1.103.10, <1.104.8, <1.105.6, <1.106.5.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+        "statement": "The maintainers state that the file read exposes the master key and provider keys, giving full admin access to the proxy, and that in some configurations the attacker can then run arbitrary Python code as root."
+      },
+      "reach": {
+        "locator": "BerriAI LiteLLM repository advisory GHSA-w4c7-34wj-hqm8 (published 2026-10-27): Summary, Mitigations, Credit; affected ranges <1.103.10, <1.104.8, <1.105.6, <1.106.5.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8",
+        "statement": "An unauthenticated request to any LLM route on an Enterprise-licensed proxy is enough."
+      }
+    }
+  },
+  "incident_summary": "The LiteLLM maintainers' repository advisory states that an unauthenticated request to any LLM route on an Enterprise-licensed proxy could make the proxy read a local file and send its contents to an attacker-chosen URL. Reading /proc/self/environ exposes LITELLM_MASTER_KEY and provider API keys, giving full proxy admin access and, in some configurations, code execution as root. Discovery is credited to Dylan Ong (Karmasec) and Cyrill Bannwart (Compass Security). VulnCheck assigned CVE-2026-145672 (published 2026-12-06), which lists LiteLLM before 1.103.10 and the 1.104.x, 1.105.x and 1.106.x lines before 1.104.8, 1.105.6 and 1.106.5 as affected on Enterprise-licensed proxies, classifies the flaw as CWE-73 and publishes CVSS 3.1 10.0 and CVSS 4.0 10.0. VulnCheck's advisory page states that the advisory is in its database of known exploited vulnerabilities, without naming an attacker, victim or date; the CISA entry in the CVE record, dated 2026-12-07, lists Exploitation as none.",
+  "key_finding": "The maintainer advisory describes an unauthenticated file read and outbound exfiltration on Enterprise-licensed LiteLLM proxies that exposes the master key and provider keys. VulnCheck's advisory page says the advisory is in its database of known exploited vulnerabilities but names no attacker, victim or date, and the CISA entry in the CVE record lists Exploitation as none. The gateway path is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary; VulnCheck's advisory page says the advisory is in the VulnCheck KEV database but describes no incident, and the KEV entry itself requires a VulnCheck account and is not a source for this record. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+  "out_of_scope": "This is a repository maintainer advisory (GHSA-w4c7-34wj-hqm8); the global GitHub Advisory Database path returned 404 on 2026-10-28, and the advisory listed no CVE when read on that date. VulnCheck assigned CVE-2026-145672 (published 2026-12-06), and the advisory, last updated on 2026-12-23, now lists that CVE ID. As read on 2026-12-24, VulnCheck's advisory page for CVE-2026-145672 says the advisory is in the VulnCheck KEV (known exploited vulnerabilities) database, but names no attacker, victim or date. The maintainer advisory does not mention exploitation, and the CISA entry in the CVE record, dated 2026-12-07, lists Exploitation as none. The separate LiteLLM advisories for salt-key escalation (GHSA-7hp6-4w63-5g45) and internal_user_viewer file read (GHSA-g5ff-637f-6q2m) are separate records; the reflected XSS in /sso/debug/callback (GHSA-hhww-mrg2-969h) is a dashboard web flaw listed only as related. The advisory does not link this issue to the LiteLLM 1.107.0 release compromise.",
+  "related_cases": [
+    "litellm-salt-key-proxy-admin-escalation-cve-2026-114612",
+    "litellm-internal-user-viewer-vertex-credentials-file-read-ghsa-g5ff-637f-6q2m",
+    "litellm-1-107-0-agent-platform-key-release-compromise"
+  ],
+  "report_date": "2026-10-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "litellm-enterprise-proxy-unauthenticated-file-read-ghsa-w4c7-34wj-hqm8",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI LiteLLM repository security advisory GHSA-w4c7-34wj-hqm8 — Unauthenticated file read leaks master key on Enterprise proxy (2026-10-27)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w4c7-34wj-hqm8"
+    },
+    {
+      "label": "BerriAI LiteLLM repository security advisory GHSA-hhww-mrg2-969h — Reflected XSS in /sso/debug/callback (related dashboard flaw, not assessed)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-hhww-mrg2-969h"
+    },
+    {
+      "label": "CVE-2026-145672 record (CNA VulnCheck, published 2026-12-06; CISA ADP SSVC entry dated 2026-12-07)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-145672"
+    },
+    {
+      "label": "VulnCheck advisory — BerriAI LiteLLM before 1.103.10 Unauthenticated File Read on Enterprise Proxy (dated 12/6/2026; in the VulnCheck KEV database as read 2026-12-24)",
+      "url": "https://www.vulncheck.com/advisories/berriai-litellm-before-1.103.10-unauthenticated-file-read-on-enterprise-proxy"
+    },
+    {
+      "label": "VulnCheck KEV product page — describes VulnCheck KEV as a collection of known exploited vulnerabilities (read 2026-12-24)",
+      "url": "https://www.vulncheck.com/kev"
+    }
+  ],
+  "title": "LiteLLM Enterprise proxy unauthenticated file read leaks master key"
+}

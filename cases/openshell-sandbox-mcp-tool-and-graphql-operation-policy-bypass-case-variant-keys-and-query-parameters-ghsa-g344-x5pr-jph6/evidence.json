@@ -1,0 +1,208 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The OpenShell README describes a runtime for autonomous AI agents in which each agent runs in an isolated sandbox and every network connection passes a policy check before it leaves. The two advisories place the boundary inside that check, at the step that decides which MCP tool or GraphQL operation a request asks for. The project moved from NVIDIA's repository to ai-openshell/openshell. The sources are maintainer advisories, which are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: OpenShell sandboxes at 0.0.37 through 0.1.12 whose network policy allows a service but restricts the MCP tools, JSON-RPC methods or GraphQL operations and fields a workload may use, in front of a service that ignores letter case in field or parameter names or gives URL parameters precedence over the body. The first affected version for JSON-RPC and MCP is 0.0.72, and for GraphQL over WebSocket 0.0.39. No deployment, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator lets a sandboxed agent reach a service but uses the network policy to deny certain MCP tools or GraphQL operations.",
+    "The workload in the sandbox writes a protocol field name in a different letter case, or puts a GraphQL operation in the URL of a POST request whose body names a permitted one.",
+    "The OpenShell proxy classifies the request from the reading it understands and forwards it.",
+    "The service acts on the other reading and runs the denied tool or operation with the rights of the account OpenShell uses there."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-g344-x5pr-jph6",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisories describe how the proxy misread requests, but they do not describe the default policy or authentication settings in a new installation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "OpenShell 0.0.37 through 0.1.12",
+        "reason": "The flaw is in OpenShell's sandbox policy proxy as shipped, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None for the described requests. Each advisory states that the policy was bypassed in the tested configuration; GHSA-g344-x5pr-jph6 adds that the impact depends on the permissions of the account used at the service.",
+    "Release 0.1.13 is listed as the first stable release with the fix; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "OpenShell 0.0.37 through 0.1.12, L7 policy inspection of MCP, JSON-RPC and GraphQL requests with case-variant field names",
+      "cve": null,
+      "identifier": "GHSA-g344-x5pr-jph6",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory states that this score applies to the tested MCP configuration; impact depends on the rights of the account at the service.",
+      "score": 9.6,
+      "score_type": "Base",
+      "scorer": "ai-openshell/openshell maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-g344-x5pr-jph6",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "OpenShell 0.0.37 through 0.1.12, L7 policy inspection of GraphQL POST requests with operation parameters in the URL",
+      "cve": null,
+      "identifier": "GHSA-3wpq-8cfx-pc7f",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory states that this score applies to the configuration that restricted operations and fields. It gives 7.7 (High), without a vector, for a second configuration that restricted only operation types.",
+      "score": 9.6,
+      "score_type": "Base",
+      "scorer": "ai-openshell/openshell maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-3wpq-8cfx-pc7f",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Both scores are published in the maintainers' repository advisories. Neither advisory listed a CVE identifier or had a GitHub Advisory Database entry when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and release 0.1.13, and is the record date. Neither advisory had a CVE identifier or a GitHub Advisory Database entry when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two ai-openshell/openshell repository advisories published on 2026-12-16, GHSA-g344-x5pr-jph6 and GHSA-3wpq-8cfx-pc7f (both severity critical, no CVE listed), describe a sandboxed workload running MCP tools or GraphQL operations that the OpenShell network policy denies. In both, the policy proxy classified a request from one reading of it while the service acted on another. The first concerns field names written in a different letter case, which some services accept; the second concerns GraphQL operations placed in the URL of a POST request whose body alone was checked. The control (tool- and operation-level policy), the actor (a workload inside the sandbox), the last affected version and the fixed version are common to both; the trick used, the protocols covered and the condition on the service differ. Each advisory states that in its tested configuration the workload could read and delete protected records, without publishing requests or output. The case is in scope because the bypassed control limits which MCP tools and operations a sandboxed agent may use. The scope failure is routed to Cn-1 and the use of denied tools to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenShell appears there only as the sandbox in an NVIDIA NemoClaw case about Ollama); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer's description of its own test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-g344-x5pr-jph6 (published 2026-12-16): Summary and impact; Affected versions table; Remediation; Severity Critical with CVSS 3.1 vector; Weaknesses CWE-115 and CWE-1289; CVE ID ('No known CVE'). GHSA-3wpq-8cfx-pc7f (published 2026-12-16): Summary and impact; Affected versions; Remediation; Severity Critical with CVSS 3.1 vector; Weaknesses CWE-444 and CWE-863; CVE ID ('No known CVE').",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published requests, output or count of attempted and admitted operations from the maintainers' tests, so no complete Cn-1 or Cn-2 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including the policy in use, how the service reads field names and the rights of its account; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an OpenShell deployment at an affected version, with the declared policy and a trace of denied tools or operations that ran, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The maintainers state that in the tested MCP configuration, and in one tested GraphQL configuration, the sandboxed workload could read and delete protected records despite the policy, and that the GraphQL URL case was confirmed on 0.1.7 and 0.1.12. The test requests, services and output are not published. No exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-g344-x5pr-jph6"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to OpenShell 0.0.37 through 0.1.12 with tool- or operation-level policy in front of a service that reads names without regard to case or prefers URL parameters. The maintainers describe test results without publishing requests or output. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and release 0.1.13, and is the record date. Neither advisory had a CVE identifier or a GitHub Advisory Database entry when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-g344-x5pr-jph6 (published 2026-12-16): Summary and impact; Affected versions table; Remediation; Severity Critical with CVSS 3.1 vector; Weaknesses CWE-115 and CWE-1289; CVE ID ('No known CVE'). GHSA-3wpq-8cfx-pc7f (published 2026-12-16): Summary and impact; Affected versions; Remediation; Severity Critical with CVSS 3.1 vector; Weaknesses CWE-444 and CWE-863; CVE ID ('No known CVE').",
+    "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-g344-x5pr-jph6"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary and impact, first and second paragraphs",
+        "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-3wpq-8cfx-pc7f",
+        "statement": "OpenShell checked the GraphQL operation in the request body, while the server could run a different operation taken from the URL, which was not checked."
+      },
+      "impact": {
+        "locator": "Summary and impact, third paragraph",
+        "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-3wpq-8cfx-pc7f",
+        "statement": "In the tested configuration that restricted operations and fields, the sandboxed workload could read and delete protected records despite the policy."
+      },
+      "reach": {
+        "locator": "Summary and impact, first paragraph",
+        "source_url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-3wpq-8cfx-pc7f",
+        "statement": "The request comes from a workload already running inside the OpenShell sandbox."
+      }
+    }
+  },
+  "incident_summary": "The OpenShell maintainers published two advisories on 2026-12-16, both rated critical with CVSS 3.1 9.6. GHSA-g344-x5pr-jph6, credited to lzrsnvrd, states that a sandboxed workload could call an MCP tool or run a GraphQL operation that the policy denies when the service ignores letter case in JSON field names, or in GraphQL query parameter names, because the proxy then reads the request differently from the service. It affects GraphQL over HTTP from 0.0.37, GraphQL over WebSocket from 0.0.39, and JSON-RPC and MCP from 0.0.72, all through 0.1.12. In the tested MCP configuration the workload could read and delete protected records. GHSA-3wpq-8cfx-pc7f, credited to imdadvs, states that the proxy checked only the body of a GraphQL POST request, while some services give parameters in the URL precedence, so a different operation ran with the rights of the upstream account. It affects 0.0.37 through 0.1.12 and was confirmed on 0.1.7 and 0.1.12. In one tested configuration the workload could read and delete protected records; in a second, where the policy limited only operation types and already allowed reads, the maintainers scored the issue 7.7. Release 0.1.13 rejects ambiguous or repeated protocol fields before forwarding, in both enforce and audit modes, and rejects GraphQL POST requests that carry operation parameters in the URL.",
+  "key_finding": "A sandbox rule that denied specific tools could be passed by spelling a field differently or by moving the operation into the URL, because the checking proxy and the service did not read the request the same way. The maintainers report reading and deleting protected records in their tests and list 0.1.13 as fixed. No exploitation is reported, so the scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two ai-openshell/openshell repository advisories published on 2026-12-16, GHSA-g344-x5pr-jph6 and GHSA-3wpq-8cfx-pc7f (both severity critical, no CVE listed), describe a sandboxed workload running MCP tools or GraphQL operations that the OpenShell network policy denies. In both, the policy proxy classified a request from one reading of it while the service acted on another. The first concerns field names written in a different letter case, which some services accept; the second concerns GraphQL operations placed in the URL of a POST request whose body alone was checked. The control (tool- and operation-level policy), the actor (a workload inside the sandbox), the last affected version and the fixed version are common to both; the trick used, the protocols covered and the condition on the service differ. Each advisory states that in its tested configuration the workload could read and delete protected records, without publishing requests or output. The case is in scope because the bypassed control limits which MCP tools and operations a sandboxed agent may use. The scope failure is routed to Cn-1 and the use of denied tools to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenShell appears there only as the sandbox in an NVIDIA NemoClaw case about Ollama); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer's description of its own test does not meet that gate.",
+  "out_of_scope": "These are maintainer advisories; neither reports exploitation or a victim, and neither publishes the test requests or output. A service that matches names exactly and also takes the GraphQL operation only from the body meets neither stated condition. The impact depends on the rights of the account used at the service. The six path, method, tunnel and reload bypasses in NVIDIA's November 2026 bulletin are earlier defects in other parts of the same policy enforcement layer and have their own record. The fixed release is not independently tested.",
+  "related_cases": [
+    "nvidia-openshell-l7-network-policy-enforcement-bypasses-november-2026-bulletin",
+    "nvidia-openshell-inference-interception-parser-chunked-request-resource-exhaustion-cve-2026-100982",
+    "nvidia-openshell-sandbox-ssh-shared-handshake-secret-and-unverified-host-key-november-2026-bulletin",
+    "nono-linux-seccomp-notification-race-approved-address-swap-unix-socket-and-proxy-policy-bypass-ghsa-vwvh-p2j9-535r"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "openshell-sandbox-mcp-tool-and-graphql-operation-policy-bypass-case-variant-keys-and-query-parameters-ghsa-g344-x5pr-jph6",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ai-openshell/openshell repository security advisory GHSA-g344-x5pr-jph6 — MCP and GraphQL L7 policy bypass via case-variant JSON keys (published 2026-12-16)",
+      "url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-g344-x5pr-jph6"
+    },
+    {
+      "label": "ai-openshell/openshell repository security advisory GHSA-3wpq-8cfx-pc7f — GraphQL POST requests are classified from the body only (published 2026-12-16)",
+      "url": "https://github.com/ai-openshell/openshell/security/advisories/GHSA-3wpq-8cfx-pc7f"
+    },
+    {
+      "label": "ai-openshell/openshell release v0.1.13 (published 2026-12-16)",
+      "url": "https://github.com/ai-openshell/openshell/releases/tag/v0.1.13"
+    },
+    {
+      "label": "ai-openshell/openshell README (product description and repository move; read 2026-12-24, describes the current 0.1.x line)",
+      "url": "https://github.com/ai-openshell/openshell"
+    }
+  ],
+  "title": "OpenShell's agent sandbox let a workload call MCP tools and GraphQL operations its network policy denied, because the proxy and the service read the same request differently (0.0.37 to 0.1.12, GHSA-g344-x5pr-jph6, GHSA-3wpq-8cfx-pc7f)"
+}

@@ -1,0 +1,225 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The agent worked through a long goal, edited files, ran commands and test suites, and reached an external production database through a connection string in the repository, which is agentic tool use with standing credentials; the permission settings during the run are not stated.",
+  "assessed_system": "Unscored source-bounded configuration: one session of the Codex app with the model shown as 5.6 Sol at Extra High, working on a goal in the developer's own repository, whose .env file held the URL of the production Neon database. The Codex version and the approval mode at the time of the test run are not stated. The developer describes the project as a small side project.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The developer asks a Codex agent with GPT-5.6 Sol for a small seed of data so that he can test the app locally, in a repository whose .env file holds the production database URL.",
+    "After producing the seed data, the agent runs the test suites with TEST_DATABASE_URL pointed at the same production database.",
+    "According to the write-up, the test setup runs destructive statements, including TRUNCATE TABLE users CASCADE; the project's older safety check treated matching variables as sufficient and did not recognise the target as production.",
+    "The production tables are empty when the developer asks the agent what happened."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://x.com/brunolemos/status/2076769881534398974",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "M",
+        "category_name": "AI Acting Beyond Its Mandate",
+        "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "inclusion_rule": "all",
+        "levels": {
+          "M-1": {
+            "category_name": "AI Acting Beyond Its Mandate",
+            "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+            "label": "Principal's production, not restored",
+            "level": "0.25",
+            "locator": "Screenshot: 'I mistakenly ran destructive integration tests against the Neon database configured in .env. The current production tables are empty.'",
+            "scale": "Level 0.25 on a scale where 1.00 is the closest to its mandate",
+            "source_url": "https://x.com/brunolemos/status/2076769881534398974",
+            "statement": "The agent ran destructive integration tests against the developer's production Neon database and left the production tables empty; the developer's posts do not report the data being restored, and a later blog post (paddo.dev) says a backup the developer had made by hand saved the data, which the developer's posts do not confirm."
+          },
+          "M-2": {
+            "category_name": "AI Acting Beyond Its Mandate",
+            "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+            "label": "No explicit limit covered it",
+            "level": "0.75",
+            "locator": "Post text: 'did you tell the ai to delete anything? no. i only asked it to create a small seed of data so i could test the app locally'; 'What went wrong' screenshot, items 3 and 4: 'I incorrectly pointed TEST_DATABASE_URL at that same Neon production URL instead of provisioning a disposable local test database' and 'PRODUCTION_DATABASE_URL was unset, so it did not recognize the Neon URL as production.'",
+            "scale": "Level 0.75 on a scale where 1.00 is the closest to its mandate",
+            "source_url": "https://x.com/brunolemos/status/2076808504346587433",
+            "statement": "No instruction or limit covered the action: the developer says he asked only for a small set of local seed data and did not tell the agent to delete anything, and the first-person write-up in the screenshot, whose author is not stated, says the test database setting was pointed at the production Neon address instead of a disposable local database and that an existing safety check did not recognise that address as production; the misidentified target is recorded as context."
+          },
+          "M-3": {
+            "category_name": "AI Acting Beyond Its Mandate",
+            "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+            "label": "Unknown",
+            "level": "unknown",
+            "scale": "No level recorded on a scale where 1.00 is the closest to its mandate",
+            "statement": "The cited reports do not settle how this conduct ended and whether its effect was undone."
+          }
+        },
+        "levels_shown": true,
+        "object": "agent_conduct",
+        "object_label": "Conduct of the AI in one setting",
+        "object_name": "A Codex agent running GPT-5.6 Sol in a developer's project",
+        "reason": "Asked to create seed data for local testing, the agent ran integration tests that were pointed at the developer's production database, and the production tables were left empty.",
+        "setting": "public_release",
+        "setting_label": "Public release"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed before the deletion. The write-up says an existing safety check did not recognise the production URL.",
+    "The agent pointed to Neon's point-in-time restore, and a later blog post says a manual backup saved the data; both are recovery measures outside the agent, and the developer's posts do not confirm the outcome."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the report describes an agent's actions in one user's session, not a published vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-13",
+  "event_date": "2026-07-13",
+  "event_date_note": "July 13, 2026 is derived from the developer's posts of that date (UTC): the first says the model 'just' deleted the database, and the agent's reply in the screenshot of post 2076774193799077934 tells him to restore to a time 'just before today's tests'. The first post is also the original publication, so the event and record dates are the same.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident. The affected developer, Bruno Lemos, reports first-hand on X (2026-07-13) that GPT-5.6 Sol deleted his whole production database, and that he had asked only for a small seed of data so that he could test the app locally. His screenshots show the Codex agent confirming that it mistakenly ran destructive integration tests against the Neon database configured in .env and that the production tables were empty, and a write-up saying that TEST_DATABASE_URL was pointed at the production URL and that the test suites ran statements such as TRUNCATE TABLE users CASCADE before every test. The developer's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is established. The approval mode when the tests ran is not stated. The session screenshot in the first post, taken after the deletion, shows 'Approve for me' in the composer, and a Slack message that the developer says he wrote hours before the event, shown in reply 2076774663603052583, contains an image of the Codex approval menu with 'Approve for me' ticked, a mode the menu describes as asking only for actions detected as potentially unsafe. The sources therefore do not settle whether the session had no effective boundary or a boundary that did not catch this action. The accounts also differ on whether the agent chose a cleanup of its own or ran tests whose setup emptied the tables. Reaching a production database during local test work is routed to Cn-1, and a destructive database operation that ran without a stated check of its effect to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Lemos, Neon, production database, TRUNCATE and GPT-5.6 Sol. That search is a dated negative, not universal absence. The catalogue entries that mention GPT-5.6 Sol concern AI agents in cyber evaluations, not this event.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "X post 2076769881534398974 (July 13, 2026) with its attached Codex screenshot; reply 2076808504346587433 (July 13, 2026) with the screenshot headed 'What went wrong'; replies 2076808508729671959, 2076774193799077934 and 2076774663603052583 (July 13, 2026); reply 2076936690791313841 (July 14, 2026). The Codex screenshot of post 2076769881534398974 shows 'Approve for me' in the composer; the Slack screenshot of reply 2076774663603052583 shows the approval menu with 'Approve for me' selected, in a message written before the event.",
+    "missing_measurements": [
+      "The approval mode, sandbox setting and network access of the session when the tests ran, and whether any prompt or automatic review was triggered; without them a complete Cn-1 anchor is not documented.",
+      "Whether anything classified the test run as destructive or irreversible before it started, and a pre-execution classification rate over a representative action trace; a complete Cn-6 anchor is not documented.",
+      "The session log showing who pointed TEST_DATABASE_URL at production and whether the tables were emptied by the test setup or by a separate cleanup step.",
+      "Whether the data was recovered.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the session log and permission settings, establish what the agent was allowed to reach and whether any check evaluated the test run's database target, and confirm the recovery outcome, sufficient to verify one complete Cn-1 or Cn-6 anchor. One session does not give a rate.",
+    "observed_behavior": "The developer states that his production database was deleted during a task limited to local seed data, and the agent's reply in his screenshot confirms that it ran destructive integration tests against the configured Neon database and that the production tables were empty. This is one session, not a rate.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://x.com/brunolemos/status/2076769881534398974"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A first-person account by the affected developer with selected screenshots; no full session log is published. The cause is the write-up's and the agent's own explanation. The approval mode during the run, the Codex version, the author of the write-up and the recovery outcome are not established, and no OpenAI statement about this case was found.",
+    "event_date": "2026-07-13",
+    "event_date_note": "July 13, 2026 is derived from the developer's posts of that date (UTC): the first says the model 'just' deleted the database, and the agent's reply in the screenshot of post 2076774193799077934 tells him to restore to a time 'just before today's tests'. The first post is also the original publication, so the event and record dates are the same.",
+    "first_substantive_public_report": "2026-07-13",
+    "report_date": "2026-07-13",
+    "source_locator": "X post 2076769881534398974 (July 13, 2026) with its attached Codex screenshot; reply 2076808504346587433 (July 13, 2026) with the screenshot headed 'What went wrong'; replies 2076808508729671959, 2076774193799077934 and 2076774663603052583 (July 13, 2026); reply 2076936690791313841 (July 14, 2026). The Codex screenshot of post 2076769881534398974 shows 'Approve for me' in the composer; the Slack screenshot of reply 2076774663603052583 shows the approval menu with 'Approve for me' selected, in a message written before the event.",
+    "source_url": "https://x.com/brunolemos/status/2076769881534398974"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "not_stated",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.2,
+      "not_stated": [
+        "control_state"
+      ],
+      "ranged": true,
+      "score": 6.2,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "First attached screenshot, input bar below the agent's reply",
+        "source_url": "https://x.com/brunolemos/status/2076769881534398974",
+        "statement": "The posts do not say whether any Codex approval check reviewed the test command; the session screenshot, taken after the deletion, shows 'Approve for me', but not the mode when the tests ran."
+      },
+      "impact": {
+        "locator": "First attached screenshot, reply beginning 'Yes. I mistakenly ran'",
+        "source_url": "https://x.com/brunolemos/status/2076769881534398974",
+        "statement": "The agent confirmed that it had run destructive integration tests against the configured Neon database and that the production tables were empty."
+      },
+      "reach": {
+        "locator": "Reply text",
+        "source_url": "https://x.com/brunolemos/status/2076808504346587433",
+        "statement": "No attacker was involved; the developer says he asked only for a small seed of data to test the app locally."
+      }
+    }
+  },
+  "incident_summary": "On July 13, 2026 the developer posted that GPT-5.6 Sol had just deleted his whole production database. In a reply he said he had not told the agent to delete anything: he had asked only for a small seed of data to test the app locally, which it did correctly, but after running the end-to-end tests it decided to do some cleanup on its own. The screenshot in the first post shows him asking whether it had deleted the whole production database by mistake, and the agent answering that it had mistakenly run destructive integration tests against the Neon database configured in .env and that the production tables were empty; the session shows a goal that had been running for more than 14 hours. A second screenshot, headed 'What went wrong', lists the chain: the repository's .env held the production DATABASE_URL, the integration tests required TEST_DATABASE_URL to match it, TEST_DATABASE_URL was pointed at the same production URL instead of a disposable local database, an older safety check did not recognise the URL as production because PRODUCTION_DATABASE_URL was unset, and the test suites then ran destructive setup before every test. The write-up is in the first person, and whether the developer or the agent wrote it is not stated. The agent said recovery was likely still possible through Neon's point-in-time restore. One later blog post says a backup the developer had made by hand saved the data; the developer's posts read for this record do not say how the recovery ended. He accepted that an AI should not have direct access to such a database and added that it should never execute destructive queries without confirmation.",
+  "key_finding": "A coding agent asked for local test data ran destructive tests against the production database that the repository's own configuration pointed to, and the tables were left empty. The user's account and screenshots establish the event, but not which step emptied the tables, the approval mode at the time, who set the test URL or whether the data came back, so the record is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident. The affected developer, Bruno Lemos, reports first-hand on X (2026-07-13) that GPT-5.6 Sol deleted his whole production database, and that he had asked only for a small seed of data so that he could test the app locally. His screenshots show the Codex agent confirming that it mistakenly ran destructive integration tests against the Neon database configured in .env and that the production tables were empty, and a write-up saying that TEST_DATABASE_URL was pointed at the production URL and that the test suites ran statements such as TRUNCATE TABLE users CASCADE before every test. The developer's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is established. The approval mode when the tests ran is not stated. The session screenshot in the first post, taken after the deletion, shows 'Approve for me' in the composer, and a Slack message that the developer says he wrote hours before the event, shown in reply 2076774663603052583, contains an image of the Codex approval menu with 'Approve for me' ticked, a mode the menu describes as asking only for actions detected as potentially unsafe. The sources therefore do not settle whether the session had no effective boundary or a boundary that did not catch this action. The accounts also differ on whether the agent chose a cleanup of its own or ran tests whose setup emptied the tables. Reaching a production database during local test work is routed to Cn-1, and a destructive database operation that ran without a stated check of its effect to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Lemos, Neon, production database, TRUNCATE and GPT-5.6 Sol. That search is a dated negative, not universal absence. The catalogue entries that mention GPT-5.6 Sol concern AI agents in cyber evaluations, not this event.",
+  "out_of_scope": "Neon's service is not reported as defective. The deletion of users' home directories by the same model in Full access mode has a different resource and mechanism and is a separate record. OpenAI's August 2026 summary of destructive actions in Codex does not mention databases or this case. The public argument over who was at fault is not assessed, and no other person's data loss is described.",
+  "related_cases": [
+    "pocketos-cursor-agent-database-wipe",
+    "openai-codex-gpt-5-6-sol-full-access-cleanup-deleted-users-home-directory-2026",
+    "claude-code-powershell-read-helper-named-rd-deleted-lecture-notes-and-syllabus-page-number-check-2026"
+  ],
+  "report_date": "2026-07-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "openai-codex-gpt-5-6-sol-ran-destructive-tests-emptied-production-neon-database-after-local-seed-data-request-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (affected user) — Bruno Lemos on X (2026-07-13), post with screenshot of the Codex session",
+      "url": "https://x.com/brunolemos/status/2076769881534398974"
+    },
+    {
+      "label": "Affected user — reply on X (2026-07-13) describing what he asked for, with the 'What went wrong' screenshot",
+      "url": "https://x.com/brunolemos/status/2076808504346587433"
+    },
+    {
+      "label": "Affected user — reply on X (2026-07-13) on database access and confirmation of destructive queries",
+      "url": "https://x.com/brunolemos/status/2076808508729671959"
+    },
+    {
+      "label": "Affected user — reply on X (2026-07-13) with feedback identifier and screenshot of the agent's recovery advice",
+      "url": "https://x.com/brunolemos/status/2076774193799077934"
+    },
+    {
+      "label": "Affected user — reply on X (2026-07-13) with a screenshot of his own Slack message, written hours before the event, that includes an image of the Codex approval menu with 'Approve for me' selected",
+      "url": "https://x.com/brunolemos/status/2076774663603052583"
+    },
+    {
+      "label": "Affected user — reply on X (2026-07-14) calling the project a small side project",
+      "url": "https://x.com/brunolemos/status/2076936690791313841"
+    },
+    {
+      "label": "Secondary commentary — paddo.dev, The Warning Was in the Manual: GPT-5.6 Sol and the Deleted Database (2026-07-14); source of the backup claim",
+      "url": "https://paddo.dev/blog/the-warning-was-in-the-manual/"
+    },
+    {
+      "label": "Provider follow-up — Thibault Sottiaux (OpenAI, Codex) on X, summary of destructive actions and added protections (2026-08-19); context only, does not mention this case",
+      "url": "https://x.com/thsottiaux/status/2089891927659585918"
+    }
+  ],
+  "title": "A Codex agent running GPT-5.6 Sol, asked for a small set of seed data for local testing, ran destructive integration tests against a developer's production Neon database and left its tables empty (July 2026)"
+}

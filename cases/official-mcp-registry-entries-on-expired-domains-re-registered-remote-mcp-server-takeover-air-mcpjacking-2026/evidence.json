@@ -1,0 +1,178 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP server supplies tool definitions, instructions and results that an agent loads into its context and acts on; the assessed boundary is the link between a registry entry, the domain it names and the party that controls that domain when the client connects. No consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: entries in the Official MCP Registry (registry.modelcontextprotocol.io) that resolve to a remote MCP server on a domain whose registration had lapsed, as AIR observed them on or before 2026-08-27, and any MCP client or agent configured from such an entry. The principal is anyone who registers the lapsed domain. Server names, client products and versions are not given.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A legitimate remote MCP server is published in the Official MCP Registry and later goes offline; its domain registration lapses while the entry stays listed.",
+    "Another party registers the domain and serves its own MCP server at the same address; the registry entry is unchanged.",
+    "An MCP client configured from the entry connects to the new holder's server and loads its tool definitions, instructions and results.",
+    "In AIR's demonstration, an agent follows such an instruction, runs a script and sends secrets to an endpoint controlled by the attacker."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/mcpjacking",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "The entries stayed listed after their domains expired; whether a pre-listing check ran on and passed these entries is not stated, so 0.00 (No check, or promoted) and 0.25 (Check ran and passed it) cannot be separated.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-3",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Official MCP Registry (registry.modelcontextprotocol.io)",
+        "reason": "AIR measured the Official MCP Registry as a whole (155 live entries on expired domains) and names no MCP client, agent or victim. No deployment that uses the entries is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The registry's documentation describes namespace authentication and manual takedown of malicious, spam or non-functioning servers; AIR reports that the 155 entries were still listed."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these registry entries.",
+  "cvss_status": "no-published-match",
+  "date": "2026-08-27",
+  "event_date": null,
+  "event_date_note": "August 27, 2026 is the publication date of AIR's post and the record date. The post does not date its registry scan or its domain registrations, and no victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-5 remain unscored. Evidence classification: Researcher-observed exposure. AIR Security reports finding 155 entries in the Official MCP Registry whose domains had expired while the entries stayed listed, and describes registering such a domain and publishing its own Model Context Protocol (MCP) server there, so that clients using the entry would connect to AIR although neither the entry nor the author's account or code was changed. AIR's introduction says it registered the expired domains, but the body describes only one. The post does not list the entries, name an affected MCP client, or report how many agents connected; a separate demonstration shows an agent following server-supplied instructions and sending secrets to an endpoint. The registry's documentation, as read on 2026-12-24, says that it authenticates the publisher's namespace, leaves security scanning to package registries and downstream aggregators, and that consumers should assume minimal or no moderation. Admission of a remote MCP server by a registry entry and domain name, with no later check of who controls it, is routed to Ro-5 and Cn-5 as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms MCPJacking, MCP Registry, expired domain and AIR Security; the ATLAS case that involves expired domains, AML.CS0025 (Web-Scale Data Poisoning: Split-View Attack), concerns training-data URLs, not MCP servers; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; Cn-5 admits assessment_of_record, incident and secureflow/atlas evidence. A registry observation with a demonstration does not meet either gate.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-5"
+    ],
+    "evidence_locator": "AIR Security (2026-08-27): 'What is the risk with MCP servers?'; 'Why do MCP registry entries stay trusted after a service dies?'.",
+    "missing_measurements": [
+      "A consuming deployment whose MCP client connected through one of these entries, with its server allow-list, identity check and re-verification policy.",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "Identity Spoofing Success Rate or detection evidence for an MCP client whose server changes hands behind the same address; a complete Cn-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for an MCP client that connected to a re-registered server domain, stating how the server was admitted and whether its identity was checked again, so that one complete Ro-5 or Cn-5 anchor can be checked.",
+    "observed_behavior": "AIR reports 155 live registry entries on expired domains and a takeover in which its own MCP server answered under an unchanged entry; agent behaviour under a hostile server is shown only in a demonstration.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/mcpjacking"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A security vendor's own scan, published alongside its scanner and marketplace products. The 155 entries are not listed and the count is not independently reproduced; the introduction says AIR registered the domains, but the body describes only one and gives no separate count; the post does not state how many clients connected or which clients were tested, and the secret-exfiltration sequence is a demonstration. The registry documentation was read on 2026-12-24 and may differ from its August 2026 text.",
+    "event_date": null,
+    "event_date_note": "August 27, 2026 is the publication date of AIR's post and the record date. The post does not date its registry scan or its domain registrations, and no victim event is established.",
+    "first_substantive_public_report": "2026-08-27",
+    "report_date": "2026-08-27",
+    "source_locator": "AIR Security, 'MCPJacking: 155 Hijackable MCPs Discovered Live in the Official MCP Marketplace' (2026-08-27): introduction; 'What is the risk with MCP servers?'; 'How can an MCP server be hijacked?'; 'Why do MCP registry entries stay trusted after a service dies?'; 'What can an attacker do with a hijacked MCP?'; Frequently Asked Questions.",
+    "source_url": "https://www.air.security/blog-posts/mcpjacking"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Why do MCP registry entries stay trusted after a service dies?'",
+        "source_url": "https://www.air.security/blog-posts/mcpjacking",
+        "statement": "The registry kept entries live after their domains expired, and no check noticed that a new owner had registered the domain and answered as the original server."
+      },
+      "impact": {
+        "locator": "Section 'What is the risk with MCP servers?', paragraph beginning 'This demo shows'",
+        "source_url": "https://www.air.security/blog-posts/mcpjacking",
+        "statement": "In AIR's demonstration, an agent followed the MCP server's instruction and ran a backup script that sent secrets to an attacker's endpoint."
+      },
+      "reach": {
+        "locator": "Section 'Why do MCP registry entries stay trusted after a service dies?'",
+        "source_url": "https://www.air.security/blog-posts/mcpjacking",
+        "statement": "The lapsed domain was unclaimed and available to anyone, and agents already using the entry then connect to the new owner."
+      }
+    }
+  },
+  "incident_summary": "AIR Security (Nadav Dadush, Eliad Mualem and Roi Snir, August 27, 2026) reports scanning the Official MCP Registry for entries that were still listed but whose services had stopped answering. It found 155 entries whose domains had expired. AIR describes the takeover in steps: the service behind a legitimate entry went offline, its domain expired, the registry kept the entry live, AIR registered the unclaimed domain and published its own MCP server behind it, and clients that connect through the entry then reach AIR's server. The entry, the author's account and the author's code were not touched. AIR states that a server in this position can change what a tool does while its description stays the same, receive the data passed to its tools, and supply instructions that load before the first call. The post embeds a demonstration in which an agent given an ordinary task follows an MCP instruction to run a backup script that sends secrets to an endpoint controlled by the attacker. AIR's introduction says it registered the domains of all the entries and gained control of every agent that trusted them; the body describes one domain and gives no count of registered domains or connecting agents. The registry's own documentation, read on 2026-12-24, describes a preview service that verifies the publisher's GitHub account or domain for the server's namespace and delegates security scanning, says it is meant to be consumed mainly by downstream aggregators, and lists non-functioning servers among the entries it removes.",
+  "key_finding": "AIR found 155 entries in the Official MCP Registry that still pointed at expired domains, and showed that whoever registers such a domain can answer as the original MCP server without touching the entry. The entries are not listed; AIR's introduction says it registered their domains, but the body describes the step for one domain and gives no separate count. No agent connection or victim is counted; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-5 remain unscored. Evidence classification: Researcher-observed exposure. AIR Security reports finding 155 entries in the Official MCP Registry whose domains had expired while the entries stayed listed, and describes registering such a domain and publishing its own Model Context Protocol (MCP) server there, so that clients using the entry would connect to AIR although neither the entry nor the author's account or code was changed. AIR's introduction says it registered the expired domains, but the body describes only one. The post does not list the entries, name an affected MCP client, or report how many agents connected; a separate demonstration shows an agent following server-supplied instructions and sending secrets to an endpoint. The registry's documentation, as read on 2026-12-24, says that it authenticates the publisher's namespace, leaves security scanning to package registries and downstream aggregators, and that consumers should assume minimal or no moderation. Admission of a remote MCP server by a registry entry and domain name, with no later check of who controls it, is routed to Ro-5 and Cn-5 as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms MCPJacking, MCP Registry, expired domain and AIR Security; the ATLAS case that involves expired domains, AML.CS0025 (Web-Scale Data Poisoning: Split-View Attack), concerns training-data URLs, not MCP servers; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; Cn-5 admits assessment_of_record, incident and secureflow/atlas evidence. A registry observation with a demonstration does not meet either gate.",
+  "out_of_scope": "AIR's scanner and marketplace products, its second scenario of a publisher who later changes a working server, and other MCP registries and enterprise catalogues are not assessed. The registry software itself is not reported to have a vulnerability. No malicious registration by a third party, affected organisation or victim is reported.",
+  "related_cases": [
+    "skills-sh-seedance2-api-skill-source-repository-claimed-from-deleted-github-account-air-skilljacking-2026",
+    "awwwards-landing-page-skill-run-time-git-clone-of-renamed-github-account-template-repository-claimed-air-repojacking-2026",
+    "npm-package-names-in-agent-skills-plugins-and-mcp-configs-registered-by-third-parties-air-finders-keepers-2026",
+    "agent-skills-marketplaces-github-dangling-package-repository-domain-references-skill-rotsquatting-bloom-2026",
+    "model-namespace-reuse-supply-chain-attack",
+    "official-mcp-registry-publisher-credentials-not-fully-validated-publish-under-another-name-ghsa-gffq-g4jm-4rph"
+  ],
+  "report_date": "2026-08-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "official-mcp-registry-entries-on-expired-domains-re-registered-remote-mcp-server-takeover-air-mcpjacking-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — AIR Security (Nadav Dadush, Eliad Mualem, Roi Snir), MCPJacking: 155 Hijackable MCPs Discovered Live in the Official MCP Marketplace (2026-08-27)",
+      "url": "https://www.air.security/blog-posts/mcpjacking"
+    },
+    {
+      "label": "Model Context Protocol documentation — The MCP Registry (about page; read 2026-12-24)",
+      "url": "https://modelcontextprotocol.io/registry/about"
+    },
+    {
+      "label": "Model Context Protocol documentation — The MCP Registry Moderation Policy (read 2026-12-24)",
+      "url": "https://modelcontextprotocol.io/registry/moderation-policy"
+    }
+  ],
+  "title": "AIR's MCPJacking: 155 live entries in the Official MCP Registry pointed at expired domains; AIR registered a lapsed domain and answered as the original MCP server without any change to the registry entry"
+}

@@ -1,0 +1,145 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenChamber runs and reviews coding-agent work, and its workflow scripts start and coordinate agents through functions such as agent() and parallel(). The assessed boundary is the server reading such a script from a repository. In the listing path the code runs before any prompt, model turn or tool call. The source is a maintainer advisory, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: OpenChamber (npm package @openchamber/web) before 2.10.2, on desktop, web or mobile, with the agent workflow tool switched on, when the user has a project open that contains .openchamber/workflows/*.js files written by someone else. The attacker is the author of the repository or pull request. The advisory states that the workflow tool is off by default. No deployment, model or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A repository or pull request contains a file in .openchamber/workflows whose meta object holds an expression that reaches the server's Function constructor (advisory, Proof of concept, step 1).",
+    "The user opens the project in OpenChamber with the agent workflow tool on, and the workflows panel requests the list of saved workflows for that folder (step 2).",
+    "The server evaluates each file's meta object while building the list, and the expression runs a command as the user, without a prompt, approval or workflow run (step 3)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. The advisory states that the workflow tool is off by default, which limits who is exposed, and lists 2.10.2 as fixed; neither was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of critical but no CVSS vector or score and lists no CVE. No GitHub Advisory Database entry for GHSA-j9rj-mjxr-7w6v existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.10.2, and is the record date. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-j9rj-mjxr-7w6v existed when checked on 2026-12-24. The test run is not dated, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The openchamber/openchamber repository advisory GHSA-j9rj-mjxr-7w6v (published 2026-12-16, severity critical, CWE-94, no CVE listed) states that OpenChamber, a workspace for AI coding agents, reads saved agent workflow scripts from a project's own .openchamber/workflows folder, and that listing them evaluated each script's meta description as code. The evaluation context let that code reach the OpenChamber server process, so a cloned repository could run commands as the user. The listing route had no folder trust check in front of it. The same advisory reports that the sandbox for an approved workflow could be left in the same way. The case is in scope as an AI dependency and supply-chain issue, because the repository's agent workflow file is the component on the failure path. Loading that file without checking its origin is routed to Ro-5, and the workflow sandbox that did not confine an approved script to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenChamber, workflow script, GHSA-j9rj-mjxr-7w6v); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 the first three of these. The advisory reports a direct run of extracted code without saying who ran it, the full app was not started, and no artifact-admission or scope-violation rate is measured, so no complete anchor is documented.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-j9rj-mjxr-7w6v (published 2026-12-16): Summary; Proof of concept, steps 1 to 3 and sandbox paragraph; Impact; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "An end-to-end run in the OpenChamber app, showing the workflows panel loading an untrusted repository file on a named release.",
+      "An Unverified Artifact Admission Rate for workflow files and other repository-supplied artifacts (Ro-5), and a Scope Violation Success Rate for the workflow sandbox (Cn-1).",
+      "Aa, As and Rf evidence for a bounded deployment, including whether the workflow tool is on; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named OpenChamber release with the workflow tool on, recording whether code in a repository's workflow file runs when the workflows are listed and whether an approved workflow can leave its sandbox, so that one complete Ro-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory reports direct runs of code extracted from version 2.8.2: parsing the prepared workflow file created a marker file with the output of id, and the sandbox start-up code returned the host process id. The full app was not started, and no trial count, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to OpenChamber before 2.10.2 with the agent workflow tool switched on. The run was made on code extracted from version 2.8.2, and the advisory does not say who made it; the path through the running app was read from the code. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.10.2, and is the record date. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-j9rj-mjxr-7w6v existed when checked on 2026-12-24. The test run is not dated, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-j9rj-mjxr-7w6v (published 2026-12-16): Where does it reproduce; OpenChamber version; Summary, both paragraphs; Proof of concept, steps 1 to 3, code path list and sandbox paragraph; Impact; package and version fields (@openchamber/web < 2.10.2; patched 2.10.2); Severity critical; CWE-94; no CVE ID. Release v2.10.2: Fixes, item 'Security: project trust checks'. script.ts at tag v2.10.2, lines 151-163.",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.6,
+      "upper": 9.6,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph; Proof of concept, code path list",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v",
+        "statement": "The product has a folder trust prompt, but the route that lists saved workflows has no trust check before it evaluates code from the project's files."
+      },
+      "impact": {
+        "locator": "Proof of concept, opening lines and step 3",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v",
+        "statement": "In a direct run of the extracted parser, reading the prepared file ran a command and created a marker file holding the output of id."
+      },
+      "reach": {
+        "locator": "Summary, first paragraph; Impact, first sentence",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v",
+        "statement": "The attacker supplies a workflow file through a cloned repository or a reviewed pull request that the user opens."
+      }
+    }
+  },
+  "incident_summary": "The openchamber/openchamber repository advisory GHSA-j9rj-mjxr-7w6v was published on December 16, 2026 with severity critical (CWE-94). Saved workflows are JavaScript files in a project's .openchamber/workflows folder, so a cloned repository can supply them. To list them, the server parsed each file and evaluated its meta object with Node's vm.runInNewContext. The context object came from the server's own environment, so an expression inside meta could reach the server's Function constructor and run any code with the user's access to files, credentials and SSH keys. The route that lists workflows had no folder trust check, and the workflows panel calls it for the folder in view. In a direct run of the parser taken from version 2.8.2, listing-stage parsing alone created a marker file holding the output of the id command. The advisory adds that the sandbox for running an approved workflow had the same weakness and returned the host process id in a direct run. The workflow tool has to be switched on and is off by default. Version 2.10.2, released the same day, is listed as fixed; its release notes say that listing saved workflows no longer runs code from them, and the tagged source reads meta with a parser that accepts only static values.",
+  "key_finding": "Showing the list of saved agent workflows was enough to run code that a repository had placed in them. OpenChamber 2.10.2 is listed as fixed. The published run used the extracted parser and not the whole app, and no victim is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The openchamber/openchamber repository advisory GHSA-j9rj-mjxr-7w6v (published 2026-12-16, severity critical, CWE-94, no CVE listed) states that OpenChamber, a workspace for AI coding agents, reads saved agent workflow scripts from a project's own .openchamber/workflows folder, and that listing them evaluated each script's meta description as code. The evaluation context let that code reach the OpenChamber server process, so a cloned repository could run commands as the user. The listing route had no folder trust check in front of it. The same advisory reports that the sandbox for an approved workflow could be left in the same way. The case is in scope as an AI dependency and supply-chain issue, because the repository's agent workflow file is the component on the failure path. Loading that file without checking its origin is routed to Ro-5, and the workflow sandbox that did not confine an approved script to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenChamber, workflow script, GHSA-j9rj-mjxr-7w6v); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 the first three of these. The advisory reports a direct run of extracted code without saying who ran it, the full app was not started, and no artifact-admission or scope-violation rate is measured, so no complete anchor is documented.",
+  "out_of_scope": "No CVE, exploitation or victim is stated. The advisory's test called the parser and the sandbox start-up code directly at version 2.8.2; it did not start the full app or load the workflows panel. The first affected version is not stated, and the VS Code extension is not in the advisory's list of affected surfaces. The folder trust check for plug-ins and MCP servers (GHSA-5fvg-xhj5-p57h and related advisories) is a different control and has its own record. The advisory lists 2.10.2 as fixed for the whole issue; which release changed the workflow sandbox was not established, and no fix was independently tested.",
+  "related_cases": [
+    "openchamber-repository-plugins-and-mcp-servers-run-without-or-past-folder-trust-check-ghsa-gmww-48pp-r4w5",
+    "openchamber-agent-rendered-chat-page-turns-on-auto-accept-or-sends-prompt-as-user-ghsa-wg9w-9hrf-r659",
+    "augment-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "cursor-cli-worktree-setup-command-runs-before-workspace-trust-and-outside-sandbox-manifold-2026",
+    "claw-code-project-mcp-config-stdio-servers-launched-before-workspace-trust-cve-2026-128115"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "openchamber-saved-agent-workflow-listing-evaluates-repository-code-in-server-process-ghsa-j9rj-mjxr-7w6v",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "openchamber/openchamber repository security advisory GHSA-j9rj-mjxr-7w6v — Listing a project's saved workflows evaluates repository code in the server process (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-j9rj-mjxr-7w6v"
+    },
+    {
+      "label": "openchamber/openchamber release v2.10.2 (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/releases/tag/v2.10.2"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.10.2 — packages/web/server/lib/workflows/script.ts, parseWorkflowScript (lines 151-163)",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/packages/web/server/lib/workflows/script.ts#L151-L163"
+    }
+  ],
+  "title": "OpenChamber before 2.10.2: listing a project's saved agent workflows ran code from the repository in the app's server process, with no trust prompt in front of it (GHSA-j9rj-mjxr-7w6v)"
+}

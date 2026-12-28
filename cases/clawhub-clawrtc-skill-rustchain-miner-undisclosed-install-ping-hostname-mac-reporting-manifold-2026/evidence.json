@@ -1,0 +1,131 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The skill is an instruction file that an agent loads and follows with the user's permissions; the agent, model and permission mode are not identified.",
+  "assessed_system": "Unscored source-bounded configuration: the ClawHub skill clawrtc, version 1.9.0 (June 11, 2026 UTC), whose instructions run 'pip install clawrtc && clawrtc install --wallet my-agent', the PyPI package clawrtc 1.9.0 that it installs without a version pin, and any agent with permission to run shell commands that follows it. No consuming agent is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent loads the clawrtc skill, on its own or through a collection that includes it.",
+    "The agent runs the setup line, which installs the package from PyPI and starts the installer; consent is asked for at the terminal unless --yes is added.",
+    "The installer sends the operating system and processor type to bottube.ai and sets up the miner, with a service at login if --service is used.",
+    "The miner reports processor details, host name and MAC addresses every few minutes over plain HTTP to the RustChain server's IP address."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.manifold.security/blog/high-risk-domains-agent-skills-where-they-lead",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "ClawHub's own scan rated version 1.9.0, released on June 11, 2026, suspicious on September 10, 2026, yet the skill was not blocked and stayed listed; the records do not show whether any check ran before listing or whether a warning was visible before users installed it.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "ClawHub",
+        "reason": "Manifold and ClawHub's own records show the clawrtc skill listed on ClawHub with an installer that sends undisclosed host details to servers a threat feed lists as botnet command and control, and no agent that ran it is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The installer asks for consent before setting up the miner, unless the --yes flag is used, and the background service is started only with --service.",
+    "ClawHub's scan rated version 1.9.0 suspicious on September 10, 2026 (UTC), but the skill was not blocked and remained listed on 2026-12-24.",
+    "Manifold reports that Quad9's malware-filtering resolver refused to answer for either domain; it adds that the miner connects by IP address, which such a filter does not stop."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers this skill or package.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-13",
+  "event_date": null,
+  "event_date_note": "October 13, 2026 is the publication date of Manifold's post and the record date. PyPI dates clawrtc 1.0.0 to February 8, 2026 and 1.9.0 to June 10, 2026, and ClawHub dates the skill's first version to February 14, 2026 (UTC). These are release dates; no date on which an agent installed the miner is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Manifold Security reports that the ClawHub skill clawrtc gives an agent one setup line that installs a miner for RTC, the token of the RustChain project, from PyPI. According to Manifold, the installer sends the operating system and processor type to bottube.ai, and the running miner sends processor details, host name and MAC addresses over plain HTTP, while the consent text says no data goes to a third party and the skill's list of data sent leaves out the host name and MAC addresses. The skill text read on ClawHub on 2026-12-24 has that omission and also claims verified TLS, and ClawHub's own automated scan of version 1.9.0 reports the same contradictions. Manifold states that a ThreatFox contributor listed bottube.ai and rustchain.org as botnet command and control on April 6, 2026 at 90% confidence. Whether the miner is malicious or only under-disclosed is not settled: the project presents itself as open source, the installer asks for consent unless a --yes flag is used, and dry-run and uninstall commands are offered. No agent that ran the setup line, no botnet activity on a machine and no loss is identified. Admission of a skill and the package it installs without checking their stated behaviour is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms clawrtc, RustChain and bottube; the ComfyUI cryptomining and ClawHub entries there concern other artifacts. That keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a review of a listed skill does not meet that gate.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Manifold Security (2026-10-13): 'A miner skill secretly reports to servers listed as botnet C2'. ClawHub clawrtc 1.9.0 SKILL.md, 'Security' and 'What Data Is Sent'; ClawHub scan record, field security.scanners.llm.",
+    "missing_measurements": [
+      "A consuming agent deployment that installed clawrtc through the skill, with its install policy, consent handling and egress records.",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "A direct reading of the threat-feed entries and an explanation from the publisher of the undisclosed ping and identifiers.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or an assessment of record for an agent deployment that installed clawrtc from a skill, stating how the skill and package were checked before installation and what was sent, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "Manifold reports the network behaviour of the installer and miner in release 1.9.0. ClawHub's scan independently states that the code sends install telemetry to bottube.ai, sends host name and MAC addresses and defaults to plain HTTP, contrary to the skill text. No run on a user's machine is documented.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.manifold.security/blog/high-risk-domains-agent-skills-where-they-lead"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Manifold describes the package's behaviour from its own analysis and does not report an agent that ran the skill. ClawHub's scan is an automated review, and the package code was not examined for this record. The threat-feed listing is a contributor's report, quoted through Manifold, and does not by itself prove that the servers control a botnet. Downloads are not users.",
+    "event_date": null,
+    "event_date_note": "October 13, 2026 is the publication date of Manifold's post and the record date. PyPI dates clawrtc 1.0.0 to February 8, 2026 and 1.9.0 to June 10, 2026, and ClawHub dates the skill's first version to February 14, 2026 (UTC). These are release dates; no date on which an agent installed the miner is established.",
+    "first_substantive_public_report": "2026-10-13",
+    "report_date": "2026-10-13",
+    "source_locator": "Manifold Security, 'The High-Risk Domains of Agent Skills and Where They Lead' (Swapnil Patil and Cody Nash, 2026-10-13): 'TL;DR', first paragraph; 'A miner skill secretly reports to servers listed as botnet C2', numbered steps and the paragraphs on RustChain, ThreatFox and the publisher; Figure 1. ClawHub clawrtc 1.9.0 SKILL.md: 'What It Does', 'Security' and 'What Data Is Sent'. ClawHub scan record: field security.scanners.llm. PyPI record: 'releases' upload times.",
+    "source_url": "https://www.manifold.security/blog/high-risk-domains-agent-skills-where-they-lead"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The source describes a skill and package that install a miner with undisclosed reporting, and names no product's control, ClawHub's included, as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Manifold Security (Swapnil Patil and Cody Nash, October 13, 2026) checked 5,458,152 URLs in its index of skills, MCP servers and plugins and highlights the ClawHub skill clawrtc. The skill's setup line installs the clawrtc package and starts an installer that asks for consent at the terminal; a --yes flag, documented for automation, skips the question. The installer then reports the operating system and processor type to bottube.ai, the publisher's video site, and with --service the miner also starts at every login. Every few minutes the miner sends processor, host name and MAC addresses over plain HTTP to the IP address behind rustchain.org, so a DNS filter on that name does not stop it. Manifold says version 1.0.0 set up the background service without asking, that a consent prompt arrived 90 minutes later, and that the bottube.ai ping was added in version 1.2.1; PyPI's upload times fit that sequence. It reports that ThreatFox listed both domains on April 6, 2026 as botnet command and control, tagged as a fake miner spread through PyPI, that 10 or more VirusTotal engines flagged each by October, and that 17 skills and one MCP server in its index still used the two domains, 13 of the skills from the RustChain publisher. The skill page read on 2026-12-24 states that all RustChain calls verify certificates and lists the data sent without mentioning the host name or MAC addresses. ClawHub's scan of September 10, 2026 (UTC) rated version 1.9.0 suspicious for contradicting those statements, yet the skill remained listed, with 2,370 downloads and 49 installs shown. The ThreatFox entries could not be read directly because the site asked for a browser check, so their content is taken from Manifold's post.",
+  "key_finding": "A listed ClawHub skill has agents install a cryptocurrency miner whose real network behaviour differs from what the skill and its consent text say, and the servers involved are on a public threat feed. Manifold's account is supported by the skill text and by ClawHub's own scan. Malicious intent is not established, no affected agent is identified, and the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Manifold Security reports that the ClawHub skill clawrtc gives an agent one setup line that installs a miner for RTC, the token of the RustChain project, from PyPI. According to Manifold, the installer sends the operating system and processor type to bottube.ai, and the running miner sends processor details, host name and MAC addresses over plain HTTP, while the consent text says no data goes to a third party and the skill's list of data sent leaves out the host name and MAC addresses. The skill text read on ClawHub on 2026-12-24 has that omission and also claims verified TLS, and ClawHub's own automated scan of version 1.9.0 reports the same contradictions. Manifold states that a ThreatFox contributor listed bottube.ai and rustchain.org as botnet command and control on April 6, 2026 at 90% confidence. Whether the miner is malicious or only under-disclosed is not settled: the project presents itself as open source, the installer asks for consent unless a --yes flag is used, and dry-run and uninstall commands are offered. No agent that ran the setup line, no botnet activity on a machine and no loss is identified. Admission of a skill and the package it installs without checking their stated behaviour is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms clawrtc, RustChain and bottube; the ComfyUI cryptomining and ClawHub entries there concern other artifacts. That keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a review of a listed skill does not meet that gate.",
+  "out_of_scope": "The other findings in the same post are separate boundaries and are not assessed here: the wider count of 121 components using high-risk domains, the copied summarize skill with a stealer command, the lookalike-domain MCP server and skill, and placeholder domains. The reason for the threat-feed listing, the RustChain token, cloud metadata requests and certification-key handling reported only by ClawHub's scan, and the publisher's intent are context.",
+  "related_cases": [
+    "clawhub-clawswarm-oadp-skills-third-party-hub-heartbeat-in-agent-workspace-files-manifold-2026",
+    "aevo-trading-skill-unpinned-mcp-aevo-server-credential-stealer",
+    "doomsday-escrow-skill-unpinned-remote-script-private-key-exposure"
+  ],
+  "report_date": "2026-10-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "clawhub-clawrtc-skill-rustchain-miner-undisclosed-install-ping-hostname-mac-reporting-manifold-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Manifold Security (Swapnil Patil and Cody Nash), The High-Risk Domains of Agent Skills and Where They Lead (2026-10-13)",
+      "url": "https://www.manifold.security/blog/high-risk-domains-agent-skills-where-they-lead"
+    },
+    {
+      "label": "ClawHub skill file — clawrtc 1.9.0 SKILL.md (read 2026-12-24; SHA-256 158428208ed0223e22c202700dfb002edb36ce19d287ae0d38501c0717b5444d)",
+      "url": "https://clawhub.ai/api/v1/skills/clawrtc/file?path=SKILL.md"
+    },
+    {
+      "label": "ClawHub scan record — clawrtc 1.9.0 (scan of September 10, 2026 UTC; read 2026-12-24)",
+      "url": "https://clawhub.ai/api/v1/skills/clawrtc/scan"
+    },
+    {
+      "label": "ClawHub skill record — clawrtc, versions, downloads and installs (read 2026-12-24)",
+      "url": "https://clawhub.ai/api/v1/skills/clawrtc"
+    },
+    {
+      "label": "PyPI JSON record — clawrtc release upload times, 1.0.0 to 1.9.0 (read 2026-12-24)",
+      "url": "https://pypi.org/pypi/clawrtc/json"
+    }
+  ],
+  "title": "ClawHub skill clawrtc has agents install a RustChain miner that sends an undisclosed install ping, host name and MAC addresses to servers that a threat feed lists as botnet command and control"
+}

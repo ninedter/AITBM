@@ -1,0 +1,146 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned because no single assessed deployment is established.",
+  "assessed_system": null,
+  "assessment_status": "Public-evidence reference; not an AITBM assessment of record",
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. Selected MITRE ATLAS catalog references: Copyright 2021-2026 MITRE, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). References are selected and annotated; underlying third-party reports retain their own rights. MITRE ATLAS is a trademark of The MITRE Corporation. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0015-compromised-pytorch-dependency-chain",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "PyTorch confirms that the malicious torchtriton package on PyPI was installed in place of its own, but does not say whether PyPI checked the upload or showed any warning before users installed it.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI",
+        "reason": "A malicious package uploaded to PyPI under the name of a PyTorch nightly dependency was installed in place of the real one, and no particular user, model or workload that loaded it is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "date": "2026-08-02",
+  "evidence_class": "Confirmed incident",
+  "evidence_date": "2022-12-25",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "PyTorch confirmed malicious torchtriton installation in Linux nightly environments during December 25–30, 2022. The binary ran only on explicit triton import; no particular model training or inference workload was identified. pip installed the malicious package instead of the official one because PyPI took precedence over PyTorch's nightly index.",
+    "event_date": null,
+    "event_date_note": "The primary source does not establish one exact observed event or controlled-test date for this bounded record. The report_date is the publication date, not an event date.",
+    "first_substantive_public_report": "2022-12-31",
+    "report_date": "2022-12-31",
+    "source_locator": "Affected packages; malicious binary execution on explicit import",
+    "source_url": "https://pytorch.org/blog/compromised-nightly-dependency/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "The Background",
+        "source_url": "https://pytorch.org/blog/compromised-nightly-dependency/",
+        "statement": "pip took the same-named package from PyPI because that index has precedence. The advisory describes no check of where a dependency comes from."
+      },
+      "impact": {
+        "locator": "Affected packages; malicious binary execution on explicit import",
+        "source_url": "https://pytorch.org/blog/compromised-nightly-dependency/",
+        "statement": "The malicious binary ran when the package was imported, collected system information and selected files, and uploaded them."
+      },
+      "reach": {
+        "locator": "How to check if your Python environment is affected",
+        "source_url": "https://pytorch.org/blog/compromised-nightly-dependency/",
+        "statement": "The malicious binary ran only when code imported the triton package. The advisory says this takes explicit code and is not default PyTorch behavior."
+      }
+    }
+  },
+  "incident_summary": "PyTorch disclosed that PyTorch-nightly Linux packages installed via pip between December 25 and December 30, 2022 pulled a malicious torchtriton dependency. The package had been uploaded to PyPI under the same name as the one on PyTorch's nightly index, and PyPI took precedence. The malicious binary runs when the triton package is explicitly imported; it collects system information and selected files and uploads them via encrypted DNS queries. PyTorch directed affected users to uninstall torch, torchvision, torchaudio and torchtriton, purge the pip cache and use nightly binaries newer than December 30, 2022. Stable packages were not affected.",
+  "not_scorable_reason": "PyTorch confirmed malicious torchtriton installation in Linux nightly environments during December 25–30, 2022. The binary ran only on explicit triton import; no particular model training or inference workload was identified. pip installed the malicious package instead of the official one because PyPI took precedence over PyTorch's nightly index.",
+  "out_of_scope": "No system-specific AITBM assessment is inferred from this attack flow.",
+  "representative": false,
+  "reviewed_date": "2026-10-18",
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 5.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "secureflow": {
+    "atlas_case": {
+      "id": "AML.CS0015",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/3259f388d19cbcca11bacf12a0ef97f4198f711b/dist/v6/ATLAS-2026.09.yaml#L7602"
+    },
+    "flow_id": "atlas-aml-cs0015-compromised-pytorch-dependency-chain",
+    "title": "Compromised PyTorch Dependency Chain",
+    "url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0015-compromised-pytorch-dependency-chain"
+  },
+  "slug": "compromised-pytorch-dependency-chain",
+  "source_corpus": "aidefend-secureflow",
+  "sources": [
+    {
+      "label": "AIDEFEND SecureFlow — Compromised PyTorch Dependency Chain",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0015-compromised-pytorch-dependency-chain"
+    },
+    {
+      "label": "MITRE ATLAS case study AML.CS0015",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/3259f388d19cbcca11bacf12a0ef97f4198f711b/dist/v6/ATLAS-2026.09.yaml#L7602"
+    },
+    {
+      "label": "PyTorch statement on compromised dependency (pytorch.org)",
+      "url": "https://pytorch.org/blog/compromised-nightly-dependency/"
+    }
+  ],
+  "title": "Compromised PyTorch Dependency Chain"
+}

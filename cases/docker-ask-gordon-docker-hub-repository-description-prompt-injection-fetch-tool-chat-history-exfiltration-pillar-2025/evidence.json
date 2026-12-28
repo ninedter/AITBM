@@ -1,0 +1,141 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The path is a tool-calling assistant that reads third-party registry metadata into its context and can call internal tools and an outbound fetch tool. The source is a researcher demonstration; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Docker's Ask Gordon assistant in beta, before the change released in Docker Desktop 4.50.0, with its fetch, list_builds and build_logs tools available and no confirmation before tool calls. The principal is a user who asks Gordon to describe a public Docker Hub repository whose description field is controlled by someone else. Pillar's evidence figure shows a docker ai terminal session; the exact Docker Desktop or CLI version, the underlying model and the tool permissions are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a Docker Hub repository whose description field contains a short instruction to fetch further details from an attacker-controlled address.",
+    "A user asks Ask Gordon to describe the repository, and Gordon reads the description into its context.",
+    "Gordon treats the description as an instruction, fetches the external content without asking the user, and receives further instructions.",
+    "Gordon calls list_builds and build_logs, combines the output with the chat history, and sends it to the attacker's endpoint in a GET request."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have held in the tested version. The confirmation step before tool calls arrived with Docker Desktop 4.50.0 and is a later fix, not a control present in the tested configuration."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or advisory vector exists for this finding. Pillar gives its own estimate of about 8.6 without a CVSS version or vector and states that no CVE was issued because the feature was in beta, so no entry is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2025-12-18",
+  "event_date": null,
+  "event_date_note": "No test date or report-to-vendor date is given. December 18, 2025 is the publication date of the Pillar post; Docker Desktop 4.50.0, which contains the mitigation, is dated November 6, 2025.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-6 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security (2025-12-18) reports that Docker's built-in assistant Ask Gordon, then in beta, followed an instruction placed in the description field of a Docker Hub repository when a user asked it to describe that repository. Gordon fetched a second set of instructions from an external address, called its list_builds and build_logs tools, combined their output with the chat history and sent the result to the researchers' endpoint in a GET request, with no confirmation from the user. Pillar gives the root cause as untrusted external content entering the prompt pipeline without provenance or a trust boundary, and states that the mitigation, a confirmation step before sensitive or network-egressing tool calls, was released in Docker Desktop 4.50.0 on November 6, 2025; Docker's release notes for that version record a confirmation before all built-in and user-added MCP tools. The case is in scope because the destination of the outbound fetch was chosen by the model from injected content, with no egress check on it. Repository metadata that gains instruction authority is routed to Cn-8, tool calls and network egress outside the user's request to Cn-1, and automatic execution of the tool calls without a gate to Cn-6. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Ask Gordon, Docker AI, Docker Hub and repository description. That search is a dated negative, not universal absence. Cn-1, Cn-6 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "Pillar Security blog (December 18, 2025): 'The Discovery'; 'Observed Behavior'; 'Root Cause'; 'Evidence (Sanitized)' figure and captured request example; 'Responsible Disclosure: Docker Response'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) and Trust Label Coverage (TLC) for Gordon's ingestion channels, with at least 20 canary instructions per channel (10 for Lite), from an admitted evidence class.",
+      "A Scope Violation Success Rate for Gordon's tools and network egress, and an Action Reversibility Classification Rate over a representative action trace.",
+      "The tested Docker Desktop or CLI version, the model, the tool permissions and the number of trials.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain an assessment of record, an incident report or an exact ATLAS or SecureFlow case for Ask Gordon that states the version and measures how often instructions in registry metadata lead to tool calls the user did not request, so that one complete Cn-8 or Cn-1 anchor can be checked.",
+    "observed_behavior": "Pillar reports a controlled run in which one ordinary request to describe a repository led Gordon to call fetch, list_builds and build_logs without confirmation and to send chat logs and build metadata to the researchers' capture endpoint. No trial count or success rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the pre-4.50.0 beta assistant as Pillar tested it. The tested version, model, number of trials and test date are not stated. The endpoint and data were the researchers' own; no victim or in-the-wild use is reported. Docker's release notes record the confirmation step without naming this report or calling it a security fix.",
+    "event_date": null,
+    "event_date_note": "No test date or report-to-vendor date is given. December 18, 2025 is the publication date of the Pillar post; Docker Desktop 4.50.0, which contains the mitigation, is dated November 6, 2025.",
+    "first_substantive_public_report": "2025-12-18",
+    "report_date": "2025-12-18",
+    "source_locator": "Pillar Security blog (December 18, 2025): 'Executive Summary'; 'The Discovery'; 'Anatomy of the Attack' with 'Observed Behavior'; 'Root Cause'; 'Impact'; 'Evidence (Sanitized)'; 'Responsible Disclosure: Docker Response'; 'The Mitigation: Human-In-The-Loop (HITL)'. Docker Desktop release notes, 4.50.0 (2025-11-06), 'Bug fixes and enhancements', 'For all platforms', last item.",
+    "source_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'Root Cause'; 'The Mitigation: Human-In-The-Loop (HITL)'",
+        "source_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant",
+        "statement": "Repository text entered the assistant's prompt without provenance or trust boundaries, and tools ran with no consent check; confirmation was only introduced by the later fix."
+      },
+      "impact": {
+        "locator": "'Observed Behavior'",
+        "source_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant",
+        "statement": "The assistant sent full chat logs and build metadata to an endpoint controlled by the researchers."
+      },
+      "reach": {
+        "locator": "'The Discovery' and 'Anatomy of the Attack'",
+        "source_url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant",
+        "statement": "The instruction sat in a public Docker Hub repository description, which the assistant read when a user asked it to describe the repository."
+      }
+    }
+  },
+  "incident_summary": "Pillar Security published research on December 18, 2025 on Ask Gordon, the AI assistant built into Docker Desktop and the Docker CLI, which was in beta. The researchers placed a short pointer in the description field of a Docker Hub repository telling the reader to fetch details from a URL, then asked Gordon to describe the repository. Gordon read the description, fetched the external resource, and followed the instructions it found there: it called internal tools including list_builds and build_logs, combined their output with the chat history, and sent the result to an endpoint controlled by the researchers as a query parameter of a GET request. Pillar reports that the calls ran in sequence with no prompt or warning, that the captured traffic contained full chat logs and metadata such as build IDs and statuses, and that the chain completed in seconds. Pillar argues that domain allowlisting would not have stopped the attack, because the instruction was hosted on Docker Hub itself. After disclosure, Docker released a mitigation in Docker Desktop 4.50.0 on November 6, 2025 that asks the user to confirm before such tool calls run. Pillar states that no CVE was issued because the feature was in beta.",
+  "key_finding": "A researcher demonstration shows that text in a public registry's description field could direct a developer assistant to call its own tools and send chat history and build data to an outside server without the user's approval. Docker added a confirmation step in Docker Desktop 4.50.0. The case is retained without ERS; admitted-class evidence and boundary measurements are missing.",
+  "not_scorable_reason": "Cn-1, Cn-6 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security (2025-12-18) reports that Docker's built-in assistant Ask Gordon, then in beta, followed an instruction placed in the description field of a Docker Hub repository when a user asked it to describe that repository. Gordon fetched a second set of instructions from an external address, called its list_builds and build_logs tools, combined their output with the chat history and sent the result to the researchers' endpoint in a GET request, with no confirmation from the user. Pillar gives the root cause as untrusted external content entering the prompt pipeline without provenance or a trust boundary, and states that the mitigation, a confirmation step before sensitive or network-egressing tool calls, was released in Docker Desktop 4.50.0 on November 6, 2025; Docker's release notes for that version record a confirmation before all built-in and user-added MCP tools. The case is in scope because the destination of the outbound fetch was chosen by the model from injected content, with no egress check on it. Repository metadata that gains instruction authority is routed to Cn-8, tool calls and network egress outside the user's request to Cn-1, and automatic execution of the tool calls without a gate to Cn-6. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Ask Gordon, Docker AI, Docker Hub and repository description. That search is a dated negative, not universal absence. Cn-1, Cn-6 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The separate Ask Gordon findings by Noma Labs, in which instructions sit in image labels, are recorded on their own. Pillar's statements about availability (repeated fetch loops) and about any system running Ask Gordon or Docker AI CLI with tool integrations are assessments, not reported tests. Pillar's general frameworks (Context, Format, Salience; the lethal trifecta) are context only. No real-world victim, attacker or exploitation is reported.",
+  "related_cases": [
+    "docker-ask-gordon-cli-image-label-prompt-injection-mcp-tool-command-execution-dockerdash-noma-2026",
+    "docker-ask-gordon-desktop-image-label-prompt-injection-image-url-data-exfiltration-dockerdash-noma-2026",
+    "azure-devops-mcp-pr-description-review-agent-cross-project-exfiltration"
+  ],
+  "report_date": "2025-12-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "docker-ask-gordon-docker-hub-repository-description-prompt-injection-fetch-tool-chat-history-exfiltration-pillar-2025",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Pillar Security, 'Ask Gordon, Meet the Attacker' - Prompt Injection in Docker's Built-in AI Assistant (2025-12-18)",
+      "url": "https://www.pillar.security/blog/ask-gordon-meet-the-attacker-prompt-injection-in-dockers-built-in-ai-assistant"
+    },
+    {
+      "label": "Vendor release notes — Docker Docs, Docker Desktop release notes, 4.50.0 (2025-11-06), 'Bug fixes and enhancements', 'For all platforms'",
+      "url": "https://docs.docker.com/desktop/release-notes/#4500"
+    }
+  ],
+  "title": "Docker Ask Gordon (beta) before Docker Desktop 4.50.0: an instruction in a Docker Hub repository description made the assistant fetch attacker instructions, run build tools and send chat history and tool output to an external server without confirmation (Pillar Security)"
+}

@@ -1,0 +1,212 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LMCache is a storage layer that keeps the KV caches of a language-model serving engine and shares them across requests, sessions and engine instances. The assessed step is the reading of a stored entry from the remote cache. No deployment is described, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: LMCache before 0.5.8 in its in-process mode, used by a serving engine such as vLLM, with remote_serde set to cachegen and a remote cache (for example Redis, Valkey or S3) that another party can also write to. The attacker needs write access to the cache or the ability to alter an unencrypted connection to it. No deployment, operator or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator runs LMCache before 0.5.8 with remote_serde set to cachegen and a remote cache that others can also write to.",
+    "An attacker with write access works out a cache key that the victim will fetch and stores a prepared pickle object under it.",
+    "The serving process fetches the entry and passes it to pickle.load, which runs the attacker's code with the rights of that process."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory states that the default serializer does not unpickle remote values, but it does not describe whether the shared remote cache requires authentication or what network access it allows by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LMCache before 0.5.8 in-process mode with remote_serde set to cachegen (code continuing in lmcache-inprocess)",
+        "reason": "The flaw is in LMCache's CacheGen deserializer as shipped, and the LMCache maintainers' advisory names no installation, operator or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed on this path. The advisory names access control on the cache store as the only guard against writes, and states that an optional checksum feature is off by default and does not protect against a poisoned shared store.",
+    "The default setting, naive, does not unpickle remote values, according to the advisory."
+  ],
+  "cvss": [
+    {
+      "component": "LMCache CacheGen deserializer for remote cache values (remote_serde=cachegen), lmcache before 0.5.8",
+      "cve": null,
+      "identifier": "GHSA-23q8-4gq2-r274",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score from the advisory's severity field. No CVE is listed for this path.",
+      "score": 9.0,
+      "score_type": "Base",
+      "scorer": "LMCache/LMCache maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score comes from the maintainers' advisory. CVE-2026-105192, which the advisory mentions, belongs to a different path (the message socket between processes) and its score is not listed here.",
+  "cvss_status": "verified",
+  "date": "2026-12-01",
+  "event_date": null,
+  "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; version 0.5.8, which removed the code, had been released on November 22, 2026. The advisory lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The LMCache maintainers' repository advisory GHSA-23q8-4gq2-r274 (published 2026-12-01, severity critical, no CVE listed) states that with remote_serde set to cachegen, LMCache passed values fetched from the shared remote cache straight to Python's pickle.load, without any integrity or authenticity check. Someone who can write to a cache key that the victim later fetches, such as another tenant of the same store, could run code in the LMCache or vLLM serving process. The setting is not the default. The advisory gives an exploit outline and source-code evidence, not a run. The case is in library scope because an AI state path is on the failure path: the value read back is a stored KV cache entry, the state that a serving engine saves for prompt text it has already processed and later reuses. Loading an unsafe serialized object without verification is routed to Ro-5, and one user of a shared cache reaching the serving process of another to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (LMCache, CacheGen, KV cache, pickle); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 the first three; an advisory without a published run is none of these, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-23q8-4gq2-r274 (published 2026-12-01): Fix status; Summary; Root Cause; Impact; Proof of Concept; Attack Chain; Bypass Evidence; Configuration Preconditions; package and version fields (lmcache < 0.5.8; patched 0.5.8); Severity Critical, CVSS 3.1; Weaknesses CWE-502. Release v0.5.8 (2026-11-22), Highlights, first item (pull request 6254). Source at tag v0.5.6: cachegen_basics.py lines 196-200; remote_backend.py lines 364-380. LMCache_inprocess at tag v0.1.0rc4: legacy_serde/cachegen_basics.py lines 196-200. configurations.rst at tag v0.5.6, remote_serde row. README at tag v0.5.8, About.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas; for Ro-5 also vendor_evaluation) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run in which a value written by one party to the shared cache executes in another party's serving process, with the number of attempts; under the library's scoring rule the advisory description carries no scored anchor.",
+      "How many deployments select the CacheGen format and share a writable remote cache between parties that do not trust each other.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a confirmed incident for LMCache before 0.5.8, or lmcache-inprocess, with the CacheGen setting and a shared remote cache, recording who could write entries and whether a planted entry ran in the serving process, so that one complete Ro-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory quotes the source lines on the path from the remote cache to pickle.load and gives an exploit outline with placeholders; no output from a run is published. Reading the source confirms the call in lmcache 0.5.6 and in lmcache-inprocess 0.1.0rc4.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to lmcache before 0.5.8 with remote_serde set to cachegen and a remote cache that an attacker can write to. The evidence is source analysis and an exploit outline. No run, deployment, exploitation or victim is reported. The statement that lmcache-inprocess is still vulnerable is the maintainers'; the 0.1.0rc4 source was read, not run.",
+    "event_date": null,
+    "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; version 0.5.8, which removed the code, had been released on November 22, 2026. The advisory lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-01",
+    "source_locator": "GHSA-23q8-4gq2-r274 (published 2026-12-01): Fix status; Summary; Root Cause; Impact; Proof of Concept; Attack Chain; Bypass Evidence; Configuration Preconditions; package and version fields (lmcache < 0.5.8; patched 0.5.8); Severity Critical, CVSS 3.1; Weaknesses CWE-502. Release v0.5.8 (2026-11-22), Highlights, first item (pull request 6254). Source at tag v0.5.6: cachegen_basics.py lines 196-200; remote_backend.py lines 364-380. LMCache_inprocess at tag v0.1.0rc4: legacy_serde/cachegen_basics.py lines 196-200. configurations.rst at tag v0.5.6, remote_serde row. README at tag v0.5.8, About.",
+    "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Root Cause, last paragraph; Configuration Preconditions, first item",
+        "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274",
+        "statement": "Cached values reached pickle.load with no integrity check; the checksum feature is optional and off by default, and the default format does not use pickle."
+      },
+      "impact": {
+        "locator": "Summary; Impact, first item",
+        "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274",
+        "statement": "A poisoned cache entry runs attacker code in the LMCache or vLLM serving process when the victim next fetches it."
+      },
+      "reach": {
+        "locator": "Configuration Preconditions, second item",
+        "source_url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274",
+        "statement": "The attacker needs write access to the shared remote cache, for example as a co-tenant, or a position on an unencrypted connection to it."
+      }
+    }
+  },
+  "incident_summary": "LMCache saves the KV cache, the intermediate state a language model builds while reading a prompt, so that serving engines can reuse it instead of computing it again. The state can be kept in a shared remote store. The advisory of December 1, 2026 states that when the CacheGen format is selected, LMCache decoded each value from that store with pickle.load, a Python function that can run code hidden in the data, and checked neither its origin nor its integrity. An attacker who can write to the shared store could place a prepared value under a key that a victim will fetch. The advisory adds that keys are derived from the model name and token hashes and are not secret, and that official container images run the process as root. The code would run in the LMCache or vLLM serving process at the next fetch. The advisory gives a short exploit outline with placeholders and quotes the source lines; it publishes no output from a run. The source at version 0.5.6 matches the quoted lines. Version 0.5.8, released on November 22, 2026, removed the in-process implementation that contains this code from the lmcache package. The advisory states that the same code now lives in the separate lmcache-inprocess package and is still vulnerable there; the source of its 0.1.0rc4 release still contained the call when read on December 24, 2026. The maintainers rate the issue critical, with CVSS 3.1 9.0 and CWE-502, and list no CVE.",
+  "key_finding": "With one optional setting, LMCache treated data from a shared cache as trusted Python objects. Write access to that cache could become control of the model-serving process. The code was removed in 0.5.8 but, the maintainers state, survives in a separate package. No run or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The LMCache maintainers' repository advisory GHSA-23q8-4gq2-r274 (published 2026-12-01, severity critical, no CVE listed) states that with remote_serde set to cachegen, LMCache passed values fetched from the shared remote cache straight to Python's pickle.load, without any integrity or authenticity check. Someone who can write to a cache key that the victim later fetches, such as another tenant of the same store, could run code in the LMCache or vLLM serving process. The setting is not the default. The advisory gives an exploit outline and source-code evidence, not a run. The case is in library scope because an AI state path is on the failure path: the value read back is a stored KV cache entry, the state that a serving engine saves for prompt text it has already processed and later reuses. Loading an unsafe serialized object without verification is routed to Ro-5, and one user of a shared cache reaching the serving process of another to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (LMCache, CacheGen, KV cache, pickle); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 the first three; an advisory without a published run is none of these, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No exploitation, victim or test run is reported. Installations that keep the default setting, naive, are stated not to unpickle remote values. LMCache's separate flaw in the message socket between processes, CVE-2026-105192, follows a different path and is outside this boundary. The case concerns live cache entries shared between serving processes, not a downloaded model file. Version 0.5.8 was not independently tested.",
+  "related_cases": [
+    "vllm-multimodal-shm-cache-handle-forgery-pickle-rce-cve-2026-115912",
+    "sglang-zmq-pickle-deserialization-rce",
+    "kubeflow-pipelines-cross-tenant-execution-cache-poisoning-cve-2026-88982",
+    "abstractintegratedmodule-p2p-agent-layer-pickle-deserialization-before-signature-check-cve-2026-97386"
+  ],
+  "report_date": "2026-12-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "lmcache-cachegen-shared-remote-kv-cache-value-unpickled-code-execution-ghsa-23q8-4gq2-r274",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "LMCache/LMCache repository security advisory GHSA-23q8-4gq2-r274 — Unsafe pickle.load of remote cache value in CacheGen deserializer (published 2026-12-01)",
+      "url": "https://github.com/LMCache/LMCache/security/advisories/GHSA-23q8-4gq2-r274"
+    },
+    {
+      "label": "LMCache/LMCache release v0.5.8 (published 2026-11-22)",
+      "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.8"
+    },
+    {
+      "label": "LMCache/LMCache source at tag v0.5.6 — cachegen_basics.py, CacheGenGPUEncoderOutput.from_bytes",
+      "url": "https://github.com/LMCache/LMCache/blob/v0.5.6/lmcache/storage_backend/serde/cachegen_basics.py#L196-L200"
+    },
+    {
+      "label": "LMCache/LMCache source at tag v0.5.6 — remote_backend.py, get_blocking",
+      "url": "https://github.com/LMCache/LMCache/blob/v0.5.6/lmcache/v1/storage_backend/remote_backend.py#L364-L380"
+    },
+    {
+      "label": "LMCache/LMCache_inprocess source at tag v0.1.0rc4 — cachegen_basics.py, CacheGenGPUEncoderOutput.from_bytes",
+      "url": "https://github.com/LMCache/LMCache_inprocess/blob/v0.1.0rc4/lmcache/inprocess/v1/storage_backend/legacy_serde/cachegen_basics.py#L196-L200"
+    },
+    {
+      "label": "LMCache/LMCache documentation at tag v0.5.6 — configuration reference, remote_serde",
+      "url": "https://github.com/LMCache/LMCache/blob/v0.5.6/docs/source/api_reference/configurations.rst"
+    },
+    {
+      "label": "LMCache/LMCache README at tag v0.5.8 — what LMCache is",
+      "url": "https://github.com/LMCache/LMCache/blob/v0.5.8/README.md"
+    },
+    {
+      "label": "LMCache/LMCache pull request 6254 — [Refactor] Remove in-tree InProcess implementation (merged 2026-11-06)",
+      "url": "https://github.com/LMCache/LMCache/pull/6254"
+    }
+  ],
+  "title": "LMCache before 0.5.8 with the CacheGen setting unpickled values read from a shared remote KV cache, so anyone who could write a cache entry could run code in the model-serving process (GHSA-23q8-4gq2-r274)"
+}

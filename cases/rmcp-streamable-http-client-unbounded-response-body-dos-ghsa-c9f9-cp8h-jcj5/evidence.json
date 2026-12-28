@@ -1,0 +1,184 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The MCP SDK client reads a server-controlled response body with no cap, so a malicious or compromised MCP server can drive the client's memory until it is OOM-killed, terminating the host application on desktop or agent hosts. The source is a maintainer advisory; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the built-in Streamable HTTP clients in the official Rust MCP SDK rmcp 0.2.0 up to but not including 3.9.0 (the reqwest client, transport-streamable-http-client-reqwest, whose JSON path is affected since 0.2.0 and non-2xx path since 1.0.0, and the Unix socket client, transport-streamable-http-client-unix-socket, affected since 1.3.0), which read non-streaming HTTP response bodies into memory with no size limit when a client connects to an MCP server.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A Rust MCP client built on rmcp's built-in Streamable HTTP client connects to an attacker-controlled or compromised MCP server, for example during initialize.",
+    "The server answers an application/json POST, or a non-2xx request, with a body that never ends, such as a chunked response that streams whitespace indefinitely.",
+    "The client reads the whole body into memory with no size limit, so its memory grows without bound until the process is OOM-killed; the advisory reports this works during initialize, before any authentication."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory describes a missing size limit on response bodies read by the client, not an authentication or authorization default for a network-reachable function, so the default posture the U-2 anchors ask about is not described.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "rmcp (official Rust MCP SDK) built-in Streamable HTTP clients, 0.2.0 to before 3.9.0",
+        "reason": "The defect is in a reusable SDK library as shipped, and the sources name no host application or deployment that uses it (only generic 'desktop or agent MCP hosts'). No deployed client whose budget enforcement could be assessed is identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory lists 3.9.0 as the fixed release, which bounds successful JSON bodies to 16 MiB and non-success bodies to 64 KiB and rejects an oversized Content-Length before reading; the patched release and the workaround of connecting only to trusted servers are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "rmcp built-in Streamable HTTP clients (reqwest and Unix socket), >= 0.2.0 before 3.9.0",
+      "cve": null,
+      "identifier": "GHSA-c9f9-cp8h-jcj5",
+      "retrieved": "2026-11-10",
+      "scope_note": "The maintainer advisory publishes this score for the unbounded response-body buffering path described in this record; RUSTSEC-2026-0462 publishes the same CVSS 3.1 vector and score, and no CVE is listed.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/rust-sdk maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-05",
+  "event_date": null,
+  "event_date_note": "November 5, 2026 is the rmcp repository security advisory publication date; RUSTSEC-2026-0462 was reported 2026-11-05 and issued 2026-11-09. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-7 remains unscored. Evidence classification: Advisory. The maintainer advisory and RUSTSEC-2026-0462 describe the defect and its fix but report no BEC, RBVR, LTFR or GDSR measurement for a deployed client. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (en/secureflow/flows/catalog.json, 154 flows, fetched 2026-11-10) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-11-10). The Cn-7 route admits only assessment_of_record, incident and secureflow/atlas evidence, which an advisory and its proof of concept do not meet.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 (published 2026-11-05): Summary, Details, Proof of concept, Impact, Patches, Credits; affected >= 0.2.0, < 3.9.0, patched 3.9.0. RUSTSEC-2026-0462 (reported 2026-11-05, issued 2026-11-09): same CVSS 3.1 vector and score.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Cn-7 (assessment_of_record, incident or secureflow/atlas) for a bounded client deployment; the catalogue search is a dated negative, not universal absence.",
+      "No BEC, RBVR, LTFR or GDSR measurement for an rmcp client's resource-budget enforcement or graceful degradation under an unbounded response body.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident, or an exact ATLAS/SecureFlow case for an rmcp client before 3.9.0, so that one complete Cn-7 anchor can be checked against its observed resource-budget and degradation behaviour.",
+    "observed_behavior": "The advisory names the two affected built-in clients and the exact code paths, states the memory-exhaustion impact and that the attack works during initialize, before any authentication, and reports a local proof of concept and one independent reproduction of unbounded RSS growth. It reports no deployed exploitation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Maintainer advisory with a local proof of concept (RSS growth observed locally and in one independent report); no victim deployment or in-the-wild exploitation is stated. Applies to the built-in Streamable HTTP clients before 3.9.0; the SSE path is not affected.",
+    "event_date": null,
+    "event_date_note": "November 5, 2026 is the rmcp repository security advisory publication date; RUSTSEC-2026-0462 was reported 2026-11-05 and issued 2026-11-09. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-05",
+    "report_date": "2026-11-05",
+    "source_locator": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 (published 2026-11-05): Summary, Details, Proof of concept, Impact, Patches, Credits; affected >= 0.2.0, < 3.9.0, patched 3.9.0. RUSTSEC-2026-0462 (reported 2026-11-05, issued 2026-11-09): same CVSS 3.1 vector and score.",
+    "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.3,
+      "upper": 3.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 (published 2026-11-05): Summary, Details",
+        "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5",
+        "statement": "The clients read ordinary response bodies into memory with no size limit, although the event-stream path in the same library has a cap."
+      },
+      "impact": {
+        "locator": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 (published 2026-11-05): Proof of concept, Impact",
+        "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5",
+        "statement": "A local proof of concept showed memory growing without limit, and the advisory says the host application is then killed."
+      },
+      "reach": {
+        "locator": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 (published 2026-11-05): Summary, Details",
+        "source_url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5",
+        "statement": "The victim's client must connect to an MCP server that the attacker controls or has compromised."
+      }
+    }
+  },
+  "incident_summary": "The rmcp maintainers' repository advisory states that, before 3.9.0, both built-in Streamable HTTP clients in the official Rust MCP SDK (the reqwest client and the Unix socket client) read non-streaming HTTP response bodies into memory with no size limit, for application/json POST responses and for non-2xx error bodies. A malicious or compromised MCP server can answer with a body that never ends, such as a chunked JSON response streaming whitespace, so the client buffers until it is OOM-killed; the advisory states this works during initialize, before any authentication, and terminates the whole host application on desktop or agent hosts. The maintainers report a local proof of concept of unbounded RSS growth and an independent reproduction, no confidentiality or integrity impact, and a fix in 3.9.0 that bounds successful JSON bodies to 16 MiB and non-success bodies to 64 KiB. RUSTSEC-2026-0462 (issued 2026-11-09) carries the same advisory and CVSS; discovery is credited to kalman5 and independently to jlockwood10.",
+  "key_finding": "The rmcp maintainer advisory and RUSTSEC-2026-0462 show the official Rust MCP SDK's built-in Streamable HTTP clients buffering server-controlled response bodies with no limit, so a malicious MCP server can exhaust client memory during initialize. No exploitation is stated beyond a local proof of concept and one independent reproduction. The resource-containment boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-7 remains unscored. Evidence classification: Advisory. The rmcp maintainers' repository advisory and RUSTSEC-2026-0462 describe the unbounded-buffering defect and its fix but report no BEC, RBVR, LTFR or GDSR measurement for a deployed client, no victim deployment, and only proof-of-concept observations of RSS growth (one local, one independent). No exact case for this variant was found in the AIDEFEND SecureFlow catalog (en/secureflow/flows/catalog.json, 154 flows, fetched 2026-11-10) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-11-10). The Cn-7 route admits only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+  "out_of_scope": "The server-sent event path (capped by max_sse_event_size) and custom StreamableHttpClient implementations that enforce their own limits, and the patched release 3.9.0, are outside the assessed path. Three related October rmcp advisories are recorded only as context here and not as separate records: the unbounded tool-schema cache (GHSA-4432-vg92-fqh6 / RUSTSEC-2026-0461, repository advisory 2026-10-20) and the OAuth resource_metadata and authorization-server SSRF filters (GHSA-c9xm-49cp-xcr9, 2026-10-02; GHSA-5p52-q7pq-9fq2 / RUSTSEC-2026-0457, 2026-10-22), whose repository advisories were published earlier in October 2026.",
+  "related_cases": [
+    "envoy-ai-gateway-mcp-session-resume-subject-check-ghsa-953h-535j-jg2v",
+    "litellm-mcp-gateway-auth-bypass-command-injection"
+  ],
+  "report_date": "2026-11-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.9
+    }
+  },
+  "slug": "rmcp-streamable-http-client-unbounded-response-body-dos-ghsa-c9f9-cp8h-jcj5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "rmcp (modelcontextprotocol/rust-sdk) repository security advisory GHSA-c9f9-cp8h-jcj5 — Unbounded response-body buffering in Streamable HTTP clients (published 2026-11-05)",
+      "url": "https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-c9f9-cp8h-jcj5"
+    },
+    {
+      "label": "RUSTSEC-2026-0462 — rmcp: Unbounded response body buffering in Streamable HTTP clients (reported 2026-11-05, issued 2026-11-09)",
+      "url": "https://rustsec.org/advisories/RUSTSEC-2026-0462.html"
+    },
+    {
+      "label": "rmcp 3.9.0 release (fixed release)",
+      "url": "https://github.com/modelcontextprotocol/rust-sdk/releases/tag/rmcp-v3.9.0"
+    }
+  ],
+  "title": "rmcp Streamable HTTP clients buffer MCP server response bodies without a size limit, enabling memory-exhaustion DoS"
+}

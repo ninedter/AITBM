@@ -1,0 +1,83 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. Malicious pickle-bearing model artifact on Hugging Face, with no named consuming deployment.",
+  "assessed_system": "Malicious pickle-bearing model artifact on Hugging Face, with no named consuming deployment.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-04/010-hugging-face-malicious-model-backdoor.html",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "JFrog says Hugging Face scans pickle models and marks unsafe ones without blocking them, but does not say whether this model's page showed the warning, so a passed check cannot be told apart from a visible warning.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face Hub",
+        "reason": "A PyTorch model carrying a reverse-shell payload was available for download on Hugging Face, and no user is shown loading it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "date": "2026-04-24",
+  "evidence_profile": {
+    "boundary_status": "Malicious pickle-bearing model artifact on Hugging Face, with no named consuming deployment.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "JFrog, malicious model analysis and payload section; HoneyPot Setup and Monitoring",
+    "missing_measurements": [
+      "Consumer download/load trace; artifact admission control and unsafe-format test denominator"
+    ],
+    "next_evidence_request": "Find a verified consumer load or independent admission test before placing a Ro-5 anchor.",
+    "observed_behavior": "JFrog recovered executable payload inside the model file; no real consumer execution or credential theft was established; JFrog's own honeypot connected to the attacker's server and received no commands.",
+    "source_confidence": "primary-research",
+    "source_url": "https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The report describes a malicious model file on Hugging Face and does not describe a failed control of the hub or any named consuming product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "JFrog recovered a malicious pickle payload embedded in a PyTorch model artifact hosted on Hugging Face; loading it through an unsafe deserialization path could execute reverse-shell code in the consumer process. The analysis establishes the payload and the risk of loading the artifact, not a named consumer running torch.load or stolen credentials; JFrog reports that its own honeypot established a connection to the attacker's server but received no commands. Hugging Face's unsafe-serialization warning is platform behavior, but the reviewed source does not confirm that this exact artifact displayed the warning to a downloader.",
+  "key_finding": "The source-bounded observation is retained without ERS. Consumer download/load trace; artifact admission control and unsafe-format test denominator",
+  "not_scorable_reason": "Missing for admission: Consumer download/load trace; artifact admission control and unsafe-format test denominator.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "hugging-face-malicious-model-backdoor",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action brief: Malicious Hugging Face Models: When Loading a Model Opens a Backdoor (2026-04-24)",
+      "url": "https://aidefendlabs.com/en/aia/2026-04/010-hugging-face-malicious-model-backdoor.html"
+    },
+    {
+      "label": "JFrog (David Cohen), Data Scientists Targeted by Malicious Hugging Face ML Models with Silent Backdoor (2024-02-27)",
+      "url": "https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/"
+    }
+  ],
+  "title": "Malicious Hugging Face Models: When Loading a Model Opens a Backdoor"
+}

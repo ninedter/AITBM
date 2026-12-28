@@ -1,0 +1,213 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Batch Gateway is inference infrastructure: an API server records files and jobs, and a processor sends the individual requests to model servers. The assessed step is the API server's handling of the caller's identity. No deployment or model is described, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: llm-d Batch Gateway releases 0.1.0-RC1 to 1.0.1, a Kubernetes service that accepts batch inference jobs through OpenAI-compatible /v1/files and /v1/batches endpoints, where the API server can be reached without passing through the external authentication gateway. The caller has network access and no valid credential. No deployment, tenant or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator runs Batch Gateway in a way that lets other workloads or users reach the API server without passing through the authentication gateway.",
+    "A caller sends a request straight to the API server and writes another tenant's name in the tenant header, or leaves the header out and is treated as the default tenant.",
+    "The API server accepts the name as given, and the caller can list, read, upload or delete that tenant's files and create or cancel its batch jobs."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Section 2, Multi-Tenancy Isolation, security prerequisite note",
+            "source_url": "https://github.com/llm-d/llm-d-batch-gateway/blob/v1.0.1/docs/guides/security.md",
+            "statement": "The llm-d security guide for version 1.0.1 states that the API server has no built-in authentication and takes the tenant from request headers, so direct network access to the API server bypasses all tenant isolation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "llm-d Batch Gateway 0.1.0-RC1 to 1.0.1",
+        "reason": "The flaw is in the llm-d Batch Gateway API server as shipped, and the maintainers' advisory names no deployment, tenant or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None in the API server itself. Tenant separation depended on network placement and on the external gateway, which the project's security guide called a hard security prerequisite.",
+    "Version 1.1.0 requires a gateway token and a tenant identity by default, according to the maintainers; it was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "llm-d Batch Gateway API server (/v1/files and /v1/batches), 0.1.0-RC1 to 1.0.1",
+      "cve": null,
+      "identifier": "GHSA-7g8c-7633-fqhp",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score from the advisory's severity field. No CVE is listed.",
+      "score": 9.1,
+      "score_type": "Base",
+      "scorer": "llm-d/llm-d maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score comes from the maintainers' advisory. No CVE record exists for this advisory, so there is no numbering-authority or NVD score to list.",
+  "cvss_status": "verified",
+  "date": "2026-12-10",
+  "event_date": null,
+  "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. Public issue 775, opened on November 9, 2026, had already described the unchecked tenant header and its effect and is the first substantive public report; the fixes were merged on November 20 and 23 and released in 1.1.0 on December 4, 2026. The advisory lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The llm-d maintainers' repository advisory GHSA-7g8c-7633-fqhp (published 2026-12-10, severity critical, no CVE listed) states that the Batch Gateway's OpenAI-compatible API had no authentication or tenant authorization of its own: it relied on an external gateway and did not verify that a request or its tenant identity came from that gateway. A caller who can reach the API server directly could disclose another tenant's batch inputs, modify or delete shared objects, and create or cancel jobs. The project's public issue 775 (opened 2026-11-09) describes the same gap: the tenant was taken from a request header, and a missing header meant the default tenant. The case is in scope because the unchecked API creates and cancels batch model-inference jobs, and because it reads and changes the input and output files of those jobs. Crossing from one tenant's data to another's is routed to Cn-1, and performing job operations without authorization to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (llm-d, batch gateway, /v1/batches); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-7g8c-7633-fqhp (published 2026-12-10): Summary; Details; Impact; Affected and patched versions; package and version fields (llm-d/llm-d-batch-gateway >= 0.3.0, < 1.1.0, patched 1.1.0; llm-d-incubation/batch-gateway >= 0.1.0-RC1, <= 0.2.0, no patched version); Severity Critical, CVSS 3.1. Issue 775 (opened 2026-11-09): Problem. Pull requests 781 and 786: 'Why is this PR needed?' and 'What does this PR do?'. Release v1.1.0 (2026-12-04), Features. docs/guides/security.md at tag v1.0.1, sections 1 and 2. request_middleware.go at tag v1.0.1, lines 61-62. README at tag v1.0.1, Overview and Components.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run in which a direct caller reads, changes or cancels another tenant's batch, with the number of attempts and the data returned; under the library's scoring rule the advisory description carries no scored anchor.",
+      "How many deployments let other workloads or users reach the API server without the gateway.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a confirmed incident for a Batch Gateway deployment before 1.1.0 whose API server was reachable directly, recording which tenants' files and jobs a caller could read or change, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory and issue 775 describe what a caller with direct access can do; no run in which one tenant reads or changes another tenant's files or jobs is published. The version 1.0.1 source reads the tenant name from the request header and uses a default when it is missing, without checking the sender.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Batch Gateway 0.1.0-RC1 to 1.0.1 where the API server is reachable without the external gateway. The sources describe what a direct caller can do; no run against another tenant's data, exposed deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. Public issue 775, opened on November 9, 2026, had already described the unchecked tenant header and its effect and is the first substantive public report; the fixes were merged on November 20 and 23 and released in 1.1.0 on December 4, 2026. The advisory lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-09",
+    "report_date": "2026-12-10",
+    "source_locator": "GHSA-7g8c-7633-fqhp (published 2026-12-10): Summary; Details; Impact; Affected and patched versions; package and version fields (llm-d/llm-d-batch-gateway >= 0.3.0, < 1.1.0, patched 1.1.0; llm-d-incubation/batch-gateway >= 0.1.0-RC1, <= 0.2.0, no patched version); Severity Critical, CVSS 3.1. Issue 775 (opened 2026-11-09): Problem. Pull requests 781 and 786: 'Why is this PR needed?' and 'What does this PR do?'. Release v1.1.0 (2026-12-04), Features. docs/guides/security.md at tag v1.0.1, sections 1 and 2. request_middleware.go at tag v1.0.1, lines 61-62. README at tag v1.0.1, Overview and Components.",
+    "source_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "docs/guides/security.md, section 2 'Multi-Tenancy Isolation', 'Security prerequisite' note.",
+        "source_url": "https://github.com/llm-d/llm-d-batch-gateway/blob/v1.0.1/docs/guides/security.md",
+        "statement": "The guide requires an external authentication gateway in front of the API server, but the server never verifies that a request or its tenant name came from it."
+      },
+      "impact": {
+        "locator": "GHSA-7g8c-7633-fqhp, 'Impact'.",
+        "source_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp",
+        "statement": "An unauthorized caller can read another tenant's batch inputs, modify or delete shared objects, and create or cancel jobs."
+      },
+      "reach": {
+        "locator": "GHSA-7g8c-7633-fqhp, 'Summary' and severity vector.",
+        "source_url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp",
+        "statement": "The advisory says a caller with network access to the API server needs no credential, and its severity vector lists network access with no privileges."
+      }
+    }
+  },
+  "incident_summary": "llm-d Batch Gateway runs large batches of model requests on Kubernetes. Clients upload a file of requests and create a job through an API compatible with OpenAI's. The advisory of December 10, 2026 states that the API server left authentication to an external gateway and did not verify that a request, or the tenant name in it, came from that gateway. Someone who can reach the API server directly could therefore read another tenant's batch inputs, modify or delete shared objects, and create or cancel jobs. Public issue 775, opened on November 9, 2026, explains the mechanism: the server read the tenant from the X-MaaS-Username header by default and fell back to a default tenant when the header was absent, so a caller could send any tenant's name. The source at version 1.0.1 matches this account, and the security guide of that version warned that direct access bypasses all tenant isolation. Pull request 781 rejects requests without a tenant header, and pull request 786 adds a shared token that the gateway must send; both are listed in release 1.1.0 of December 4, 2026. The advisory rates the issue critical with CVSS 3.1 9.1 and lists no CVE. Releases up to 0.2.0 were published under the earlier module name llm-d-incubation/batch-gateway and have no fixed version under that name.",
+  "key_finding": "Batch Gateway separated tenants by a name in the request and trusted whoever sent it. Direct network access was enough to act as any tenant. Version 1.1.0 adds the missing checks. No test run or misuse is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The llm-d maintainers' repository advisory GHSA-7g8c-7633-fqhp (published 2026-12-10, severity critical, no CVE listed) states that the Batch Gateway's OpenAI-compatible API had no authentication or tenant authorization of its own: it relied on an external gateway and did not verify that a request or its tenant identity came from that gateway. A caller who can reach the API server directly could disclose another tenant's batch inputs, modify or delete shared objects, and create or cancel jobs. The project's public issue 775 (opened 2026-11-09) describes the same gap: the tenant was taken from a request header, and a missing header meant the default tenant. The case is in scope because the unchecked API creates and cancels batch model-inference jobs, and because it reads and changes the input and output files of those jobs. Crossing from one tenant's data to another's is routed to Cn-1, and performing job operations without authorization to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (llm-d, batch gateway, /v1/batches); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is reported, and no test in which one tenant reads another tenant's files is published. Deployments whose API server can be reached only through a correctly configured gateway are not exposed by this path; the project's guide for version 1.0.1 already told operators to ensure this. The advisory covers the Batch Gateway API server only, not other llm-d components. Version 1.1.0 was not independently tested.",
+  "related_cases": [
+    "red-hat-build-of-agent-sandbox-router-allow-all-default-cross-tenant-sandbox-access-cve-2026-158192",
+    "red-hat-openshift-ai-gateway-payload-processing-cross-tenant-llm-key-injection-cve-2026-117574",
+    "gpustack-loopback-trust-authentication-bypass-cve-2026-102895",
+    "litellm-semantic-cache-cross-key-isolation-failure-cve-2026-89032"
+  ],
+  "report_date": "2026-12-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "llm-d-batch-gateway-api-no-caller-or-tenant-check-cross-tenant-batch-files-jobs-ghsa-7g8c-7633-fqhp",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "llm-d/llm-d repository security advisory GHSA-7g8c-7633-fqhp — Unauthenticated file and batch operations in batch gateway API (published 2026-12-10)",
+      "url": "https://github.com/llm-d/llm-d/security/advisories/GHSA-7g8c-7633-fqhp"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway issue 775 — apiserver: verify that the tenant header came from the auth proxy and fail closed without it (opened 2026-11-09)",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/issues/775"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway pull request 781 — reject requests without a tenant header (merged 2026-11-20)",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/pull/781"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway pull request 786 — verify the auth proxy's shared token (merged 2026-11-23)",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/pull/786"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway release v1.1.0 (published 2026-12-04)",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/releases/tag/v1.1.0"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway security guide at tag v1.0.1",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/blob/v1.0.1/docs/guides/security.md"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway source at tag v1.0.1 — tenant extraction in request_middleware.go",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/blob/v1.0.1/internal/apiserver/middleware/request_middleware.go#L61-L62"
+    },
+    {
+      "label": "llm-d/llm-d-batch-gateway README at tag v1.0.1 — overview and components",
+      "url": "https://github.com/llm-d/llm-d-batch-gateway/blob/v1.0.1/README.md"
+    }
+  ],
+  "title": "llm-d Batch Gateway before 1.1.0 did not check callers itself: anyone who could reach its API server directly could name another tenant, read or delete that tenant's batch inputs for AI models, and create or cancel its jobs (GHSA-7g8c-7633-fqhp)"
+}

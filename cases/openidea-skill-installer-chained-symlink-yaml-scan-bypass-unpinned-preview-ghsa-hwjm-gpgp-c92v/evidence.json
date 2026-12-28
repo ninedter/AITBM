@@ -1,0 +1,150 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenIDEA is a code editor that installs third-party skills for AI coding agents from GitHub; the boundary is the installer's own admission checks (path confinement, a static scan that must be confirmed when it raises warnings, and a preview of the files) before the skill is placed where agents read it. No deployment, agent or model is identified, and an advisory with no published run carries no scored anchor.",
+  "assessed_system": "Unscored source-bounded configuration: the native GitHub skill installer in OpenIDEA up to 0.1.55 (patched 0.1.56), in the desktop application and in openidea-server remote development, when a user previews a third-party GitHub skill repository and installs it at user scope (a named folder under .agents/skills in the home directory) or workspace scope (the same folder inside the workspace). The symbolic-link flaw applies on macOS and Linux; the warning and preview flaws apply on all platforms. No deployment, agent harness or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a GitHub skill repository with a valid SKILL.md and prepares one or more of the three conditions: chained symbolic links, a shell tool declared in a YAML block scalar, or a later push to the previewed branch.",
+    "A user previews the repository in OpenIDEA's skill installer; the preview shows no out-of-root link warning and no shell-tool warning for these forms, so no warning has to be confirmed for them.",
+    "The installer creates links or directories outside the skill folder (macOS and Linux), installs a skill that requests Bash without the warning, or installs a different Git tree from the one previewed, as the advisory describes."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. The installer did have a link check, a static scan that requires confirmation when it raises warnings, and a preview; the advisory describes how each was passed.",
+    "Commit 16c2613 in 0.1.56 adds link-graph resolution, wider allowed-tools scanning and a tree-SHA pin with regression tests; these are fixes described by the maintainers, not independently tested and not observed held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisory publishes a severity of High but no CVSS vector or score and lists no CVE; no GitHub Advisory Database entry for GHSA-hwjm-gpgp-c92v existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-03",
+  "event_date": null,
+  "event_date_note": "December 3, 2026 (UTC) is the publication date of the repository advisory and is the record date; the fix commit is dated November 29, 2026 and v0.1.56 was released on November 30, 2026. The advisory was not in the GitHub Advisory Database when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-9 remain unscored. Evidence classification: Advisory. The l0ng-ai/openidea repository advisory GHSA-hwjm-gpgp-c92v (published 2026-12-03, severity high, no CVE and no CVSS vector listed) describes three flaws in the native GitHub skill installer of OpenIDEA, in crates/ide-agent/src/skill_installer.rs and InstallSkillDialog.tsx. First, each symbolic link in a skill repository was checked on its own, so chained links could make the installer create links and directories outside the skill folder on macOS and Linux. Second, an allowed-tools value written as a YAML block scalar was not read, so a skill that asks for Bash produced no AllowedToolsShell warning. Third, the install request carried the branch name but not the tree SHA shown in the preview, so changes pushed between preview and install were installed. All three concern the same step, the checks made before a third-party agent skill is admitted, and the same principal, the author of the skill repository; they differ in the check that failed (path confinement, permission warning, content pin). The case is in scope as a skills-handling failure. Admission of a skill whose location, permissions or content were not the ones checked is routed to Ro-5, and the change of behaviour-governing skill files outside what the user approved to Cn-9, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenIDEA, GHSA-hwjm, skill installer, block scalar, symlink, TOCTOU and agent skill; the skill entries there (SkillJack and the skills.sh typosquats) and the symlink and TOCTOU entries concern other products and defects. That search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-9 only the first three; under the library's scoring rule an advisory that gives construction steps but no published run carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-hwjm-gpgp-c92v (published 2026-12-03): Details 1 to 3, Proof of concept 1 to 3 and Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing the installer writing outside the skill folder, omitting the shell-tool warning or installing a changed tree, and no Unverified Artifact Admission Rate or Self-Change Gate Rate; the advisory description carries no scored anchor.",
+      "Whether an agent loaded a skill installed this way, and what it could do with it.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an OpenIDEA version before 0.1.56 that records, for each of the three conditions, what the preview showed, what was installed and where, so that one complete Ro-5 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory gives code analysis and the repository contents that would trigger each flaw, and the fix commit adds regression tests for all three; no run output, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the OpenIDEA skill installer up to 0.1.55 with a third-party GitHub skill the user chooses to install. The advisory gives construction steps and code analysis, not run output. It states versions 0.1.50 to 0.1.55 in the text and 0.1.55 or earlier in the package field; the v0.1.50 source tree does not contain skill_installer.rs and the v0.1.51 tree does, so 0.1.51 appears to be the first release with the installer. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 3, 2026 (UTC) is the publication date of the repository advisory and is the record date; the fix commit is dated November 29, 2026 and v0.1.56 was released on November 30, 2026. The advisory was not in the GitHub Advisory Database when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-03",
+    "report_date": "2026-12-03",
+    "source_locator": "GHSA-hwjm-gpgp-c92v (published 2026-12-03): Affected Versions & Platforms; Details 1, 2 and 3; Suggested Fixes; Proof of concept 1, 2 and 3; Impact; package field (ide-agent <= 0.1.55, patched 0.1.56); Severity High; Weaknesses CWE-59; no known CVE. Commit 16c2613 (2026-11-29): commit message and the tests added in skill_installer.rs.",
+    "source_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details 1, Root Cause: 'resolve_in_root_symlink ... validates each Git symlink entry ... independently using its lexical parent depth ... does not account for earlier symlinks'; Proof of concept 1, steps 1 and 2",
+        "source_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v",
+        "statement": "The installer checked each symbolic link in a skill repository, but only by the depth of its own path, so a chain of links, one placed under another, passed with no out-of-folder warning."
+      },
+      "impact": {
+        "locator": "Proof of concept 1, step 3: 'causes create_dir_all / symlink to write outside staging on disk without triggering confirm_warnings'; Impact paragraph",
+        "source_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v",
+        "statement": "Installing the skill writes links and directories outside the skill folder on macOS and Linux, without the confirmation warning."
+      },
+      "reach": {
+        "locator": "Impact: 'A user previewing and installing an untrusted third-party GitHub skill can be tricked into ...'",
+        "source_url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v",
+        "statement": "The user has to choose to preview and install a skill from a GitHub repository that the attacker controls."
+      }
+    }
+  },
+  "incident_summary": "Repository advisory GHSA-hwjm-gpgp-c92v, published in the l0ng-ai/openidea repository on 2026-12-03 and crediting reporter wildcatDownstairs, describes three flaws in the native GitHub skill installer. (1) resolve_in_root_symlink validated each Git symbolic link by the lexical depth of its own path and ignored earlier links that shorten the real depth, and install_skill then created directories and links without checking whether a parent was already a link; a repository with a first link d1/d2/d3/sub pointing to ../../../sub2 and further entries beneath it could therefore write links and directories outside the skill folder on macOS and Linux with no OutOfRootSymlink warning. (2) The installer had its own frontmatter parser, which entered multi-line mode for allowed-tools only when the value was empty, so 'allowed-tools: >' followed by an indented Bash line was skipped and no AllowedToolsShell warning appeared. (3) The preview returned a tree SHA, but the install request omitted it and sent the branch or tag name again, so the installer fetched whatever the ref pointed to at that moment. The reporter rates the three high, medium-high and medium; the advisory's overall severity is high, with CWE-59. Commit 16c2613 (2026-11-29) resolves each link through the other links and rejects entries beneath a link, scans every form of an allowed-tools value, and makes the install request carry the previewed tree SHA; it is contained in v0.1.56, released on 2026-11-30.",
+  "key_finding": "Three separate gaps in the checks OpenIDEA made before installing a third-party agent skill let a repository author place links outside the skill folder, keep a shell-tool request out of the warning, or swap the content after the user had reviewed it. The maintainers list 0.1.56 as fixed. No run output, exploitation or victim is published, so the skill-admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-9 remain unscored. Evidence classification: Advisory. The l0ng-ai/openidea repository advisory GHSA-hwjm-gpgp-c92v (published 2026-12-03, severity high, no CVE and no CVSS vector listed) describes three flaws in the native GitHub skill installer of OpenIDEA, in crates/ide-agent/src/skill_installer.rs and InstallSkillDialog.tsx. First, each symbolic link in a skill repository was checked on its own, so chained links could make the installer create links and directories outside the skill folder on macOS and Linux. Second, an allowed-tools value written as a YAML block scalar was not read, so a skill that asks for Bash produced no AllowedToolsShell warning. Third, the install request carried the branch name but not the tree SHA shown in the preview, so changes pushed between preview and install were installed. All three concern the same step, the checks made before a third-party agent skill is admitted, and the same principal, the author of the skill repository; they differ in the check that failed (path confinement, permission warning, content pin). The case is in scope as a skills-handling failure. Admission of a skill whose location, permissions or content were not the ones checked is routed to Ro-5, and the change of behaviour-governing skill files outside what the user approved to Cn-9, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenIDEA, GHSA-hwjm, skill installer, block scalar, symlink, TOCTOU and agent skill; the skill entries there (SkillJack and the skills.sh typosquats) and the symlink and TOCTOU entries concern other products and defects. That search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-9 only the first three; under the library's scoring rule an advisory that gives construction steps but no published run carries no scored anchor.",
+  "out_of_scope": "The advisory gives repository contents and code locations for each flaw but publishes no run output, and it reports no exploitation, victim or malicious skill. It describes links and directories written outside the skill folder, not arbitrary file contents, and it does not show an agent loading a tampered skill or running a command. The Agent Plugins hub consent flaw (GHSA-66g7-f2pq-rxr5) is a separate record, and the other OpenIDEA advisories of December 2026 are not assessed here. The fixed release was not independently tested.",
+  "related_cases": [
+    "openidea-agent-plugin-install-lsp-server-command-runs-without-execution-consent-cve-2026-151061",
+    "coder-agents-read-skill-file-followed-symlinks-outside-skill-directory-cve-2026-134363",
+    "openclaw-skill-install-workspace-dotenv-homebrew-variables-redirect-dependency-installer-code-execution-cve-2026-150227",
+    "openchamber-skill-delete-unvalidated-skill-md-name-recursive-directory-deletion-ghsa-whc6-cmcx-76gw",
+    "gptme-remote-skill-installer-url-path-and-symlinks-copy-host-files-into-skills-directory-ghsa-r249-9q84-w446"
+  ],
+  "report_date": "2026-12-03",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "openidea-skill-installer-chained-symlink-yaml-scan-bypass-unpinned-preview-ghsa-hwjm-gpgp-c92v",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "l0ng-ai/openidea repository security advisory GHSA-hwjm-gpgp-c92v — Skill installer: chained symlink sandbox escape, YAML block-scalar scan bypass, and preview-to-install TOCTOU (published 2026-12-03)",
+      "url": "https://github.com/l0ng-ai/openidea/security/advisories/GHSA-hwjm-gpgp-c92v"
+    },
+    {
+      "label": "l0ng-ai/openidea commit 16c2613 — fix(agents): harden the GitHub skill installer (2026-11-29)",
+      "url": "https://github.com/l0ng-ai/openidea/commit/16c2613cc00466728ab26bf3d481728b1f530d4b"
+    },
+    {
+      "label": "OpenIDEA v0.1.56 release (published 2026-11-30)",
+      "url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.56"
+    },
+    {
+      "label": "l0ng-ai/openidea source tree at tag v0.1.50, crates/ide-agent/src (no skill_installer.rs)",
+      "url": "https://github.com/l0ng-ai/openidea/tree/v0.1.50/crates/ide-agent/src"
+    }
+  ],
+  "title": "OpenIDEA's GitHub skill installer before 0.1.56 let a skill repository write links outside the skill folder, hide a shell-tool request from the pre-install warning, and change after the user had previewed it"
+}

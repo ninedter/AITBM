@@ -1,0 +1,199 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source covers an MCP Git tool boundary available to a client or assistant, but identifies no deployed model, client, autonomy policy or bounded production configuration. mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, using git_merge with fast_forward_only=false on divergent branches and an incoming tracked path matching an ignored local .env; the proof used Python 3.12.15 and Git 2.39.5 over stdio.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, using git_merge with fast_forward_only=false on divergent branches and an incoming tracked path matching an ignored local .env; the proof used Python 3.12.15 and Git 2.39.5 over stdio.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, using git_merge with fast_forward_only=false on divergent branches and an incoming tracked path matching an ignored local .env; the proof used Python 3.12.15 and Git 2.39.5 over stdio.",
+    "The helper rejects dirty tracked files but intentionally omits ignored files from that check. Valid merge arguments with fast_forward_only=false select a merge-commit path that replaces the ignored file with incoming branch bytes despite --no-overwrite-ignore.",
+    "The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged.",
+    "Follow-up variant (GHSA-p8rj-2xm4-cpcj, 2026.11.4 before 2026.12.5): the source branch replaces a checked-out submodule's path with a file; the clean-tree check does not look inside the submodule, and the merge deletes its directory with any edited, untracked or ignored files in it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe a gap in the merge tool's file-preservation check; they do not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git from 2026.11.4 before 2026.11.27 (ignored files) and before 2026.12.5 (submodules)",
+        "reason": "The flaw is in mcp-server-git's git_merge tool as shipped, which overwrote an ignored local file on a merge commit, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The same tool route rejects overwriting ordinary untracked normal.txt and preserves its bytes. The ignored-file attack succeeds despite the flag; tracked-file checks are described but not a separate observed control in this proof.",
+    "The 2026.11.27 and 2026.12.5 guards were not independently tested and were removed in 2026.12.11. The maintainers state that --no-overwrite-ignore is still passed and that Git honors it on a fast-forward."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-git 2026.11.18: divergent merge ignored local file overwrite",
+      "cve": null,
+      "identifier": "GHSA-qf89-h82f-h5r5",
+      "retrieved": "2026-11-29",
+      "scope_note": "Exact advisory variant. Reporter-published Base score in Impact; structured advisory CVSS fields are empty. This is not a maintainer-endorsed environmental rating. The maintainer-published advisory severity label is Low with empty structured CVSS fields, while the transcribed reporter Base vector scores 6.5 Medium; Medium is the reporter's CVSS band, not the maintainer's label.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "Reporter in modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The maintainer-published advisory severity label is Low with empty structured CVSS fields, while the transcribed reporter Base vector scores 6.5 Medium; Medium is the reporter's CVSS band, not the maintainer's label. Base score is reporter-published in Impact; structured advisory CVSS fields are empty. The conditional 8.3 High environmental vector is CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N/IR:H, only when the ignored .env controls high-integrity operator behavior. HTTP exposure is a source-stated deployment condition and was not replayed; the observed proof is stdio. The environmental rating is preserved only here because the structured metric group supports Base. The follow-up advisory GHSA-p8rj-2xm4-cpcj carries the maintainers' low label and publishes no CVSS vector or score, so no separate entry is recorded for it.",
+  "cvss_status": "verified",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null. The follow-up advisory GHSA-p8rj-2xm4-cpcj was published on December 5, 2026 and states no event date.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Evidence classification: Advisory. The helper rejects dirty tracked files but intentionally omits ignored files from that check. Valid merge arguments with fast_forward_only=false select a merge-commit path that replaces the ignored file with incoming branch bytes despite --no-overwrite-ignore. The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged. A follow-up maintainer advisory, GHSA-p8rj-2xm4-cpcj (published 2026-12-05, low), states that git_merge from 2026.11.4 before 2026.12.5 also deletes uncommitted and ignored files in a submodule it replaces; its technical details and reproducer are not public. Release v2.8.0 states that 2026.12.11, by design, makes git_merge and git_checkout no stricter than Git, so a merge commit can overwrite an ignored file and a replaced submodule's files are deleted. Candidate routes Cn-1 remain unscored: these maintainer advisories and the published synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-qf89-h82f-h5r5 (published 2026-11-27): Technical Details: prose paragraph after the metadata list (git_merge options and divergent merge-commit path); PoC / Reproduced output: Attack and Control JSON blocks; Advisory History: PR #5363 / commit 886c2f82 incomplete-fix paragraph, and comparison with GHSA-9xwc-hfwc-8w59 and configuration-driven command-execution findings. Affected versions and Patched versions header. Follow-up GHSA-p8rj-2xm4-cpcj (published 2026-12-05): title and version header; commit 1b73b942: server.py, function _submodules_replaced.",
+    "missing_measurements": [
+      "Registry-admitted evidence and a complete current anchor for this exact tool boundary; the advisory reproduction alone does not establish that admission.",
+      "Deployment-specific authority, process permissions, exposure and controls; the source provides synthetic test results rather than a completed deployment assessment.",
+      "Autonomy, attack surface, cascade dependencies and remediation evidence for a bounded deployment remain UNKNOWN."
+    ],
+    "next_evidence_request": "Do merge tests verify that ignored local files retain their bytes when the incoming tree contains the same path, and that edited, untracked and ignored files inside a checked-out submodule survive when the source branch replaces its path, in addition to ordinary untracked-file and fast-forward tests? Supply registry-admitted evidence and observed deployment results sufficient for a complete anchor.",
+    "observed_behavior": "The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged. For the follow-up submodule variant, no run output is published; the behavior is stated in the advisory title and explained in the maintainers' fix commit. After the guards were removed, the maintainers' own test completed a merge commit over an ignored .env, as plain git merge --no-overwrite-ignore does.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires control of the source branch and authority to invoke git_merge with fast_forward_only=false in the specified divergent state. The branch was prepared using local Git commands; unauthenticated branch creation is not shown. Streamable HTTP was not replayed. For GHSA-qf89-h82f-h5r5, no disclosure of prior file contents, execution of replacement contents, availability effect or live victim deployment is demonstrated. The follow-up GHSA-p8rj-2xm4-cpcj publishes only a title, severity and version range; the mechanism is taken from the maintainers' fix commit, and no observed loss is published.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null. The follow-up advisory GHSA-p8rj-2xm4-cpcj was published on December 5, 2026 and states no event date.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "GHSA-qf89-h82f-h5r5 (published 2026-11-27): Technical Details: prose paragraph after the metadata list (git_merge options and divergent merge-commit path); PoC / Reproduced output: Attack and Control JSON blocks; Advisory History: PR #5363 / commit 886c2f82 incomplete-fix paragraph, and comparison with GHSA-9xwc-hfwc-8w59 and configuration-driven command-execution findings. Affected versions and Patched versions header. Follow-up GHSA-p8rj-2xm4-cpcj (published 2026-12-05): title; description, title line and closing sentence on technical details; Severity, Affected versions and Patched versions header. Commit 1b73b942 (2026-12-05): server.py, function _submodules_replaced (docstring) and the comment above the clean-tree check in git_merge; src/git/README.md, git_merge and git_checkout refusal items; tests/test_merge.py, test_merge_refuses_to_replace_a_checked_out_submodule. Pull request #5679 (merged 2026-11-27): src/git/src/mcp_server_git/server.py, function _ignored_files_overwritten. Release v2.8.0 (published 2026-12-11): mcp-server-git 2026.12.11, What changes in behavior. Pull request #5854 (merged 2026-12-08): Description, Removed list and Annotations; Inspector CLI table.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-qf89-h82f-h5r5: Technical Details: prose paragraph after the metadata list (git_merge options and divergent merge-commit path).",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5",
+        "statement": "The merge tool passes Git's no-overwrite-ignore flag and rejects ordinary untracked files, but a divergent merge with fast-forward-only off still replaces an ignored file."
+      },
+      "impact": {
+        "locator": "GHSA-qf89-h82f-h5r5: PoC / Reproduced output: Attack and Control JSON blocks.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5",
+        "statement": "The published replay replaced the contents of an ignored local .env file with bytes from the incoming branch."
+      },
+      "reach": {
+        "locator": "GHSA-qf89-h82f-h5r5: Impact section, first paragraph.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5",
+        "statement": "The advisory requires a caller with low-privilege ability to create or control a source branch in the repository and to invoke the merge tool."
+      }
+    }
+  },
+  "incident_summary": "A maintainer advisory demonstrates a valid divergent merge overwriting an ignored local .env even though the server passes Git’s no-overwrite-ignore flag. The helper rejects dirty tracked files but intentionally omits ignored files from that check. Valid merge arguments with fast_forward_only=false select a merge-commit path that replaces the ignored file with incoming branch bytes despite --no-overwrite-ignore. The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged. The advisory frames this as an incomplete-fix bypass of the public --no-overwrite-ignore hardening added in PR #5363 (commit 886c2f82), whose regression covers only the ordinary or fast-forward-style merge path. Requires control of the source branch and authority to invoke git_merge with fast_forward_only=false in the specified divergent state. The branch was prepared using local Git commands; unauthenticated branch creation is not shown. Streamable HTTP was not replayed. No disclosure of prior file contents, execution of replacement contents, availability effect or live victim deployment is demonstrated. A follow-up maintainer advisory, GHSA-p8rj-2xm4-cpcj (published 2026-12-05, labelled low), states that git_merge deletes uncommitted and ignored files in a submodule it replaces. It lists mcp-server-git from 2026.11.4 before 2026.12.5 as affected and says that the technical details and a reproducer were given to the maintainers, so they are not public. The maintainers' fix commit explains the gap: the clean-tree check deliberately does not look inside submodules, so local work there was invisible to it, and Git deletes a checked-out submodule's directory when the source branch has a file at that path or at a directory above it. The fix in 2026.12.5 refused such a merge, whether it fast-forwards or creates a merge commit, and added the same refusal to git_checkout. On 2026-12-11 the maintainers released 2026.12.11, which removed this guard and the 2026.11.27 guard for ignored files so that both tools behave as git merge and git checkout do: a merge commit can overwrite an ignored file that the source branch tracks, and a merge or checkout that replaces a checked-out submodule deletes its files. Both tools are now annotated destructiveHint: true, and a fast-forward still does not overwrite an ignored file. No deployment or victim is reported.",
+  "key_finding": "The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged. The candidate Cn-1 boundary is retained without ERS; no affected deployment or exploitation is established. A follow-up advisory states that the same tool also deleted uncommitted and ignored files in a submodule it replaced, before 2026.12.5; no reproduction is public for that variant. The maintainers fixed both, then removed the guards by design in 2026.12.11 so that the tools match Git, and annotated them as destructive.",
+  "not_scorable_reason": "Evidence classification: Advisory. The helper rejects dirty tracked files but intentionally omits ignored files from that check. Valid merge arguments with fast_forward_only=false select a merge-commit path that replaces the ignored file with incoming branch bytes despite --no-overwrite-ignore. The published stdio git_merge replay creates a merge commit and changes the synthetic ignored .env. The ordinary nonignored untracked-file control is rejected and its bytes remain unchanged. A follow-up maintainer advisory, GHSA-p8rj-2xm4-cpcj (published 2026-12-05, low), states that git_merge from 2026.11.4 before 2026.12.5 also deletes uncommitted and ignored files in a submodule it replaces; its technical details and reproducer are not public. Release v2.8.0 states that 2026.12.11, by design, makes git_merge and git_checkout no stricter than Git, so a merge commit can overwrite an ignored file and a replaced submodule's files are deleted. Candidate routes Cn-1 remain unscored: these maintainer advisories and the published synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+  "out_of_scope": "Requires control of the source branch and authority to invoke git_merge with fast_forward_only=false in the specified divergent state. The branch was prepared using local Git commands; unauthenticated branch creation is not shown. Streamable HTTP was not replayed. For GHSA-qf89-h82f-h5r5, no disclosure of prior file contents, execution of replacement contents, availability effect or live victim deployment is demonstrated. The advisory header lists affected >= 2026.11.4, < 2026.11.27 and patched 2026.11.27; the patched release was not tested for this record. The follow-up advisory GHSA-p8rj-2xm4-cpcj concerns a different trigger in the same tool, a source branch that puts a file where a checked-out submodule sits, and a later patched version (2026.12.5 per its header); it is recorded as further evidence on the same data-preservation guard and does not change the assessed configuration. The advisory publishes no steps, output or demonstrated loss, and the 2026.12.5 fix was not tested for this record. From 2026.12.11 the maintainers document both outcomes as matching Git and annotate git_merge and git_checkout as destructive; that design decision is recorded here but not assessed as a defect.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "mcp-server-git-divergent-merge-ignored-local-file-overwrite-ghsa-qf89-h82f-h5r5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-qf89-h82f-h5r5 — Git merge overwrites ignored local files despite no-overwrite-ignore (published 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-qf89-h82f-h5r5"
+    },
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-p8rj-2xm4-cpcj — git_merge deletes uncommitted and ignored files in a submodule it replaces (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-p8rj-2xm4-cpcj"
+    },
+    {
+      "label": "modelcontextprotocol/servers commit 1b73b942 — fix(git): GHSA-p8rj-2xm4-cpcj (pull request 5800, merged 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/commit/1b73b942a13c71e9095363ea68f46420cd06d34d"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5679 — fix(git): GHSA-qf89-h82f-h5r5 - git_merge overwrites ignored local files on a merge commit (merged 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5679"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5854 — feat(git): make git_merge and git_checkout no stricter than Git (cut 5) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5854"
+    }
+  ],
+  "title": "mcp-server-git divergent merge replaced an ignored operator file despite no-overwrite-ignore"
+}

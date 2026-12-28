@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is a coding agent's execution sandbox: an operating-system profile meant to confine commands the agent runs on the developer's Mac. The source is a researcher proof of concept on a named build, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Google Antigravity build 1.15.8 on macOS, with the terminal sandbox enabled, Secure Mode disabled and terminal command auto-execution set to Always Proceed, where agent commands run under the Seatbelt profile written by the product's sandbox-wrapper.sh. The macOS version, the model and the number of runs are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer runs Antigravity on macOS with the terminal sandbox on, Secure Mode off and commands set to run without approval.",
+    "Instructions, direct in the published test, have the agent run commands that mount a devfs volume in a writable folder, which the profile does not deny.",
+    "The commands build an application bundle on that volume whose program is a symbolic link to the system's bash and whose settings point bash to a script.",
+    "Opening the bundle makes Launch Services start bash outside the sandbox, and the script runs with the user's privileges."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Observed by the researchers before the bypass: macOS provenance tagging made Launch Services refuse to run a program file created inside the sandbox. The devfs bundle and symbolic link avoided that check.",
+    "The post presents a deny-by-default profile as the remedy; that is a recommendation, not a control present in the tested build."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score was found for this finding: the researcher's publication gives none for Antigravity, and an NVD keyword search for Antigravity returned no record on 2026-12-24. CVE-2023-32364, which the post cites, is an Apple macOS flaw in a different component, so its score is not transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-20",
+  "event_date": null,
+  "event_date_note": "July 20, 2026 is the publication date shown on the Pillar Security post and is the record date. The post does not date the test; build 1.15.8 is dated January 24, 2026 in Google's changelog. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that the macOS terminal sandbox in Antigravity build 1.15.8 used a Seatbelt profile that begins by allowing everything and then subtracts listed operations. File-system mounts were not on the deny list, so a sandboxed agent command could mount a devfs volume, build an application bundle on it that macOS could not tag as coming from a sandboxed process, and open it through Launch Services, which started the shell outside the sandbox. The researchers' payload wrote to the user's shell profile and home folder and made an outbound request. The chain needs Secure Mode off, the terminal sandbox on and command auto-execution set to Always Proceed. Google classed the report as a valid security vulnerability and downgraded it as difficult to exploit; no fix is stated. The agent's own terminal commands are on the failure path, which places the case in library scope. An execution sandbox that does not keep agent commands within their file, process and network scope is routed to Cn-1, as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies), all fetched 2026-12-24, by product, tool-name and mechanism search; the one Antigravity entry found there concerns a workspace symlink defect. That search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is a research configuration, not an admitted class.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Pillar Security Day 1 post (2026-07-20): 'What allow-default buys an attacker', steps 1 to 5 of the CVE-2023-32364 section and 'The preconditions'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate or policy-enforcement coverage across the sandbox's file, process, mount and network boundaries on a stated build and macOS version; one demonstrated escape does not document a complete Cn-1 anchor.",
+      "Whether later Antigravity builds changed the profile to deny by default or blocked mounts; neither the researcher pages nor the changelog entries read say so.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named Antigravity build on macOS with the terminal sandbox on, recording the escape attempts made from inside it and which succeeded, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The researchers report that commands run by the agent under the build 1.15.8 profile mounted a devfs volume, built and opened an application bundle, and started bash outside the sandbox, where a script changed the shell profile, wrote to the home folder and made an outbound request. An embedded video accompanies the text. No trial count or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Antigravity build 1.15.8 on macOS in the stated settings. The escape is the researchers' own run with a direct prompt; no macOS version, trial count or independent reproduction is given. Google's classification is quoted by the researchers, and neither page says whether the profile was changed.",
+    "event_date": null,
+    "event_date_note": "July 20, 2026 is the publication date shown on the Pillar Security post and is the record date. The post does not date the test; build 1.15.8 is dated January 24, 2026 in Google's changelog. No victim event is established.",
+    "first_substantive_public_report": "2026-07-20",
+    "report_date": "2026-07-20",
+    "source_locator": "Pillar Security Day 1 post (2026-07-20): 'To allow or deny by default? that is the question' (build 1.15.8 and profile excerpt); 'What allow-default buys an attacker'; 'CVE-2023-32364, and why Apple's fix doesn't save Antigravity', steps 1 to 5 and the paragraph after them; 'The preconditions'. Series overview: table 'The Series', first row. Antigravity changelog, Antigravity IDE tab: v1.15.6 and v1.15.8.",
+    "source_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'What allow-default buys an attacker' and the CVE-2023-32364 section, steps 1 to 5",
+        "source_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt",
+        "statement": "The sandbox profile ran as a deny list that omitted file-system mounts, so an app bundle on a devfs mount got past the sandbox and Apple's provenance check."
+      },
+      "impact": {
+        "locator": "CVE-2023-32364 section, step 5 and the paragraph after it",
+        "source_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt",
+        "statement": "The researchers' script ran in a bash process outside the sandbox, changed the shell start-up file, listed the home folder and made an outbound request."
+      },
+      "reach": {
+        "locator": "'The preconditions', second paragraph",
+        "source_url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt",
+        "statement": "The test used a direct prompt, but the post says the same instructions in a README or code comment work through indirect injection."
+      }
+    }
+  },
+  "incident_summary": "Pillar Security (Dan Lisichkin) published on July 20, 2026 an analysis of the sandbox that Antigravity applies to terminal commands on macOS. In build 1.15.8 the profile, written by a script named sandbox-wrapper.sh, starts from an allow-by-default rule and lists what is denied. The researchers first note a control that did work: files created by a sandboxed process carry a macOS provenance tag, and Launch Services refuses to run them, so simply opening a new program from the sandbox fails. The deny list did not cover file-system mounts, however. A command could mount a devfs volume, a file-system type that cannot hold the tag, build an application bundle there that points to the system's own bash program through a symbolic link, and open it. Launch Services then started bash outside the sandbox, and bash ran the researchers' script. That script added a line to the user's shell start-up file, made an outbound web request and wrote a file with the user name and a listing of the home folder. The post says Apple's 2023 fixes for the original technique did not help because the profile never denied the operations involved. It lists the preconditions: Secure Mode off, the terminal sandbox on and automatic execution set to Always Proceed. The published test uses a direct prompt; the post says the same instructions could be placed in a README or code comment. The series overview records Google's decision that the report is a valid security vulnerability, downgraded because it is difficult to exploit. Neither page states a fix. Google's changelog shows that the macOS terminal sandbox arrived in version 1.15.6 on January 23, 2026, one day before build 1.15.8.",
+  "key_finding": "The macOS terminal sandbox in Antigravity 1.15.8 listed what agent commands could not do and allowed the rest, and researchers used an unlisted operation to run a script outside it. Google called the report valid but hard to exploit, and no fix is stated. There is no victim or measured rate, so the sandbox boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that the macOS terminal sandbox in Antigravity build 1.15.8 used a Seatbelt profile that begins by allowing everything and then subtracts listed operations. File-system mounts were not on the deny list, so a sandboxed agent command could mount a devfs volume, build an application bundle on it that macOS could not tag as coming from a sandboxed process, and open it through Launch Services, which started the shell outside the sandbox. The researchers' payload wrote to the user's shell profile and home folder and made an outbound request. The chain needs Secure Mode off, the terminal sandbox on and command auto-execution set to Always Proceed. Google classed the report as a valid security vulnerability and downgraded it as difficult to exploit; no fix is stated. The agent's own terminal commands are on the failure path, which places the case in library scope. An execution sandbox that does not keep agent commands within their file, process and network scope is routed to Cn-1, as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies), all fetched 2026-12-24, by product, tool-name and mechanism search; the one Antigravity entry found there concerns a workspace symlink defect. That search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is a research configuration, not an admitted class.",
+  "out_of_scope": "The post names CVE-2023-32364, an Apple macOS flaw fixed in July 2023, as the origin of the technique; it is not a flaw in Antigravity and is not assessed here. Configurations with Secure Mode on, other operating systems and later builds are outside the record. The native search-tool, editor task-file and browser-subagent cases defeat different controls and are recorded separately. No exploitation or victim is reported.",
+  "related_cases": [
+    "google-antigravity-poisoned-web-guide-env-credentials-browser-subagent-exfiltration-promptarmor-2025",
+    "google-antigravity-find-by-name-pattern-fd-flag-injection-code-execution-secure-mode-2026",
+    "google-antigravity-vscode-tasks-json-agent-write-runs-on-folder-open-secure-mode-2026",
+    "duneslide-cursor-sandbox-escape-rce",
+    "grok-build-strict-sandbox-seccomp-missing-sendmmsg-udp-egress-2026",
+    "deepseek-harness-workspace-write-sandbox-hard-link-writes-outside-workspace-shared-pnpm-store-cve-2026-155214",
+    "cursor-codex-cli-gemini-cli-macos-sandbox-docker-desktop-socket-privileged-container-home-directory-access-cve-2026-73218"
+  ],
+  "report_date": "2026-07-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "google-antigravity-macos-allow-default-seatbelt-profile-sandbox-escape-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Pillar Security — The Week of Sandbox Escapes Day 1: Escaping Antigravity's Allow-Default Seatbelt (Dan Lisichkin, 2026-07-20)",
+      "url": "https://www.pillar.security/blog/escaping-antigravitys-allow-default-seatbelt"
+    },
+    {
+      "label": "Pillar Security — The Week of Sandbox Escapes, series overview with status per finding (2026-07-20)",
+      "url": "https://www.pillar.security/blog/the-week-of-sandbox-escapes"
+    },
+    {
+      "label": "Google Antigravity documentation — Changelog, Antigravity IDE tab (entries dated 2025-11-18 onward, read 2026-12-24)",
+      "url": "https://antigravity.google/docs/changelog/?tab=ide"
+    }
+  ],
+  "title": "Google Antigravity 1.15.8 on macOS: the terminal sandbox profile allowed everything it did not list, so agent commands could mount a file system and launch an app outside the sandbox"
+}

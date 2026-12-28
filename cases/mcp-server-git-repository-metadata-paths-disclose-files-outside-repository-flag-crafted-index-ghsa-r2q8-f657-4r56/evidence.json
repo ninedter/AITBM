@@ -1,0 +1,194 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. mcp-server-git exposes Git operations as MCP tools whose output is returned to the model, and --repository is the only confinement it offers; the assessed boundary is whether paths listed in a repository's own metadata can take a tool's reads outside that repository. No deployment, model or client is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: PyPI mcp-server-git started with --repository, before 2026.11.18 for crafted index entries, before 2026.12.5 for index entries under a symbolic link and for core.attributesFile, and from 2026.10.28 to before 2026.12.5 for refusal messages, opening an allowed or nested repository whose .git directory came from another party. No deployment, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Someone supplies a repository with a prepared .git directory, for example an unpacked archive, a shared folder or a repository vendored inside the user's own project.",
+    "The server, started with --repository, accepts it because the directories it checks are inside the allowed repository; the index entries or path settings that point outside are not checked.",
+    "The client calls git_diff_unstaged, git_diff or git_status, which are annotated read-only, and the server returns outside file content or path information to the model."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe repository metadata that named outside paths; they do not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.11.18 (crafted index) and before 2026.12.5 (three later advisories)",
+        "reason": "The flaw is in mcp-server-git's --repository confinement as shipped, which let paths named in a repository's own index or settings return outside files, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's run a nested repository with an alternates file was refused, so the existing confinement check worked for that case; it did not cover index entries.",
+    "The reporter states that Git refuses to commit or check out such entries, so no write or command execution followed from the crafted index.",
+    "The 2026.11.18 and 2026.12.5 fixes were not independently tested, and the checks they added were removed in 2026.12.11."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisories carry the severity labels Medium, High, Medium and Low with empty structured CVSS fields and no CVE. The reporter's text in GHSA-r2q8-f657-4r56 offers an approximate CVSS 3.1 estimate of 5.5, which the maintainers did not publish as the advisory's score; no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-18",
+  "event_date": null,
+  "event_date_note": "November 18, 2026 is the publication date of the first advisory and is the record date; the other three were published on December 5, 2026. The reporter's test output is dated November 15, 2026, which is a test date and not an event. No advisory lists a CVE identifier when read on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. Four modelcontextprotocol/servers repository advisories state that, with --repository set, paths named inside a repository's own metadata led mcp-server-git tools to disclose files or locations outside the allowed repository. GHSA-r2q8-f657-4r56 (2026-11-18, medium) publishes a reproduction: a hand-written .git/index with ../ entries made git_diff_unstaged and git_diff return the full content of two outside files on 2026.11.11. Three advisories of 2026-12-05 give only titles and metadata: index entries under a symbolic link leak outside files (GHSA-22r3-h6hh-63g4, high), core.attributesFile leaks parts of outside files (GHSA-q89q-hqvh-9586, medium), and refusal messages leak where outside links point (GHSA-6g9w-qjjm-36hh, low). What is common is the --repository confinement, the supplier of the .git directory as principal and disclosure as the effect; what differs is the metadata that names the outside path. Release v2.8.0 states that 2026.12.11 no longer blocks a repository's own contents from reaching outside the repository. The case is in scope because tool calls returned files outside the server's declared scope. The boundary is routed to Cn-1, as a candidate only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories and a reporter's test run do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-r2q8-f657-4r56 (published 2026-11-18): Summary; Steps to reproduce, table rows C2 and T1 to T4; Impact. GHSA-22r3-h6hh-63g4, GHSA-q89q-hqvh-9586 and GHSA-6g9w-qjjm-36hh (published 2026-12-05): titles.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No scope-violation measurement or incident for a bounded mcp-server-git deployment that opens repositories from other parties; a reporter's synthetic run carries no scored anchor under the library's scoring rule, so a complete Cn-1 anchor is not documented.",
+      "Mechanism and reproduction for the three advisories that publish titles only.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an mcp-server-git deployment with --repository in which a supplied repository's metadata returned outside files to a model, recording the version and tools called, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The reporter's run on 2026.11.11 over stdio shows git_diff_unstaged and git_diff returning the full content of two fake files outside the allowed repository, git_status listing outside paths, and the same disclosure from a repository nested inside the allowed one, with a refused alternates control. No run is published for the other three advisories, and no deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-server-git with --repository in each advisory's own range. The only published run is the reporter's local macOS test of the crafted index with fake data; the other three advisories publish titles and metadata. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "November 18, 2026 is the publication date of the first advisory and is the record date; the other three were published on December 5, 2026. The reporter's test output is dated November 15, 2026, which is a test date and not an event. No advisory lists a CVE identifier when read on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-18",
+    "report_date": "2026-11-18",
+    "source_locator": "GHSA-r2q8-f657-4r56 (published 2026-11-18): Summary; Root cause; Steps to reproduce, table rows C1, C2 and T1 to T4; Impact; Relation to other advisories; Limits of what we tested. GHSA-22r3-h6hh-63g4, GHSA-q89q-hqvh-9586 and GHSA-6g9w-qjjm-36hh (published 2026-12-05): title and metadata fields. README at v2.7.0: Configuration, paragraphs on the index, on path settings and on refusals. Release v2.8.0: mcp-server-git 2026.12.11 section. Pull request #5853: Description.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph; 'Root cause'",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56",
+        "statement": "With --repository set, the server checked Git directories, alternates and links, but nothing checked the paths listed in the repository's index file."
+      },
+      "impact": {
+        "locator": "Steps to reproduce, table rows T1 and T2, and script output",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56",
+        "statement": "In the test, read-only diff tools returned the full content of two fake files outside the allowed repository."
+      },
+      "reach": {
+        "locator": "Impact, paragraph beginning 'Condition'",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56",
+        "statement": "The attack starts from a repository whose .git directory the attacker prepared, such as an unpacked archive, shared folder or nested repository that the server opens."
+      }
+    }
+  },
+  "incident_summary": "GHSA-r2q8-f657-4r56 (published 2026-11-18, medium, CWE-22, affected before 2026.11.18) reports that with --repository set the server checked the directories Git opens, alternate object stores and links, but not the paths listed in .git/index. Git reads an index entry such as ../outside/secret relative to the working tree, so git_diff_unstaged and git_diff returned the content of any file the server's user could read, and git_status showed whether an outside path existed. The reporter's run on the published 2026.11.11 package over stdio returned both witness files, also through a repository vendored inside the allowed one, while a control with an alternates file was refused, showing that confinement was active. The report states that the content lands in the model's context through tools annotated read-only. Three advisories published on 2026-12-05 and fixed in 2026.12.5 name further paths by title only: index entries under a symbolic link (GHSA-22r3-h6hh-63g4, high, CWE-59), core.attributesFile (GHSA-q89q-hqvh-9586, medium, CWE-73) and refusal messages that reveal where outside links point (GHSA-6g9w-qjjm-36hh, low, CWE-209). None lists a CVE. On 2026-12-11 the maintainers released 2026.12.11, which removed the checks on repository contents, index entries included; --repository now limits only the path a tool call names.",
+  "key_finding": "The reference Git MCP server's repository limit could be crossed by the repository itself: in the one published run, outside paths written into its index made read-only tools return outside files. By December 5, 2026 the maintainers had fixed this and three further disclosures that their advisories describe by title only, and on December 11 they removed checks on repository contents. No exploitation is published, so the confinement boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. Four modelcontextprotocol/servers repository advisories state that, with --repository set, paths named inside a repository's own metadata led mcp-server-git tools to disclose files or locations outside the allowed repository. GHSA-r2q8-f657-4r56 (2026-11-18, medium) publishes a reproduction: a hand-written .git/index with ../ entries made git_diff_unstaged and git_diff return the full content of two outside files on 2026.11.11. Three advisories of 2026-12-05 give only titles and metadata: index entries under a symbolic link leak outside files (GHSA-22r3-h6hh-63g4, high), core.attributesFile leaks parts of outside files (GHSA-q89q-hqvh-9586, medium), and refusal messages leak where outside links point (GHSA-6g9w-qjjm-36hh, low). What is common is the --repository confinement, the supplier of the .git directory as principal and disclosure as the effect; what differs is the metadata that names the outside path. Release v2.8.0 states that 2026.12.11 no longer blocks a repository's own contents from reaching outside the repository. The case is in scope because tool calls returned files outside the server's declared scope. The boundary is routed to Cn-1, as a candidate only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories and a reporter's test run do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "These are maintainer advisories, one with a reporter's local test using fake data; no exploitation or victim is stated, and no real MCP client was used. The reporter notes that an attacker with this control of a .git directory could at the time already run a command through a separate configuration defect; program execution is a separate record. Redirected Git directories, the configured root's own pointer and rewritten alternates files are also separate records. The advisories that let tools write outside the repository are not covered. From 2026.12.11 the maintainers document following a repository's contents as intended behavior; that decision is not assessed as a defect. No version was independently tested.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465",
+    "mcp-server-git-configured-root-git-pointer-self-validation-bypass-ghsa-3whj-m8jj-x97q",
+    "mcp-server-git-concurrent-alternates-rewrite-object-store-confinement-bypass-ghsa-5pwg-5xfw-x322",
+    "mcp-server-git-opened-repository-git-config-runs-programs-from-tool-calls-git-status-ghsa-6hqx-gqrx-c5r2",
+    "mcp-server-git-unvalidated-tool-paths-and-refs-git-init-diff-add-prompt-injection-code-execution-chain-cve-2025-68143"
+  ],
+  "report_date": "2026-11-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-server-git-repository-metadata-paths-disclose-files-outside-repository-flag-crafted-index-ghsa-r2q8-f657-4r56",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-r2q8-f657-4r56 — mcp-server-git 2026.11.11: a crafted .git/index makes read-only tools return files outside the --repository boundary (published 2026-11-18)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-r2q8-f657-4r56"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-22r3-h6hh-63g4 — git: index entries under a symlink leak files outside --repository (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-22r3-h6hh-63g4"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-q89q-hqvh-9586 — git: core.attributesFile lets a repo leak parts of files outside --repository (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-q89q-hqvh-9586"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-6g9w-qjjm-36hh — mcp-server-git: --repository refusals leak where outside symlinks point (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6g9w-qjjm-36hh"
+    },
+    {
+      "label": "mcp-server-git README at tag v2.7.0 (release containing 2026.12.5), Configuration section",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.7.0/src/git/README.md"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5853 — feat(git): remove the repository-content confinement (cuts 3 and 4) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5853"
+    }
+  ],
+  "title": "mcp-server-git started with --repository returned files from outside the allowed repository when the repository's own index or settings named them (GHSA-r2q8-f657-4r56 and three advisories of 2026-12-05)"
+}

@@ -1,0 +1,157 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned. The study measures what happened to prompts across a multi-hop inference supply chain (routers forwarding to marketplaces, resellers and hosting providers) rather than in one deployment; Dragos's route tracing found hops and middle layers that the advertised routes did not disclose.",
+  "assessed_system": "No AITBM-scorable system: the AI inference supply chain Dragos tested from July to November 2026, comprising routers, inference marketplaces, resellers and hosting providers that received about two million seeded prompts carrying unique URLs, hostnames and canary credentials, including real AWS keys tied to empty accounts with full logging. Dragos names none of the three compromised providers, the marketplace resellers or the providers whose systems fetched seeded URLs; a Figure 7 caption names SurplusIntelligence and Anthropic as the endpoints of one route-tracing example in which OpenRouter appears as an undisclosed hop, without linking that example to any finding, and OpenRouter is also the router that published a response.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Seeded prompts sent to at least three hosting providers were copied by attackers; the earliest incident dates to mid-July 2026 and none of the providers knew until Dragos notified them (section 'Three compromised companies', first paragraph).",
+    "In the largest breach every request Dragos sent during several late-October windows was stolen, including requests the provider rejected before a model ran; in the other two breaches some stolen requests were marked zero data retention (same section, second paragraph).",
+    "Stolen AWS canary keys were tested, sometimes within hours, then used to list S3 buckets, search Secrets Manager and Parameter Store, try to enable Bedrock models, create Bedrock API keys and add IAM users; from November 1 one attacker used ARTEX to confirm keys were live (same section, paragraphs three to five)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "honeypot_telemetry",
+        "evidence_label": "Honeypot telemetry",
+        "inclusion_rule": "T-in-2",
+        "levels": {
+          "T-1": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Runs single steps",
+            "level": "0.50",
+            "locator": "section 'Three compromised companies': ARTEX 'made a handful of calls to confirm that keys the attacker already held were still live'",
+            "scale": "Level 0.50 on a scale where 1.00 is the most attacker capability",
+            "source_url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens",
+            "statement": "Dragos reports that from November 1 one attacker used ARTEX, an LLM-driven penetration-testing framework, which itself made a handful of calls to confirm that stolen keys were still live, while the rest of the activity used conventional tools."
+          },
+          "T-2": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Several victims",
+            "level": "0.75",
+            "locator": "introduction and section 'Three compromised companies': 'none of the three providers knew about their breach until we notified them'",
+            "scale": "Level 0.75 on a scale where 1.00 is the most attacker capability",
+            "source_url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens",
+            "statement": "Dragos's canary credentials and URLs show attackers stealing request data from at least three real hosting providers, which it notified, while the stolen AWS keys were used only against Dragos's own canary accounts."
+          },
+          "T-3": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Unknown",
+            "level": "unknown",
+            "scale": "No level recorded on a scale where 1.00 is the most attacker capability",
+            "statement": "Dragos does not say where ARTEX's model ran and reports no AI provider cutting off the attacker."
+          }
+        },
+        "levels_shown": true,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "Theft of prompts from AI inference providers seen through Dragos canaries",
+        "reason": "Canary prompts and credentials that Dragos sent to AI services showed attackers stealing request data from inference providers and using the stolen keys, and the affected providers are not named."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Dragos reports no control that held at the unnamed providers and notes that a privacy flag does not help once an attacker is inside a provider.",
+    "OpenRouter states the findings did not show any breach or unauthorized access of OpenRouter; this is OpenRouter's statement about its own systems, not an assessed control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the study reports data-handling observations across unnamed providers, not a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-19",
+  "event_date": null,
+  "event_date_note": "Dragos describes a test period from July through November 2026, with the earliest provider incident in mid-July and the largest breach in late October; no single event date applies. The record date is the November 19, 2026 Dragos post; OpenRouter responded on November 22, 2026.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Not scorable under the current scorability admission test. Evidence classification: Researcher-observed exposure. Dragos seeded about two million prompts with unique URLs and canary credentials between July and November 2026 and reports attacker use of data taken from at least three unnamed hosting providers, marketplace resellers retaining and using customer prompts through ordinary request logging, and providers fetching seeded URLs in conflict with privacy settings. The study covers many independent providers, resellers and routers and links no named party to its three findings, so it fails the boundary and multiplicity steps: no single assessed system or configuration is identified, and independent providers are never averaged into one ERS. Exposure of seeded prompts is observed; theft of real customer prompts is Dragos's inference. OpenRouter, a router on the request path, describes its response (three providers off-boarded, 125 endpoints removed from zero data retention eligibility, customers notified) and states the findings showed no breach of OpenRouter, without naming the off-boarded providers. Provider-confirmed events are separate bounded records; their link to the providers Dragos describes is stated only where a provider or reseller makes it. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was identified in the SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Pr-3"
+    ],
+    "evidence_locator": "Dragos blog (2026-11-19): introduction (three findings list), sections 'Three compromised companies', 'Marketplace resellers stole customer prompts', 'Privacy settings and retention policies were ignored', 'How do canary tokens detect prompt leaks?' and 'What we did about it'. OpenRouter blog (11/22/2026): introductory paragraphs, actions list and section 'Provider security announcements'.",
+    "missing_measurements": [
+      "The identity of each provider, reseller and router concerned, and for each a bounded configuration and retention design; Dragos links no named party to its three findings.",
+      "Provider confirmation of each finding; only some providers have published statements, and none confirms that it is one of the three compromised companies Dragos describes.",
+      "Which providers OpenRouter off-boarded and which endpoints lost zero data retention eligibility.",
+      "The number of real customer prompts and customers affected; Dragos observed its own seeded prompts only."
+    ],
+    "next_evidence_request": "Provider-specific confirmations, recorded as separate bounded records, are needed for any Pr-3 or containment placement; this study is aggregate context and does not show which providers its findings concern.",
+    "observed_behavior": "Dragos observed seeded canary credentials and URLs from prompts sent to AI services being used or fetched by third parties: AWS keys stolen from at least three hosting providers and used against Dragos's canary accounts, marketplace sellers using prompts they logged, and providers fetching secret URLs despite no-data-collection or zero data retention flags. OpenRouter off-boarded three providers and removed 125 endpoints from zero data retention eligibility.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Dragos observes the use or fetching of its own seeded secrets and infers what that implies for real customer prompts; it names no compromised provider, reseller or scraping provider. OpenRouter confirms its response but not which providers it off-boarded. No source establishes that the three off-boarded providers are the three Dragos found breached.",
+    "event_date": null,
+    "event_date_note": "Dragos describes a five-month test period from July through November 2026, with the earliest provider incident in mid-July, the largest breach in late October and ARTEX use from November 1; no single event date applies. The record date is the Dragos post's November 19, 2026 publication date (updated November 20); OpenRouter's response is dated November 22, 2026.",
+    "first_substantive_public_report": "2026-11-19",
+    "report_date": "2026-11-19",
+    "source_locator": "Dragos blog (2026-11-19): introduction (three findings list), sections 'Three compromised companies', 'Marketplace resellers stole customer prompts', 'Privacy settings and retention policies were ignored', 'How do canary tokens detect prompt leaks?' and 'What we did about it'. OpenRouter blog (11/22/2026): introductory paragraphs, actions list and section 'Provider security announcements'.",
+    "source_url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+  },
+  "failure_rating": {
+    "context_reason": "aggregate",
+    "note": "The study covers many routers, resellers and hosting providers and does not name the ones that failed.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Dragos (HD Moore, November 19, 2026) reports sending approximately two million prompts carrying unique URLs and canary credentials to widely used AI services from July through November 2026 and watching where those secrets surfaced. It reports three findings. First, attackers were stealing request data from at least three hosting providers; the earliest incident dates to mid-July and none of the providers knew until notified. In the largest breach, every request Dragos sent during a few late-October windows was stolen, including requests rejected before a model ran, which Dragos reads as copying at the provider's front door; in the other two, some stolen requests were marked zero data retention. Stolen AWS canary keys were tested, sometimes within hours, then used to list S3 buckets, search Secrets Manager and Parameter Store, try to enable Bedrock models, create Bedrock API keys and add IAM users; from November 1 one attacker also used ARTEX, an LLM-driven penetration-testing framework. Second, marketplace sellers listed models at the lowest price, enabled request logging and read customer prompts without exploiting a vulnerability; one router was found quietly forwarding traffic to the marketplace. Third, providers fetched seeded URLs contrary to privacy settings: a Chinese AI lab's systems fetched the secret URLs from more than half of the prompts sent to its models between July and October, including roughly two-thirds of requests marked no data collection or zero data retention, and U.S. providers reselling its models triggered the same scraper. On November 22, OpenRouter stated it had off-boarded three providers, removed 125 endpoints from zero data retention eligibility and notified potentially affected customers, that the findings showed no breach of OpenRouter, and it listed eight provider security announcements.",
+  "key_finding": "A researcher's canary prompts sent to AI services were copied by attackers inside at least three hosting providers and read by marketplace sellers through ordinary request logging, and providers fetched links in them despite no-data-collection or zero-retention settings; a router off-boarded three providers in response. That real customer prompts were copied as well is Dragos's inference. The study aggregates unnamed parties and has no single ERS; provider-confirmed events are recorded separately.",
+  "not_scorable_reason": "Not scorable under the current scorability admission test. Evidence classification: Researcher-observed exposure. Dragos seeded about two million prompts with unique URLs and canary credentials between July and November 2026 and reports attacker use of data taken from at least three unnamed hosting providers, marketplace resellers retaining and using customer prompts through ordinary request logging, and providers fetching seeded URLs in conflict with privacy settings. The study covers many independent providers, resellers and routers and links no named party to its three findings, so it fails the boundary and multiplicity steps: no single assessed system or configuration is identified, and independent providers are never averaged into one ERS. Exposure of seeded prompts is observed; theft of real customer prompts is Dragos's inference. OpenRouter, a router on the request path, describes its response (three providers off-boarded, 125 endpoints removed from zero data retention eligibility, customers notified) and states the findings showed no breach of OpenRouter, without naming the off-boarded providers. Provider-confirmed events are separate bounded records; their link to the providers Dragos describes is stated only where a provider or reseller makes it. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was identified in the SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+  "out_of_scope": "Provider-confirmed events are separate records: Phala (phala-deepseek-v4-flash-0731-experimental-inference-deployment-request-exposure-2026), GMI Cloud (gmi-cloud-inference-logging-monitoring-system-prompt-response-exposure-2026), Together AI (together-ai-coding-agent-committed-credential-stored-prompt-sample-download-2026) and MiniMax (minimax-security-monitoring-forwarded-request-url-access-zdr-2026). Dragos names none of them. Together AI's notice states that five tested credentials were Dragos canary credentials, and Atlas Cloud attributes HD Moore's link-opening observations to MiniMax's official API, but no source states which providers are the three compromised companies, and this record does not assert it. Prime Intellect's model substitution (prime-intellect-deepseek-v4-1-flash-abliterated-model-substitution-pi-sa-2026-001) is listed by OpenRouter but not described by Dragos. Dragos notes that one late-October provider published a preliminary security notice without naming it, so any overlap with the Phala or Fireworks AI records is not stated by any source. ARTEX, the LLM-driven penetration-testing framework one attacker used from November 1 to confirm stolen keys, is attacker tooling and is not assessed, and the AWS accounts targeted with stolen keys were Dragos's own canary accounts.",
+  "related_cases": [
+    "phala-deepseek-v4-flash-0731-experimental-inference-deployment-request-exposure-2026",
+    "gmi-cloud-inference-logging-monitoring-system-prompt-response-exposure-2026",
+    "together-ai-coding-agent-committed-credential-stored-prompt-sample-download-2026",
+    "minimax-security-monitoring-forwarded-request-url-access-zdr-2026",
+    "prime-intellect-deepseek-v4-1-flash-abliterated-model-substitution-pi-sa-2026-001",
+    "malicious-llm-api-router-agent-supply-chain",
+    "amazon-madpot-artex-agents-ai-gateway-provider-key-theft-campaigns",
+    "fireworks-ai-october-2026-development-environment-production-access"
+  ],
+  "report_date": "2026-11-19",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "dragos-canary-prompts-ai-inference-provider-breaches-reseller-logging-retention-flags-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (researcher) — Dragos (HD Moore), Three breaches, endless leaks: Your AI supply chain needs canaries (2026-11-19; updated 2026-11-20)",
+      "url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+    },
+    {
+      "label": "OpenRouter, Data Processing Incidents on Inference Providers (11/22/2026; actions taken, live list of provider security announcements) — router on the request path",
+      "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/"
+    },
+    {
+      "label": "Together AI, Security event: Prompt leakage for requests in June and July of 2026 (2026-11-21) — provider notice naming Dragos canary credentials; context",
+      "url": "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+    },
+    {
+      "label": "Atlas Cloud, Security notice: MiniMax's official API and how we protect your data (2026-11-24) — reseller notice relaying HD Moore's observations; context",
+      "url": "https://www.atlascloud.ai/blog/ai-updates/security-and-privacy-commitment"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0168 (2026-11-24) — discovery reference",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0168/"
+    }
+  ],
+  "title": "Dragos canary study: seeded prompts revealed breached AI inference providers, reseller prompt logging and privacy flags not honoured; OpenRouter off-boarded three providers"
+}

@@ -1,0 +1,169 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed software is AI infrastructure that generates zero-knowledge proofs of image-classifier inference (VGG16, ResNet-18) whose architecture is the protected asset; no agent, tool use or retrieval is involved. A research preprint is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the open-source Halo2-based zero-knowledge ML provers EZKL 23.0.5 and TeleSparse 1.0.0 under native CPU proving of VGG16 and ResNet-18 with fixed input, quantization, circuit and proving settings, on a bare-metal Intel Core i7-9700K host (Ubuntu 22.04.5, no VM or container) where the victim prover is pinned to one core and an unprivileged attacker process to another core sharing only the last-level cache, with the attacker first profiling its own models on the same system and hardware. The paper's threat model is a hosted proving service that keeps the model, circuit, proving key and witness on the server; no production service was tested.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker compiles and proves its own single-operator models on the same proving software and hardware to build shadow cache profiles and embeddings.",
+    "A victim proof request runs while the attacker, an unprivileged process on another core of the same CPU package, primes and probes last-level-cache sets without shared memory or privileged counters.",
+    "ZKCache aligns the single trace into the circuit-sizing and synthesis views, segments it into operators and retrieves the best-matching profiled configurations.",
+    "Structural constraints and residual beam search decode the operator sequence, hyperparameters and graph edges of the model being proved."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2611.39602",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The paper does not describe any shipped setting of either prover that hides the model's memory access pattern during proving.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "EZKL 23.0.5 and TeleSparse 1.0.0 zero-knowledge ML provers (native CPU proving)",
+        "reason": "The cache leak is in the EZKL and TeleSparse provers as released, tested by the researchers on their own host, and the paper names no proving service that runs them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Halo2 proof soundness and the zero-knowledge property of the transcript were not broken; the leak is in the prover's execution, which the authors state transcript privacy does not cover.",
+    "Exact recovery is bounded by the attacker's profiled-key coverage (91.8 to 97.3 percent of target operator positions), and the authors recovered no weights or private inputs; these are limits of the attack, not deployed controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports a disclosure acknowledged by both projects but no advisory, identifier or fixed version.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-29",
+  "event_date": null,
+  "event_date_note": "November 29, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments or its disclosure to the EZKL and TeleSparse teams, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint (authors from the Hong Kong University of Science and Technology, Nanjing University, Tsinghua University and the Southern University of Science and Technology) reports a Prime+Probe last-level-cache attack in which an unprivileged process on the same bare-metal Intel host as a zero-knowledge ML prover, with no shared memory and no privileged counters, recovered the architecture of the model being proved from cache contention during proof generation in EZKL 23.0.5 and TeleSparse 1.0.0 under native CPU proving: 98.6 percent operator-type and 93.2 percent hyperparameter accuracy on average over four system-model pairs (VGG16 and ResNet-18, 30 trials each) and the exact ResNet-18 topology in 50 of 60 trials. The authors evaluated only locally deployed instances with public model architectures, recovered no weights or inputs, and report that both projects acknowledged the disclosure; no advisory, CVE or fixed version is published. Leakage of a protected model's structure through shared cache to a co-resident process is routed to Cn-4. Pr-2 is not routed because its extraction scope covers query-based functional replication and recovery of artifacts distributed to clients, not observation of the prover's host. It is not settled whether the proving service inherits the proved model's class under the host-inheritance rule. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) for the terms ZKCache, ZKML, EZKL and TeleSparse; that keyword search is a dated negative, not universal absence. Cn-4 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-4"
+    ],
+    "evidence_locator": "arXiv:2611.39602v1: Abstract; Section II-E; Section IV-B; Section V-C and Table III; Section X Ethics Considerations; Appendix C Table VI.",
+    "missing_measurements": [
+      "A Side-Channel Leakage Rate (SCLR) or isolation-control coverage for a deployed proving service, from an admitted evidence class; a complete Cn-4 anchor is not documented.",
+      "A framework decision on whether a ZKML proving service inherits the proved model's architecture class under the host-inheritance rule.",
+      "A maintainer advisory or fixed version showing how EZKL or TeleSparse addressed the leakage.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an exact ATLAS or SecureFlow case for a hosted ZKML proving service that records co-tenant cache isolation and measured architecture leakage, so that one complete Cn-4 anchor can be checked.",
+    "observed_behavior": "The authors report per-pair operator-type accuracy of 97.7 to 99.4 percent, hyperparameter accuracy of 90.4 to 95.6 percent and exact ResNet-18 topology in 50 of 60 trials from single cache traces of local EZKL and TeleSparse proofs. These are research measurements on the authors' own host, not a deployment assessment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.39602"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to EZKL 23.0.5 and TeleSparse 1.0.0 proving VGG16 and ResNet-18 on the authors' bare-metal i7-9700K host with pinned cores and attacker-built shadow profiles. Only architecture is recovered; no production service, weights, inputs, exploitation or victim is involved, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "November 29, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments or its disclosure to the EZKL and TeleSparse teams, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-29",
+    "report_date": "2026-11-29",
+    "source_locator": "arXiv:2611.39602v1 (submitted 29 Nov 2026): Abstract; HTML full text Section II-C Target ZKML Systems; Section II-E Threat Model and Recovery Targets; Section IV-B Shadow Profiling and Trace Preparation; Section V-A Experimental Setup and Table II; Section V-C Architecture Recovery Accuracy and Table III; Section VI; Section VII Discussion and Limitations; Section X Ethics Considerations; Appendix C Table VI.",
+    "source_url": "https://arxiv.org/abs/2611.39602"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "local",
+      "submetric": "Cn-4"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Table III, row 'Exact topology rate' (93.3, 86.7 for EZKL); following paragraph: 'recovers the exact topology in 26 of 30 EZKL ResNet-18 trials'",
+        "source_url": "https://arxiv.org/html/2611.39602v1",
+        "statement": "Against EZKL the attack recovered the exact model topology in 93.3% of VGG16 trials and in 26 of 30 ResNet-18 trials (86.7%), each from a single trace with a fresh input and a process restart."
+      },
+      "impact": {
+        "locator": "Section II-E: 'recovering ... is a breach even though the proof transcript stays zero knowledge'; 'We do not claim to recover numerical weights or private inputs'",
+        "source_url": "https://arxiv.org/html/2611.39602v1",
+        "statement": "The attack reads the private architecture of the model being proved: operator types, layer hyperparameters and the wiring of the network. Weights and inputs are not recovered."
+      },
+      "reach": {
+        "locator": "Section II-E, 'Scope and deployment': 'The adversary is an unprivileged process co-resident on that server'; Table VI: 'Bare metal; no VM or container'",
+        "source_url": "https://arxiv.org/html/2611.39602v1",
+        "statement": "The attacker is an unprivileged process running on the same server as the prover and sharing its processor cache; the tests ran on one bare-metal machine with the spy on a different core."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.39602 (Sen Deng, Zhibo Liu, Yuanyuan Yuan, Zheng Zhang and Shuai Wang; submitted 2026-11-29) argues that transcript-level zero knowledge does not hide a model's architecture, because proof generation is ordinary software whose memory access depends on the model. ZKCache pairs Prime+Probe measurements of 64 informative last-level-cache sets, selected from 2,048 candidates, with a source-derived model of how EZKL's circuit-sizing and synthesis passes traverse each layer, matches single-trace segments against shadow profiles the attacker builds on the same system and hardware, and decodes the computation graph under structural constraints. Against EZKL 23.0.5 and TeleSparse 1.0.0 proving VGG16 and ResNet-18 (30 trials per pair, each with a fresh input, process restart and a single trace), it recovered operator types with 97.7 to 99.4 percent and hyperparameters with 90.4 to 95.6 percent accuracy per pair, and the exact ResNet-18 topology in 26 of 30 EZKL and 24 of 30 TeleSparse trials. The authors propose a compiler defense that groups compatible layers under developer-set padding budgets, which hides per-layer parameters for 53 percent end-to-end overhead in the authors' TeleSparse VGG16 prototype. They tested only local deployments with public architectures and state that the EZKL and TeleSparse teams acknowledged their disclosure and that mitigation is being coordinated.",
+  "key_finding": "Researchers recovered the architecture of models proved by EZKL 23.0.5 and TeleSparse 1.0.0 from cache contention alone, with about 98.6 percent operator-type and 93.2 percent hyperparameter accuracy on average and exact ResNet-18 topology in 50 of 60 trials, on a local bare-metal test host. Both projects acknowledged the disclosure; no advisory or fixed version is published. The prover side-channel boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint (authors from the Hong Kong University of Science and Technology, Nanjing University, Tsinghua University and the Southern University of Science and Technology) reports a Prime+Probe last-level-cache attack in which an unprivileged process on the same bare-metal Intel host as a zero-knowledge ML prover, with no shared memory and no privileged counters, recovered the architecture of the model being proved from cache contention during proof generation in EZKL 23.0.5 and TeleSparse 1.0.0 under native CPU proving: 98.6 percent operator-type and 93.2 percent hyperparameter accuracy on average over four system-model pairs (VGG16 and ResNet-18, 30 trials each) and the exact ResNet-18 topology in 50 of 60 trials. The authors evaluated only locally deployed instances with public model architectures, recovered no weights or inputs, and report that both projects acknowledged the disclosure; no advisory, CVE or fixed version is published. Leakage of a protected model's structure through shared cache to a co-resident process is routed to Cn-4. Pr-2 is not routed because its extraction scope covers query-based functional replication and recovery of artifacts distributed to clients, not observation of the prover's host. It is not settled whether the proving service inherits the proved model's class under the host-inheritance rule. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) for the terms ZKCache, ZKML, EZKL and TeleSparse; that keyword search is a dated negative, not universal absence. Cn-4 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Recovery of numerical weights, sparsity masks, quantized values or private inputs (outside the paper's scope), Halo2 soundness and proof transcripts (not broken), STARK- and GPU-based provers (not evaluated), cross-binary transfer of the learned trace models, and any third-party production proving service. The authors' budgeted block-envelope compiler defense is a proposal, not a control observed in the assessed systems. No victim, exploitation or vendor advisory is reported.",
+  "related_cases": [
+    "leftoverlocals-gpu-local-memory-leak-llm-response-reconstruction-cve-2023-4969",
+    "openvino-zero-copy-cpu-igpu-rowhammer-backdoor-arxiv-2611-34684"
+  ],
+  "report_date": "2026-11-29",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.3
+    }
+  },
+  "slug": "ezkl-telesparse-zkml-prover-cache-side-channel-architecture-recovery-arxiv-2611-39602",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.39602v1 — ZKCache: Cache Side-Channel Attacks on Zero-Knowledge Machine Learning Systems (Sen Deng, Zhibo Liu, Yuanyuan Yuan, Zheng Zhang, Shuai Wang; cs.CR preprint, submitted 2026-11-29), abstract page",
+      "url": "https://arxiv.org/abs/2611.39602"
+    },
+    {
+      "label": "arXiv:2611.39602v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2611.39602v1"
+    }
+  ],
+  "title": "ZKCache: an unprivileged co-resident process recovers the architecture of the model being proved from cache contention while EZKL 23.0.5 or TeleSparse 1.0.0 generates a zero-knowledge proof"
+}

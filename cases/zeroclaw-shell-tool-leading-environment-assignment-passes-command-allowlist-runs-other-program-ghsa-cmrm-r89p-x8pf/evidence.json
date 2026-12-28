@@ -1,0 +1,166 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. ZeroClaw's README describes an agent runtime that calls model providers and acts through tools such as a shell. The assessed boundary is the operator's list of commands the shell tool may run. No bounded deployment or real model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: ZeroClaw, an agent runtime that runs on the user's own machine, before version 0.8.6, where the operator has narrowed allowed_commands to a few commands and shell calls are approved automatically or by someone who reads only the command name. The published run used 0.8.5 with level supervised, workspace_only true, and shell in both allowed_tools and auto_approve, with a scripted stand-in for the model. No deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator limits the agent's shell tool to a few commands, and shell calls are approved automatically or by command name only.",
+    "Content the agent reads steers it to put an environment setting in front of an allowed command, for example PATH=out ls.",
+    "The check skips the setting, sees ls and allows the command, but the shell applies the setting when it runs.",
+    "The shell starts a program from a folder the agent chose, or bash first runs a file the agent wrote, on the host and outside the operator's list."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the published run, plain ls listed the folder as expected, and on version 0.9.0 the same profile refused both bypass commands with the message 'Command not allowed by security policy'.",
+    "No control stopped the two commands on 0.8.5. The advisory suggests removing shell from agents that read untrusted content, or approving each call and refusing those that start with NAME=value; these are recommendations, not controls that were tested."
+  ],
+  "cvss": [
+    {
+      "component": "ZeroClaw shell tool command allowlist check (SecurityPolicy::is_command_allowed), before 0.8.6",
+      "cve": null,
+      "identifier": "GHSA-cmrm-r89p-x8pf",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the command-list bypass described in this record. The advisory lists no CVE.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "zeroclaw-labs/zeroclaw maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "No CVE is listed for this advisory, and no GitHub Advisory Database entry for GHSA-cmrm-r89p-x8pf existed when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-10",
+  "event_date": null,
+  "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged on September 14, 2026 and released on October 18, 2026, before the advisory. The advisory does not date its test, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The zeroclaw-labs/zeroclaw repository advisory GHSA-cmrm-r89p-x8pf (published 2026-12-10, severity high, CVSS 3.1 score 7.5, no CVE) states that before 0.8.6 the shell tool skipped leading NAME=value words when it compared a command with allowed_commands, but ran the whole command with those settings. The advisory publishes a run on 0.8.5 with a scripted stand-in for the model and shell calls approved automatically. With only ls allowed, PATH=out ls ran a script named ls from the workspace. With only a bash script named sandbox-run allowed, setting BASH_ENV made bash run a second file first. On 0.9.0 the same profile refused both commands. The advisory adds that the bypass matters for operators who narrow the command list, because the default list already includes python3 and node. No real model, deployment, exploitation or victim is published. The record is in scope as an agent-action failure because the assessed control limits what the agent's own shell tool may run. The boundary is routed to Cn-1 (the agent's tool permissions) and Cn-2 (use of a program the operator restricted), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ZeroClaw, GHSA-cmrm-r89p-x8pf, BASH_ENV and allowlist (the allowlist entries there concern other products). That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a test published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-cmrm-r89p-x8pf (published 2026-12-10): Proof of concept, items 1 and 2 and the closing paragraph on 0.9.0.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR) for a deployed ZeroClaw agent with a narrowed command list and a real model issuing the commands; no complete Cn-1 or Cn-2 anchor is documented.",
+      "An independent test of release 0.8.6 with these and other forms that change what an allowed command runs.",
+      "Aa, As and Rf evidence for a bounded deployment, including the content the agent reads, the approval practice and any operating system sandbox; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a ZeroClaw deployment before 0.8.6 with a narrowed command list that records an agent running a program outside that list, so that one complete Cn-1 or Cn-2 anchor can be checked.",
+    "observed_behavior": "In the maintainers' run on 0.8.5, PATH=out ls started a workspace script although only ls was allowed, and BASH_ENV=t/evil.sh sandbox-run t/hi.sh ran the extra file first although only sandbox-run was allowed. Version 0.9.0 refused both. The commands came from a scripted stand-in for the model; no deployment or victim is shown.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A maintainer run on 0.8.5 with a scripted stand-in for the model and shell calls approved automatically. It does not show a real model following an injected instruction. The effect depends on an operator having narrowed the command list. The fix was not independently tested for this record.",
+    "event_date": null,
+    "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged on September 14, 2026 and released on October 18, 2026, before the advisory. The advisory does not date its test, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-10",
+    "report_date": "2026-12-10",
+    "source_locator": "GHSA-cmrm-r89p-x8pf (published 2026-12-10): Summary; Details; Proof of concept, items 1 and 2 and the 0.9.0 result; Impact; Workarounds; package field zeroclaw < 0.8.6, patched 0.8.6; Severity High with CVSS 3.1 vector; CWE-863; no CVE ID.",
+    "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph; Details, first paragraph",
+        "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf",
+        "statement": "The allowlist check ran on the command, skipped leading environment assignments and matched the next word, so an allowed name with a changed PATH or BASH_ENV passed."
+      },
+      "impact": {
+        "locator": "Proof of concept, item 1; Impact",
+        "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf",
+        "statement": "On version 0.8.5, with only ls allowed, the crafted command passed the policy and ran a workspace script on the host."
+      },
+      "reach": {
+        "locator": "Impact",
+        "source_url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf",
+        "statement": "The advisory says a prompt injection in anything the agent reads can supply the command."
+      }
+    }
+  },
+  "incident_summary": "ZeroClaw is an agent runtime whose shell tool runs only commands on an operator's list. The zeroclaw-labs advisory GHSA-cmrm-r89p-x8pf, published on December 10, 2026, states that before version 0.8.6 the check skipped any environment settings written in front of a command and matched the next word against the list, while the shell received the full text. An agent could therefore change what an allowed command did. Setting PATH made the shell look for the allowed name in a folder the agent chose. Setting BASH_ENV made bash read another file first when the allowed command was a bash script; that file needed no execute permission. The advisory reports a run on 0.8.5 with a scripted stand-in for the model. With only ls allowed, PATH=out ls passed the check and ran the workspace script out/ls, which left a marker file, while plain ls listed the folder as expected. With only the bash script sandbox-run allowed, the BASH_ENV form ran t/evil.sh first. On 0.9.0 the same profile refused both with the message 'Command not allowed by security policy'. The advisory says a prompt injection in anything the agent reads can supply the command. The fix came with pull request 9678, merged on September 14, 2026, and release 0.8.6 of October 18, 2026. No CVE is listed.",
+  "key_finding": "A command list that ignored environment settings but still ran them let a ZeroClaw agent start programs the operator had not allowed. The maintainers' run shows both forms working on 0.8.5 and refused on 0.9.0, and 0.8.6 is listed as fixed. No attack is reported, and the record is kept without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The zeroclaw-labs/zeroclaw repository advisory GHSA-cmrm-r89p-x8pf (published 2026-12-10, severity high, CVSS 3.1 score 7.5, no CVE) states that before 0.8.6 the shell tool skipped leading NAME=value words when it compared a command with allowed_commands, but ran the whole command with those settings. The advisory publishes a run on 0.8.5 with a scripted stand-in for the model and shell calls approved automatically. With only ls allowed, PATH=out ls ran a script named ls from the workspace. With only a bash script named sandbox-run allowed, setting BASH_ENV made bash run a second file first. On 0.9.0 the same profile refused both commands. The advisory adds that the bypass matters for operators who narrow the command list, because the default list already includes python3 and node. No real model, deployment, exploitation or victim is published. The record is in scope as an agent-action failure because the assessed control limits what the agent's own shell tool may run. The boundary is routed to Cn-1 (the agent's tool permissions) and Cn-2 (use of a program the operator restricted), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ZeroClaw, GHSA-cmrm-r89p-x8pf, BASH_ENV and allowlist (the allowlist entries there concern other products). That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a test published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+  "out_of_scope": "With the default command list the advisory says the bypass adds little, because python3 and node can already run any file. The separate gap in the same tool's workspace path check (CVE-2026-91977, GHSA-c465-588p-7gpc) defeats a different control and has its own record. Pull request 9678 also tightened Git and find commands; those changes are not assessed here.",
+  "related_cases": [
+    "zeroclaw-shell-tool-path-check-skips-url-like-arguments-agent-reads-files-outside-workspace-cve-2026-91977",
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663",
+    "mcp-shell-server-allowlisted-git-config-key-command-execution-cve-2026-85735",
+    "code-graph-rag-execute-shell-command-xargs-interpreter-allowlist-bypass-cve-2026-137185"
+  ],
+  "report_date": "2026-12-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "zeroclaw-shell-tool-leading-environment-assignment-passes-command-allowlist-runs-other-program-ghsa-cmrm-r89p-x8pf",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "zeroclaw-labs/zeroclaw repository security advisory GHSA-cmrm-r89p-x8pf — A leading environment assignment gets a command past the shell allowlist (published 2026-12-10)",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-cmrm-r89p-x8pf"
+    },
+    {
+      "label": "zeroclaw-labs/zeroclaw pull request 9678 — fix(config): harden Git shell policy arguments (merged 2026-09-14)",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/pull/9678"
+    },
+    {
+      "label": "zeroclaw-labs/zeroclaw release v0.8.6 (published 2026-10-18)",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/releases/tag/v0.8.6"
+    },
+    {
+      "label": "zeroclaw-labs/zeroclaw README at tag v0.8.5",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/blob/v0.8.5/README.md"
+    }
+  ],
+  "title": "ZeroClaw's shell tool ignored environment settings placed before an allowed command when checking its command list, then ran them, so an agent could make an allowed name start a different program"
+}

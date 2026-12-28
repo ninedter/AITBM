@@ -1,0 +1,232 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MaxKB is an open-source platform for building agents that answer from knowledge bases; documents are split into paragraphs, embedded and retrieved into a model's context, and each knowledge base has its own access grants. The assessed boundary is the check that an object acted on belongs to the knowledge base the caller is authorised for. The sources identify no deployment, and maintainer advisories with reporters' local runs are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted, multi-user MaxKB server on which an ordinary USER who owns one knowledge base sends requests under that knowledge base's address with document or paragraph ids belonging to another user's knowledge base. The batch and export handlers are affected up to 2.10.10-lts, batch question generation up to 2.10.8-lts, and the single-object routes from 2.0.0 to 2.10.2-lts. The runs used one default workspace or one shared workspace; no deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A MaxKB user creates a knowledge base of their own, which gives them full permission on it.",
+    "The user obtains a document or paragraph id from another user's knowledge base, for example from the source references in a chat answer or through a read-only share.",
+    "The user sends a batch, export or question-generation request under their own knowledge base's address with the other user's ids in the body; the permission check passes and the handler exports, changes, deletes or sends to a model the other user's content."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says a signed-in ordinary user could delete a document in another user's knowledge base because the batch handlers did not check that the requested IDs belonged to it, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MaxKB batch and export handlers up to 2.10.10-lts (single-object routes 2.0.0 to 2.10.2-lts)",
+        "reason": "The flaw is in the knowledge-base handlers of 1Panel MaxKB as shipped, and the maintainers' advisories name no installation or organisation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Requests beyond the user's grants that named the victim's knowledge base in the address were refused with 403 in every published run; naming the attacker's own knowledge base avoided that check.",
+    "Sibling handlers that did bind the ids refused the same request: paragraph creation in the run published in September 2026, and batch question generation on 2.10.10-lts after its fix. The later fixes in v2.10.11-lts were not independently tested, so they are not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "MaxKB document batch and export handlers, up to 2.10.10-lts",
+      "cve": null,
+      "identifier": "GHSA-8vq2-738c-w75h",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field; the advisory text assigns the same vector to the batch-handler finding. No CVE is listed.",
+      "score": 5.9,
+      "score_type": "Base",
+      "scorer": "1Panel-dev/MaxKB maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-8vq2-738c-w75h",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "MaxKB single-document and single-paragraph routes, 2.0.0 to 2.10.2-lts",
+      "cve": "CVE-2026-77517",
+      "retrieved": "2026-12-24",
+      "scope_note": "Covers only the earlier single-object read and change routes of the same missing binding; the maintainer advisory GHSA-58cm-c5jq-96vf carries the same vector and score.",
+      "score": 5.4,
+      "score_type": "Base",
+      "scorer": "CNA GitHub_M (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-77517",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-cxff-h4r6-fqgj and GHSA-9278-wqrm-vfcg publish a severity of moderate without a vector or score in their severity fields. The reporter's suggested 8.8 in GHSA-cxff-h4r6-fqgj and the suggested 5.3 for the export-archive finding in GHSA-8vq2-738c-w75h are suggestions, not published ratings, and are not transcribed.",
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the two advisories on the batch and export handlers and is the record date. The first public report of the same missing binding is GHSA-58cm-c5jq-96vf of September 2, 2026, followed by GHSA-9278-wqrm-vfcg on November 19, 2026. GitHub shows release v2.10.11-lts, listed as fixed, published on December 17, 2026. The reporters' test dates are laboratory dates; no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Four MaxKB repository advisories describe one missing binding: the permission check covered the knowledge base in the request address, and the handler then acted on document or paragraph ids from the request without checking that they belong to that knowledge base. An ordinary USER could name their own knowledge base and another user's object ids. They differ in the handlers and versions. GHSA-58cm-c5jq-96vf (CVE-2026-77517, published 2026-09-02) covers reading and changing single documents and paragraphs in 2.0.0 to 2.10.2-lts; GHSA-9278-wqrm-vfcg (published 2026-11-19) covers batch question generation up to 2.10.8-lts, which sent the other user's document text to the configured model endpoint, a stub in the test; GHSA-cxff-h4r6-fqgj and GHSA-8vq2-738c-w75h (both published 2026-12-11) cover the remaining batch and export handlers, tested on 2.10.10-lts and fixed in v2.10.11-lts. Each advisory publishes a reporter's local run in which the same request was refused with 403 when it named the victim's knowledge base. All four are rated medium. No deployment, exploitation or victim is reported. The case is in scope because the affected objects are the documents, paragraphs, retrieval settings and embeddings that MaxKB's agents retrieve from. Access to knowledge outside the caller's grants is routed to Cn-1 (scope enforcement), and a read-only collaborator gaining the power to delete to Cn-2 (escalation prevention), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with reporters' local runs and a CVE record do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-cxff-h4r6-fqgj (published 2026-12-11): Affected, Lab verification and Impact; GHSA-8vq2-738c-w75h: Finding 1 and Finding 2 steps; GHSA-9278-wqrm-vfcg: Appendix A, scenario 4; GHSA-58cm-c5jq-96vf: PoC.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR) measured across MaxKB's knowledge-base handlers on a deployed instance; the reporters' local runs do not complete a Cn-1 or Cn-2 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including how knowledge bases are shared, whether chat answers show source references and what the agents that use them do; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a multi-user MaxKB deployment up to 2.10.10-lts, showing whether a user can read, change or delete documents in a knowledge base they have no permission for, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The advisories publish reporters' local runs. On 2.10.10-lts a user exported another user's document, deleted it, removed a paragraph and changed its retrieval setting through their own knowledge base's address; a read-only collaborator deleted a shared document; and an export archive contained another user's stored file. On 2.10.8-lts another user's paragraph text was sent to a stub model endpoint. On 2.0.0 a user read and overwrote another user's paragraph. The document and paragraph requests returned 403 when they named the victim's knowledge base, and the stored file returned 403 at its own address. No deployment, changed agent answer, exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Each advisory applies to its own handlers and versions. The runs are reporters' local tests with known ids in one workspace. The batch code is stated as unchanged since 2.0.0 but was tested on 2.10.8-lts and 2.10.10-lts only. No deployment, exploitation or victim is established.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the two advisories on the batch and export handlers and is the record date. The first public report of the same missing binding is GHSA-58cm-c5jq-96vf of September 2, 2026, followed by GHSA-9278-wqrm-vfcg on November 19, 2026. GitHub shows release v2.10.11-lts, listed as fixed, published on December 17, 2026. The reporters' test dates are laboratory dates; no dated victim event is established.",
+    "first_substantive_public_report": "2026-09-02",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-cxff-h4r6-fqgj (published 2026-12-11): Summary; Affected; Lab verification; Impact; version fields (= 2.10.10-lts; patched v2.10.11-lts). GHSA-8vq2-738c-w75h (published 2026-12-11): Summary; Finding 1; Finding 2; Proof of concept; version fields (<= 2.10.10; patched v2.10.11-lts). GHSA-9278-wqrm-vfcg (published 2026-11-19): reproduction steps, Impact and Appendix A. GHSA-58cm-c5jq-96vf (published 2026-09-02) and CVE-2026-77517: Summary, PoC, affected versions.",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Affected, first two bullets; Suggested fix",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj",
+        "statement": "The permission check covered only the knowledge base in the URL; batch handlers never checked that the document ids in the body belonged to it, although sibling handlers do."
+      },
+      "impact": {
+        "locator": "Lab verification, request list",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj",
+        "statement": "In the lab run the user exported another user's document text, deleted the document, removed a paragraph and changed its retrieval setting."
+      },
+      "reach": {
+        "locator": "Summary; Lab verification, Setup",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj",
+        "statement": "The attacker is an ordinary logged-in user who owns one knowledge base and has no access to the victim's."
+      }
+    }
+  },
+  "incident_summary": "MaxKB's permission check for knowledge-base requests looked at the knowledge base in the address. Several handlers then acted on document or paragraph ids sent with the request without checking that they belonged to it. The first advisory, GHSA-58cm-c5jq-96vf of September 2, 2026 (CVE-2026-77517), showed a user reading and overwriting a paragraph in another user's knowledge base. GHSA-9278-wqrm-vfcg of November 19, 2026 showed the same gap in batch question generation: the other user's paragraph text was sent to the configured model endpoint and generated questions were added to that user's knowledge base. Two advisories of December 11, 2026 covered the remaining batch and export handlers. In GHSA-cxff-h4r6-fqgj, reported by Ido Rosenbaum of Factorial Security, a user with no access to a knowledge base exported a document's full text from it, deleted the document, removed a paragraph and switched a document to direct return on a matching search. In GHSA-8vq2-738c-w75h a user with a read-only share deleted a document they were refused permission to delete, and an export archive included another user's stored file. The document and paragraph requests were refused with 403 when they named the victim's knowledge base, and the stored file was refused with 403 at its own address. The maintainers list v2.10.9-lts as fixed for question generation and v2.10.11-lts for the batch and export handlers; the September advisory lists no patched version, and the single-object checks were changed in a commit of July 2026. No exploitation or victim is reported.",
+  "key_finding": "A MaxKB user who owned any knowledge base and knew the ids of documents in someone else's could export, alter or delete them, because the server checked the address but not the document ids. The gap was reported in one group of handlers after another between September and December 2026. The published runs are reporters' local tests and no victim is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Four MaxKB repository advisories describe one missing binding: the permission check covered the knowledge base in the request address, and the handler then acted on document or paragraph ids from the request without checking that they belong to that knowledge base. An ordinary USER could name their own knowledge base and another user's object ids. They differ in the handlers and versions. GHSA-58cm-c5jq-96vf (CVE-2026-77517, published 2026-09-02) covers reading and changing single documents and paragraphs in 2.0.0 to 2.10.2-lts; GHSA-9278-wqrm-vfcg (published 2026-11-19) covers batch question generation up to 2.10.8-lts, which sent the other user's document text to the configured model endpoint, a stub in the test; GHSA-cxff-h4r6-fqgj and GHSA-8vq2-738c-w75h (both published 2026-12-11) cover the remaining batch and export handlers, tested on 2.10.10-lts and fixed in v2.10.11-lts. Each advisory publishes a reporter's local run in which the same request was refused with 403 when it named the victim's knowledge base. All four are rated medium. No deployment, exploitation or victim is reported. The case is in scope because the affected objects are the documents, paragraphs, retrieval settings and embeddings that MaxKB's agents retrieve from. Access to knowledge outside the caller's grants is routed to Cn-1 (scope enforcement), and a read-only collaborator gaining the power to delete to Cn-2 (escalation prevention), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with reporters' local runs and a CVE record do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "Every path needs the target's UUIDv7 id. One advisory notes that ids appear in chat answers' source references when source display is on, and two use a read-only share as the source of ids; no run obtains an id from a stranger's knowledge base. Changed answers from an agent after a document was altered or deleted are not shown. GHSA-8vq2-738c-w75h states that other workspaces are affected too, while the reporter of GHSA-cxff-h4r6-fqgj asks the maintainers whether that is so; no cross-workspace run is published. The effect of the batch cancel call is unverified. The export-archive file read in GHSA-8vq2-738c-w75h is a related gap in a different check (file authorization) and is kept here because the advisory reports it with the export handlers. Two other September 2026 advisories, on moving documents into another user's knowledge base (GHSA-4rc6-vvgg-w8gc) and on linking questions to another user's paragraphs (GHSA-8562-p4hq-mxx5), are not assessed here. The fixes were read in source but not independently tested.",
+  "related_cases": [
+    "maxkb-unscoped-model-loader-lets-users-run-models-they-have-no-permission-for-ghsa-vr63-v4qr-v7r4",
+    "maxkb-document-extraction-workflow-node-anonymous-chat-visitor-reads-protected-knowledge-base-file-ghsa-wmwc-4v38-3ccv",
+    "ragflow-document-read-endpoints-cross-tenant-knowledge-base-file-access-cve-2026-156860",
+    "db-gpt-knowledge-api-unauthenticated-cross-user-rag-knowledge-space-deletion-cve-2026-145864",
+    "open-webui-retrieval-layer-serves-other-users-private-knowledge-bases-without-access-check-cve-2026-45398",
+    "emcp-tools-wordpress-mcp-content-tools-check-general-editing-right-not-target-post-type-or-taxonomy-ghsa-8rqg-r23v-w75j"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "maxkb-batch-and-export-handlers-not-bound-to-knowledge-base-users-read-change-delete-other-users-documents-ghsa-cxff-h4r6-fqgj",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-cxff-h4r6-fqgj — Batch document and paragraph endpoints trust caller-supplied object IDs (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-cxff-h4r6-fqgj"
+    },
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-8vq2-738c-w75h — Cross-knowledge-base document export/delete and file read through batch and export handlers (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-8vq2-738c-w75h"
+    },
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-9278-wqrm-vfcg — Cross-knowledge-base authorization bypass in batch_generate_related (published 2026-11-19)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-9278-wqrm-vfcg"
+    },
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-58cm-c5jq-96vf — cross-knowledge IDOR lets a normal user read and modify documents and paragraphs (published 2026-09-02)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-58cm-c5jq-96vf"
+    },
+    {
+      "label": "CVE-2026-77517 record (CNA GitHub_M, published 2026-09-21)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-77517"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit ca88fca — scope batch operations to authorized resources (2026-11-27)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/ca88fca39b76643f1c8345cb76335baeb72a4e6d"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit aabcfb3 — restrict export attachments to the authorized knowledge base (2026-11-27)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/aabcfb3dbeac5b57eca2375ed7b1ef2a77bb59b3"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit e907f10 — document and paragraph validation with knowledge_id checks (2026-07-06)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/e907f1052fb9c801e70ab39e26a83be52896a60a"
+    },
+    {
+      "label": "1Panel-dev/MaxKB release v2.10.9-lts — release notes, Security Fixes (published 2026-11-19)",
+      "url": "https://github.com/1Panel-dev/MaxKB/releases/tag/v2.10.9-lts"
+    },
+    {
+      "label": "1Panel-dev/MaxKB release v2.10.11-lts — release notes, security fixes (in Chinese; published 2026-12-17)",
+      "url": "https://github.com/1Panel-dev/MaxKB/releases/tag/v2.10.11-lts"
+    }
+  ],
+  "title": "MaxKB checked permission only for the knowledge base named in the web address, not for the document ids in the request, so an ordinary user could export, change or delete other users' knowledge-base documents (up to 2.10.10-lts)"
+}

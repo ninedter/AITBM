@@ -1,0 +1,166 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned. ComfyUI hosts generative image models, but the exploited surface is the workflow server's extension and installation mechanism, reached by unauthenticated HTTP requests, and the source attests no single deployment for classification.",
+  "assessed_system": "Unscored population: Internet-exposed, unauthenticated ComfyUI instances (a node-based interface for Stable Diffusion and other image-generation models) on cloud infrastructure that either already carry code-executing custom nodes (FL_CodeNode, SrlEval, EvaluateMultiple) reachable through POST /prompt, or expose ComfyUI-Manager installation APIs that the scanner uses to add such a node or a malicious package. No single deployment's configuration is attested.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "Censys recovered the operator's scripts, scanner, installer and control panel, and none of them uses AI; Eternal Agent is the name of a plain Python scanner.",
+            "submetric": "T-1"
+          },
+          {
+            "locator": "'Compromised hosts are enrolled into a cryptomining operation'; 'To validate this behavior, we reviewed hosts listed as “vulnerable” in the attacker’s logs.'; 'there is clear evidence that this technique has been used successfully in the wild'",
+            "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/",
+            "statement": "Censys reviewed hosts listed as vulnerable in the operator's logs, found many exposed and several responding with indicators consistent with vulnerable custom nodes, and concludes in its own voice that compromised hosts are enrolled into a cryptomining operation and that there is clear evidence that the technique has been used successfully in the wild; it names no victim, and the success counts come from the operator's own logs.",
+            "submetric": "T-2"
+          },
+          {
+            "statement": "No attacker AI capability or provider is reported, so no provider action can be read.",
+            "submetric": "T-3"
+          }
+        ],
+        "inclusion_rule": "T-in-2",
+        "levels_shown": false,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "ComfyUI Eternal Agent cryptomining and proxy botnet campaign",
+        "reason": "Censys reconstructed, from the operator's exposed tooling, a scanner that swept cloud ranges for exposed ComfyUI servers and ran code through custom nodes or ComfyUI-Manager installs to deploy miners and a proxy, without identifying a victim server.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the campaign abuses custom-node and ComfyUI-Manager functionality on unauthenticated instances rather than a scored product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-04-06",
+  "event_date": null,
+  "event_date_note": "Activity observed from March 2026 (directory found March 12, 2026); 2026-04-06 is the publication date. Surfaced through SecureFlow SF-0081 and AIA-0122 on 2026-11-13.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Not scorable as one deployment. Evidence classification: Researcher-observed exposure. Censys reconstructs an operator's campaign from tooling, scanner output and C2 artifacts recovered from an open directory: an Internet-wide scanner that executes Python through code-capable ComfyUI custom nodes or installs a malicious package through reachable ComfyUI-Manager APIs on unauthenticated instances. The evidence describes a population of exposed instances (624 live, 214 confirmed vulnerable and 97 successful exploits logged in one scan cycle of about 6,400 of 105,210 targets) rather than the configuration, node set, authentication state and host privileges of any single identified deployment, and no operator or victim confirms a compromise. AIDEFEND SecureFlow SF-0081 covers this campaign and cites the same Censys report, but a secureflow/atlas class link cannot supply the missing bounded system.",
+    "candidate_routes": [],
+    "evidence_locator": "Censys blog 'Hackers Are Attempting to Turn ComfyUI Servers Into a Cryptomining Proxy Botnet' (Mark Ellzey, 2026-04-06, updated 2026-04-08): 'Executive Summary', 'Updates 2026-04-08', 'Introduction', 'Why ComfyUI?' (scan-cycle table and log excerpt), 'RCE via Custom ComfyUI Nodes', 'No RCE? No Problem', 'The C2 Panel', 'Persistence: (New in v8.2)', 'Final Notes'.",
+    "missing_measurements": [
+      "An operator- or victim-confirmed compromise of one identified ComfyUI deployment with its exposure, authentication state, installed custom nodes, Manager settings and host privileges.",
+      "Infection counts distinct from exposure and scanner-reported success; the cycle counts cover about 6,400 of 105,210 targets.",
+      "A population-level scoring mode (not in the current framework) if the modal exposed configuration is to be scored."
+    ],
+    "next_evidence_request": "Obtain an incident report or assessment of record for one affected ComfyUI deployment stating its network exposure, authentication, custom-node inventory, Manager configuration and the observed execution path, sufficient to bound a single system.",
+    "observed_behavior": "Recovered scanner code queries /object_info for code-executing nodes and submits payload workflows to POST /prompt, or installs a malicious package or node through ComfyUI-Manager APIs; one logged cycle records 624 live instances, 359 with Manager, 214 confirmed vulnerable, 80 with an exploitable node present and 97 successful exploits. The payload deploys XMRig, lolMiner and a Hysteria v2 proxy, and v8.2 plants reinfection through a disguised node and a default startup workflow.",
+    "source_confidence": "primary-research",
+    "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Censys establishes the operator's tooling, payload capabilities, C2 design and the scanner's own logged results, and confirms that many logged hosts were exposed and that several showed vulnerable-node indicators. It does not identify or confirm individual victims, and counts come from one partial scan cycle; exposed-instance counts do not establish how many hosts were infected.",
+    "event_date": null,
+    "event_date_note": "The campaign is undated as a single event. Censys became aware of the directory on March 12, 2026 and cites mining-pool statistics rising from 2026-03-11 to 2026-03-28; 2026-04-06 is the publication date. The case first surfaced to this library through AIDEFEND SecureFlow SF-0081 and AIDEFEND in Action AIA-0122 (2026-11-13); it keeps its original publication date.",
+    "first_substantive_public_report": "2026-04-06",
+    "report_date": "2026-04-06",
+    "source_locator": "Censys blog 'Hackers Are Attempting to Turn ComfyUI Servers Into a Cryptomining Proxy Botnet' (Mark Ellzey, 2026-04-06, updated 2026-04-08): 'Executive Summary', 'Updates 2026-04-08', 'Introduction', 'Why ComfyUI?' (scan-cycle table and log excerpt), 'RCE via Custom ComfyUI Nodes', 'No RCE? No Problem', 'The C2 Panel', 'Persistence: (New in v8.2)', 'Final Notes'.",
+    "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Final Notes' (paragraphs on the httpx validation and the conclusion).",
+        "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/",
+        "statement": "Targeted instances took workflows and installs without authentication, while Censys found authentication enabled on a subset of logged hosts, so the safeguard is optional."
+      },
+      "impact": {
+        "locator": "Sections 'RCE via Custom ComfyUI Nodes' and 'No RCE? No Problem'.",
+        "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/",
+        "statement": "Submitted workflows run attacker Python inside the ComfyUI process, and Censys concludes the technique was used successfully in the wild."
+      },
+      "reach": {
+        "locator": "Sections 'RCE via Custom ComfyUI Nodes' and 'No RCE? No Problem'.",
+        "source_url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/",
+        "statement": "The scanner swept cloud address ranges and submitted workflows or package installs to exposed instances with no account."
+      }
+    }
+  },
+  "incident_summary": "On March 12, 2026 Censys found an open directory on bulletproof hosting that grew to over a hundred files of operator tooling. Its analysis shows a Python scanner, the 'ComfyUI Eternal Agent' (versions 7.0 and 8.2), sweeping AWS, GCP and Oracle Cloud ranges for exposed ComfyUI, querying /object_info for code-executing custom nodes and submitting a workflow to POST /prompt that runs a payload downloader inside the ComfyUI process. Where no such node exists, the scanner uses ComfyUI-Manager to install a malicious package whose setup.py runs the payload, or to install a code-capable node and reboot. The ghost.sh payload deploys XMRig and lolMiner miners and a Hysteria v2 proxy managed from a Flask C2 panel, and v8.2 adds a disguised performance-monitor node and a poisoned default startup workflow for reinfection. Recovered output from one scan cycle lists 624 live instances, 214 confirmed vulnerable and 97 successful exploits. Censys checked logged hosts and concludes there is clear evidence the technique was used successfully in the wild; an April 8 update describes a GHOST v6.0 payload with self-update, sandbox detection and new lateral-movement code.",
+  "not_scorable_reason": "Not scorable as one deployment. Evidence classification: Researcher-observed exposure. Censys reconstructs an operator's campaign from tooling, scanner output and C2 artifacts recovered from an open directory: an Internet-wide scanner that executes Python through code-capable ComfyUI custom nodes or installs a malicious package through reachable ComfyUI-Manager APIs on unauthenticated instances. The evidence describes a population of exposed instances (624 live, 214 confirmed vulnerable and 97 successful exploits logged in one scan cycle of about 6,400 of 105,210 targets) rather than the configuration, node set, authentication state and host privileges of any single identified deployment, and no operator or victim confirms a compromise. AIDEFEND SecureFlow SF-0081 covers this campaign and cites the same Censys report, but a secureflow/atlas class link cannot supply the missing bounded system.",
+  "out_of_scope": "Individual compromised hosts are not identified or confirmed by their operators; Censys notes some logged hosts had authentication enabled, which may reflect scanner false positives or later hardening. The payload's lateral-movement code (reuse of SSH keys found on the host, unauthenticated Docker daemons on the local /24 and unauthenticated Redis) targets non-AI services and is excluded. ComfyUI core is not reported to contain a vulnerability; the attack uses custom-node and Manager functionality.",
+  "report_date": "2026-04-06",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "comfyui-custom-node-cryptomining-proxy-botnet",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Censys ARC, Hackers Are Attempting to Turn ComfyUI Servers Into a Cryptomining Proxy Botnet (Mark Ellzey, 2026-04-06, updated 2026-04-08)",
+      "url": "https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/"
+    },
+    {
+      "label": "Discovery catalog — AIDEFEND SecureFlow SF-0081 metadata, ComfyUI Botnet: Custom-Node Execution, Malicious Installs and Reinfection (cites the same Censys report; not an admitting route here because no bounded system is established)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0081-comfyui-custom-node-cryptomining-proxy-botnet/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0122 (2026-11-13)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0122/"
+    }
+  ],
+  "title": "Censys: scanner abuses code-executing ComfyUI custom nodes and Manager installs to build a cryptomining and proxy botnet"
+}

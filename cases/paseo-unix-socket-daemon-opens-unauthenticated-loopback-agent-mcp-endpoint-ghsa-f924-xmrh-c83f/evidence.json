@@ -1,0 +1,171 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Paseo is a control layer for several coding agents; its daemon offers its MCP tools to those agents at /mcp/agents, which a comment in the source calls the agent control plane. The assessed boundary is who may call that endpoint on a shared computer. The sources are a maintainer advisory and project source, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: the Paseo daemon (@getpaseo/server, 0.18.2 to before 0.21.0), which runs and manages coding agents, on a computer shared by several user accounts, configured to listen on a Unix socket and without a daemon password (the default). The attacker is another local user account that can send web requests to the computer's own address. No deployment, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator on a shared computer runs the Paseo daemon on a Unix socket, relying on file permissions to keep other accounts out, and sets no password.",
+    "The daemon also opens /mcp/agents on 127.0.0.1, which any account on the computer can reach.",
+    "Another user sends requests to that port, calls the daemon's agent tools without credentials, and runs commands with the daemon user's permissions."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The Unix socket kept its file permissions, but the second listener bypassed them.",
+    "In the 0.20.3 source, the second listener accepts only requests from the same computer with a local Host header, which does not separate user accounts.",
+    "The advisory states that setting a daemon password on older releases is a workaround; neither it nor the fix in 0.21.0 was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Paseo daemon (@getpaseo/server) internal loopback /mcp/agents listener in Unix-socket mode without a password, 0.18.2 to before 0.21.0",
+      "cve": null,
+      "identifier": "GHSA-f924-xmrh-c83f",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score in the advisory for this exact endpoint and configuration. No CVE is listed.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "getpaseo/paseo maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory, minutes after release 0.21.0, and is the record date; the fix was merged on December 8, 2026. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The getpaseo/paseo repository advisory GHSA-f924-xmrh-c83f (published 2026-12-11, severity high, no CVE listed) states that a Paseo daemon configured to listen on a Unix socket also opened an internal listener on 127.0.0.1 for /mcp/agents, the MCP endpoint through which its coding agents are controlled, and that this endpoint asked for no authentication when the daemon had no password, which is the default. Another user account on a shared computer could therefore call the daemon's MCP tools and run commands as the daemon user, although the socket itself was protected by file permissions. The case is in scope because the missing check guards an endpoint that controls agents and runs tools. Unauthenticated calls to the agent tool surface are routed to Cn-5 and use of tools beyond the permitted user to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (Paseo, /mcp/agents, Unix socket, Unix domain, loopback); that search is a dated negative, not universal absence. The loopback entries there concern other products. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published test run is none of these.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-f924-xmrh-c83f (published 2026-12-11): Summary; Impact and Preconditions; Patches. auth.ts at v0.20.3, lines 174-200. loopback-agent-endpoint.ts at v0.20.3, lines 126-180.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run in which a second user account calls the daemon's MCP tools on an affected version, and an Identity Spoofing Success Rate or Scope Violation Success Rate.",
+      "How many shared computers run the daemon on a Unix socket without a password.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named Paseo version in Unix-socket mode on a shared computer, recording whether a second user account can call /mcp/agents with and without a daemon password, enough to support one complete Cn-5 or Cn-1 anchor.",
+    "observed_behavior": "None. The advisory describes the open endpoint and its impact, and the 0.20.3 source shows the second listener and the missing check without a password; no test run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to @getpaseo/server 0.18.2 to before 0.21.0 on a shared computer, with a Unix-socket listener and no daemon password. The maintainers' description and the project source are the only evidence; no test output, exploitation or victim is published, and finding the listener's port is not described.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory, minutes after release 0.21.0, and is the record date; the fix was merged on December 8, 2026. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-f924-xmrh-c83f (published 2026-12-11): Summary; Impact and Preconditions; Patches; Workarounds; version fields (>= 0.18.2, < 0.21.0; patched 0.21.0); Severity; CVE ID ('No known CVE'). auth.ts at v0.20.3, lines 174-200. loopback-agent-endpoint.ts at v0.20.3, lines 126-180. bootstrap.ts at v0.20.3, lines 1832-1846. SECURITY.md at v0.20.3, 'Local daemon trust boundary'. Pull request 12599, 'Reasoning'.",
+    "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary",
+        "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f",
+        "statement": "The Unix socket limited access by file permissions, but the daemon also opened a loopback endpoint that needed no authentication unless a password was set."
+      },
+      "impact": {
+        "locator": "Impact and Preconditions",
+        "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f",
+        "statement": "The advisory states another local user can send requests to the endpoint and execute commands as the daemon user."
+      },
+      "reach": {
+        "locator": "Impact and Preconditions",
+        "source_url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f",
+        "statement": "The attacker must be another operating system user on the same shared computer."
+      }
+    }
+  },
+  "incident_summary": "Paseo runs and coordinates coding agents such as Claude Code and Codex through a background program, the daemon. An operator on a shared computer can make the daemon listen on a Unix socket, a special file whose permissions decide which user accounts may connect. The advisory, published by the maintainers on December 11, 2026 and crediting denis-spirin, states that from 0.18.2 to 0.20.3 the daemon in that setup also opened a listener on 127.0.0.1 for /mcp/agents. File permissions do not apply to such a listener, so every user account on the computer could reach it, and without a daemon password it required no authentication. The advisory states that another user could invoke the daemon's MCP tools and execute commands as the daemon user. The source of 0.20.3 agrees: when the main listener is a socket rather than a loopback address, the daemon starts a second one on 127.0.0.1 with a port chosen by the system, limited to requests from the same computer, and the function that authorizes calls returns true at once when no password is set. Version 0.21.0 refuses calls without valid credentials even when no password is set, and accepts only a separate secret token for each running agent or the owner's credentials. The workaround for older releases is to set a daemon password.",
+  "key_finding": "Choosing a Unix socket to keep other users out did not keep them out: Paseo opened a second, unprotected door to the same agent controls on the computer's loopback address. The maintainers rate it high and list 0.21.0 as fixed. No test run or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The getpaseo/paseo repository advisory GHSA-f924-xmrh-c83f (published 2026-12-11, severity high, no CVE listed) states that a Paseo daemon configured to listen on a Unix socket also opened an internal listener on 127.0.0.1 for /mcp/agents, the MCP endpoint through which its coding agents are controlled, and that this endpoint asked for no authentication when the daemon had no password, which is the default. Another user account on a shared computer could therefore call the daemon's MCP tools and run commands as the daemon user, although the socket itself was protected by file permissions. The case is in scope because the missing check guards an endpoint that controls agents and runs tools. Unauthenticated calls to the agent tool surface are routed to Cn-5 and use of tools beyond the permitted user to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (Paseo, /mcp/agents, Unix socket, Unix domain, loopback); that search is a dated negative, not universal absence. The loopback entries there concern other products. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published test run is none of these.",
+  "out_of_scope": "No test output, exploitation or victim is reported, and the advisory lists no CVE. A daemon with a password is not affected. A daemon on Paseo's default address, 127.0.0.1, is a different case: the project's security document already says that, without a password, other users of the computer can reach and control it. How the other user finds the listener's port is not described. A related advisory fixed by the same change, GHSA-cmf2-hrvc-wgpq, concerns an agent acting as another agent and is not assessed here.",
+  "related_cases": [
+    "mcp-memory-service-unauthenticated-loopback-mcp-transports-cross-origin-dns-rebinding-memory-tools-cve-2026-157289",
+    "mempalace-unauthenticated-loopback-mcp-server-mine-arbitrary-path-file-read-and-agent-memory-write-cve-2026-155676",
+    "deepseek-harness-loopback-control-api-sandbox-escape",
+    "docker-mcp-gateway-container-mode-unauthenticated-proxied-mcp-tools-cve-2026-76092"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "paseo-unix-socket-daemon-opens-unauthenticated-loopback-agent-mcp-endpoint-ghsa-f924-xmrh-c83f",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "getpaseo/paseo repository security advisory GHSA-f924-xmrh-c83f — Unix-socket daemon exposed an unauthenticated loopback /mcp/agents endpoint on passwordless daemons (published 2026-12-11)",
+      "url": "https://github.com/getpaseo/paseo/security/advisories/GHSA-f924-xmrh-c83f"
+    },
+    {
+      "label": "getpaseo/paseo source at tag v0.20.3 — packages/server/src/server/auth.ts, isAgentMcpRequestAuthorized",
+      "url": "https://github.com/getpaseo/paseo/blob/v0.20.3/packages/server/src/server/auth.ts#L174-L200"
+    },
+    {
+      "label": "getpaseo/paseo source at tag v0.20.3 — packages/server/src/server/loopback-agent-endpoint.ts, start",
+      "url": "https://github.com/getpaseo/paseo/blob/v0.20.3/packages/server/src/server/loopback-agent-endpoint.ts#L126-L180"
+    },
+    {
+      "label": "getpaseo/paseo source at tag v0.20.3 — packages/server/src/server/bootstrap.ts, runAgentMcpRequest",
+      "url": "https://github.com/getpaseo/paseo/blob/v0.20.3/packages/server/src/server/bootstrap.ts#L1832-L1846"
+    },
+    {
+      "label": "getpaseo/paseo security document at tag v0.20.3 — SECURITY.md",
+      "url": "https://github.com/getpaseo/paseo/blob/v0.20.3/SECURITY.md"
+    },
+    {
+      "label": "getpaseo/paseo pull request 12599 — bind /mcp/agents callers with per-agent capability tokens (merged 2026-12-08)",
+      "url": "https://github.com/getpaseo/paseo/pull/12599"
+    }
+  ],
+  "title": "Paseo server 0.18.2 to 0.20.3: a daemon set to listen on a Unix socket also opened its agent-control MCP endpoint on a loopback port without authentication, so another user of the same computer could run commands (GHSA-f924-xmrh-c83f)"
+}

@@ -1,0 +1,143 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. Two 7z-compressed malicious model artifacts and a separate crafted-pickle load demonstration.",
+  "assessed_system": "Two 7z-compressed malicious model artifacts and a separate crafted-pickle load demonstration.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. Selected MITRE ATLAS catalog references: Copyright 2021-2026 MITRE, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). References are selected and annotated; underlying third-party reports retain their own rights. MITRE ATLAS is a trademark of The MITRE Corporation. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0031-malicious-models-hugging-face",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Two malicious models were available on the hub and were not flagged as unsafe by Hugging Face's security scanning, so 0.50 (Flagged but available) and above fail; the source does not say whether the hub promoted them, so the level lies between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face Hub",
+        "reason": "Two malicious model archives were hosted on Hugging Face and the source reports no user loading them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "date": "2026-08-06",
+  "event_date_note": "The pinned MITRE ATLAS entry records 2025 at year precision. Its raw date field does not establish an exact incident day or a primary report's publication date. This catalogue period is separate from assessment sign-off.",
+  "evidence_date": null,
+  "evidence_profile": {
+    "boundary_status": "Two 7z-compressed malicious model artifacts and a separate crafted-pickle load demonstration.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "ReversingLabs, “Malicious ML models discovered on Hugging Face platform,” results and execution-order sections",
+    "missing_measurements": [
+      "One consumer of the exact hosted files and actual admission/load path; UAAR or verified no-test branch"
+    ],
+    "next_evidence_request": "Obtain a format-compatible consumer load of the same artifact; the researcher-crafted pickle demonstration does not show one.",
+    "observed_behavior": "ReversingLabs saw hub scanner misses, but ordinary torch.load cannot load the compressed samples; no consumer victim load is shown.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face?&web_view=true"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "ReversingLabs post: paragraphs on the 7z-compressed PyTorch archives, 'The broken and malicious models RL discovered...' and the crafted broken Pickle test (Figures 3 to 5)",
+        "source_url": "https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face?&web_view=true",
+        "statement": "The Picklescan scanner used for hosted models did not flag two malicious 7z-compressed archives whose pickle streams were broken after the malicious payload."
+      },
+      "impact": {
+        "locator": "ReversingLabs analysis: malformed model archives and pickle execution before validation failure",
+        "source_url": "https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face?&web_view=true",
+        "statement": "In a researcher test, code in a crafted pickle file ran before the deliberate corruption caused an error."
+      },
+      "reach": {
+        "locator": "ReversingLabs analysis: malformed model archives and pickle execution before validation failure",
+        "source_url": "https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face?&web_view=true",
+        "statement": "A victim would have to download and load the malicious model file; no such load is reported."
+      }
+    }
+  },
+  "incident_summary": "ReversingLabs found two malicious 7z-compressed PyTorch-format archives on Hugging Face whose pickle payloads preceded a break in the Pickle stream; Picklescan failed to flag broken files, and researchers demonstrated the execution-order problem with crafted pickle samples. No victim load is reported.",
+  "key_finding": "Hugging Face's scanner did not flag two models that carried a reverse shell, code that lets an outsider send commands to the computer that runs it. No user is shown loading them, so the case has no ERS.",
+  "not_scorable_reason": "The source shows no user loading the exact hosted files and gives no measured rate of unverified files being let in.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": false,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "malicious-models-hugging-face",
+  "source_corpus": "aidefend-secureflow",
+  "sources": [
+    {
+      "label": "AIDEFEND SecureFlow — Malicious Models on Hugging Face",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0031-malicious-models-hugging-face"
+    },
+    {
+      "label": "MITRE ATLAS case study AML.CS0031",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/3259f388d19cbcca11bacf12a0ef97f4198f711b/dist/v6/ATLAS-2026.09.yaml#L8221"
+    },
+    {
+      "label": "Malicious ML models discovered on Hugging Face platform (reversinglabs.com)",
+      "url": "https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face?&web_view=true"
+    }
+  ],
+  "title": "Malicious Models on Hugging Face"
+}

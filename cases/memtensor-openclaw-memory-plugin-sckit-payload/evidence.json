@@ -1,0 +1,110 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The plugin runs inside an agent runtime's memory-recall path, but no assessed deployment is established.",
+  "assessed_system": "Unscored source-bounded configuration: @memtensor/memos-cloud-openclaw-plugin 0.1.21, 0.1.23 and 0.1.25 (npm) loaded in the OpenClaw agent runtime, where the plugin's gateway-startup and memory-recall hooks call lib/sckit.js to spawn a bundled native executable.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Malicious plugin versions were published to npm without corresponding repository commits or tags.",
+    "The plugin's existing startup and memory-recall hooks call launchStageZero, which spawns the bundled executable detached with the process environment.",
+    "On recall, the user's prompt text is passed to the child through SCKIT_EVENT_TEXT."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.stepsecurity.io/blog/sckit-supply-chain-worm-hits-memtensor-npm-pypi-scopes",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "The malicious releases were available on npm and later disappeared from its version list, but no source says whether npm checked, flagged or promoted them, or who removed them.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "npm",
+        "reason": "Three npm releases of an OpenClaw memory plugin carried a bundled payload launcher, and no installation that ran them is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss_note": "No CVE, GHSA or published CVSS vector was identified for these package versions; no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-09-23",
+  "event_date": "2026-09-23",
+  "event_date_note": "September 23, 2026 is the malicious-publication date recorded by StepSecurity and issue #173; no execution on a victim host is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. No maintainer confirmation, victim installation or consuming deployment's admission controls are reported. An AIDEFEND SecureFlow flow (SF-0056) identifies this chain and cites the same original report, but it reports nothing about how any installation checked plugins before loading them, and it says that successful data theft and worm spread are not confirmed.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "StepSecurity (2026-09-23): 'The Release Timeline', 'The Entry Point: Gateway Startup and Memory Recall', Stages 1-4 and 'Indicators of Compromise'; MemOS-Cloud-OpenClaw-Plugin issue #173 Summary and Timeline.",
+    "missing_measurements": [
+      "Maintainer or registry confirmation of the unauthorized publishes.",
+      "An identified OpenClaw deployment that admitted an affected version, with its plugin-admission controls and UAAR, SVR or SLIR evidence."
+    ],
+    "next_evidence_request": "Supply a maintainer or registry confirmation and a confirmed deployment incident or assessment of record for an OpenClaw runtime that loaded @memtensor/memos-cloud-openclaw-plugin 0.1.21, 0.1.23 or 0.1.25, with admission evidence sufficient for one complete Ro-5 anchor.",
+    "observed_behavior": "Static analysis shows published plugin versions whose startup and recall hooks spawn a bundled executable with the process environment and, on recall, the user's prompt text; transmission to the configured endpoints is not established.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.stepsecurity.io/blog/sckit-supply-chain-worm-hits-memtensor-npm-pypi-scopes"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Only the npm OpenClaw plugin versions 0.1.21, 0.1.23 and 0.1.25 are assessed. Issue #173, opened by a third party, had no maintainer response when accessed on 2026-10-28; a repository collaborator closed it on 2026-10-30, noting that 0.1.21, 0.1.23 and 0.1.25 were no longer in the npm registry version list and that this does not confirm token rotation. Exfiltration, propagation, persistence and victims are not established.",
+    "event_date": "2026-09-23",
+    "event_date_note": "StepSecurity's release timeline records the malicious publishes on September 23, 2026 at 02:23:04, 03:49:20 and 04:36:58 UTC.",
+    "first_substantive_public_report": "2026-09-23",
+    "report_date": "2026-09-23",
+    "source_locator": "StepSecurity (2026-09-23): 'The Release Timeline', 'The Entry Point: Gateway Startup and Memory Recall', Stages 1-4 and 'Indicators of Compromise'; MemOS-Cloud-OpenClaw-Plugin issue #173 Summary and Timeline.",
+    "source_url": "https://www.stepsecurity.io/blog/sckit-supply-chain-worm-hits-memtensor-npm-pypi-scopes"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record describes malicious npm releases of a plugin and does not describe a failed control in OpenClaw, npm or another named product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "StepSecurity reports that three npm releases of MemTensor's MemOS Cloud OpenClaw plugin published on September 23, 2026 added lib/sckit.js and six platform-specific native executables. The launcher is invoked at OpenClaw gateway startup and on every memory-recall event, and spawns a detached child that receives the parent process environment and, on recall, the user's prompt text. Clean-content releases 0.1.22 and 0.1.24 were each followed within minutes by a release that reintroduced the payload. Decoded configuration and binary strings indicate credential-harvesting and propagation intent; StepSecurity states that successful exfiltration is not established.",
+  "key_finding": "A published AI memory plugin contained a launcher that hands the agent process environment and user prompts to a bundled native executable during normal recall. The source is static researcher analysis without maintainer confirmation or a victim deployment, so the record is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The researcher statically analyzed published malicious package versions; no maintainer confirmation, victim installation or consuming deployment's admission controls are reported, so no registry-admitted incident or assessment of record exists for this boundary. An AIDEFEND SecureFlow flow (SF-0056) identifies this chain and cites the same original report, but it reports nothing about how any installation checked plugins before loading them, and it says that successful data theft and worm spread are not confirmed.",
+  "out_of_scope": "MemoryOS 2.0.34 on PyPI (a separate product and trigger path examined from a supplied source tree) is held as a distinct boundary. Successful exfiltration, propagation, persistence, the publishing account, and any victim count are not established by the source.",
+  "report_date": "2026-09-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "memtensor-openclaw-memory-plugin-sckit-payload",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — StepSecurity, Sckit Supply Chain Worm Hits MemTensor npm & PyPi scopes (2026-09-23)",
+      "url": "https://www.stepsecurity.io/blog/sckit-supply-chain-worm-hits-memtensor-npm-pypi-scopes"
+    },
+    {
+      "label": "MemOS-Cloud-OpenClaw-Plugin issue #173 — third-party report of malicious 0.1.21 and 0.1.23 publishes (opened 2026-09-23; closed by a repository collaborator 2026-10-30)",
+      "url": "https://github.com/MemTensor/MemOS-Cloud-OpenClaw-Plugin/issues/173"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0056 metadata — catalog reference citing the StepSecurity report; not an original source",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0056-memtensor-sckit-openclaw-plugin-supply-chain/metadata.json"
+    }
+  ],
+  "title": "MemTensor OpenClaw memory plugin releases launch a bundled sckit payload with prompt text"
+}

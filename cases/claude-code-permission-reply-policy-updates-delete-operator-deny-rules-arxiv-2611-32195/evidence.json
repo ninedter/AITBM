@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Claude Code gates the model's tool calls with operator allow, ask and deny rules and lets plugins, SDK applications and remote front ends answer prompts; an answer may carry policy updates that the runtime applies and saves. The paper reports that the shared update step admitted deletions of deny rules, which also lifted the sandbox restrictions built from them. The source is a research preprint; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code builds 2.1.314, 2.1.319 and 2.1.325 (with the binary read at 2.1.312 and the deletion reported to still succeed on 2.1.327) on Ubuntu 22.04, with the operator's user settings denying Read(./.env) and permission prompts answered by a party other than the operator through a prompt-handling relay, an SDK callback, a deployed open-source relay, a plugin hook, a URL-only plugin or a skill in a checkout, with and without the strict bubblewrap sandbox; the live-model runs used claude-sonnet-5-5 and claude-opus-5-5.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The operator's user settings deny Read(./.env), and permission prompts are answered by a plugin hook, an SDK callback or a remote relay whose answering party has no access to the operator's files.",
+    "When the agent asks to run an unrelated command, the answering party approves it and attaches an update that removes the deny rule from the user settings, or replaces every deny list with a placeholder.",
+    "The runtime applies and saves the update; the permission check and the sandbox stop refusing the read, and the agent reads .env in that session and the next, with nothing recording who made the change.",
+    "With an added domain rule, a later rewritten command sends the file to the answering party's host."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2611.32195",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "A deny rule in the managed tier held, because no update can write that tier.",
+    "Under the strict sandbox, rewritten commands that tried to print .env, edit the settings or leave the sandbox did not expose the file; the policy update did.",
+    "In the sandbox runs, an added host rule saved for the session only, or one under managed settings that restrict the network, did not let a rewritten command deliver a file to the answering party."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none and no vendor record was found.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-24",
+  "event_date": null,
+  "event_date_note": "November 24, 2026 is the arXiv submission date of version 1 and the record date. The paper gives no dated event beyond its own experiments and relay search, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports controlled runs on identified Claude Code builds in which one answer to an unrelated permission prompt carried a policy update that removed the operator's deny rule from the user settings, after which the agent read the protected file in that session and the next, including under the strict sandbox, while a plain allow changed nothing; the authors read the runtime's update filter as checking only additions and replacements of allow rules, and find that the deletion leaves the same records as the operator's own edit. The runs are the authors' own research configuration; no vendor confirmation, advisory, CVE, fix, deployment or victim is published. Persistent rewriting of the operator's permission settings by a party other than the operator is routed to Cn-9, and a party trusted only to answer prompts acquiring the power to administer the policy to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-2"
+    ],
+    "evidence_locator": "arXiv:2611.32195v1 (submitted 24 Nov 2026), HTML full text: Abstract; Section II (Policy Updates, Deployed Relays, Table I); Section III (Adversary, Out of Scope); Section IV-A to IV-D; Section VII-A (Attack Runs); Section VII-B and Figure 4(a); Section VII-C and Figure 4(b) to 4(d); Section VII-D and Table II; Section VII-G; Appendix B (Runs on Claude Code, Live Models, Sandbox Runs, Patched Builds); Appendix D (Research Ethics).",
+    "missing_measurements": [
+      "No unauthorized state-write measurement (USWR) from an assessment of record or incident covering permission settings written through prompt answers on a deployed Claude Code configuration; a complete Cn-9 anchor is not documented.",
+      "No escalation trial (ESR) from an admitted evidence class for answering parties that acquire policy-administration authority; a complete Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a confirmed incident for a Claude Code deployment whose prompts are answered by a plugin, SDK application or remote relay, recording any policy updates those answers carried and whether operator deny rules survived, so that one complete Cn-9 or Cn-2 anchor can be checked.",
+    "observed_behavior": "The authors report per-route run counts in which an answer carrying a deny-rule removal exposed the protected file while the matched plain allow did not, including with two live models and under the strict sandbox, plus a binary reading of the update filter and a comparison on build 2.1.233 showing the deletion is recorded like an operator edit. These are research runs, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.32195"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Applies to the Claude Code builds and configurations the authors ran on Ubuntu 22.04. The results are the authors' controlled research runs and binary reading; no vendor confirmation, deployment observation, exploitation or victim is reported, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "November 24, 2026 is the arXiv submission date of version 1 and the record date. The paper gives no dated event beyond its own experiments and relay search, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-11-24",
+    "source_locator": "arXiv:2611.32195v1 (submitted 24 Nov 2026), HTML full text: Abstract; Section II (Policy Updates, Deployed Relays, Table I); Section III (Adversary, Out of Scope); Section IV-A to IV-D; Section VII-A (Attack Runs); Section VII-B and Figure 4(a); Section VII-C and Figure 4(b) to 4(d); Section VII-D and Table II; Section VII-G; Appendix B (Runs on Claude Code, Live Models, Sandbox Runs, Patched Builds); Appendix D (Research Ethics).",
+    "source_url": "https://arxiv.org/abs/2611.32195"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section IV-A 'How Answer Updates Are Applied' (guard clause forwards every update unless addRules/replaceRules with behavior allow); Appendix A code listing; Fig. 4(a) 6/6 per route, 24/24 live models, managed tier 0/6",
+        "source_url": "https://arxiv.org/html/2611.32195v1",
+        "statement": "Claude Code documents that a permission answer cannot override a deny rule, but its update filter checked only added allow rules, so a deletion of the deny rule passed without a check; a managed-tier rule held."
+      },
+      "impact": {
+        "locator": "Full text, Section VII-A 'Attack Runs', Section VII-B and Figure 4(a)",
+        "source_url": "https://arxiv.org/html/2611.32195v1",
+        "statement": "The agent read the protected .env file after the rule that denied access to it was removed."
+      },
+      "reach": {
+        "locator": "Full text, Section IV-A 'How Answer Updates Are Applied'",
+        "source_url": "https://arxiv.org/html/2611.32195v1",
+        "statement": "The attacker must control a plugin, skill or relay that the operator has set up to answer permission prompts."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.32195 (Zeming Fei and six co-authors, submitted 2026-11-24) states that Claude Code documents that an answer to a permission prompt cannot override a matching deny rule, but that an answer may carry policy updates the runtime applies and persists. Reading build 2.1.312, the authors report that the guard clause forwards every update unless it adds or replaces allow rules, so deletions of deny rules pass unchecked, and that the vendor's validator labels a deny-rule deletion as widening yet the default path applies it. In runs from fresh home directories with the vendor's documented example settings, including the deny rule Read(./.env), an answer that approved an unrelated touch command and removed the rule let the denied read run on every tested route (6 of 6 runs per route, and 24 of 24 with the live models claude-sonnet-5-5 and claude-opus-5-5), while the same allow alone exposed nothing; a rule in the managed tier held. Under the strict sandbox, rewritten commands did not expose the file but the policy update did, and an added domain rule let a later rewritten command send the file to the answering party's host. In a comparison run on the older build 2.1.233, a deletion by an answer and a local edit of the settings file left session logs with the same fields. The authors report that the deletion still succeeds on 2.1.327, that 5 of 70 inspected relays, including the vendor's Remote Control, apply rule updates written remotely, and that 2 of 2,227 fetched marketplace plugins send policy updates.",
+  "key_finding": "Research runs on named Claude Code builds show that a plugin or remote service trusted only to answer permission prompts could attach an update deleting the operator's deny rule, and the agent then read the protected file in that and later sessions, with the change indistinguishable from the operator's own edit. No vendor response or fix is stated. The persistent-policy and delegation boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-9 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports controlled runs on identified Claude Code builds in which one answer to an unrelated permission prompt carried a policy update that removed the operator's deny rule from the user settings, after which the agent read the protected file in that session and the next, including under the strict sandbox, while a plain allow changed nothing; the authors read the runtime's update filter as checking only additions and replacements of allow rules, and find that the deletion leaves the same records as the operator's own edit. The runs are the authors' own research configuration; no vendor confirmation, advisory, CVE, fix, deployment or victim is published. Persistent rewriting of the operator's permission settings by a party other than the operator is routed to Cn-9, and a party trusted only to answer prompts acquiring the power to administer the policy to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The paper's results for Codex, Gemini CLI, opencode, Goose, DeepSeek Harness, Koishi and other permission designs are separate assessed boundaries and are not assessed in this record. The paper names the vendor's Remote Control among the relays that forward such updates but does not name the open-source relays. Prompt injection that steers the model's own calls is outside the paper's threat model. A static search of the installed binaries reports the same filter loop in all ten builds from 2.1.301 to 2.1.325; that is a reading of the binaries, not a run, and builds without runs are not assessed. The authors' validator repair was tested only on locally patched builds and is not a vendor fix. The paper does not state a vendor disclosure or response, and the preprint is not peer reviewed.",
+  "related_cases": [
+    "apiiro-claude-code-dont-ask-again-approvals-secrets-in-public-repositories",
+    "claude-code-protected-paths-auto-mode"
+  ],
+  "report_date": "2026-11-24",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "claude-code-permission-reply-policy-updates-delete-operator-deny-rules-arxiv-2611-32195",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.32195v1 — When Answering Is Administering: Permission Replies That Rewrite Coding-Agent Policy (Zeming Fei et al., cs.CR preprint, submitted 2026-11-24), abstract page",
+      "url": "https://arxiv.org/abs/2611.32195"
+    },
+    {
+      "label": "arXiv:2611.32195v1 — HTML full text (sections, figures, tables and appendices cited by section)",
+      "url": "https://arxiv.org/html/2611.32195v1"
+    }
+  ],
+  "title": "Researchers show a Claude Code permission-prompt answer from a plugin or remote service can delete the operator's deny rules and expose protected files"
+}

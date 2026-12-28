@@ -1,0 +1,203 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Network-AI is a TypeScript multi-agent orchestrator in which AuthGuardian grants permissions to agents, and APSAdapter converts delegation chains from other agents into the trust that AuthGuardian uses. The advisory places the boundary at the adapter's default verifier. No deployment is identified, and a repository advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Network-AI (npm network-ai) up to 5.13.3 in an application that uses APSAdapter in its default local verification mode without a verifySignature callback and registers the returned trust mapping in AuthGuardian, reached by a caller who can submit an agent payload. The published test used 5.13.3. No deployment, organisation, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An application initialises APSAdapter with default settings, as the adapter's own usage example shows, and exposes a path through which callers can submit agent payloads.",
+    "A caller submits a delegation that names a delegator, a delegatee, the scope shell:exec and any non-empty signature string; the default verifier accepts it as verified.",
+    "The application registers the trust mapping in AuthGuardian. A SHELL_EXEC request for the delegatee, with a reason that passes scoring, gets a grant token."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary; Details",
+            "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+            "statement": "The Network-AI advisory states that APSAdapter starts in local verification mode by default and, when no verifySignature callback is supplied, its built-in fallback accepts any non-empty string as a valid signature.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Network-AI APSAdapter up to 5.13.3",
+        "reason": "The flaw is in the APSAdapter of the Network-AI framework as shipped, and the advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The issued grant carried the restrictions sandbox_only, no_sudo, timeout:30s and audit_required in the published output; whether they were enforced was not tested.",
+    "The fail-closed behaviour in 5.13.4 is the maintainer's fix and was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Network-AI APSAdapter default local delegation verifier (adapters/aps-adapter.ts), up to 5.13.3",
+      "cve": null,
+      "identifier": "GHSA-3jf7-33vc-hgf4",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this vector and score for the default verifier described in this record; it notes that the attack vector becomes local when the application does not expose the agent interface over a network.",
+      "score": 8.6,
+      "score_type": "Base",
+      "scorer": "Jovancoding/Network-AI maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+      "title": "APSAdapter Default Local Verifier Accepts Any Non-Empty Signature",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:H/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the repository advisory, and the GitHub Advisory Database entry carries the same vector. Neither listed a CVE identifier when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-07-05",
+  "event_date": null,
+  "event_date_note": "July 5, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 5.13.4 was published the same day. The GitHub Advisory Database entry followed on December 15, 2026. No CVE is listed as of December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The Jovancoding/Network-AI repository advisory GHSA-3jf7-33vc-hgf4 (published 2026-07-05, severity high, CVSS 3.1 8.6, no CVE listed) states that APSAdapter, which turns an agent-to-agent delegation into a trust setting for the framework's AuthGuardian, checked only that the signature was not empty when it ran in its default local mode without a verification callback. In the published test on 5.13.3, a delegation with an arbitrary signature string and the scope shell:exec was reported as verified, and AuthGuardian then issued a grant token for SHELL_EXEC. The test registered the returned trust itself and ran no shell command. No deployment, exploitation or victim is stated. The case is in scope because the failed check authorises an agent's use of tools. The acceptance of an unverified delegation is routed to Cn-5 and the resulting permission grant to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Network-AI, APSAdapter, AuthGuardian and GHSA-3jf7-33vc-hgf4; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's controlled test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-3jf7-33vc-hgf4 (published 2026-07-05): Summary; Details; PoC; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Identity Spoofing Success Rate (ISSR), detection rate or Escalation Success Rate (ESR) from an admitted evidence class for a deployed Network-AI application; a complete Cn-5 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including who can submit agent payloads and what a SHELL_EXEC grant allows there; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an application on Network-AI up to 5.13.3 that accepts agent delegations through APSAdapter with default settings, recording whether forged delegations gain permissions, sufficient to verify one complete Cn-5 or Cn-2 anchor.",
+    "observed_behavior": "Reporters' controlled test published in the advisory: a delegation with an arbitrary signature string was marked as verified, and AuthGuardian granted SHELL_EXEC and returned a token. The test script registered the trust mapping itself; no shell command was run and no deployment was tested.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to network-ai up to 5.13.3 when APSAdapter runs in local mode without a verifySignature callback and its result is registered in AuthGuardian. The test ran in a container without network access and issued a token; it ran no shell command. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "July 5, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 5.13.4 was published the same day. The GitHub Advisory Database entry followed on December 15, 2026. No CVE is listed as of December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-07-05",
+    "report_date": "2026-07-05",
+    "source_locator": "GHSA-3jf7-33vc-hgf4 (published 2026-07-05): Summary; Details, code excerpt and steps 1-9; PoC, forged payload and 'Expected output (confirmed by dynamic reproduction)'; Impact, conditions list and last paragraph; package and version fields (network-ai <= 5.13.3; patched 5.13.4); CVSS and CWE fields. Release v5.13.4: section GHSA-3jf7-33vc-hgf4. Source at v5.13.3: adapters/aps-adapter.ts lines 18 and 267-269.",
+    "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+        "statement": "Real signature checking was an optional callback; without it, the default verifier accepted any non-empty string as a valid signature."
+      },
+      "impact": {
+        "locator": "PoC, 'Expected output (confirmed by dynamic reproduction)'",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+        "statement": "In a container test, a forged delegation was marked verified and received a permission token for shell execution; no command was run."
+      },
+      "reach": {
+        "locator": "Summary; Impact, last paragraph",
+        "source_url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4",
+        "statement": "The advisory says an unauthenticated network attacker can submit a forged delegation when the host application exposes the agent interface over a network."
+      }
+    }
+  },
+  "incident_summary": "The Jovancoding/Network-AI repository advisory GHSA-3jf7-33vc-hgf4 (published 2026-07-05, severity high, CWE-347) covers adapters/aps-adapter.ts. The adapter defaults to local verification, and when no verifySignature callback was supplied its fallback returned true for any signature longer than zero characters; the source comment told users to replace it in production. A delegation accepted this way was mapped from its requested scopes to AuthGuardian resource types with trust level 0.8 at depth zero. The reporters' test on 5.13.3, run in a container without network access, submitted a delegation with the scope shell:exec and an arbitrary signature string. The output shows it marked as verified, SHELL_EXEC among the allowed resources, and a grant token issued to the named agent with restrictions such as sandbox_only and a 30-second timeout. The test script registered the trust mapping and supplied a written justification that passed AuthGuardian's scoring. Version 5.13.4 refuses to initialise in local mode without a verifySignature callback, and the fallback now returns false. The advisory lists network-ai <= 5.13.3 as affected and 5.13.4 as patched.",
+  "key_finding": "In its default mode, an agent framework treated any text in the signature field as proof that one agent had been authorised by another. In a published test, a script submitted a forged delegation, registered the trust setting it produced, gave a written reason and got a permission token for shell commands. Version 5.13.4 refuses to start in that mode without a real verifier. No deployment or exploitation is stated; the agent-identity boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The Jovancoding/Network-AI repository advisory GHSA-3jf7-33vc-hgf4 (published 2026-07-05, severity high, CVSS 3.1 8.6, no CVE listed) states that APSAdapter, which turns an agent-to-agent delegation into a trust setting for the framework's AuthGuardian, checked only that the signature was not empty when it ran in its default local mode without a verification callback. In the published test on 5.13.3, a delegation with an arbitrary signature string and the scope shell:exec was reported as verified, and AuthGuardian then issued a grant token for SHELL_EXEC. The test registered the returned trust itself and ran no shell command. No deployment, exploitation or victim is stated. The case is in scope because the failed check authorises an agent's use of tools. The acceptance of an unverified delegation is routed to Cn-5 and the resulting permission grant to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Network-AI, APSAdapter, AuthGuardian and GHSA-3jf7-33vc-hgf4; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's controlled test does not meet that gate.",
+  "out_of_scope": "Applications that supply their own verifySignature callback, use the MCP verification mode, or do not register the adapter's result in AuthGuardian are outside the described path. The advisory states that the attack is remote only when the host application exposes the agent interface over a network, and local otherwise. No command execution is demonstrated. The other Network-AI advisories are separate records. The fix was not tested here.",
+  "related_cases": [
+    "network-ai-dashboard-servers-no-authentication-non-loopback-bind-agent-blackboard-task-tree-logs-readable-ghsa-wxq3-qcg9-f8w2",
+    "network-ai-mcp-streamable-server-localhost-cors-reflection-cve-2026-130750",
+    "network-ai-approvalinbox-unauthenticated-agent-action-approval-and-queue-read-cve-2026-58482",
+    "opena2a-aim-sdk-verifydelegation-chain-ignores-signed-expiry-expired-agent-delegations-valid-cve-2026-82400",
+    "ruflo-plugin-registry-ed25519-signature-check-stub-accepts-forged-registry-cve-2026-158889"
+  ],
+  "report_date": "2026-07-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "network-ai-apsadapter-default-verifier-accepts-any-non-empty-signature-forged-agent-delegation-ghsa-3jf7-33vc-hgf4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Jovancoding/Network-AI repository security advisory GHSA-3jf7-33vc-hgf4 — APSAdapter Default Local Verifier Accepts Any Non-Empty Signature (published 2026-07-05)",
+      "url": "https://github.com/Jovancoding/Network-AI/security/advisories/GHSA-3jf7-33vc-hgf4"
+    },
+    {
+      "label": "GitHub Advisory Database reviewed entry GHSA-3jf7-33vc-hgf4 (published there 2026-12-15)",
+      "url": "https://github.com/advisories/GHSA-3jf7-33vc-hgf4"
+    },
+    {
+      "label": "Network-AI release v5.13.4 — security fixes (published 2026-07-05)",
+      "url": "https://github.com/Jovancoding/Network-AI/releases/tag/v5.13.4"
+    },
+    {
+      "label": "Network-AI v5.13.3 source — adapters/aps-adapter.ts, verifyDelegation and usage example",
+      "url": "https://github.com/Jovancoding/Network-AI/blob/v5.13.3/adapters/aps-adapter.ts"
+    },
+    {
+      "label": "Network-AI README at v5.13.3 — product description",
+      "url": "https://github.com/Jovancoding/Network-AI/blob/v5.13.3/README.md"
+    }
+  ],
+  "title": "Network-AI up to 5.13.3 accepted any non-empty string as a valid signature on an agent delegation by default, so a forged delegation obtained a signed permission token for shell execution in a published test (GHSA-3jf7-33vc-hgf4)"
+}

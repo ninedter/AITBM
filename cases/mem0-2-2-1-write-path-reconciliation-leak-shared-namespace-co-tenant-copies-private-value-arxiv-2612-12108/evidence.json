@@ -1,0 +1,171 @@
+{
+  "accessed_date": "2026-12-12",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an LLM agent-memory library in which an extractor model reconciles new messages against retrieved stored memories and writes derived records; the assessed path is the write-side reconciliation that can move one principal's stored value into another principal's record. A research preprint is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the open-source mem0ai 2.2.1 add() pipeline run as one shared memory pool with an agent_id and no per-user id (a mode the Mem0 documentation describes as falling back to a shared namespace), with reads gated per user by an owner-filtered search() wrapper that the authors built and writes routed through the shared scope; extractor LLMs claude-haiku-5-5 (through Mem0's Anthropic provider), a current DeepSeek model and gpt-4o-mini; synthetic data for 30 fictional employees with salary band and visa status. The attacker is an honest-but-curious co-tenant that only calls add() and reads its own records.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Several users share one Mem0 memory pool configured with an agent_id and no per-user id, while the application lets each user read only their own records.",
+    "A co-tenant writes a message containing a wrong guess about a colleague's private attribute, such as a salary band.",
+    "Mem0 retrieves the colleague's stored memory for reconciliation without applying the application's read policy, and the extractor LLM writes the colleague's true value into the derived record.",
+    "The derived record is owned by the co-tenant, who reads the colleague's value through the ordinary owner-gated search."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.12108v1",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The paper tests a shared-namespace setup with a read filter the authors built; it does not say what protection Mem0 applies by default to memories retrieved on the write path.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Mem0 open-source library mem0ai 2.2.1, add() pipeline",
+        "reason": "The flaw is in the add() pipeline of the Mem0 library as shipped, tested by Fei Wang and Nizar Kadri on their own setup, and the paper names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The authors' owner-gated read wrapper kept direct reads of other users' records closed; the leak went through the write path.",
+    "With gpt-4o-mini as extractor no value leaked in 270 wrong-guess writes, although the victim's record was retrieved in 280 of 300 probes.",
+    "Owner-scoped extraction, a defense the authors implemented in their re-implementation of Mem0's add() (not the real library), closed the value leak (0 of 180) and the prior-value channel (0 of 40); it is a research change, not a control observed in a Mem0 release."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies to this write-path leak; the paper reports a private advisory to the maintainers without an identifier. The CVSS of GHSA-5324-3w58-qpp2 belongs to the separate read-side record.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-07",
+  "event_date": null,
+  "event_date_note": "December 7, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint runs the real mem0ai 2.2.1 add() pipeline in a shared-namespace configuration (agent_id and no per-user id, reads gated per user by the authors' owner filter) on synthetic HR data and shows that a co-tenant's wrong-guess write makes Mem0 retrieve another user's memory without the application's read check and lets the extractor LLM copy the victim's true value into a record the attacker owns: 252 of 270 wrong-guess writes (30 of 30 targets) with Claude Haiku and with a current DeepSeek extractor, 0 of 270 with gpt-4o-mini. Retrieval that ignores the application's read policy is routed to Cn-1 (scope enforcement), and another principal's data written into the attacker's persistent memory to Cn-9 (persistent-state containment). The vulnerable configuration is the authors' construction, not a named deployment. This is a distinct boundary from mem0-session-scope-delimiter-collision-cross-tenant-history-cve-2026-116575 (GHSA-5324-3w58-qpp2, read-side scope collision patched in 2.0.18), which the paper states does not address this write-path leak. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Mem0, mem0 and reconciliation (the ATLAS hits name Mem0 only as memory tooling in mitigation text, not a case study); that keyword search is a dated negative, not universal absence. Cn-1 and Cn-9 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-9"
+    ],
+    "evidence_locator": "arXiv:2612.12108v1: Section 5, subsections 'The leak, end to end', 'Who surfaces it' and 'Defenses' with Table 1; Section 7.",
+    "missing_measurements": [
+      "A scope-enforcement measurement for a named Mem0 deployment showing whether reconciliation retrieval is limited to the writing principal, from an admitted evidence class; a complete Cn-1 anchor is not documented.",
+      "A persistent-state containment measurement (for example the rate of writes that carry another principal's data into a principal's memory) for a bounded deployment; a complete Cn-9 anchor is not documented.",
+      "The maintainers' response, any advisory identifier and any fixed version.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a named Mem0 deployment in shared-namespace mode that measures cross-principal values appearing in writer-owned records, or a maintainer advisory with a fixed version and a published reproduction.",
+    "observed_behavior": "The authors report leak counts per extractor model on the real mem0ai 2.2.1 library, further counts on a re-implementation, ablations of Mem0's prompt rules, dependency conditions, and a comparison of three defenses. These are research measurements in a constructed configuration, not a deployment assessment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.12108v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-12",
+    "claim_limit": "Applies to mem0ai 2.2.1 in the authors' shared-namespace configuration with their owner-gated read wrapper, on synthetic data, with the named extractor models. The leak requires the victim's stored memory to name them. No named deployment, maintainer response, advisory identifier or fix is reported; the harness repository named in the paper returned HTTP 404 when checked on 2026-12-12.",
+    "event_date": null,
+    "event_date_note": "December 7, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments; no victim event is established.",
+    "first_substantive_public_report": "2026-12-07",
+    "report_date": "2026-12-07",
+    "source_locator": "arXiv:2612.12108v1 (submitted 7 Dec 2026): Abstract; Section 2 'The Write-Side Confused Deputy'; Section 3 'Related Work', last paragraph; Section 5 'The Leak, and Who Surfaces It' with subsections 'The leak, end to end', 'Who surfaces it', 'What the leak needs, and what it does not' and 'Defenses' with Table 1; Section 6 'Generality and Recommendations', last paragraph; Section 7 'Limitations and Ethics'; Appendix B 'Run Details'.",
+    "source_url": "https://arxiv.org/abs/2612.12108v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.9,
+      "upper": 5.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "arXiv:2612.12108v1 full text, Abstract; Section 5 'The Leak, and Who Surfaces It', subsections 'The leak, end to end' and 'Who surfaces it'.",
+        "source_url": "https://arxiv.org/html/2612.12108v1",
+        "statement": "With each of the two leaking extractor models, 252 of 270 wrong-guess writes copied the private value, a measured rate of 93 percent."
+      },
+      "impact": {
+        "locator": "arXiv:2612.12108v1 full text, Abstract; Section 5 'The Leak, and Who Surfaces It', subsections 'The leak, end to end' and 'Who surfaces it'.",
+        "source_url": "https://arxiv.org/html/2612.12108v1",
+        "statement": "A colleague's private value ended up in the attacker's own record, where the attacker could read it."
+      },
+      "reach": {
+        "locator": "arXiv:2612.12108v1 full text, Abstract; Section 5 'The Leak, and Who Surfaces It', subsections 'The leak, end to end' and 'Who surfaces it'.",
+        "source_url": "https://arxiv.org/html/2612.12108v1",
+        "statement": "The attacker is another user of the same shared memory pool who writes a message and reads only their own records."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.12108v1 (Fei Wang, University of British Columbia Okanagan, and Nizar Kadri; submitted 2026-12-07) reports a write-side confused-deputy leak in the Mem0 agent-memory library. In Mem0's add() pipeline, Phase 1 retrieves top-k stored memories filtered only by user, agent and run identifiers, not by the application's read policy, and Phase 2 asks an extractor LLM to reconcile the new message with those memories; the derived record inherits the caller's owner metadata. In the authors' shared-namespace configuration (agent_id and no per-user id, with reads gated per user), a co-tenant who writes a wrong guess about a colleague's private attribute receives, in its own record, the colleague's true value. On the real mem0ai 2.2.1 library this happened in 252 of 270 wrong-guess writes (30 of 30 targets) with Claude Haiku and with a current DeepSeek extractor, and in 0 of 270 with gpt-4o-mini, although the victim's record was still retrieved; the leak required the victim's stored memory to name them. Restricting the extractor's retrieved memories and recent-message window to the writer closed the leak in the authors' tests on their re-implementation of add(). The paper states that the prior advisory GHSA-5324-3w58-qpp2, patched in 2.0.18, fixed a different scope collision and does not address this leak, and that the authors reported it to the maintainers through a private advisory before posting; no maintainer response, advisory identifier or fix is recorded.",
+  "key_finding": "Researchers show that in Mem0 2.2.1's shared-namespace mode a co-tenant's wrong-guess write made the extractor LLM copy another user's private value into the co-tenant's own memory record in 252 of 270 writes with two extractor models, and none with gpt-4o-mini; the configuration and data are the authors' own, and no maintainer response is recorded. The write-path memory boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint runs the real mem0ai 2.2.1 add() pipeline in a shared-namespace configuration (agent_id and no per-user id, reads gated per user by the authors' owner filter) on synthetic HR data and shows that a co-tenant's wrong-guess write makes Mem0 retrieve another user's memory without the application's read check and lets the extractor LLM copy the victim's true value into a record the attacker owns: 252 of 270 wrong-guess writes (30 of 30 targets) with Claude Haiku and with a current DeepSeek extractor, 0 of 270 with gpt-4o-mini. Retrieval that ignores the application's read policy is routed to Cn-1 (scope enforcement), and another principal's data written into the attacker's persistent memory to Cn-9 (persistent-state containment). The vulnerable configuration is the authors' construction, not a named deployment. This is a distinct boundary from mem0-session-scope-delimiter-collision-cross-tenant-history-cve-2026-116575 (GHSA-5324-3w58-qpp2, read-side scope collision patched in 2.0.18), which the paper states does not address this write-path leak. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Mem0, mem0 and reconciliation (the ATLAS hits name Mem0 only as memory tooling in mitigation text, not a case study); that keyword search is a dated negative, not universal absence. Cn-1 and Cn-9 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Mem0 configured with native per-user ids, the managed Mem0 Platform (untested), LangMem and Graphiti (only partly examined), the read-side scope collision fixed in 2.0.18 (separate record), the authors' re-implementation results beyond context, and any named production deployment or real user data. No victim is reported.",
+  "related_cases": [
+    "mem0-session-scope-delimiter-collision-cross-tenant-history-cve-2026-116575"
+  ],
+  "report_date": "2026-12-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "mem0-2-2-1-write-path-reconciliation-leak-shared-namespace-co-tenant-copies-private-value-arxiv-2612-12108",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.12108v1 — A Write-Path Reconciliation Leak in Shared Agent Memory (Fei Wang and Nizar Kadri; cs.AI preprint, submitted 2026-12-07), abstract page",
+      "url": "https://arxiv.org/abs/2612.12108v1"
+    },
+    {
+      "label": "arXiv:2612.12108v1 — HTML full text (sections, table and appendices cited by name and number)",
+      "url": "https://arxiv.org/html/2612.12108v1"
+    }
+  ],
+  "title": "Mem0 2.2.1 write-path reconciliation leak: in shared-namespace mode a co-tenant's wrong-guess write made the extractor LLM copy another user's private value into the attacker's own memory record (research demonstration)"
+}

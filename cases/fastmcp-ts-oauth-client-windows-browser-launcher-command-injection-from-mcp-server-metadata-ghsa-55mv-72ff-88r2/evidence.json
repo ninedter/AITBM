@@ -1,0 +1,185 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP client following the MCP authorization flow opens an authorization URL derived from the MCP server's metadata in the user's browser; the boundary is that this server-controlled value reaches the operating system only as a URL, not as a shell command. The source identifies no deployment, client application or MCP server, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP client built on @prefecthq/fastmcp-ts before 1.19.0 (advisory; patched 1.19.0) running on Windows, using the OAuth client provider with its default browser launcher (no onRedirect callback), connecting to an MCP server that requires OAuth and is malicious or compromised. The deployment, client application and MCP servers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A Windows MCP client on @prefecthq/fastmcp-ts before 1.19.0 uses the OAuth provider with its default browser launcher and connects to an MCP server that requires OAuth.",
+    "A malicious or compromised MCP server supplies authorization metadata whose URL contains cmd.exe syntax characters such as &.",
+    "The client opens the URL with cmd /c start, and part of it runs as a command with the local user's privileges, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the default launcher passed the server-supplied address to cmd, but the failing function runs on the client and the advisory describes no authentication or network default that applies to it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@prefecthq/fastmcp-ts before 1.19.0 on Windows (OAuth client provider default browser launcher)",
+        "reason": "The flaw is in the default Windows browser launcher of FastMCP for TypeScript as shipped, and the PrefectHQ advisory names no client application or service that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Clients that pass an onRedirect callback, and clients on other operating systems, are not affected, per the advisory.",
+    "Passing the URL to the Windows URL handler without a shell in 1.19.0 is described by the maintainers; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "@prefecthq/fastmcp-ts OAuth client provider default browser launcher on Windows (openBrowser), before 1.19.0",
+      "cve": null,
+      "identifier": "GHSA-55mv-72ff-88r2",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; no CVE record exists for it on 2026-12-19.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "PrefectHQ/fastmcp maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-8, Cn-1 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-55mv-72ff-88r2 (published 2026-12-15) states that on Windows the OAuth client provider in @prefecthq/fastmcp-ts before 1.19.0 opened the authorization URL with cmd /c start, that the URL comes from metadata the MCP server controls, and that cmd.exe treats characters such as & and % in it as syntax, so part of the URL could run as a command; connecting to a malicious or compromised MCP server that requires OAuth could therefore run commands as the local user. Only Windows clients using the default browser launcher are stated as affected; clients passing onRedirect are not. No proof of concept, run output, deployment observation, exploitation or victim is published. The case is in scope because untrusted MCP server metadata reaches an MCP client operation, as in the admitted MCP Inspector OAuth metadata record. Trust in server-supplied authorization metadata is routed to Cn-8, and the client executing a server-influenced command outside its intended browser-launch scope to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-8, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a proof of concept or published run, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-55mv-72ff-88r2 (published 2026-12-15): Summary and Impact sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing server-supplied authorization metadata executing a command on a Windows client and what it did; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-8 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Windows fastmcp-ts OAuth client before 1.19.0, showing a malicious MCP server's authorization URL executing a command and its effect, sufficient to verify one complete Cn-8 or Cn-1 anchor.",
+    "observed_behavior": "None. The advisory describes the command injection and its impact; no proof of concept, run output, deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to Windows fastmcp-ts OAuth clients before 1.19.0 using the default browser launcher. The behavior is stated by the maintainers; no proof of concept, run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-55mv-72ff-88r2 (published 2026-12-15): Summary; Impact; Fix; Workarounds; Credit; affected @prefecthq/fastmcp-ts < 1.19.0, patched 1.19.0; CWE-78; CVSS 3.1.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-55mv-72ff-88r2 (published 2026-12-15): Summary.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2",
+        "statement": "The client put a server-supplied authorization address into a Windows command without neutralising characters that the command prompt treats as syntax."
+      },
+      "impact": {
+        "locator": "GHSA-55mv-72ff-88r2: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2",
+        "statement": "The server could run commands on the victim's Windows computer as the local user."
+      },
+      "reach": {
+        "locator": "GHSA-55mv-72ff-88r2: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2",
+        "statement": "The victim must connect the client to a malicious or compromised MCP server that requires OAuth."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-55mv-72ff-88r2, published by the PrefectHQ/fastmcp maintainers on 2026-12-15 and crediting reporter TonyCrane, states that on Windows the OAuth client provider in @prefecthq/fastmcp-ts opened the authorization URL with cmd /c start, that the URL comes from metadata the MCP server controls, and that cmd.exe treats characters such as & and % as syntax so part of the URL could run as a command. The advisory lists @prefecthq/fastmcp-ts before 1.19.0 as affected and 1.19.0 as patched, classifies the flaw as CWE-78 and publishes CVSS 3.1 7.5. It states that 1.19.0 (pull request 7367) passes the URL to the Windows URL handler without a shell, and gives passing an onRedirect callback that shows the URL or opens it without a shell as the workaround.",
+  "key_finding": "FastMCP's maintainers confirmed that TypeScript OAuth clients on Windows passed an MCP-server-controlled authorization URL to cmd, letting a malicious server run local commands. No proof of concept, deployment or exploitation is published. The MCP client metadata-handling boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8, Cn-1 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-55mv-72ff-88r2 (published 2026-12-15) states that on Windows the OAuth client provider in @prefecthq/fastmcp-ts before 1.19.0 opened the authorization URL with cmd /c start, that the URL comes from metadata the MCP server controls, and that cmd.exe treats characters such as & and % in it as syntax, so part of the URL could run as a command; connecting to a malicious or compromised MCP server that requires OAuth could therefore run commands as the local user. Only Windows clients using the default browser launcher are stated as affected; clients passing onRedirect are not. No proof of concept, run output, deployment observation, exploitation or victim is published. The case is in scope because untrusted MCP server metadata reaches an MCP client operation, as in the admitted MCP Inspector OAuth metadata record. Trust in server-supplied authorization metadata is routed to Cn-8, and the client executing a server-influenced command outside its intended browser-launch scope to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-8, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a proof of concept or published run, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory without a proof of concept or run output; no CVE identifier, deployment, exploitation or victim is stated. Non-Windows clients and clients passing onRedirect are stated as not affected. The pre-registered secret exposure GHSA-c5f5-r5g6-7g35 is a separate record. Version 1.19.0 and later are not assessed.",
+  "related_cases": [
+    "fastmcp-ts-oauth-client-pre-registered-secret-sent-to-mcp-server-advertised-authorization-server-ghsa-c5f5-r5g6-7g35",
+    "mcp-inspector-oauth-nat64-destination-guard-ghsa-v2gx-m79c-pvxj",
+    "chatcli-mcp-oauth-server-supplied-resource-indicator-cve-2026-123271"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "fastmcp-ts-oauth-client-windows-browser-launcher-command-injection-from-mcp-server-metadata-ghsa-55mv-72ff-88r2",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-55mv-72ff-88r2 — fastmcp-ts: Windows command injection in openBrowser() via unescaped OAuth authorization URL (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-55mv-72ff-88r2"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7367 — ts: open OAuth URLs on Windows through the URL handler (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7367"
+    }
+  ],
+  "title": "FastMCP for TypeScript OAuth clients on Windows opened an MCP-server-controlled authorization URL through cmd, so a malicious MCP server could run commands as the local user"
+}

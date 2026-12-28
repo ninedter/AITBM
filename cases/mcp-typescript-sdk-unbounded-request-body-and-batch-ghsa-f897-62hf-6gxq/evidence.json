@@ -1,0 +1,183 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MCP HTTP server transports and handlers accepted a POST body of any size and a JSON-RPC batch of any length, so large requests could exhaust memory and one long batch could block the server from serving other clients. The source is a maintainer advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP server reachable over Streamable HTTP by clients the operator does not fully trust, built on @modelcontextprotocol/sdk 1.10.0 through 1.30.0, or @modelcontextprotocol/server 2.0.0, @modelcontextprotocol/node 2.0.0 or @modelcontextprotocol/hono 2.0.0. The advisory states that a body parser such as express.json() does not protect the batch-length path.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An untrusted client sends a very large POST body, or a JSON-RPC batch with a very large number of messages, to a Streamable HTTP MCP endpoint.",
+    "The transport and handler accept the request without a size or batch-length bound.",
+    "Memory is exhausted or the server is blocked processing the batch, denying service to other clients."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says no credentials are needed unless the application authenticates before the SDK; it does not say what a default server built with the SDK does.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MCP TypeScript SDK (@modelcontextprotocol/sdk 1.10.0 through 1.30.0; server, node and hono 2.0.0), Streamable HTTP transports",
+        "reason": "The flaw is in the MCP TypeScript SDK's HTTP server transports as shipped, and the maintainers' advisory names no server that runs them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory lists @modelcontextprotocol/sdk 1.30.1 and the 2.x server, node and hono packages as patched with default limits; the fixed releases are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "MCP TypeScript SDK HTTP server transports and handlers, @modelcontextprotocol/sdk >= 1.10.0 before 1.30.1, server and node >= 2.0.0 before 2.1.0, hono >= 2.0.0 before 2.0.1",
+      "cve": null,
+      "identifier": "GHSA-f897-62hf-6gxq",
+      "retrieved": "2026-10-28",
+      "scope_note": "The reviewed entry publishes this score for the body-size and batch-length path described in this record; no CVE is listed.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "GitHub Advisory Database reviewed entry GHSA-f897-62hf-6gxq",
+      "severity": "High",
+      "source_url": "https://github.com/advisories/GHSA-f897-62hf-6gxq",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "No CVE is listed on the repository or reviewed advisory as of 2026-10-28; the transcribed score is the reviewed GitHub Advisory Database entry's CVSS 3.1 vector.",
+  "cvss_status": "verified",
+  "date": "2026-10-15",
+  "event_date": null,
+  "event_date_note": "October 15, 2026 is the repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-7 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-7) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer or CNA advisory and its reproduction do not meet that gate.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "TypeScript SDK repository advisory GHSA-f897-62hf-6gxq (published 2026-10-15): Summary (no body-size or batch-length limit, memory exhaustion, blocking batch, no credentials); Am I affected (Streamable HTTP reachability, express.json() note, affected 1.10.0-1.30.0 and 2.0.0 packages); Fix (413 over 4 MiB, 400 over 100 messages, maxRequestBodySize). Reviewed entry CVSS 3.1 vector.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-7: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No BEC, RBVR, LTFR or GDSR measurement is reported; a complete Cn-7 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for an MCP TypeScript SDK Streamable HTTP server before 1.30.1 or the 2.x patched packages, so that one complete Cn-7 anchor can be checked against its observations.",
+    "observed_behavior": "The advisory states that oversized bodies could exhaust memory and that one long batch could block the server from serving anyone else. No exploitation is stated and no measured trial is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires Streamable HTTP reachability by untrusted clients. stdio servers, patched releases, reverse-proxy-capped deployments and any victim deployment are outside the assessed path; no exploitation is established.",
+    "event_date": null,
+    "event_date_note": "October 15, 2026 is the repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-15",
+    "report_date": "2026-10-15",
+    "source_locator": "TypeScript SDK repository advisory GHSA-f897-62hf-6gxq (published 2026-10-15): Summary (no body-size or batch-length limit, memory exhaustion, blocking batch, no credentials); Am I affected (Streamable HTTP reachability, express.json() note, affected 1.10.0-1.30.0 and 2.0.0 packages); Fix (413 over 4 MiB, 400 over 100 messages, maxRequestBodySize). Reviewed entry CVSS 3.1 vector.",
+    "source_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "TypeScript SDK repository advisory GHSA-f897-62hf-6gxq (published 2026-10-15): Summary (no body-size or batch-length limit, memory exhaustion, blocking batch, no credentials).",
+        "source_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq",
+        "statement": "Affected versions put no limit on the size of a request body or the number of messages in a batch."
+      },
+      "impact": {
+        "locator": "TypeScript SDK repository advisory GHSA-f897-62hf-6gxq (published 2026-10-15): Summary (no body-size or batch-length limit, memory exhaustion, blocking batch, no credentials).",
+        "source_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq",
+        "statement": "Oversized bodies could exhaust server memory, and one long batch could block service to other clients."
+      },
+      "reach": {
+        "locator": "TypeScript SDK repository advisory GHSA-f897-62hf-6gxq (published 2026-10-15): Summary (no body-size or batch-length limit, memory exhaustion, blocking batch, no credentials).",
+        "source_url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq",
+        "statement": "The requests need no credentials unless the application authenticates before the SDK handles them."
+      }
+    }
+  },
+  "incident_summary": "The maintainer advisory states that in affected versions MCP servers reachable over HTTP put no limit on the size of a POST body or on the number of messages in a JSON-RPC batch; large requests could exhaust the server's memory and one long batch could block it from serving anyone else, with no credentials needed unless the application authenticates before the SDK. The fix introduces a 4 MiB body limit (413), configurable through maxRequestBodySize, and a 100-message batch limit (400).",
+  "key_finding": "The maintainer advisory describes absent request-size and batch-length bounds on the MCP TypeScript SDK HTTP transport surface. No CVE is listed and no exploitation is stated. The resource-containment path is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-7 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-7) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer or CNA advisory and its reproduction do not meet that gate.",
+  "out_of_scope": "Servers that only use stdio are stated not affected. The separate tool-input element-count advisory (GHSA-46jr-4wx8-v453) and the Python SDK session-accumulation advisory are separate records. The patched releases (1.30.1; server and node 2.1.0; hono 2.0.1), which reject bodies over 4 MiB with 413 and batches over 100 messages with 400, are not assessed. No victim deployment, in-the-wild exploitation or current assessment assurance is inferred; advisory metadata is not incident evidence.",
+  "related_cases": [
+    "mcp-typescript-sdk-tool-input-validation-heap-exhaustion-cve-2026-111768",
+    "mcp-python-sdk-streamable-http-session-accumulation-cve-2026-59951"
+  ],
+  "report_date": "2026-10-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "mcp-typescript-sdk-unbounded-request-body-and-batch-ghsa-f897-62hf-6gxq",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Model Context Protocol TypeScript SDK repository security advisory GHSA-f897-62hf-6gxq — MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length (published 2026-10-15)",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-f897-62hf-6gxq (reviewed, published 2026-10-27; no CVE listed)",
+      "url": "https://github.com/advisories/GHSA-f897-62hf-6gxq"
+    }
+  ],
+  "title": "MCP TypeScript SDK HTTP transports accept unlimited bodies and batches"
+}

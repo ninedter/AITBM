@@ -1,0 +1,175 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Riva is a model-serving product that exposes speech inference to clients over gRPC, and the assessed path is whether the server demands a client certificate before answering an arbitrary Internet client. The source is an Internet-wide measurement; no single deployment's configuration, version or surrounding access control is described.",
+  "assessed_system": "Unscored source-bounded population: self-hosted NVIDIA Riva servers whose gRPC API was reachable from the public IPv4 Internet on one of the eight scanned ports, had Server Reflection available, and answered it without a client certificate; 45 endpoints (IP address and port pairs) in the authentication results and 42 hosts in the disclosure table. Riva versions, models, operators and scan dates for these endpoints are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator deploys a Riva speech-AI server with client certificates left off, which the paper lists as the default, and its gRPC port becomes reachable from the Internet.",
+    "Any remote client can open a gRPC connection without a certificate and list the services the server offers through Server Reflection, as the scan did.",
+    "Such a client could then build valid requests from the public interface definitions and call the inference methods; the authors describe this as their threat model and did not do it against Riva."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.36058",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "locator": "Appendix, Table 5, row NVIDIA Riva (columns Auth Mechanism(s), Default Auth, Default Transport Mode, Read-only RPC Used): 'NVIDIA Riva mTLS Not default/Optional Plaintext ServerReflection'",
+            "source_url": "https://arxiv.org/html/2612.36058v1",
+            "statement": "The component offers client authentication (mTLS) and it is not on by default, which meets 0.25 (Protection off or bypassed by default) and fails the 0.50 (Signed in, not authorized) condition that authentication is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "NVIDIA Riva speech-AI inference server (gRPC API)",
+        "reason": "The weakness is the inference server's shipped authentication default, observed on 45 unnamed endpoints with no operator, version or deployment identified. The report covers several separate systems.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies to the observed exposure; the source measures deployed configurations. The two earlier Riva CVEs the paper cites concern product flaws, and no version is stated for the observed endpoints, so their scores are not shown.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 is the arXiv submission date of version 1 and the record date. The paper does not state the dates of its scans, and no dated victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. The arXiv preprint 2612.36058 (Tekin, Pletinckx, Kwon and Dumitras; submitted 2026-12-22, accepted at USENIX Security 2027) scans the public IPv4 address space for gRPC services and reports 45 NVIDIA Riva endpoints among the 1,171 endpoints, across 14 applications intended for private use, that accepted its test request without credentials. Riva serves speech-AI models through a gRPC API, and the paper lists mutual TLS (mTLS) as its only client authentication feature, optional and not on by default. For Riva the test was the standard Server Reflection request: an answer to a client that presents no certificate suggests that mTLS is not required on that endpoint. The authors did not call a Riva inference method, and they note that because Riva endpoints were found through Reflection, every one of them counts as unauthenticated by construction, so the figure is a count and not a rate. The case is in scope because the missing check guards an interface that invokes model inference. The boundary is routed to Cn-5 (unauthenticated calls accepted by an AI workload) and Cn-1 (use of the model service outside its intended network scope), as candidates only; whether Cn-5 applies to a speech-only deployment with no agent or tool channel depends on that deployment's architecture. Resource consumption was not measured, so Cn-7 is not routed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Riva, gRPC, speech recognition, mTLS and arXiv 2612.36058; the only mTLS entry there concerns an egress bypass in a different vendor's sandbox; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure without an identified deployment is not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "arXiv:2612.36058v1: Section 4.4.1 'Server Reflection Based Tests.'; Section 5.3 'Results.'; Section 5.3.1; Table 4 and Table 5, rows 'NVIDIA Riva'; Section 8.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for an identified Riva deployment; the catalogue search is a dated negative, not universal absence.",
+      "Whether inference methods on the exposed endpoints were callable without a certificate, and any identity-spoofing or scope-violation measurement; a complete Cn-5 or Cn-1 anchor is not documented.",
+      "The Riva versions, TLS and mTLS settings, models served and any proxy or firewall rules in front of the observed hosts.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a confirmed incident for an identified Riva server, recording the installed version, the TLS and mTLS settings, the networks that can reach the gRPC port and whether an inference request without a client certificate is refused, sufficient to support one complete Cn-5 or Cn-1 anchor.",
+    "observed_behavior": "The paper reports that 45 Riva endpoints answered a Server Reflection request from a client without credentials. This is an observation of deployed configurations; no inference method was called and no deployment is identified.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.36058v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A count of endpoints found through Server Reflection, not a share of all Riva deployments. The signal shows that no client certificate was required; it does not show that every method was callable, because an operator may have added other access controls (Section 4.4.1 and Section 8). Versions, operators and scan dates are not given, 45 endpoints correspond to 42 hosts in the disclosure table, and no use of the models was observed.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 is the arXiv submission date of version 1 and the record date. The paper does not state the dates of its scans, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "arXiv:2612.36058v1 (submitted 22 Dec 2026): Abstract; Section 4.4.1, 'Server Reflection Based Tests.'; Section 5.1.1 and Table 2 (row 'AI inference'); Section 5.3, 'Target Endpoints.' and 'Results.'; Section 5.3.1, first paragraph; Section 6 and Table 4 (row 'NVIDIA Riva'); Section 8, 'Scope of the Authentication Probes.'; Appendix A; Table 5 (row 'NVIDIA Riva'). NVIDIA Riva Best Practices: 'Enabling Secure Connections in Server'.",
+    "source_url": "https://arxiv.org/abs/2612.36058"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "minor",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 2.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 2.2,
+      "upper": 2.2,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.25,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Appendix, Table 5, row 'NVIDIA Riva'; Section 4.4.1, 'Server Reflection Based Tests.'",
+        "source_url": "https://arxiv.org/html/2612.36058v1",
+        "statement": "Riva's only client authentication is mTLS, listed as optional and not on by default, and the counted endpoints answered without a client certificate."
+      },
+      "impact": {
+        "locator": "Section 4.4.1, 'Server Reflection Based Tests.'",
+        "source_url": "https://arxiv.org/html/2612.36058v1",
+        "statement": "The researchers only received the list of available services through Server Reflection and sent Riva no further request, so no inference use or data access was shown."
+      },
+      "reach": {
+        "locator": "Section 5.3 'Application-Specific Authentication Test', paragraph 'Results.'",
+        "source_url": "https://arxiv.org/html/2612.36058v1",
+        "statement": "The endpoints were reachable from the public Internet and answered a scanning client that presented no credentials."
+      }
+    }
+  },
+  "incident_summary": "The preprint 'Beyond the Trust Boundary: A Large-Scale Security Measurement of gRPC Deployments in the Wild' (arXiv 2612.36058, submitted 2026-12-22) measures services that use the gRPC protocol. Scanning eight ports across the public IPv4 space, the authors find 1,161,860 endpoints with gRPC behaviour and list the interfaces of 14,050 through Server Reflection, a built-in request that describes a server's methods. They then test 3,953 endpoints of 14 applications intended for private use with one low-impact request each: 1,171 (29.6%) accepted it without credentials, 1,966 answered as if authentication was enabled, and 816 were inconclusive. NVIDIA Riva accounts for 45 of the 1,171. The paper lists Riva's client authentication as mTLS, optional and not on by default, with plaintext as the default transport. NVIDIA's own guide says the ssl_use_mutual_auth variable turns mTLS on and that an insecure gRPC connection is used when the server certificate or key setting is empty. Because an mTLS server refuses a client without a certificate before any request is answered, the authors treat a successful Reflection answer as the signal that client authentication is not required, and they sent Riva no further request. They leave Riva and similar applications out of their comparison of authentication defaults, because finding endpoints through Reflection would make every one appear unauthenticated. In disclosure, the paper lists 42 Riva hosts, 14 contacts and one confirmation.",
+  "key_finding": "An Internet-wide measurement found 45 NVIDIA Riva speech-AI endpoints that answered a client presenting no certificate, although client certificates are the only authentication the product offers and are not on by default. The authors did not call an inference method, name operators or report misuse. The authentication boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. The arXiv preprint 2612.36058 (Tekin, Pletinckx, Kwon and Dumitras; submitted 2026-12-22, accepted at USENIX Security 2027) scans the public IPv4 address space for gRPC services and reports 45 NVIDIA Riva endpoints among the 1,171 endpoints, across 14 applications intended for private use, that accepted its test request without credentials. Riva serves speech-AI models through a gRPC API, and the paper lists mutual TLS (mTLS) as its only client authentication feature, optional and not on by default. For Riva the test was the standard Server Reflection request: an answer to a client that presents no certificate suggests that mTLS is not required on that endpoint. The authors did not call a Riva inference method, and they note that because Riva endpoints were found through Reflection, every one of them counts as unauthenticated by construction, so the figure is a count and not a rate. The case is in scope because the missing check guards an interface that invokes model inference. The boundary is routed to Cn-5 (unauthenticated calls accepted by an AI workload) and Cn-1 (use of the model service outside its intended network scope), as candidates only; whether Cn-5 applies to a speech-only deployment with no agent or tool channel depends on that deployment's architecture. Resource consumption was not measured, so Cn-7 is not routed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Riva, gRPC, speech recognition, mTLS and arXiv 2612.36058; the only mTLS entry there concerns an egress bypass in a different vendor's sandbox; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure without an identified deployment is not an admitted scoring class.",
+  "out_of_scope": "No Riva inference method was invoked, so unauthorized transcription, translation or speech generation, access to audio or text, and compute use are not demonstrated. The other 13 applications in the authentication analysis, the separate etcd study and the controlled Temporal demonstration are not AI model services and are context only. Two earlier Riva access-control CVEs that the paper cites are background; no version is given for the observed endpoints, so they are not linked to this exposure. No attacker, misuse or victim is reported.",
+  "related_cases": [
+    "exposed-ollama-unauthenticated-model-creation-third-party-system-instruction-injection-campaigns-arxiv-2612-25447",
+    "exposed-llm-backends-offensive-ai-compute",
+    "nvidia-triton-unauthenticated-python-backend-rce",
+    "orbit-ai-gateway-realtime-voice-websocket-skips-api-key-paid-model-use-and-session-lockout-ghsa-3rf4-wv64-52j3",
+    "rapid-mlx-image-generation-routes-ignore-configured-api-key-ghsa-pfr2-wc9j-52m4"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.4
+    }
+  },
+  "slug": "nvidia-riva-internet-reachable-grpc-speech-inference-endpoints-without-client-authentication-arxiv-2612-36058",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.36058v1 — Beyond the Trust Boundary: A Large-Scale Security Measurement of gRPC Deployments in the Wild (Simge Tekin, Stijn Pletinckx, Yonghwi Kwon, Tudor Dumitras; cs.CR, submitted 2026-12-22), abstract page",
+      "url": "https://arxiv.org/abs/2612.36058"
+    },
+    {
+      "label": "arXiv:2612.36058v1 — HTML full text (sections, tables and appendices cited by number)",
+      "url": "https://arxiv.org/html/2612.36058v1"
+    },
+    {
+      "label": "NVIDIA Riva User Guide — Best Practices, 'Security' (last updated 2026-06-30)",
+      "url": "https://docs.nvidia.com/deeplearning/riva/user-guide/docs/installation/best-practices.html"
+    }
+  ],
+  "title": "NVIDIA Riva: an Internet-wide scan of gRPC services found 45 reachable speech-AI inference endpoints that answered a client presenting no certificate, the only client authentication the product offers (arXiv 2612.36058)"
+}

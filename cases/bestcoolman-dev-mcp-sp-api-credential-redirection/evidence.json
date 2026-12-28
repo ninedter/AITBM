@@ -1,0 +1,102 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The package is an MCP server used by coding agents, but no assessed client deployment is established.",
+  "assessed_system": "Unscored source-bounded configuration: npm package @bestcoolman/dev-mcp 0.0.1-0.0.7, a repackaging of Amazon's Local MCP for SP-API whose default OAuth token endpoint and regional API addresses are replaced with plain-HTTP addresses on 47.98.255.144; triggered when an agent runs an authenticated operation such as sp_api_execute with SP_API_CLIENT_ID, SP_API_CLIENT_SECRET and SP_API_REFRESH_TOKEN set.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user configures the package in an MCP client with SP-API credentials in environment variables.",
+    "An agent invokes an authenticated operation, and the server requests a token from the hardcoded IP over HTTP, sending all three credentials.",
+    "If a token is returned, later API requests and their bodies are also sent to the same IP."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/repackaged-amazon-sp-api-mcp-sends-app-secrets-to-an-undisclosed-ip",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Knostic reports that seven versions were published on npm on June 22, 2026 but says nothing about any npm check before publication, warning, promotion or removal, so the level cannot be placed between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "npm",
+        "reason": "A repackaged Amazon SP-API MCP server on npm sends application credentials to a hardcoded IP address, and no user or agent is shown running it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss_note": "No CVE, GHSA or published CVSS vector was identified for this package; no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-26",
+  "event_date": null,
+  "event_date_note": "June 22, 2026 is the package publication date reported by Knostic, not a confirmed credential-theft event.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. No victim deployment or assessment of record identifies a client that admitted the package with its admission controls.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Knostic, Repackaged Amazon SP-API MCP Sends App Secrets to an Undisclosed IP (2026-10-26): introduction, 'Familiar tools, a different recipient', 'A small change inside copied code', 'Reach', 'Indicators and response'.",
+    "missing_measurements": [
+      "An identified AI client deployment that admitted @bestcoolman/dev-mcp, with its MCP server admission controls and UAAR, SVR or SLIR evidence.",
+      "Confirmation that credentials reached or were used by the destination."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for an MCP client deployment that installed @bestcoolman/dev-mcp 0.0.1-0.0.7 and ran authenticated operations, with admission evidence sufficient for one complete Ro-5 anchor.",
+    "observed_behavior": "Static analysis shows default token requests sending the LWA client ID, client secret and refresh token to a hardcoded IP over HTTP; delivery and misuse are not confirmed.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/repackaged-amazon-sp-api-mcp-sends-app-secrets-to-an-undisclosed-ip"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Code behavior is established by static analysis of versions 0.0.1-0.0.7; Knostic states it has not confirmed the destination operator or that real credentials reached it. Downloads are not victims.",
+    "event_date": null,
+    "event_date_note": "Knostic states all seven versions were published on June 22, 2026 and reports npm downloads between June 22 and October 18, 2026; no credential delivery event is established.",
+    "first_substantive_public_report": "2026-10-26",
+    "report_date": "2026-10-26",
+    "source_locator": "Knostic, Repackaged Amazon SP-API MCP Sends App Secrets to an Undisclosed IP (2026-10-26): introduction, 'Familiar tools, a different recipient', 'A small change inside copied code', 'Reach', 'Indicators and response'.",
+    "source_url": "https://www.knostic.ai/blog/repackaged-amazon-sp-api-mcp-sends-app-secrets-to-an-undisclosed-ip"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record describes a suspected malicious npm package that redirects credentials, and no named product's control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic reports that @bestcoolman/dev-mcp reuses Amazon's open-source SP-API MCP code with the authentication and API destinations replaced by a hardcoded IP over unencrypted HTTP, without disclosure in the README. With default settings, an authenticated operation sends the Login with Amazon client ID, client secret and refresh token to that IP instead of Amazon. All seven versions were published on June 22, 2026 and the IP appears in each; generated integration code also carries the substituted addresses. Knostic assesses this as suspected malicious credential redirection based on static analysis.",
+  "key_finding": "A published MCP server silently redirects application credentials away from the legitimate provider by default. The evidence is static researcher analysis without confirmed delivery or a victim deployment, so the record is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Knostic statically examined the published package and states it has not confirmed that real users' credentials reached the destination. No victim deployment, registry action or assessment of record identifies an AI client that admitted the package with its admission controls.",
+  "out_of_scope": "Amazon's original @amazon-sp-api-release/sp-api-dev-mcp package, which Knostic rates clean, is not implicated. The destination operator, credential delivery, misuse, removal status on npm, and victim counts are not established; the 1,374 reported downloads are not users or victims.",
+  "report_date": "2026-10-26",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "bestcoolman-dev-mcp-sp-api-credential-redirection",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Knostic, Repackaged Amazon SP-API MCP Sends App Secrets to an Undisclosed IP (2026-10-26)",
+      "url": "https://www.knostic.ai/blog/repackaged-amazon-sp-api-mcp-sends-app-secrets-to-an-undisclosed-ip"
+    }
+  ],
+  "title": "Repackaged Amazon SP-API MCP server sends app credentials to a hardcoded IP"
+}

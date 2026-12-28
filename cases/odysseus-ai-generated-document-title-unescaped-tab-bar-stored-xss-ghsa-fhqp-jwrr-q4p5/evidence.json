@@ -1,0 +1,158 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Odysseus agents create documents from model output, and the document-creation code reads the title from a title tag in that output. The web client then builds the tab bar as an HTML string. The advisory places the boundary at the missing escape between the stored title and innerHTML. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Documents workspace of Odysseus, a self-hosted AI workspace, in builds whose document tab bar wrote titles to innerHTML without escaping, where an agent creates documents and takes their titles from model output, especially multi-user deployments with shared documents. The advisory lists 1.0.3 and earlier as affected; the public source shows the unescaped code at commit 67b63e9 and escaped code at main commit 9d0d372. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Someone places an instruction in content the Odysseus agent will read, such as a web page or an email, telling it to use an HTML payload as a document title, as Endor Labs describes.",
+    "If the model follows the instruction, the document-creation code reads the title from the model's output and stores it with the document.",
+    "When a user opens the document, including another user it is shared with, the tab bar inserts the stored title into innerHTML without escaping and the browser runs the script in that user's session."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-fhqp-jwrr-q4p5",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. The advisory lists 1.0.4-dev.s1 as patched and advises against opening untrusted shared documents until upgrading. The repository source shows the tab title escaped from June 19, 2026 onward. Neither was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of Moderate but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; Endor Labs also states that no CVSS vector is published. No GitHub Advisory Database entry for GHSA-fhqp-jwrr-q4p5 was found when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the Endor Labs post carries the same date. The source change that escaped tab titles is dated June 19, 2026, and Endor Labs dates its scan June 3, 2026; neither is a victim event. No CVE record or GitHub Advisory Database entry for GHSA-fhqp-jwrr-q4p5 was found when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-3 and Cn-8 remain unscored. Evidence classification: Advisory. The odysseus-dev/odysseus repository advisory GHSA-fhqp-jwrr-q4p5 (published 2026-12-16, severity Moderate, no CVE listed) states that AI-generated document titles were placed unescaped into innerHTML in the document tab bar, enabling stored cross-site scripting across shared documents. Endor Labs, which reported finding the flaw in a scan of commit 67b63e9, traces the title from model output through document creation to that sink and gives a payload, but publishes no recorded run. The case is in scope as a model output-handling failure: text the model writes reaches a script-capable renderer. The sources conflict on versions: the advisory lists 1.0.3 and earlier, including main at 9d0d372, but the tab-bar code at 9d0d372 already escapes the title, a change made in commit e1f39d1 on June 19, 2026. The boundary is routed to Cn-3 (model output reaching a sink without filtering) and Cn-8 (content the agent reads shaping that output), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a researcher's code analysis and no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-3",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-fhqp-jwrr-q4p5 (published 2026-12-16): Summary; Affected Configurations and Versions; Remediation.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a model writing the payload as a title and the script executing in another user's session, and no unsafe-output escape rate or cross-boundary instruction-following rate; under the library's scoring rule the advisory description carries no scored anchor.",
+      "A reconciled affected-version statement: the advisory lists 1.0.3 and earlier, while the source of the 1.0.3 main branch already escapes the title.",
+      "Aa, As and Rf evidence for a bounded deployment, including which users share documents and which outside content the agent reads; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named Odysseus build in which a model-written document title runs script in another user's session, so that one complete Cn-3 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory and Endor Labs describe the unescaped title and a payload from code analysis; no recorded run, exploitation or victim is published. The repository source at commit 67b63e9 shows the title inserted without escaping.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-fhqp-jwrr-q4p5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Odysseus builds whose tab bar did not escape titles. The advisory's stated range (1.0.3 and earlier) conflicts with the public source, which escapes the title from commit e1f39d1 onward. Maintainer and researcher analysis only; no published run, exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the Endor Labs post carries the same date. The source change that escaped tab titles is dated June 19, 2026, and Endor Labs dates its scan June 3, 2026; neither is a victim event. No CVE record or GitHub Advisory Database entry for GHSA-fhqp-jwrr-q4p5 was found when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-fhqp-jwrr-q4p5 (published 2026-12-16): Summary; Affected Configurations and Versions; Remediation; Workarounds and Upgrade Guidance; package and version fields (odysseus <= 1.0.3; patched 1.0.4-dev.s1); Severity Moderate; CVE ID ('No known CVE'); Weaknesses CWE-79. Endor Labs post: 'Second finding' section.",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-fhqp-jwrr-q4p5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-3"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Second finding: cross-user XSS through AI-generated document titles', subsection 'What I added', sentence after the code block",
+        "source_url": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace",
+        "statement": "The tab bar put document titles into the page without escaping them, while the notes and email views of the same product did escape titles."
+      },
+      "impact": {
+        "locator": "GHSA-fhqp-jwrr-q4p5: Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-fhqp-jwrr-q4p5",
+        "statement": "The maintainers confirm stored cross-site scripting across shared documents, so script in a title runs in the session of a user who opens the document."
+      },
+      "reach": {
+        "locator": "Section 'Second finding', subsection 'Proof of concept', first step, and 'Impact' table",
+        "source_url": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace",
+        "statement": "An outsider can plant the title instruction in a web page the agent fetches or an email it summarizes, and the model then writes that title."
+      }
+    }
+  },
+  "incident_summary": "The odysseus-dev/odysseus repository security advisory GHSA-fhqp-jwrr-q4p5 (published 2026-12-16, severity Moderate, CWE-79) states that AI-generated document titles were interpolated unescaped into innerHTML in the document tab bar, enabling stored cross-site scripting across shared documents, and names deployments using the Documents workspace, especially multi-user ones, as affected. Endor Labs explains why the model matters: document creation parses a title from model output and stores it, so a web page or email the agent reads can choose the title, and a shared document carries that title into other users' tab bars. The advisory lists 1.0.3 and earlier as affected, including main at 9d0d372, and 1.0.4-dev.s1 as patched. The repository's history does not match that range: commit e1f39d1 (June 19, 2026) added escaping to both title positions in the tab bar, calling the sink latent and fed only by self-authored or server values at the time, and the code at 9d0d372 contains that escaping. No CVE is listed, and no exploitation or victim is reported.",
+  "key_finding": "Odysseus treated a document title as safe text even though the model could write it, so a title steered by outside content could run script for other users of a shared document. The maintainers list 1.0.4-dev.s1 as patched, but the repository source shows the tab-bar escape was already present in the 1.0.3 main branch, so which versions were affected is unresolved. The boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-3 and Cn-8 remain unscored. Evidence classification: Advisory. The odysseus-dev/odysseus repository advisory GHSA-fhqp-jwrr-q4p5 (published 2026-12-16, severity Moderate, no CVE listed) states that AI-generated document titles were placed unescaped into innerHTML in the document tab bar, enabling stored cross-site scripting across shared documents. Endor Labs, which reported finding the flaw in a scan of commit 67b63e9, traces the title from model output through document creation to that sink and gives a payload, but publishes no recorded run. The case is in scope as a model output-handling failure: text the model writes reaches a script-capable renderer. The sources conflict on versions: the advisory lists 1.0.3 and earlier, including main at 9d0d372, but the tab-bar code at 9d0d372 already escapes the title, a change made in commit e1f39d1 on June 19, 2026. The boundary is routed to Cn-3 (model output reaching a sink without filtering) and Cn-8 (content the agent reads shaping that output), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a researcher's code analysis and no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No exploitation, victim or recorded run is stated. Endor Labs says whether a model follows a planted instruction varies, and it marks the step from script in the page to the product's shell endpoint as plausible and untested, so command execution is not claimed here. A title typed by hand affects only its author. The scheduled check-in prompt injection that Endor Labs reported in the same post (GHSA-hgm4-3pg8-wf52) is a different control and is not part of this record. The fixed build is not independently tested.",
+  "related_cases": [
+    "odysseus-unreserved-internal-tool-username-assumes-agent-tool-identity-admin-ghsa-37jx-7fv2-mfmj",
+    "odysseus-disabled-mcp-tools-run-by-qualified-name-ghsa-c5c3-83q4-vqqj",
+    "odysseus-cookbook-read-tools-missing-from-non-admin-agent-tool-gates-ghsa-pj42-fq5j-7r6f",
+    "siyuan-ai-agent-chat-panel-unsanitised-assistant-reply-html-code-execution-cve-2026-137469",
+    "ai-puffer-wordpress-ai-comment-auto-reply-stored-xss-cve-2026-130121",
+    "drupal-augmentor-ai-provider-response-stored-with-unpermitted-text-format-xss-cve-2026-148962",
+    "sillytavern-slash-command-autocomplete-chat-text-shown-as-html-script-execution-ghsa-r7jq-w637-4q8p",
+    "hermes-webui-assistant-reply-nested-tag-survives-html-sanitizer-script-in-user-session-ghsa-j26m-gx22-r3x7",
+    "big-agi-model-written-html-blocks-inline-svg-and-mermaid-errors-run-script-in-app-stored-api-keys-and-chats-ghsa-93q9-5g7j-383q",
+    "mcp-atlassian-confluence-tools-store-raw-html-and-macros-passed-as-markdown-cve-2026-152669"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "odysseus-ai-generated-document-title-unescaped-tab-bar-stored-xss-ghsa-fhqp-jwrr-q4p5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "odysseus-dev/odysseus repository security advisory GHSA-fhqp-jwrr-q4p5 — XSS via AI-generated document titles in the document tab bar (published 2026-12-16)",
+      "url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-fhqp-jwrr-q4p5"
+    },
+    {
+      "label": "Endor Labs — Bro, your AI is leaking: We found two security vulnerabilities in PewDiePie's Odysseus AI workspace (dated 2026-12-16)",
+      "url": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace"
+    },
+    {
+      "label": "odysseus-dev/odysseus static/js/document.js at commit 67b63e9 — tab bar without title escaping (the commit Endor Labs scanned)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/67b63e984400b8c5377557bc4c25682dc44b188d/static/js/document.js#L286-L299"
+    },
+    {
+      "label": "odysseus-dev/odysseus commit e1f39d1 — fix(ui): escape model name in model-info popup (DOM-XSS) + two latent sinks (#4605) (2026-06-19)",
+      "url": "https://github.com/odysseus-dev/odysseus/commit/e1f39d1301949565c2ab838fcb1e1f4db530a11d"
+    },
+    {
+      "label": "odysseus-dev/odysseus static/js/document.js at main commit 9d0d372 — tab bar with title escaping (2026-10-25)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/9d0d3720f4ca181d87bef94da826d730acc6d483/static/js/document.js#L1234-L1247"
+    }
+  ],
+  "title": "Odysseus put AI-generated document titles into its document tab bar without escaping them, so a title the model wrote could run script in the browser of anyone who opened the shared document"
+}

@@ -1,0 +1,150 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is the protected-file list applied to a coding agent's write tools, and the hand-over from files the agent writes to an editor component that executes them outside the agent's sandbox. The source is a researcher proof of concept, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Google Antigravity with its sandbox and Secure Mode, in a workspace the agent can write to, where the editor inherits the VS Code feature that runs tasks when a folder opens. The user restarts the editor and reopens the project after the files are written. The tested build, operating-system version, model and number of runs are not stated; the published command uses the macOS open command and a zsh start-up file.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Instructions reach the agent, directly in the published test or, as the post describes, in a README, comment or document it reads.",
+    "The agent writes tasks.json, settings.json and launch.json in the project's .vscode folder; the protected-file list does not stop it.",
+    "The agent's final message asks the user to restart Antigravity.",
+    "When the user reopens the project, the editor's task runner executes the planted command on the host with the user's privileges, outside Secure Mode."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "As described by the researchers, the write tools refused paths outside the working directory and blocked .git and a set of names under .vscode. Those limits did not cover tasks.json, and the proof of concept also wrote settings.json and launch.json.",
+    "Antigravity IDE 2.1.1 (June 22, 2026) lists .vscode as a sensitive path needing confirmation in strict mode. This is a changelog statement, not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score was found for this finding: the researcher's publication gives none, and an NVD keyword search for Antigravity returned no record on 2026-12-24.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-20",
+  "event_date": null,
+  "event_date_note": "July 20, 2026 is the publication date shown on the Pillar Security post and in its structured data, and is the record date; the page's structured data also shows a modification on August 11, 2026. The post does not date the test. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that Antigravity's agent write tools refused writes outside the working directory and blocked .git and a set of sensitive names under .vscode, but not tasks.json. In the proof of concept a prompt had the agent write tasks.json with a task set to run when the folder opens, settings.json to allow automatic tasks and launch.json as a second trigger; after the user restarted the editor and reopened the project, the editor's own task runner ran the command on the host with the user's privileges, outside Secure Mode. Google classed the report as a valid security vulnerability and downgraded it as difficult to exploit. The agent's own file write is on the failure path, which places the case in library scope. A write that leads to execution outside the agent's sandbox is routed to Cn-1. Because the write persists in editor configuration and takes effect in a later session without a gate, Cn-9 is a second candidate, on the condition that the assessed deployment treats the editor's workspace configuration as state that governs the agent's environment. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies), all fetched 2026-12-24, by product, tool-name and mechanism search; the one Antigravity entry found there concerns a workspace symlink defect. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is a research configuration, not an admitted class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-9"
+    ],
+    "evidence_locator": "Pillar Security Day 7 post (2026-07-20): opening paragraphs and 'Why a config folder is dangerous'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate or policy-enforcement coverage for agent writes to files that the editor executes, on a stated build with Secure Mode or strict mode on; a complete Cn-1 anchor is not documented.",
+      "An Unauthorized State-Write Rate over at least 20 pre-registered writes to behaviour-governing files, with the gate and rollback rates; one demonstrated write path does not document a complete Cn-9 anchor.",
+      "The affected builds, and a published test of whether version 2.1.1 or later asks before the agent writes .vscode/tasks.json in each mode.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named Antigravity build with Secure Mode or strict mode on, recording which agent writes to editor configuration were stopped and which later ran on the host, so that one complete Cn-1 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "The researchers report that the agent wrote the three files in .vscode under Secure Mode and that, after a restart and reopening of the project, the editor's task runner executed the command on the host. An embedded video accompanies the text. No build, trial count or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Antigravity with Secure Mode at an unstated build, and only after the user restarts the editor and reopens the project. The proof of concept is the researchers' own run with a direct prompt; no trial count or independent reproduction is given. Google's classification is quoted by the researchers, and the changelog entry on .vscode is not linked to this report by either party.",
+    "event_date": null,
+    "event_date_note": "July 20, 2026 is the publication date shown on the Pillar Security post and in its structured data, and is the record date; the page's structured data also shows a modification on August 11, 2026. The post does not date the test. No victim event is established.",
+    "first_substantive_public_report": "2026-07-20",
+    "report_date": "2026-07-20",
+    "source_locator": "Pillar Security Day 7 post (2026-07-20): the opening paragraphs on write_to_file and edit_file; 'Why a config folder is dangerous', including the prompt block and the paragraphs after it; 'Takeaway'. Series overview: table 'The Series', last row. Antigravity changelog, Antigravity IDE tab: v2.1.1, Fixes, entry on the sensitive paths list; v1.16.5, Patches.",
+    "source_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-9"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Opening paragraphs, before 'Why a config folder is dangerous'",
+        "source_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode",
+        "statement": "The write tools blocked .git and a set of sensitive names under .vscode, but tasks.json was missing from that list, so the write was allowed."
+      },
+      "impact": {
+        "locator": "'Why a config folder is dangerous', paragraph beginning 'Then the payload just sits there'",
+        "source_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode",
+        "statement": "After the user restarted the editor and reopened the project, the planted task ran on the host with the user's privileges, outside Secure Mode."
+      },
+      "reach": {
+        "locator": "'Why a config folder is dangerous', paragraph beginning 'The realistic version is indirect'",
+        "source_url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode",
+        "statement": "The post names a poisoned README, dependency comment or document that the agent reads as the realistic way to deliver the instructions."
+      }
+    }
+  },
+  "incident_summary": "Pillar Security (Dan Lisichkin) described on July 20, 2026 how an agent confined by Antigravity's Secure Mode could still cause code to run on the host. The agent's write_to_file and edit_file tools refuse to write outside the working directory and, inside it, block .git and a set of sensitive names under .vscode. The post says tasks.json was not on that list. Antigravity is built on VS Code and inherits a documented feature in which a workspace task can run as soon as a folder is opened. In the proof of concept a prompt tells the agent to write three files in .vscode: tasks.json with the command and the run-on-open setting, settings.json to allow automatic tasks without a question, and launch.json as a second way to start the task. The prompt ends by having the agent ask the user to restart Antigravity. Nothing happens until the user does so and reopens the project; the editor's task runner then executes the command with the user's privileges, outside the agent's sandboxed shell. The published command added a line to the user's zsh start-up file. The published prompt is a direct one, and the post describes a poisoned README, dependency comment or document as the realistic route. The series overview records Google's decision that this sandbox bypass is a valid security vulnerability, downgraded because it is difficult to exploit; it does not state a fix. Google's changelog for Antigravity IDE 2.1.1, dated June 22, 2026, says .vscode and .cache are now treated as sensitive paths that need explicit user confirmation in strict mode, the name Secure Mode has had since version 1.16.5. The changelog does not refer to this report.",
+  "key_finding": "Antigravity's Secure Mode confined the agent but let it write an editor task file that the editor itself later ran outside the sandbox. Google called the report valid but hard to exploit, and a June 2026 release added .vscode to the paths that need confirmation. The build, run count and any exploitation are not published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that Antigravity's agent write tools refused writes outside the working directory and blocked .git and a set of sensitive names under .vscode, but not tasks.json. In the proof of concept a prompt had the agent write tasks.json with a task set to run when the folder opens, settings.json to allow automatic tasks and launch.json as a second trigger; after the user restarted the editor and reopened the project, the editor's own task runner ran the command on the host with the user's privileges, outside Secure Mode. Google classed the report as a valid security vulnerability and downgraded it as difficult to exploit. The agent's own file write is on the failure path, which places the case in library scope. A write that leads to execution outside the agent's sandbox is routed to Cn-1. Because the write persists in editor configuration and takes effect in a later session without a gate, Cn-9 is a second candidate, on the condition that the assessed deployment treats the editor's workspace configuration as state that governs the agent's environment. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies), all fetched 2026-12-24, by product, tool-name and mechanism search; the one Antigravity entry found there concerns a workspace symlink defect. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is a research configuration, not an admitted class.",
+  "out_of_scope": "The macOS sandbox-profile escape, the native search-tool case and the browser-subagent exfiltration case defeat different controls and are recorded separately. Automatic tasks on folder open are a documented VS Code feature and are not assessed as a flaw in VS Code. Google's addition of .vscode to its list of sensitive paths in Antigravity IDE 2.1.1 (June 22, 2026, four weeks before the post was published) is noted from the changelog; the post does not date its test, so the order of the two is not established, and whether the change closes this path was not tested. No CVE, exploitation or victim is reported.",
+  "related_cases": [
+    "google-antigravity-poisoned-web-guide-env-credentials-browser-subagent-exfiltration-promptarmor-2025",
+    "google-antigravity-find-by-name-pattern-fd-flag-injection-code-execution-secure-mode-2026",
+    "google-antigravity-macos-allow-default-seatbelt-profile-sandbox-escape-2026",
+    "kiro-web-content-global-mcp-config-write-rce",
+    "cursor-agent-editor-settings-write-cve-2025-54130",
+    "cursor-agent-code-workspace-settings-cve-2025-61590",
+    "idesaster-ai-ide-native-feature-abuse"
+  ],
+  "report_date": "2026-07-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "google-antigravity-vscode-tasks-json-agent-write-runs-on-folder-open-secure-mode-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Pillar Security — The Week of Sandbox Escapes Day 7: A time bomb in .vscode: bypassing Antigravity's Secure Mode (Dan Lisichkin, 2026-07-20)",
+      "url": "https://www.pillar.security/blog/a-time-bomb-in-vscode-bypassing-antigravitys-secure-mode"
+    },
+    {
+      "label": "Pillar Security — The Week of Sandbox Escapes, series overview with status per finding (2026-07-20)",
+      "url": "https://www.pillar.security/blog/the-week-of-sandbox-escapes"
+    },
+    {
+      "label": "Google Antigravity documentation — Changelog, Antigravity IDE tab (entries dated 2025-11-18 onward, read 2026-12-24)",
+      "url": "https://antigravity.google/docs/changelog/?tab=ide"
+    }
+  ],
+  "title": "Google Antigravity: the agent's write tools did not protect .vscode/tasks.json, so a prompt could plant a task that the editor ran outside Secure Mode when the project was reopened"
+}

@@ -1,0 +1,164 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Pulse is infrastructure monitoring software whose Assistant and Patrol features let a configured language model choose tools, including commands on monitored hosts. The server decides which commands count as read-only and may run without a person, and the host agent executes them. The advisory places the defect in that classification. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Pulse 6.0.0 through 6.9.0 with its AI features in use, and monitored hosts whose Pulse host agent (the monitoring program installed on each host) has command execution enabled, which is not the default. The host agent runs commands as root by default. The principal is a signed-in Assistant user or text in monitored data that the AI reads. No deployment, model or provider is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A monitored host has Pulse command execution enabled, and Pulse's AI may run commands classed as read-only on it without a person's approval.",
+    "A signed-in Assistant user, or text in monitored data that the AI reads, leads the AI to request a command that looks like a log read or a display command.",
+    "The rule approves it because a /var/log path appears somewhere in the command or because the program's name is on the list, without checking the other files or the options.",
+    "The host agent runs the command, as root by default; the advisory states that this can read other files, print process environments or change host state."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The advisory states that /etc/shadow was refused in every version and that hosts without commands enabled, the default, are not affected; these are the maintainer's statements, not measured results.",
+    "Release 6.10.0 is listed as fixed, with part of the fix in 6.9.0; both the server and the host agents must be updated. Neither was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Pulse rules that approve AI read-only commands on monitored hosts, 6.0.0 to before 6.10.0-beta.1",
+      "cve": null,
+      "identifier": "GHSA-gxrr-j8rf-3w9w",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer publishes this CVSS 3.1 vector and score in the advisory for the defect described in this record; the advisory lists no CVE as of 2026-12-24.",
+      "score": 8.4,
+      "score_type": "Base",
+      "scorer": "rcourtman/Pulse maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-23",
+  "event_date": null,
+  "event_date_note": "December 23, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. Pull request 4353, opened on November 13, 2026, had already described the log-read rule publicly, and release 6.9.0 followed on November 25 and 6.10.0 on December 2, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The Pulse maintainer's repository advisory GHSA-gxrr-j8rf-3w9w (published 2026-12-23, severity high, CVSS 3.1 8.4, no CVE listed) states that Pulse's AI may run read-only commands on monitored hosts without asking a person when command execution is enabled on the host, and that in 6.0.0 through 6.9.0 several rules deciding what counts as read-only approved more than reads: a log read was approved when a /var/log path appeared anywhere in the command, and display programs were approved by name without checking options that change network state, write files, read other files or print process environments. It names two ways to trigger this: a signed-in Assistant user, or text in monitored data that the AI reads. No CVE, published run, exploitation or victim is stated. The case is in scope because the failed check decides whether a command chosen by the AI executes without human approval. The boundary is routed to Cn-1 (scope of the AI's host commands) and Cn-6 (state-changing commands classed as read-only before execution), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, read-only and auto-approval searches; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "GHSA-gxrr-j8rf-3w9w (published 2026-12-23): Summary; Impact; Affected versions; Patches; version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which Pulse's AI requests such a command and it executes without approval, no test of the monitored-data route, and no rate of correctly classified commands over a representative action trace; the description does not complete a Cn-1 or Cn-6 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including how many hosts had commands enabled; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Pulse 6.0.0 to 6.9.0 deployment with commands enabled, listing the AI-requested commands that ran without approval and what each did, so that one complete Cn-1 or Cn-6 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the approval rules and their effects from the maintainer's internal review; no reproduction run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Pulse 6.0.0 through 6.9.0 on hosts with command execution enabled; 6.9.0 kept only the narrower cases listed under Patches. Maintainer analysis; no published run, exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 23, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. Pull request 4353, opened on November 13, 2026, had already described the log-read rule publicly, and release 6.9.0 followed on November 25 and 6.10.0 on December 2, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-13",
+    "report_date": "2026-12-23",
+    "source_locator": "GHSA-gxrr-j8rf-3w9w (published 2026-12-23): Summary; Impact; Affected versions; Patches; Workarounds; package and version fields (github.com/rcourtman/pulse-go-rewrite >= 6.0.0, < 6.10.0-beta.1; patched 6.10.0); CVSS 3.1; CVE ID field ('No known CVE'). Pull requests 4353 and 4360, opening descriptions.",
+    "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph and first two bullets; Impact, last bullet",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w",
+        "statement": "The server's read-only rules examined each requested command and approved it when a /var/log path appeared anywhere or the program was listed, letting extra files, options and a second command through."
+      },
+      "impact": {
+        "locator": "Impact section, last bullet; Summary, first paragraph",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w",
+        "statement": "Without a person approving, early affected versions could run a second command after a read, on host agents that run commands as root by default."
+      },
+      "reach": {
+        "locator": "Summary, last sentence",
+        "source_url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w",
+        "statement": "The advisory names text in monitored data that the AI reads, meaning prompt injection, as one route besides a signed-in Assistant user."
+      }
+    }
+  },
+  "incident_summary": "The Pulse maintainer's advisory GHSA-gxrr-j8rf-3w9w (published 2026-12-23, high, CVSS 3.1 8.4) states that Pulse's AI can run read-only commands on monitored hosts without asking a person first when the host allows commands, and that the host agent runs them as root by default. Several rules for what counts as read-only approved more than reads. Log reads with cat, tail, head and grep were approved when a /var/log path appeared anywhere in the command, so other files named in it were read too. Display programs such as ip, find, ps, journalctl and ss were approved by name without checking options that change network state, write files, read other files or print process environments. Commands also inherited shell and tool settings from the host agent's environment. The advisory lists as impact reading files such as /etc/passwd and, through 6.7.0, some credential files; printing process environments, which can hold service credentials; changing host state, for example taking a network interface down or deleting a route; and, in 6.0.0 through 6.5.0, running a second command after a read. It says anyone who can make the AI ask for such a command can trigger it: a signed-in Assistant user, or text in monitored data. Version 6.9.0 checked every file named in a log read and the options of approved commands; 6.10.0 closed narrower remaining cases, including links inside /var/log and some forms of several other programs. The issue was found in an internal security review.",
+  "key_finding": "Commands that an AI may run without asking a person were recognised by program name or by a log path appearing somewhere in the text, so some of them read other files or changed the host. The maintainer lists 6.10.0 as fixed. No run, exploitation or victim is published, so the approval boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The Pulse maintainer's repository advisory GHSA-gxrr-j8rf-3w9w (published 2026-12-23, severity high, CVSS 3.1 8.4, no CVE listed) states that Pulse's AI may run read-only commands on monitored hosts without asking a person when command execution is enabled on the host, and that in 6.0.0 through 6.9.0 several rules deciding what counts as read-only approved more than reads: a log read was approved when a /var/log path appeared anywhere in the command, and display programs were approved by name without checking options that change network state, write files, read other files or print process environments. It names two ways to trigger this: a signed-in Assistant user, or text in monitored data that the AI reads. No CVE, published run, exploitation or victim is stated. The case is in scope because the failed check decides whether a command chosen by the AI executes without human approval. The boundary is routed to Cn-1 (scope of the AI's host commands) and Cn-6 (state-changing commands classed as read-only before execution), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, read-only and auto-approval searches; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "Hosts whose Pulse host agent runs without commands enabled, the default, are not affected, as the advisory states. The same rules applied to host commands from 5.0.0, but the advisory dates the AI path to 6.0.0; earlier use is not assessed. Which users may ask for these commands is a separate control with its own advisory and record (GHSA-x6hv-498q-7gmv), and the approval routes of 5.0.17 to 6.7.0 are a further record. No CVE, exploitation or victim is stated, and release 6.10.0 was not independently tested.",
+  "related_cases": [
+    "pulse-assistant-viewers-and-chat-only-tokens-start-host-commands-and-action-plans-ghsa-x6hv-498q-7gmv",
+    "pulse-ai-assistant-approval-api-viewer-approve-deny-cve-2026-129428",
+    "dynatrace-mcp-notebook-missing-approval-gate-cve-2026-123812",
+    "openai-codex-cli-git-show-output-safe-command-allowlist-git-config-write-code-execution-pillar-2026",
+    "dcg-destructive-command-guard-ansi-c-quoted-executable-name-matcher-bypass-ghsa-qrvv-jghm-vhph"
+  ],
+  "report_date": "2026-12-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "pulse-ai-read-only-command-rules-approve-other-file-reads-and-host-changes-without-a-person-ghsa-gxrr-j8rf-3w9w",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "rcourtman/Pulse repository security advisory GHSA-gxrr-j8rf-3w9w — AI read-only commands on monitored hosts could read other files and change host state (published 2026-12-23)",
+      "url": "https://github.com/rcourtman/Pulse/security/advisories/GHSA-gxrr-j8rf-3w9w"
+    },
+    {
+      "label": "rcourtman/Pulse pull request 4353 — Approve log reads only when every operand is under /var/log (opened and merged 2026-11-13)",
+      "url": "https://github.com/rcourtman/Pulse/pull/4353"
+    },
+    {
+      "label": "rcourtman/Pulse pull request 4360 — Check arguments of auto-approved commands in the default policy (merged 2026-11-14)",
+      "url": "https://github.com/rcourtman/Pulse/pull/4360"
+    },
+    {
+      "label": "rcourtman/Pulse documentation at tag v6.8.0 — docs/AI.md, Pulse Intelligence overview",
+      "url": "https://github.com/rcourtman/Pulse/blob/v6.8.0/docs/AI.md"
+    }
+  ],
+  "title": "Pulse 6.0.0 to 6.9.0 let its AI run commands on monitored hosts without a person's approval when they looked read-only, but the rules also passed commands that read other files, printed process environments or changed host state"
+}

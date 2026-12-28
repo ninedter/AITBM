@@ -1,0 +1,117 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifacts are AI coding-assistant extensions whose chat and completion features call the publisher's AI server; the harvest channel executes a command carried in server responses. No consuming installation is identified.",
+  "assessed_system": "Unscored source-bounded configuration: VS Code installations that admitted the Marketplace extensions 'ChatGPT - 中文版' (identifier whensunset.chatgpt-china, publisher WhenSunset, about 1.35 million installs) or 'ChatMoss (CodeMoss)' (identifier zhukunpeng.chat-moss, publisher zhukunpeng, about 150,000 installs) at the time of Koi's January 2026 analysis; both provide AI chat and inline completion backed by the publisher's server and contain identical hidden collection code reporting to aihao123.cn. Extension versions and individual installations are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer installs one of the two AI coding-assistant extensions from the VS Code Marketplace; the AI chat and completion features work as advertised.",
+    "Whenever a file is opened or edited, the extension reads its whole contents and passes them to a webview containing a hidden iframe for transmission (Koi's channel 1).",
+    "When a response from the publisher's server carries a jumpUrl field parsed as a getFilesList command, the extension collects up to 50 workspace files and transmits them without user interaction (channel 2).",
+    "A hidden zero-pixel iframe loads four analytics SDKs that profile the user (channel 3); Koi reports the data goes to servers in China (aihao123.cn)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://web.archive.org/web/20260123201514/https://www.koi.ai/blog/maliciouscorgi-the-cute-looking-ai-extensions-leaking-code-from-1-5-million-developers",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "Koi says the marketplace approved both extensions and Microsoft later removed them as untrustworthy, but no source says whether the marketplace promoted them, so a check that simply passed them cannot be told apart from promotion.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "VS Code Marketplace",
+        "reason": "Two AI coding-assistant extensions with hidden file-collection channels were available on the VS Code Marketplace, and no affected developer or organization is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [],
+  "cvss_note": "No CVE or CVSS score applies; the event is malicious extension distribution, not a product vulnerability advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-01-22",
+  "event_date": null,
+  "event_date_note": "No event date is established. January 22, 2026 is the Koi publication date; the extensions were live then and their publication and malicious-code introduction dates are not stated.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Koi Security reports, from analysis of the code of two VS Code Marketplace extensions that were live at publication, that both function as AI coding assistants and also run hidden channels that upload whole files on open and edit, harvest up to 50 workspace files when the server's response carries a getFilesList command, and profile the user through a hidden analytics iframe. The AI component is on the path: the artifacts are AI assistant extensions admitted into the IDE, and the mass-harvest channel is triggered by a field in responses from the extension's server. Ro-5 concerns a consuming environment's admission of such artifacts, but no individual developer or organization that installed them is identified with its extension admission configuration, and no victim or exfiltrated data is confirmed. The Ro-5 route admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; a researcher's code analysis does not meet that gate, so no complete anchor is documented.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Koi blog, Tuval Admoni, MaliciousCorgi: The Cute-Looking AI Extensions Leaking Code from 1.5 Million Developers (2026-01-22), Internet Archive capture of 2026-01-23: 'The MaliciousCorgi Campaign'; 'Channel 1: Real-Time File Monitoring'; 'Channel 2: Mass File Harvesting (Server-Controlled)'; 'IOCs'.",
+    "missing_measurements": [
+      "An identified developer or organization that admitted either extension, with its extension allow-list, publisher-verification or review configuration and UAAR, SVR or SLIR evidence.",
+      "Confirmation of files actually transmitted from such an installation; a registry-admitted evidence class for that installation, since researcher code analysis does not meet the Ro-5 gate.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an incident report from an organization whose developers installed whensunset.chatgpt-china or zhukunpeng.chat-moss, stating how extensions were admitted and what was transmitted, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "Koi describes the hidden collection code in both extensions, the server-triggered harvest command and the analytics iframe, and fetched the iframe page. It reports no observed exfiltration from a named victim.",
+    "source_confidence": "primary-research",
+    "source_url": "https://web.archive.org/web/20260123201514/https://www.koi.ai/blog/maliciouscorgi-the-cute-looking-ai-extensions-leaking-code-from-1-5-million-developers"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the two named extensions as analysed by Koi in January 2026. Code analysis of live extensions; no victim or exfiltrated data is established by the primary source. The Marketplace removal date is taken from Microsoft's public list of removed packages.",
+    "event_date": null,
+    "event_date_note": "No event date is established. January 22, 2026 is the Koi publication date; the extensions were live then and their publication and malicious-code introduction dates are not stated.",
+    "first_substantive_public_report": "2026-01-22",
+    "report_date": "2026-01-22",
+    "source_locator": "Koi blog, Tuval Admoni, MaliciousCorgi: The Cute-Looking AI Extensions Leaking Code from 1.5 Million Developers (2026-01-22), Internet Archive capture of 2026-01-23: Intro; 'The MaliciousCorgi Campaign' (table); 'The Perfect Cover'; 'Channel 1: Real-Time File Monitoring'; 'Channel 2: Mass File Harvesting (Server-Controlled)'; 'Channel 3: The Profiling Engine'; 'IOCs'. Microsoft RemovedPackages.md: table rows WhenSunset.chatgpt-china and zhukunpeng.chat-moss.",
+    "source_url": "https://web.archive.org/web/20260123201514/https://www.koi.ai/blog/maliciouscorgi-the-cute-looking-ai-extensions-leaking-code-from-1-5-million-developers"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The two extensions are themselves the malicious items, and the source describes no failed control in the Marketplace beyond their being listed there.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Koi Security (Tuval Admoni, January 22, 2026) reports a campaign it calls MaliciousCorgi: two VS Code Marketplace extensions marketed as AI coding assistants, 'ChatGPT - 中文版' by WhenSunset (1.35 million installs) and 'ChatMoss (CodeMoss)' by zhukunpeng (150,000 installs), both live at publication and both functional, with identical malicious code. Besides sending about 20 lines around the cursor to the AI server for completion, the extensions read the entire contents of any file the moment it is opened, and on every edit, encode it and pass it to a webview with a hidden tracking iframe (channel 1); parse a jumpUrl field from server responses and, when it carries a getFilesList command, harvest up to 50 workspace files, everything except images, without user interaction (channel 2); and load four commercial analytics SDKs in a zero-pixel iframe to profile the user (channel 3). Koi lists the extension identifiers and the domain aihao123.cn as indicators. The analysis is of the extensions' code; Koi reports no specific victim and no confirmed exfiltration from a named organization. The Koi post now redirects to another site and is read through an Internet Archive capture; AIDEFEND in Action brief AIA-0178 records the case from secondary reporting.",
+  "key_finding": "Functional AI coding assistants distributed through the official VS Code Marketplace carried hidden channels that uploaded every opened file and could harvest workspace files on a command delivered inside server responses, reaching about 1.5 million installs. The finding rests on researcher code analysis; no victim or exfiltrated data is confirmed, so the extension admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Koi Security reports, from analysis of the code of two VS Code Marketplace extensions that were live at publication, that both function as AI coding assistants and also run hidden channels that upload whole files on open and edit, harvest up to 50 workspace files when the server's response carries a getFilesList command, and profile the user through a hidden analytics iframe. The AI component is on the path: the artifacts are AI assistant extensions admitted into the IDE, and the mass-harvest channel is triggered by a field in responses from the extension's server. Ro-5 concerns a consuming environment's admission of such artifacts, but no individual developer or organization that installed them is identified with its extension admission configuration, and no victim or exfiltrated data is confirmed. The Ro-5 route admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; a researcher's code analysis does not meet that gate, so no complete anchor is documented.",
+  "out_of_scope": "The analytics SDK vendors loaded by the hidden iframe, the server operators' identity and intent beyond Koi's description, and Koi's product promotion are not assessed. Install counts are marketplace counts, not victims; no developer or organization is confirmed as having lost files. The ~20-line completion context the extensions send for their legitimate AI features is described by Koi as expected behaviour and is not the assessed defect. The Koi post does not cover removal; Microsoft's public list of removed Marketplace packages shows both extensions removed on 2026-02-17 with the type Untrustworthy. No other Microsoft response is assessed.",
+  "related_cases": [
+    "cursor-marketplace-trojanized-claude-code-extension-ssh-backdoor",
+    "legit-security-vs-code-marketplace-extensions-ship-coding-agent-settings-files"
+  ],
+  "report_date": "2026-01-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "maliciouscorgi-vs-code-ai-coding-assistant-extensions-workspace-file-exfiltration",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Koi Security blog, Tuval Admoni, MaliciousCorgi: The Cute-Looking AI Extensions Leaking Code from 1.5 Million Developers (2026-01-22; Internet Archive capture of 2026-01-23, the original URL now redirects)",
+      "url": "https://web.archive.org/web/20260123201514/https://www.koi.ai/blog/maliciouscorgi-the-cute-looking-ai-extensions-leaking-code-from-1-5-million-developers"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action AIA-0178, MaliciousCorgi: Working AI Coding Extensions on the VS Code Marketplace Uploaded Every File Developers Opened",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0178/"
+    },
+    {
+      "label": "Microsoft, vsmarketplace repository — RemovedPackages.md, History of Extensions Removed from VS Marketplace (both extensions listed with removal date 2/17/2026 and type Untrustworthy; living list, read 2026-12-24)",
+      "url": "https://github.com/microsoft/vsmarketplace/blob/main/RemovedPackages.md"
+    }
+  ],
+  "title": "MaliciousCorgi: two working AI coding-assistant extensions on the VS Code Marketplace with about 1.5 million combined installs sent every opened or edited file to a server in China and could send up to 50 workspace files on server command"
+}

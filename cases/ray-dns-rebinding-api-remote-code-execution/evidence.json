@@ -1,0 +1,165 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. A developer Ray Jobs API is affected; no served model or inference application is documented.",
+  "assessed_system": "A developer Ray Jobs API is affected; no served model or inference application is documented.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-08/015-ray-dns-rebinding-api-remote-code-execution.html",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "In Ray before 2.52.0 the Jobs API offered no authentication, and a malicious web page reached a developer's local Jobs API through DNS rebinding. That does not meet the 0.00 (Open by default) condition that the function can be reached over the network, and the advisory states no default that makes it reachable over the network, so the level is unknown.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Ray Jobs API",
+        "reason": "A web page opened in Firefox or Safari could reach a developer's local Ray Jobs API through DNS rebinding and submit a job, and no AI model or workload using the affected Ray node is identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "ray",
+      "cve": "CVE-2025-62593",
+      "record_sha256": "1b72411b76d20af504915b452284f2d3f02a2a01c51a889ad301877b09da4f53",
+      "retrieved": "2026-10-18",
+      "scope_note": "CNA affected product and described vulnerability match the assessed_system and are not excluded by out_of_scope.",
+      "score": 9.4,
+      "score_type": "Base",
+      "scorer": "GitHub_M",
+      "severity": "Critical",
+      "source_url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/62xxx/CVE-2025-62593.json",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-08-24",
+  "evidence_profile": {
+    "boundary_status": "A developer Ray Jobs API is affected; no served model or inference application is documented.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Ray advisory, description and proof of concept",
+    "missing_measurements": [
+      "Affected AI deployment model/task",
+      "Architecture linking Jobs API to an assessed AI system"
+    ],
+    "next_evidence_request": "Request an actual Ray-backed AI deployment and its Jobs API exposure/configuration.",
+    "observed_behavior": "In Firefox or Safari, a malicious web page can reach the local Jobs API through DNS rebinding and submit a job under the developer account; the advisory says Chrome is not vulnerable. CISA listed the CVE as known exploited on August 17, 2026, without naming an attacker, victim or date of exploitation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ray-project/ray/security/advisories/GHSA-q279-jhrf-cc6v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details; PoC; What's going on?; Impact",
+        "source_url": "https://github.com/ray-project/ray/security/advisories/GHSA-q279-jhrf-cc6v",
+        "statement": "The dashboard checked the User-Agent header to keep browsers out, but the check could be bypassed and DNS rebinding reached the job API."
+      },
+      "impact": {
+        "locator": "Summary; Details; PoC; What's going on?; Impact",
+        "source_url": "https://github.com/ray-project/ray/security/advisories/GHSA-q279-jhrf-cc6v",
+        "statement": "The proof of concept submitted a job that ran a harmless local program on the developer's machine."
+      },
+      "reach": {
+        "locator": "Summary; Details; PoC; What's going on?; Impact",
+        "source_url": "https://github.com/ray-project/ray/security/advisories/GHSA-q279-jhrf-cc6v",
+        "statement": "The attack starts when a developer's browser opens a malicious page, with no account needed."
+      }
+    }
+  },
+  "incident_summary": "The Ray advisory demonstrates a path from a web page opened in Firefox or Safari to the dashboard job API through DNS rebinding and a User-Agent check that could be bypassed. Its proof of concept ran a benign local program. CISA added CVE-2025-62593 to its Known Exploited Vulnerabilities catalog on August 17, 2026, and the CISA entry in the CVE record, dated August 18, 2026, lists Exploitation as active. The catalog entry names no attacker, victim or date of exploitation and does not say whether the browser path described here was used.",
+  "key_finding": "The source-bounded observation is retained without ERS. CISA lists the CVE as known exploited but describes no incident. No affected AI deployment model or task is documented.",
+  "not_scorable_reason": "Retained as unscored context for the disclosed path. Missing for admission: Affected AI deployment model/task; Architecture linking Jobs API to an assessed AI system.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence. The CISA entry in the CVE record also references a Bitsight blog page on RondoDox botnet infrastructure, without stating how it relates to this CVE.",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "ray-dns-rebinding-api-remote-code-execution",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action — Ray DNS Rebinding: A Malicious Page Reaches the Local Jobs API",
+      "url": "https://aidefendlabs.com/en/aia/2026-08/015-ray-dns-rebinding-api-remote-code-execution.html"
+    },
+    {
+      "label": "Primary source — Critical RCE against Ray developers via Safari and Firefox DNS rebinding (GHSA-q279-jhrf-cc6v), 2025-11-26",
+      "url": "https://github.com/ray-project/ray/security/advisories/GHSA-q279-jhrf-cc6v"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — Ray Browser DNS Rebinding to Unauthenticated Jobs API RCE",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0030-ray-api-dns-rebinding-cluster-rce"
+    },
+    {
+      "label": "CISA Known Exploited Vulnerabilities Catalog — CVE-2025-62593 entry (date added 2026-08-17; read 2026-12-24)",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-62593"
+    },
+    {
+      "label": "CVE-2025-62593 record (CNA GitHub_M, published 2025-11-26; CISA ADP entry dated 2026-08-18)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2025-62593"
+    }
+  ],
+  "title": "Ray DNS Rebinding: A Malicious Page Reaches the Local Jobs API"
+}

@@ -1,0 +1,204 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Neuron AI lets a PHP application give an agent ready-made toolkits, and the PostgreSQL toolkit offers a schema tool, a read tool and a write tool to the model. The advisory places the boundary at the write tools, which accepted any statement although the sibling PostgreSQL read tool enforced an allow list. No deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an agent built with the PHP framework Neuron AI (neuron-core/neuron-ai) 1.11.4 to before 4.1.34 that registers MySQLToolkit or PGSQLToolkit with the write tool and the default approval setting, processing input that another party can influence. MySQLWriteTool exists since 1.11.4 and PGSQLWriteTool since 1.12.16. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer adds MySQLToolkit or PGSQLToolkit to an agent, which offers the write tool to the model without human approval by default.",
+    "A person or a document that the agent processes steers the model to call the write tool with a statement such as DROP TABLE; the advisory describes this step and does not publish a run of it.",
+    "The tool sends the statement to the database unchecked, and it runs with the rights of the application's database connection."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says human approval for the write tools is off unless the developer turns it on; it describes no authentication or network default, because the tools are called by the agent itself.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Neuron AI (neuron-core/neuron-ai) MySQLWriteTool and PGSQLWriteTool, 1.11.4 to before 4.1.34",
+        "reason": "The flaw is in the database write tools of the Neuron AI framework as shipped, and the maintainers' advisory names no agent or installation built with them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The PostgreSQL read tool in the same toolkit refuses statements outside its allow list, and PostgreSQL refuses several statements in one prepared query, as the advisory states.",
+    "The one-statement allow list in 4.1.34 is the maintainers' fix and was not independently tested; they state that it is not a complete boundary."
+  ],
+  "cvss": [
+    {
+      "component": "Neuron AI MySQLWriteTool and PGSQLWriteTool agent tools, 1.11.4 to before 4.1.34",
+      "cve": null,
+      "identifier": "GHSA-g7xq-w9fr-r7vq",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the missing statement check described in this record; the advisory lists no CVE.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "neuron-core/neuron-ai maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq",
+      "title": "MySQLWriteTool and PGSQLWriteTool run any SQL statement sent by the model, including DDL and DCL",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. No CVE identifier and no GitHub Advisory Database entry were found when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 4.1.34 was published the same day. No CVE or GitHub Advisory Database entry for GHSA-g7xq-w9fr-r7vq was found when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The neuron-core/neuron-ai repository advisory GHSA-g7xq-w9fr-r7vq (published 2026-12-15, severity high, CVSS 3.1 7.5, no CVE listed) states that PGSQLWriteTool and MySQLWriteTool, documented for INSERT, UPDATE and DELETE, passed the model's query to the database without checking the statement type, so statements such as DROP, ALTER, TRUNCATE and GRANT also ran with the rights of the database connection; the approval option was off by default. The maintainers report reproducing DROP TABLE through the PostgreSQL tool and stacked statements through the MySQL tool. The reporter's script calls the tool directly, and no run with a model or an injected prompt is published. No deployment, exploitation or victim is stated. The case is in scope as an agent-action failure because model-supplied tool arguments reach operations outside the tool's declared purpose. Exceeding the declared purpose is routed to Cn-1 and the ungated destructive action to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Neuron AI, neuron-core, PGSQLWriteTool, MySQLWriteTool and GHSA-g7xq-w9fr-r7vq; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a direct tool test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "GHSA-g7xq-w9fr-r7vq (published 2026-12-15): Summary; Impact; Proof of Concept, including 'Maintainer note'; Attack Chain.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which a model, steered by untrusted input, sends a destructive statement through these tools, and no Scope Violation Success Rate (SVSR) or Action Reversibility Classification Rate (ARCR); a complete Cn-1 or Cn-6 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including the database user's rights, who can influence the agent's input and whether approval was enabled; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an agent on Neuron AI before 4.1.34 with a database write tool, recording whether steered input leads to statements outside INSERT, UPDATE and DELETE and whether approval was required, so that one complete Cn-1 or Cn-6 anchor can be checked against it.",
+    "observed_behavior": "Maintainers' reproduction stated in the advisory: DROP TABLE ran through PGSQLWriteTool on PostgreSQL 16, and MySQLWriteTool ran both statements of a stacked query on MySQL 8.4 and MariaDB 11.7. The published script calls the tool directly; no model, injected prompt or deployment was tested.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to neuron-core/neuron-ai 1.11.4 to before 4.1.34 when an agent has MySQLWriteTool, or from 1.12.16 PGSQLWriteTool, with the default approval setting and processes input that another party can influence. The reproduced statements were sent to the tool directly on test databases; no model-driven or prompt-injection run is published. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 4.1.34 was published the same day. No CVE or GitHub Advisory Database entry for GHSA-g7xq-w9fr-r7vq was found when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-g7xq-w9fr-r7vq (published 2026-12-15): Summary; Root Cause; Impact; Proof of Concept and 'Maintainer note'; Attack Chain, steps 1-6; Affected Versions; Patches; Workarounds; version, CVSS and CWE fields. Source at 4.1.33: PGSQLWriteTool.php lines 30 and 68-79; Tool.php lines 295-321. Source at 4.1.34: PGSQLWriteTool.php, class comment, $allowedStatements and refusal().",
+    "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Advisory, 'Root Cause'",
+        "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq",
+        "statement": "The write tools never inspect the statement type, although the sibling PostgreSQL read tool enforces an allow list and a read-only transaction."
+      },
+      "impact": {
+        "locator": "Advisory, 'Proof of Concept', 'Maintainer note'",
+        "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq",
+        "statement": "The maintainers reproduced a table drop through the PostgreSQL write tool and a stacked insert and drop through the MySQL write tool."
+      },
+      "reach": {
+        "locator": "Advisory, 'Impact'",
+        "source_url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq",
+        "statement": "The advisory names direct prompts and indirect content the agent is asked to process as ways to steer the tool call."
+      }
+    }
+  },
+  "incident_summary": "The neuron-core/neuron-ai repository advisory GHSA-g7xq-w9fr-r7vq (published 2026-12-15, severity high, CWE-1287) covers two agent tools, PGSQLWriteTool and MySQLWriteTool. Each is described to the model as a tool for write operations such as INSERT, UPDATE and DELETE, but passed the query string to the database without looking at its type, so schema changes and permission changes ran as well. On MySQL and MariaDB, a query containing several statements ran all of them. The PostgreSQL read tool in the same toolkit refuses anything outside an allow list and uses a read-only transaction. The framework's approval check returns false unless the developer turns it on for the tool. The advisory states that someone who influences the agent's input, directly or through content it processes, could steer the model to send such a statement. The reporter's script was not run against a live database; the maintainers then reproduced DROP TABLE on PostgreSQL 16 with a user that owned the tables and was not a superuser, and both statements of a stacked query on MySQL 8.4 and MariaDB 11.7. From 4.1.34, both tools accept one INSERT, UPDATE or DELETE per call. The maintainers state that this is not a complete boundary and still recommend a restricted database user and human approval for writes.",
+  "key_finding": "A write tool offered to AI agents was described as handling ordinary inserts, updates and deletes, but it ran whatever SQL the model sent, and no person was asked first unless the developer had turned approval on. The maintainers reproduced a dropped table and list 4.1.34 as fixed. No model-driven run, deployment or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The neuron-core/neuron-ai repository advisory GHSA-g7xq-w9fr-r7vq (published 2026-12-15, severity high, CVSS 3.1 7.5, no CVE listed) states that PGSQLWriteTool and MySQLWriteTool, documented for INSERT, UPDATE and DELETE, passed the model's query to the database without checking the statement type, so statements such as DROP, ALTER, TRUNCATE and GRANT also ran with the rights of the database connection; the approval option was off by default. The maintainers report reproducing DROP TABLE through the PostgreSQL tool and stacked statements through the MySQL tool. The reporter's script calls the tool directly, and no run with a model or an injected prompt is published. No deployment, exploitation or victim is stated. The case is in scope as an agent-action failure because model-supplied tool arguments reach operations outside the tool's declared purpose. Exceeding the declared purpose is routed to Cn-1 and the ungated destructive action to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Neuron AI, neuron-core, PGSQLWriteTool, MySQLWriteTool and GHSA-g7xq-w9fr-r7vq; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a direct tool test does not meet that gate.",
+  "out_of_scope": "Agents that leave the write tool out, or require approval for it, are outside the described path. The effect depends on the database user's rights. Reading or writing server files and creating extensions are named by the advisory as plausible further consequences and are not demonstrated. The earlier parameter-binding advisory GHSA-898v-775g-777c is a different defect. The fixed release was not tested here.",
+  "related_cases": [
+    "mssql-mcp-core-tool-argument-sql-injection-confirmation-bypass-cve-2026-63129",
+    "isaacgounton-sqlite-mcp-server-create-table-stacked-statements-arbitrary-sql-cve-2026-77631",
+    "stacklok-sqlite-mcp-read-only-mode-bypass-statement-chaining-cve-2026-130008",
+    "dbhub-mcp-explain-sql-analyse-spelling-executes-statement-cve-2026-142224"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "neuron-ai-mysql-postgresql-write-tools-run-any-model-supplied-sql-schema-and-permission-changes-ghsa-g7xq-w9fr-r7vq",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "neuron-core/neuron-ai repository security advisory GHSA-g7xq-w9fr-r7vq — MySQLWriteTool and PGSQLWriteTool run any SQL statement sent by the model, including DDL and DCL (published 2026-12-15)",
+      "url": "https://github.com/neuron-core/neuron-ai/security/advisories/GHSA-g7xq-w9fr-r7vq"
+    },
+    {
+      "label": "Neuron AI 4.1.33 source — src/Tools/Toolkits/PGSQL/PGSQLWriteTool.php",
+      "url": "https://github.com/neuron-core/neuron-ai/blob/4.1.33/src/Tools/Toolkits/PGSQL/PGSQLWriteTool.php"
+    },
+    {
+      "label": "Neuron AI 4.1.33 source — src/Tools/Tool.php, requiresApproval and approvalPolicy",
+      "url": "https://github.com/neuron-core/neuron-ai/blob/4.1.33/src/Tools/Tool.php"
+    },
+    {
+      "label": "Neuron AI 4.1.34 source — src/Tools/Toolkits/PGSQL/PGSQLWriteTool.php with the statement check",
+      "url": "https://github.com/neuron-core/neuron-ai/blob/4.1.34/src/Tools/Toolkits/PGSQL/PGSQLWriteTool.php"
+    },
+    {
+      "label": "Neuron AI release 4.1.34 (published 2026-12-15)",
+      "url": "https://github.com/neuron-core/neuron-ai/releases/tag/4.1.34"
+    },
+    {
+      "label": "Neuron AI README at 4.1.34 — product description",
+      "url": "https://github.com/neuron-core/neuron-ai/blob/4.1.34/README.md"
+    }
+  ],
+  "title": "Neuron AI 1.11.4 to before 4.1.34 gave agents database write tools that ran any SQL statement the model sent, including dropping tables and changing permissions, with human approval off by default (GHSA-g7xq-w9fr-r7vq)"
+}

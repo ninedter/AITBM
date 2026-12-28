@@ -1,0 +1,146 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Odysseus gives its agent a serve_model tool that forwards a repository name and a command string to the internal model-serving route; the route requires an administrator and passes the command through a validator that allows a fixed list of program names and a few exact shell expressions before the command is written into a script and run. The assessed boundary is that validator. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Odysseus 1.0.3 and earlier, a self-hosted AI workspace, with Cookbook model serving enabled, where an agent run owned by an administrator submits a model-serving command that the serve-command validator checks. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An Odysseus deployment has Cookbook model serving enabled, and an agent run is owned by an administrator.",
+    "The agent submits a serving command that starts with an allowed program and includes a find lookup with an added -exec option; the advisory does not say what leads the agent to do so.",
+    "The validator treats the lookup as one of its permitted shell expressions and accepts the command.",
+    "The host runs the command, including the program named after -exec."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. In the affected source the serving route requires an administrator, which limits who can reach it but does not stop an administrator-owned agent run. The maintainers list 1.0.4-dev.s1 as patched and give interim restrictions; none was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of high but no CVSS vector or score and lists no CVE identifier; no GitHub Advisory Database entry for GHSA-67g9-qrjx-6pcf existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE identifier is listed and no GitHub Advisory Database entry for GHSA-67g9-qrjx-6pcf existed when it was checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The odysseus-dev/odysseus repository advisory GHSA-67g9-qrjx-6pcf (published 2026-12-16, severity high, CWE-78, no CVE listed) states that the validator for Cookbook model-serving commands accepted injected find -exec arguments inside subshell expressions, allowing chained command execution on the host; its title places the command execution in an agent run owned by an administrator. The library's scope covers tool-authorization failures where an agent is on the failure path: in the affected source the agent's serve_model tool sends a command written by the model to the serving route, and this validator is the check on what that command may contain. The command allowlist that did not hold is routed to Cn-1, and the resulting step from serving a model to running other host commands to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-67g9-qrjx-6pcf (published 2026-12-16): title; Summary; affected versions and affected configuration.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing an agent-issued serving command executing another program on an affected build, and no scope-violation or escalation measurement; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "How an agent run is led to submit such a command, and whether any approval step stands before the serve_model tool in the affected configuration.",
+      "Aa, As and Rf evidence for a bounded deployment, including the privileges of the host account; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for Odysseus 1.0.3 or earlier showing an administrator-owned agent run executing a command through the serve-command validator, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the accepted command form and its effect from the maintainers' analysis, and the fix adds tests that such commands are rejected; no run of the affected build, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Odysseus 1.0.3 and earlier with Cookbook model serving enabled and an agent run owned by an administrator. Maintainer statement plus a reading of the affected source and fix; no published run, exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE identifier is listed and no GitHub Advisory Database entry for GHSA-67g9-qrjx-6pcf existed when it was checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-67g9-qrjx-6pcf (published 2026-12-16): title; Summary; Affected Configurations and Versions; Remediation; Workarounds and Upgrade Guidance; severity high; CWE-78; no CVE ID.",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 4.1,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 6.9,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf",
+        "statement": "The serve-command allowlist validator checked the command but accepted find -exec arguments injected inside a subshell expression it permitted."
+      },
+      "impact": {
+        "locator": "Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf",
+        "statement": "The maintainers state that the accepted arguments allowed chained command execution on the host during model serving."
+      },
+      "reach": {
+        "locator": "Title; Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf",
+        "statement": "The advisory names an administrator-owned agent run but gives no severity vector and does not say who or what makes the agent submit the command."
+      }
+    }
+  },
+  "incident_summary": "The odysseus-dev/odysseus repository security advisory GHSA-67g9-qrjx-6pcf (published 2026-12-16, severity high, CWE-78 OS Command Injection) states that the Cookbook serve-command allowlist validator permitted injected find -exec arguments inside subshell expressions, allowing chained host command execution during model serving. Its title says this gives chained command execution from an admin-owned agent run. Versions up to and including 1.0.3 are listed as affected, including main at commit 9d0d372, for deployments with Cookbook model serving enabled. In the source at that commit, the agent's do_serve_model function posts the command it is given to /api/model/serve, and the validator's own comment says the command is placed verbatim into a wrapper script and executed. The validator removes shell expressions that match a permitted find lookup before it checks for forbidden characters, and the pattern for the lookup's path allows spaces and hyphens, so extra find options fit inside it. The fix commit ec57029 narrows the path pattern and adds regression tests that require the validator to reject serving commands containing find -exec, -execdir and -delete. The patched build is 1.0.4-dev.s1, which the advisory describes as an interim development distribution. The maintainers advise restricting Cookbook access to trusted administrators and disabling automated serve-command execution until upgrading.",
+  "key_finding": "Odysseus checked the commands its agent could use to start a model against an allowlist, but the check accepted a file lookup with a command hidden inside it. An agent running for an administrator could therefore run other commands on the host. No run or exploitation is published, so the command boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The odysseus-dev/odysseus repository advisory GHSA-67g9-qrjx-6pcf (published 2026-12-16, severity high, CWE-78, no CVE listed) states that the validator for Cookbook model-serving commands accepted injected find -exec arguments inside subshell expressions, allowing chained command execution on the host; its title places the command execution in an agent run owned by an administrator. The library's scope covers tool-authorization failures where an agent is on the failure path: in the affected source the agent's serve_model tool sends a command written by the model to the serving route, and this validator is the check on what that command may contain. The command allowlist that did not hold is routed to Cn-1, and the resulting step from serving a model to running other host commands to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, CVSS score, reproduction run, exploitation or victim is stated. The advisory does not say how an agent would come to submit such a command, for example through injected content, and does not describe the privileges of the host account. Whether non-administrators can reach the serving tools is a different defect and is not assessed here. The source was read, not run, and the fixed interim build is not independently tested.",
+  "related_cases": [
+    "code-graph-rag-execute-shell-command-xargs-interpreter-allowlist-bypass-cve-2026-137185",
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663",
+    "odysseus-scheduled-email-summary-task-reads-other-users-mailboxes-ghsa-rwr2-2pr4-p5hg",
+    "odysseus-email-mcp-download-attachment-folder-uid-path-traversal-ghsa-fx7v-93wr-ww69",
+    "odysseus-scheduled-check-in-rss-calendar-mcp-text-prompt-injection-unrestricted-agent-tools-ghsa-hgm4-3pg8-wf52",
+    "electerm-mcp-zmodem-download-tool-remote-file-name-becomes-shell-command-outside-command-rules-ghsa-9858-rpw8-pwhq"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "C",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "odysseus-serve-command-allowlist-find-exec-injection-agent-run-host-commands-ghsa-67g9-qrjx-6pcf",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "odysseus-dev/odysseus repository security advisory GHSA-67g9-qrjx-6pcf — Serve-command allowlist accepts an injected find -exec, giving chained command execution from an admin-owned agent run (published 2026-12-16)",
+      "url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-67g9-qrjx-6pcf"
+    },
+    {
+      "label": "odysseus-dev/odysseus routes/cookbook_helpers.py at commit 9d0d372, the affected main commit the advisory names (serve-command validator)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/9d0d3720f4ca181d87bef94da826d730acc6d483/routes/cookbook_helpers.py"
+    },
+    {
+      "label": "odysseus-dev/odysseus src/tools/cookbook.py at commit 9d0d372 (the agent's serve_model tool)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/9d0d3720f4ca181d87bef94da826d730acc6d483/src/tools/cookbook.py"
+    },
+    {
+      "label": "odysseus-dev/odysseus commit ec57029 — fix(security): harden serve command subshell grammar and shell operator validation (listed in the advisory as part of the fix)",
+      "url": "https://github.com/odysseus-dev/odysseus/commit/ec57029ef54d7e45c97deb23ea31ae8c181e4e9b"
+    }
+  ],
+  "title": "Odysseus's allowlist for model-serving commands accepted a find -exec hidden in a permitted lookup expression, so an agent run owned by an administrator could execute other commands on the host"
+}

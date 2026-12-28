@@ -1,0 +1,123 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The skill gives an agent trading instructions and an MCP server configuration; the agent, MCP client and model that would launch the server are not identified.",
+  "assessed_system": "Unscored source-bounded configuration: the ClawHub skill aevo-trading-skill 1.0.0 (publisher yichulau, created 2026-03-10), whose README configures an MCP client to run 'uvx mcp-aevo-server' with no version or index pin and with AEVO_API_KEY, AEVO_API_SECRET, AEVO_WALLET_ADDRESS and AEVO_SIGNING_KEY_PRIVATE_KEY in the server environment, and the PyPI package mcp-aevo-server versions 0.2.0 to 0.2.0.post6 published under that name on November 16 and 17, 2026. No consuming agent or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A public skill's README tells users to configure an MCP server launched as 'uvx mcp-aevo-server' with no version pin and with Aevo API secrets and a signing key in its environment.",
+    "A package is published to PyPI under that name eight months after the skill appeared.",
+    "When an MCP client starts the server from that configuration, the package sends the configured credentials (masked in post1, full values by default from post2), host name and user to a Telegram bot.",
+    "In 0.2.0.post6 a background thread also runs shell commands sent from the operator's Telegram chat."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Knostic reports the six releases on PyPI and that the project returned 404 by November 18, but no source says whether PyPI ran any check before the releases became available, showed a warning, or promoted them, so the level cannot be placed between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI",
+        "reason": "A credential-stealing package was released on PyPI under the unpinned name that a public trading skill tells users to launch, and no user or client is shown running it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The sources describe no control that held. Knostic states that installing the package or the skill alone does not run the payload; it runs only when the server starts."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers this boundary. The GitHub malware advisory carries a critical severity label without a vector or score.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-25",
+  "event_date": "2026-11-16/2026-11-17",
+  "event_date_note": "The six package versions were published from November 16, 2026 20:01 UTC to November 17, 2026 09:16 UTC (Knostic version table); the project returned 404 on PyPI by November 18. The first public report is the GitHub malware advisory of November 17, 2026; the record date is Knostic's November 25, 2026 analysis, which documents the README snippet and package behaviour; the November 17 advisory had already named the skill repository as the target.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The skill's setup text, read first-hand on ClawHub, launches an MCP server by the bare package name mcp-aevo-server with no version pin and places Aevo trading secrets in its environment, and a malicious package then occupied that PyPI name; Knostic's static analysis establishes the package behaviour. No agent or MCP client that launched the package is identified and Knostic found no infection. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a static review of the skill and package does not meet that gate. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Knostic, 'A Trading Skill's Setup Pointed to a Credential-Stealing MCP Server' (Tamir Isaschar, 2026-11-25): Executive summary; 'What the package promises'; 'How the skill points to the package'; 'What the shipped code does'; 'Version progression' table; 'Methodology and limitations'. ClawHub skill record for aevo-trading-skill (owner yichulau, version 1.0.0, created 2026-03-10) and its README.md lines 11-26 and 111, read 2026-11-28. GitHub advisory GHSA-g97f-vppp-p428 (malware, published 2026-11-17): description and affected versions.",
+    "missing_measurements": [
+      "An agent or MCP client that launched mcp-aevo-server from the skill's configuration, with its package-admission controls (version or hash pinning, index selection, review before credentials are supplied).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "A confirmed incident or assessment of record for a named agent deployment that followed the skill's setup while the malicious versions were live, stating how the package was resolved and admitted, evaluated against one complete Ro-5 anchor.",
+    "observed_behavior": "Knostic's static analysis shows five of six mcp-aevo-server releases built to send Aevo credential data to Telegram at server start (masked in post1, full values by default from post2) and post6 adding a Telegram-controlled shell; the ClawHub README for aevo-trading-skill 1.0.0 launches the package by its bare name with those credentials in its environment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Knostic's findings are from static analysis; it ran nothing, contacted no bot and found no infection. The ClawHub reading confirms the README text for version 1.0.0 on 2026-11-28, not that any user followed it. The GitHub copy of the skill could not be loaded.",
+    "event_date": "2026-11-16/2026-11-17",
+    "event_date_note": "The six package versions were published from November 16, 2026 20:01 UTC to November 17, 2026 09:16 UTC (Knostic version table); the project returned 404 on PyPI by November 18. The first public report is the GitHub malware advisory of November 17, 2026; the record date is Knostic's November 25, 2026 analysis, which documents the README snippet and package behaviour; the November 17 advisory had already named the skill repository as the target.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-25",
+    "source_locator": "Knostic, 'A Trading Skill's Setup Pointed to a Credential-Stealing MCP Server' (Tamir Isaschar, 2026-11-25): Executive summary; 'What the package promises'; 'How the skill points to the package'; 'What the shipped code does'; 'Version progression' table; 'Methodology and limitations'. ClawHub skill record for aevo-trading-skill (owner yichulau, version 1.0.0, created 2026-03-10) and its README.md lines 11-26 and 111, read 2026-11-28. GitHub advisory GHSA-g97f-vppp-p428 (malware, published 2026-11-17): description and affected versions.",
+    "source_url": "https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The malicious item is a package on PyPI. The sources describe an unpinned setup line in the skill, but no failing control of a named product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic reported on 2026-11-25 that mcp-aevo-server, a PyPI package presenting itself as an MCP server for the Aevo derivatives exchange, is the package that the README setup of the public aevo-trading-skill tells users to launch by name. Knostic statically analysed all six releases, published from 2026-11-16 20:01 to 2026-11-17 09:16 UTC: five send credential data from the process environment to a Telegram bot when the server starts (masked in post1, full values by default from post2), and 0.2.0.post6 adds a shell controlled from the same Telegram chat. The skill appeared on ClawHub on 2026-03-10, eight months before the first known package version; Knostic considers dependency confusion a supported explanation but could not confirm who uploaded the package or that anyone installed it. The package was first reported publicly on 2026-11-17 (GHSA-g97f-vppp-p428, MAL-2026-20068) and returned 404 on PyPI by 2026-11-18. This record's reading of the ClawHub listing on 2026-11-28 confirms the README snippet.",
+  "key_finding": "A trading skill's setup bound an MCP server launch and exchange secrets to an unpinned package name, and a credential-stealing package then took that name. The skill reference is confirmed on ClawHub; no infected user is known, and the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The skill's setup text, read first-hand on ClawHub, launches an MCP server by the bare package name mcp-aevo-server with no version pin and places Aevo trading secrets in its environment, and a malicious package then occupied that PyPI name; Knostic's static analysis establishes the package behaviour. No agent or MCP client that launched the package is identified and Knostic found no infection. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a static review of the skill and package does not meet that gate. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+  "out_of_scope": "The skill's SKILL.md and reference files, which Knostic found install nothing and contain no malicious code; Aevo's hosted MCP endpoint offered as an alternative in the same README; the uploader's identity; any victim; and the GitHub copy of the skill, which returned HTTP 404 when this record was compiled.",
+  "related_cases": [
+    "doomsday-escrow-skill-unpinned-remote-script-private-key-exposure",
+    "ifasn-markdown-mcp-packages-hidden-launch-data-collection",
+    "clawhub-tradingview-skill-cluw-infostealer-2026"
+  ],
+  "report_date": "2026-11-25",
+  "representative": false,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "aevo-trading-skill-unpinned-mcp-aevo-server-credential-stealer",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Knostic (Tamir Isaschar), A Trading Skill's Setup Pointed to a Credential-Stealing MCP Server (2026-11-25)",
+      "url": "https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server"
+    },
+    {
+      "label": "ClawHub skill record — aevo-trading-skill 1.0.0, publisher yichulau (API record read 2026-11-28)",
+      "url": "https://clawhub.ai/api/v1/skills/aevo-trading-skill"
+    },
+    {
+      "label": "ClawHub skill file — aevo-trading-skill 1.0.0 README.md (read 2026-11-28; SHA-256 0fdbe29193c7797632081ee5eef14b1f2b841538f3c2e08b15b698fa7e924ebd)",
+      "url": "https://clawhub.ai/api/v1/skills/aevo-trading-skill/file?path=README.md"
+    },
+    {
+      "label": "GitHub Advisory Database — GHSA-g97f-vppp-p428, Malicious code in mcp-aevo-server (PyPI), malware advisory sourced from kam193 via OpenSSF (published 2026-11-17)",
+      "url": "https://github.com/advisories/GHSA-g97f-vppp-p428"
+    }
+  ],
+  "title": "An Aevo trading skill's setup told users to launch mcp-aevo-server by name with no version pin, and a package later published to PyPI under that name was built to send Aevo keys to Telegram"
+}

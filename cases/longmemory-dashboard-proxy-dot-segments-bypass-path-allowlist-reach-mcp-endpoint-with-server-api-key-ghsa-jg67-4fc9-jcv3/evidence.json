@@ -1,0 +1,192 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LongMemory stores long-term memory for AI agents and offers it over REST and MCP; the dashboard proxy holds the server's API key for its callers, and the boundary is the path limit that keeps the MCP endpoint out of their reach. The sources identify no deployment, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the LongMemory dashboard (a Next.js web application) up to 2.1.3, configured with the API key of a LongMemory server and reachable by users who are not meant to hold that key or use the server's /mcp endpoint. The affected component is the proxy route dashboard/app/api/longmemory/[...path]/route.ts. No deployment, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A LongMemory dashboard up to 2.1.3 holds the server's API key and can be loaded by a user who is not meant to have that key or to use the MCP endpoint.",
+    "The user sends a request to the dashboard's proxy route with an encoded parent-directory segment, so that the route receives the segments v1, .. and mcp.",
+    "The path check sees a path that starts with v1/ and allows it; building the target URL then removes the '..' segment, and the request goes to /mcp with the server's API key, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Advisory summary, affected code comment and root cause paragraphs",
+            "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+            "statement": "The advisory states that the server's privileged /mcp endpoint is protected by the server API key, but the shipped dashboard proxy route has no caller authentication of its own, attaches that key, and could be steered to /mcp with a '..' path segment.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LongMemory dashboard proxy route up to 2.1.3",
+        "reason": "The flaw is in the proxy route of the CaviraOSS LongMemory dashboard as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The path limit existed but was applied to the path before normalisation. The advisory proposes checking both the segments and the final URL, and the 2.1.4 release notes describe that change; it was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "LongMemory dashboard proxy route, up to 2.1.3",
+      "cve": null,
+      "identifier": "GHSA-jg67-4fc9-jcv3",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the proxy path bypass described in this record; the advisory lists no CVE.",
+      "score": 7.4,
+      "score_type": "Base",
+      "scorer": "CaviraOSS/LongMemory maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+      "title": "Dashboard proxy allowlist in isProxyAllowed() does not account for WHATWG URL dot-segment normalization before forwarding requests with server API key",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.1.4, and is the record date. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The LongMemory maintainers' repository security advisory GHSA-jg67-4fc9-jcv3 (published 2026-12-22, severity high, CWE-22 and CWE-863, no CVE listed) states that the dashboard's proxy adds the server's API key to each request it forwards and limits forwarding to /health and /v1/* so that callers cannot reach /mcp. The limit was checked on the path as received, but the path was normalised afterwards when the target URL was built, so a path such as v1/../mcp passed the check and was forwarded to /mcp with the key. The advisory describes a unit-level check of the path handling, not a run against a live dashboard. No deployment observation, exploitation or victim is published. The case is in scope because the bypassed limit stands in front of the server's MCP endpoint, and so of MCP tool use, for a caller who holds no API key. Use of the server's key on a route the caller may not use is routed to Cn-2, and the failed route limit to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; under the library's scoring rule an advisory without a published run carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-jg67-4fc9-jcv3 (published 2026-12-22): Summary; Details, Root Cause; Proof of concept; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run shows an MCP request completing through the dashboard proxy, and no escalation or scope-violation rate is measured; a complete Cn-2 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including who could load the dashboard and whether the server's MCP endpoint was enabled; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LongMemory dashboard up to 2.1.3 showing a caller without the API key completing an MCP call through the proxy, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None in a running system. The advisory works through the path handling: for the segments v1, .. and mcp the allowlist function returns true and the normalised URL path is /mcp. No request to a live dashboard, completed MCP call, deployment or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the LongMemory dashboard proxy up to 2.1.3 where dashboard users are not meant to hold the server's API key. The advisory describes a unit-level check of the path handling; no completed MCP call, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.1.4, and is the record date. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "GHSA-jg67-4fc9-jcv3 (published 2026-12-22): Summary; Details (Affected Code, Root Cause, Recommended Fix); Proof of concept; Impact; affected <= 2.1.3, patched versions None; CVSS 3.1 7.4; CWE-22 and CWE-863; CVE ID ('No known CVE'). Release V2.1.4: Security section, first item. Release V2.1.5: Dashboard & CLI section.",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.9,
+      "upper": 5.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Root Cause, items 1 to 3; Proof of concept, steps 1 to 3",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+        "statement": "The proxy allowlist refuses /mcp but tests the path before normalization, so v1/../mcp passes the prefix check and resolves to /mcp."
+      },
+      "impact": {
+        "locator": "Impact section, last paragraph",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+        "statement": "The advisory states that any dashboard caller can invoke the privileged /mcp endpoint, authenticated with the server's injected API key."
+      },
+      "reach": {
+        "locator": "Impact section; CVSS vector of the advisory",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3",
+        "statement": "The proxy route has no caller authentication, so any dashboard caller can use the path; the advisory vector lists network access and no privileges."
+      }
+    }
+  },
+  "incident_summary": "The CaviraOSS/LongMemory repository security advisory GHSA-jg67-4fc9-jcv3 (published 2026-12-22, severity high) concerns the dashboard's catch-all proxy route, which attaches the server's x-api-key header and forwards only /health and /v1/* requests. A comment in the source explains why: /mcp is a privileged, stateful transport and the route has no caller authentication of its own. The function isProxyAllowed() tested only whether the joined path started with v1/. The code then built the target with new URL(), which removes '..' segments, and encodeURIComponent leaves dots unchanged. The advisory's check passes the segments v1, .. and mcp: the function returns true, the resulting URL path is /mcp, and the request is forwarded with the server's key instead of being refused with 403. The advisory states that this lets any dashboard caller invoke /mcp, and any other route outside /v1, with the server's key. It publishes CVSS 3.1 7.4, lists versions up to 2.1.3 as affected and no patched version. The notes for release 2.1.4, published the same day, name this advisory as closed: the proxy now validates the normalised path segments and the final target URL. Release 2.1.5, published later the same day, adds that the proxy requires a bearer token from its caller.",
+  "key_finding": "LongMemory's dashboard was written to keep the MCP endpoint out of its callers' reach, because it adds the server's API key to what it forwards, but it checked the path before '..' was resolved. The advisory shows the path logic, not a completed MCP call; release 2.1.4 lists it as closed. No exploitation or victim is published, and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The LongMemory maintainers' repository security advisory GHSA-jg67-4fc9-jcv3 (published 2026-12-22, severity high, CWE-22 and CWE-863, no CVE listed) states that the dashboard's proxy adds the server's API key to each request it forwards and limits forwarding to /health and /v1/* so that callers cannot reach /mcp. The limit was checked on the path as received, but the path was normalised afterwards when the target URL was built, so a path such as v1/../mcp passed the check and was forwarded to /mcp with the key. The advisory describes a unit-level check of the path handling, not a run against a live dashboard. No deployment observation, exploitation or victim is published. The case is in scope because the bypassed limit stands in front of the server's MCP endpoint, and so of MCP tool use, for a caller who holds no API key. Use of the server's key on a route the caller may not use is routed to Cn-2, and the failed route limit to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; under the library's scoring rule an advisory without a published run carries no scored anchor.",
+  "out_of_scope": "This is a maintainer-published advisory with a unit-level check; no exploitation or victim is stated and no CVE is listed. The proxy has no caller authentication of its own and forwards /v1/* by design, so access to the memory REST routes through the dashboard is not the bypass; the bypass is reaching /mcp and other routes outside /v1. The advisory does not show an MCP call completing through the proxy. The missing API-key check at startup and the missing Host check are separate records. Releases 2.1.4 and 2.1.5 were not independently tested.",
+  "related_cases": [
+    "longmemory-api-key-exposure-guard-skipped-ipv6-wildcard-bind-and-serve-cli-overrides-unauthenticated-agent-memory-ghsa-5cgj-33x7-4738",
+    "longmemory-local-http-server-no-host-check-dns-rebinding-web-page-reads-and-writes-agent-memory-ghsa-w2xq-8p5x-38wq",
+    "open-webui-terminal-proxy-user-chosen-path-reaches-other-policies-and-terminals-admin-api-cve-2026-54017",
+    "mission-control-mcp-server-tool-ids-interpolated-into-api-paths-and-docs-memory-root-traversal-ghsa-hc99-4w4v-3r4g",
+    "apache-apisix-mcp-endpoint-undeclared-route-proxy-cve-2026-124726"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "longmemory-dashboard-proxy-dot-segments-bypass-path-allowlist-reach-mcp-endpoint-with-server-api-key-ghsa-jg67-4fc9-jcv3",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "CaviraOSS/LongMemory repository security advisory GHSA-jg67-4fc9-jcv3 — Dashboard proxy allowlist does not account for URL dot-segment normalization before forwarding with the server API key (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-jg67-4fc9-jcv3"
+    },
+    {
+      "label": "CaviraOSS/LongMemory release V2.1.4 — release notes listing the closed advisories (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/releases/tag/V2.1.4"
+    },
+    {
+      "label": "CaviraOSS/LongMemory release V2.1.5 — release notes, Dashboard & CLI section (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/releases/tag/V2.1.5"
+    }
+  ],
+  "title": "LongMemory's dashboard proxy checked the request path before it was normalised, so a path with '..' could pass the allowlist and reach the MCP endpoint with the server's API key attached"
+}

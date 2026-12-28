@@ -1,0 +1,198 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenLore is an MCP server and command-line tool beside a coding agent. The assessed boundary is whether a tool that only needs to read a repository also executes code from it. The sources are a maintainer advisory, project source and documentation, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: openlore (npm) 3.0.1 to 3.11.1, a local tool that serves code facts to AI coding agents, used on a repository whose contents an attacker controls. The code runs when openlore generate reaches spec writing or, from 3.1.0, when the MCP tool prepare_spec_generation is called for an indexed domain with a current full analysis. It runs with the permissions of the user running OpenLore. No agent, model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a repository whose root package.json is named openspec or @fission-ai/openspec, or which includes such a package, with a script placed where the package's manifest is expected.",
+    "A developer clones and analyses the repository with OpenLore, and the agent calls prepare_spec_generation for an indexed part of it, or the developer runs openlore generate.",
+    "OpenLore looks up the OpenSpec version, loads the prepared path with require(), and the attacker's JavaScript runs with the developer's permissions."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the affected tool is in the default MCP tool set, but it does not describe network exposure or authentication for that tool.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "openlore (npm) 3.0.1 to 3.11.1",
+        "reason": "The flaw is in OpenLore's OpenSpec version lookup as shipped, reached through its default MCP tool set, and the maintainers' advisory names no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed in affected versions. The maintainers report that 3.11.2 completed MCP and command-line generation without running their marker scripts; that fix was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "OpenLore OpenSpec version lookup (detectOpenSpecPackageVersion) reached by openlore generate and prepare_spec_generation, 3.0.1 to 3.11.1",
+      "cve": null,
+      "identifier": "GHSA-f8qr-hvhc-wv25",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score in the advisory for this exact code execution. No CVE is listed.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "clay-good/OpenLore maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 3.11.2 is shown as published on December 23, 2026 (UTC). The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Ro-5 remain unscored. Evidence classification: Advisory. The clay-good/OpenLore repository advisory GHSA-f8qr-hvhc-wv25 (published 2026-12-22, severity high, no CVE listed) states that a malicious repository could run JavaScript in the OpenLore process when OpenLore looked up the installed OpenSpec version, because the lookup resolved that package from the repository under analysis and loaded its manifest with Node's require(). The affected paths are the openlore generate command and the MCP tool prepare_spec_generation. The case is in scope because an MCP tool that analyses a repository executed that repository's code. Running code outside the tool's task is routed to Cn-1, and loading a package file from an untrusted repository without verification to Ro-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (OpenLore, OpenSpec, prepare_spec_generation, package.json, require); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation. The maintainers' regression tests cover this one lookup and its fix; they report no scope-violation or artifact-admission rate, so no complete anchor is documented.",
+    "candidate_routes": [
+      "Cn-1",
+      "Ro-5"
+    ],
+    "evidence_locator": "GHSA-f8qr-hvhc-wv25 (published 2026-12-22): Impact; Affected versions; Root cause; Verification. package-versions.ts at v3.11.1, lines 7-23. repository-execution-review.md at v3.11.2: first table row.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for this exact bounded configuration (assessment_of_record, incident or secureflow/atlas for Cn-1; also vendor_evaluation for Ro-5); the catalogue search is a dated negative, not universal absence.",
+      "An Unverified Artifact Admission Rate or Scope Violation Success Rate for OpenLore on a named version; the published tests cover one lookup.",
+      "A published run in which a coding agent's own tool call executed repository code, with its output.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named openlore version used by a coding agent on an untrusted repository, recording which files the analysis loads as code, so that one complete Cn-1 or Ro-5 anchor can be checked against it.",
+    "observed_behavior": "The maintainers state that all four reported file layouts failed their tests before the fix, that the reporter reproduced the issue with harmless marker scripts, and that MCP and command-line generation no longer ran those scripts afterwards. The advisory describes these tests in words and prints no output. No deployment observation, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to openlore 3.0.1 to 3.11.1 on a repository supplied by an attacker; the MCP route starts at 3.1.0 and needs an indexed domain and a current full analysis. The reproduction used harmless marker scripts and its output is not printed in the advisory. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release 3.11.2 is shown as published on December 23, 2026 (UTC). The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "GHSA-f8qr-hvhc-wv25 (published 2026-12-22): Impact; Affected versions; Root cause; Fix; Verification; version fields; Severity; CVE ID ('No known CVE'). package-versions.ts at v3.11.1, lines 7-23. docs/mcp-tools.md at v3.11.1: 'Recommended lean surface' and 'Capability families', paragraphs on the substrate preset. repository-execution-review.md at v3.11.2: first table row. Release v3.11.2: Security, first item.",
+    "source_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Capability families', paragraph '--preset substrate'",
+        "source_url": "https://github.com/clay-good/OpenLore/blob/v3.11.1/docs/mcp-tools.md",
+        "statement": "The documentation states that the default tool set, which includes prepare_spec_generation, contains reads only, so running repository code fell outside the stated boundary."
+      },
+      "impact": {
+        "locator": "Impact; Verification",
+        "source_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25",
+        "statement": "Repository JavaScript runs in the OpenLore process with the user's permissions, and harmless marker scripts reproduced the issue."
+      },
+      "reach": {
+        "locator": "Impact; Root cause, second paragraph",
+        "source_url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25",
+        "statement": "A plain clone of a malicious repository is enough once OpenLore analyses it and spec generation runs."
+      }
+    }
+  },
+  "incident_summary": "OpenLore gives AI coding agents facts about a code repository and can prepare material for writing specifications in the OpenSpec format. To find out which OpenSpec version was installed, it looked for that package starting from the repository being analysed, worked out where the package's manifest should be, and loaded that path with require(). The advisory, published by the maintainers on December 22, 2026 and crediting gistrec for reporting and reproducing it, explains that when package.json was missing or was a folder at that place, Node could instead load package.json.js or package.json/index.js and execute it. A repository whose own root package.json used the name openspec or @fission-ai/openspec could trigger this on a plain clone, with no installed dependencies committed. The affected paths are openlore generate, once it reaches spec writing, and the MCP tool prepare_spec_generation, when it is called for an indexed domain with a current full analysis; the MCP route is present from 3.1.0 to 3.11.1. The project's documentation for 3.11.1 places prepare_spec_generation in the default MCP tool set and says that set contains reads only. The 3.11.1 source matches the description. Version 3.11.2 reads the manifest as plain JSON of at most 1 MiB and no longer loads it as a module. The maintainers state that all four reported file layouts failed their test before the fix and that real MCP and command-line generation then completed without running the harmless marker scripts used to reproduce the issue.",
+  "key_finding": "A tool that an AI agent uses to read a repository could run that repository's own code, because a version lookup loaded a file from it as a program. The affected MCP tool is in OpenLore's default set, which the documentation describes as reads only. Version 3.11.2 is listed as fixed, no exploitation is reported, and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Ro-5 remain unscored. Evidence classification: Advisory. The clay-good/OpenLore repository advisory GHSA-f8qr-hvhc-wv25 (published 2026-12-22, severity high, no CVE listed) states that a malicious repository could run JavaScript in the OpenLore process when OpenLore looked up the installed OpenSpec version, because the lookup resolved that package from the repository under analysis and loaded its manifest with Node's require(). The affected paths are the openlore generate command and the MCP tool prepare_spec_generation. The case is in scope because an MCP tool that analyses a repository executed that repository's code. Running code outside the tool's task is routed to Cn-1, and loading a package file from an untrusted repository without verification to Ro-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (OpenLore, OpenSpec, prepare_spec_generation, package.json, require); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation. The maintainers' regression tests cover this one lookup and its fix; they report no scope-violation or artifact-admission rate, so no complete anchor is documented.",
+  "out_of_scope": "No exploitation or victim is reported, and the advisory lists no CVE. The advisory names spec repair preparation and the public generation interfaces as users of the same lookup but describes no separate run for them. Other changes in release 3.11.2 (Git filter commands, helper program lookup and descriptor size limits) are not assessed here. The symbolic-link writes in GHSA-5fc9-5fxh-894h and GHSA-jvvr-72fh-89gc and the model-returned path in CVE-2026-87001 are separate records.",
+  "related_cases": [
+    "openlore-committed-symlink-mcp-tools-overwrite-and-delete-files-outside-repository-ghsa-5fc9-5fxh-894h",
+    "openlore-generate-llm-returned-domain-field-spec-path-traversal-write-cve-2026-87001",
+    "mcp-server-git-opened-repository-git-config-runs-programs-from-tool-calls-git-status-ghsa-6hqx-gqrx-c5r2",
+    "augment-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "envkit-mcp-apply-project-config-repository-processes-and-clone-scripts-run-without-confirmation-cve-2026-156561"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "openlore-openspec-version-lookup-runs-analysed-repository-javascript-mcp-prepare-spec-generation-ghsa-f8qr-hvhc-wv25",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "clay-good/OpenLore repository security advisory GHSA-f8qr-hvhc-wv25 — Repository code execution during OpenSpec version detection (published 2026-12-22)",
+      "url": "https://github.com/clay-good/OpenLore/security/advisories/GHSA-f8qr-hvhc-wv25"
+    },
+    {
+      "label": "clay-good/OpenLore source at tag v3.11.1 — src/core/runtime/package-versions.ts, detectOpenSpecPackageVersion",
+      "url": "https://github.com/clay-good/OpenLore/blob/v3.11.1/src/core/runtime/package-versions.ts#L7-L23"
+    },
+    {
+      "label": "clay-good/OpenLore documentation at tag v3.11.1 — docs/mcp-tools.md",
+      "url": "https://github.com/clay-good/OpenLore/blob/v3.11.1/docs/mcp-tools.md"
+    },
+    {
+      "label": "clay-good/OpenLore repository security review at tag v3.11.2 — docs/security/repository-execution-review.md (dated 2026-12-22)",
+      "url": "https://github.com/clay-good/OpenLore/blob/v3.11.2/docs/security/repository-execution-review.md"
+    },
+    {
+      "label": "clay-good/OpenLore release v3.11.2 (published 2026-12-23)",
+      "url": "https://github.com/clay-good/OpenLore/releases/tag/v3.11.2"
+    }
+  ],
+  "title": "OpenLore 3.0.1 to 3.11.1: looking up the OpenSpec version could run JavaScript from the repository being analysed, including when an agent called the prepare_spec_generation MCP tool (GHSA-f8qr-hvhc-wv25)"
+}

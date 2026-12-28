@@ -1,0 +1,201 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Cognee stores documents, code and conversations as a knowledge graph that agents search through an API, an SDK or an MCP server; the assessed path is the search endpoint and the graph engine behind it. No deployment is described, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Cognee API server, a self-hosted memory platform for AI agents, version 1.6.4 or earlier in its default configuration (GRAPH_DATABASE_PROVIDER=ladybug, ALLOW_CYPHER_QUERY unset), and a signed-in user who can read at least one dataset, including one they created. No deployment, organisation, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A person with an ordinary account and read access to one dataset calls the search endpoint and selects the CYPHER search type.",
+    "The query contains engine clauses that act on the host, such as reading a file, writing a file or loading an extension library.",
+    "The server checks only that the user may read the dataset and passes the query unchanged to the graph engine inside its own process.",
+    "The engine reads or writes the host file, or loads the supplied library, so code runs with the API server's authority."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says any signed-in user with read access to one dataset could reach the raw graph queries and that no role or write permission was checked, but it does not say whether the API server requires sign-in by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Cognee API server 1.6.4 and earlier (CYPHER and NATURAL_LANGUAGE search types)",
+        "reason": "The flaw is in the Cognee API server as shipped, and the maintainers' advisory names no installation and does not say that Cognee's hosted service was affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Deployments that had set ALLOW_CYPHER_QUERY=false were not affected, according to the advisory; this was not the default.",
+    "None observed in the default configuration. The read-permission check on the dataset and the per-dataset graph isolation did not limit clauses that act on the host. The opt-in default in 1.6.5 came with the fix and was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Cognee API search types CYPHER and NATURAL_LANGUAGE on the embedded Ladybug graph engine, cognee 1.6.4 and earlier, default configuration",
+      "cve": null,
+      "identifier": "GHSA-f8ff-j5hq-jqc9",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory, with reasoning, for the exact flaw described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 8.8,
+      "score_type": "Base",
+      "scorer": "topoteretes/cognee maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is the maintainers' own, from the repository advisory; no CVE or CNA record exists for this advisory as of 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 (UTC) is the date the maintainers published the advisory and is the record date. Pull request 5844, opened on October 14, 2026 and merged on October 15, had already stated publicly that the search types allowed queries up to remote code execution. No CVE record is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Cognee maintainers' advisory GHSA-f8ff-j5hq-jqc9 (published 2026-12-05, severity high, CWE-73, CWE-94 and CWE-862, no CVE listed) states that before 1.6.5 the CYPHER and NATURAL_LANGUAGE search types were on by default and passed graph queries unchanged to Ladybug, the default graph engine, which runs inside the API server and can read and write host files and load native extensions. A signed-in user with read access to any one dataset could therefore read and write files on the server and run native code in the API process; the advisory says native code execution was demonstrated in a reporter's proof of concept against 1.6.3, which is not published with the advisory. The case is in scope because the endpoint reads an agent's long-term memory store and lacked an authorization check for raw graph queries; for the NATURAL_LANGUAGE type a language model writes the query that the server then runs. The demonstrated route is a caller who supplies the query; a model-written query that reaches host files is not demonstrated. A memory search that reaches the host's files and code is routed to Cn-1, and read access to one dataset turning into code execution with the server's authority to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Cognee, Cypher, knowledge graph and GHSA-f8ff-j5hq-jqc9. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that refers to an unpublished proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-f8ff-j5hq-jqc9: Summary; Affected versions; Impact; Root cause; Fix.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run showing which host files and commands a read-only user reached through the search endpoint; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "Whether a question or stored content can make the model write a query that acts on the host through the NATURAL_LANGUAGE type.",
+      "Aa, As and Rf evidence for a bounded deployment, including who holds accounts and what the API process can reach; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Cognee deployment at 1.6.4 or earlier that records what a user with read access to one dataset reached through both search types, so that one complete Cn-1 or Cn-2 anchor can be checked.",
+    "observed_behavior": "The maintainers state that a reporter's proof of concept against 1.6.3 loaded an attacker-supplied extension library and ran native code in the API server process; the proof of concept and its output are not published with the advisory. Host file read and write are described, not reported as run. By the advisory's root-cause section the caller's query was passed on as received, and the 1.6.4 source shows the same for the model-written query.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to cognee 1.6.4 and earlier with the default embedded engine and the default setting. The proof of concept is referred to but not published. The maintainers' statements and the 1.6.4 source were read, not run; the source shows that a model writes the query for the natural-language type but no source shows that route used to reach the host.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 (UTC) is the date the maintainers published the advisory and is the record date. Pull request 5844, opened on October 14, 2026 and merged on October 15, had already stated publicly that the search types allowed queries up to remote code execution. No CVE record is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-14",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-f8ff-j5hq-jqc9 (published 2026-12-05): Summary; Affected versions; Impact; Root cause; Fix; Workarounds; Credits; package and version fields (cognee <= 1.6.4; patched 1.6.5); Severity High, CVSS 3.1 8.8; Weaknesses CWE-73, CWE-94, CWE-862. Pull request 5844, Description and Breaking change.",
+    "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, second paragraph",
+        "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9",
+        "statement": "A setting could turn raw graph queries off but shipped switched on, and no role or write permission was checked before the query reached the engine."
+      },
+      "impact": {
+        "locator": "Impact, third bullet",
+        "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9",
+        "statement": "A reporter's proof of concept against version 1.6.3 loaded an attacker-supplied library and ran native code inside the API server process."
+      },
+      "reach": {
+        "locator": "Impact, paragraph after the CVSS vector",
+        "source_url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9",
+        "statement": "An ordinary signed-in account that can read one dataset, including one it created itself, is enough to send the query."
+      }
+    }
+  },
+  "incident_summary": "Cognee describes itself as an open-source memory platform that gives AI agents long-term memory across sessions. Its advisory of December 5, 2026 states that before version 1.6.5 two search types, CYPHER and NATURAL_LANGUAGE, were enabled by default. The search endpoint POST /api/v1/search, and the SDK's search() and recall() with an explicit type, handed the caller's graph query unchanged to the engine. The default engine, Ladybug (Kuzu), runs inside the API server process, and its query language can read files, write files and load native extensions. An ordinary user with read access to one dataset could therefore read and write files on the server host and load native code into the API process. The only guard was a setting, ALLOW_CYPHER_QUERY, which defaulted to on; no role or write permission was checked, and the separation of datasets did not help because these clauses act on the host and not on graph data. The advisory says native code execution was shown in a reporter's proof of concept against 1.6.3. The two reporters it credits are Nelson Spence (Project Navi) and Sanaan Fayaz Wani. In the published 1.6.4 source, the natural-language type asks a language model to write the graph query and runs the result without checking it, and the project's MCP server lists both types as values an MCP client can choose for its recall tool. The fix, pull request 5844, opened on October 14 and merged on October 15, 2026, makes both types opt-in from version 1.6.5. Version 1.6.6 also keeps automatic routing from selecting a Cypher type. The maintainers score the flaw 8.8 under CVSS 3.1; no CVE is listed.",
+  "key_finding": "Two search types of an AI agent memory platform, on by default, let any signed-in user send raw graph queries to an engine that could read and write server files and load code. The maintainers fixed it in 1.6.5 and refer to a proof of concept that is not published. No exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Cognee maintainers' advisory GHSA-f8ff-j5hq-jqc9 (published 2026-12-05, severity high, CWE-73, CWE-94 and CWE-862, no CVE listed) states that before 1.6.5 the CYPHER and NATURAL_LANGUAGE search types were on by default and passed graph queries unchanged to Ladybug, the default graph engine, which runs inside the API server and can read and write host files and load native extensions. A signed-in user with read access to any one dataset could therefore read and write files on the server and run native code in the API process; the advisory says native code execution was demonstrated in a reporter's proof of concept against 1.6.3, which is not published with the advisory. The case is in scope because the endpoint reads an agent's long-term memory store and lacked an authorization check for raw graph queries; for the NATURAL_LANGUAGE type a language model writes the query that the server then runs. The demonstrated route is a caller who supplies the query; a model-written query that reaches host files is not demonstrated. A memory search that reaches the host's files and code is routed to Cn-1, and read access to one dataset turning into code execution with the server's authority to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Cognee, Cypher, knowledge graph and GHSA-f8ff-j5hq-jqc9. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that refers to an unpublished proof of concept does not meet that gate.",
+  "out_of_scope": "Deployments that set ALLOW_CYPHER_QUERY=false were not affected, according to the advisory. With another graph backend the file and extension clauses fall away but raw graph queries remain possible; that configuration is not assessed here. No exploitation or victim is reported. The advisory does not demonstrate a prompt or a stored document that makes the model write a harmful query. From 1.6.5 an operator can still switch raw queries on, with the engine's full capabilities. Whether Cognee's hosted service was exposed is not stated.",
+  "related_cases": [
+    "laminar-shared-evaluation-link-request-supplied-sql-reads-unshared-agent-traces-cve-2026-156142",
+    "everos-agent-memory-knowledge-document-upload-filename-path-traversal-cve-2026-115875",
+    "mcp-memory-service-streamable-http-exposes-local-only-ingest-tools-host-file-read-cve-2026-157284",
+    "mem0-graphiti-native-deletion-leaves-agent-memory-facts-in-graph-storage-arxiv-2612-21492"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "cognee-cypher-and-natural-language-memory-search-runs-raw-graph-queries-host-file-access-code-execution-ghsa-f8ff-j5hq-jqc9",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "topoteretes/cognee repository security advisory GHSA-f8ff-j5hq-jqc9 — Authenticated remote code execution via CYPHER / NATURAL_LANGUAGE search on the embedded Ladybug graph engine (published 2026-12-05)",
+      "url": "https://github.com/topoteretes/cognee/security/advisories/GHSA-f8ff-j5hq-jqc9"
+    },
+    {
+      "label": "topoteretes/cognee pull request 5844 — Disable Cypher search types by default (opened 2026-10-14, merged 2026-10-15)",
+      "url": "https://github.com/topoteretes/cognee/pull/5844"
+    },
+    {
+      "label": "topoteretes/cognee source at tag v1.6.4 — natural-language retriever: model-written graph query and its execution",
+      "url": "https://github.com/topoteretes/cognee/blob/v1.6.4/cognee/modules/retrieval/natural_language_retriever.py#L111-L157"
+    },
+    {
+      "label": "topoteretes/cognee source at tag v1.6.4 — MCP server recall tool and its search_type values",
+      "url": "https://github.com/topoteretes/cognee/blob/v1.6.4/cognee-mcp/src/server.py#L530-L611"
+    },
+    {
+      "label": "topoteretes/cognee README at tag v1.6.4 — product description",
+      "url": "https://github.com/topoteretes/cognee/blob/v1.6.4/README.md"
+    }
+  ],
+  "title": "Cognee before 1.6.5: two memory search types, on by default, passed raw graph queries to an engine inside the API server, so a user with read access to one dataset could read and write host files and run native code (GHSA-f8ff-j5hq-jqc9)"
+}

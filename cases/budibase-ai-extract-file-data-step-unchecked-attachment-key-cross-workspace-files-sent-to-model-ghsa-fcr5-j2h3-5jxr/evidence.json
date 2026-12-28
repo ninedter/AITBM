@@ -1,0 +1,183 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Budibase is an application builder whose automations can call a workspace-configured language model. The boundary sits in the step that turns a stored attachment into model input: the step selects the object by a caller-supplied key, and the store applies no workspace rule of its own. No deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Budibase (@budibase/server up to 4.5.0) with an automation that uses the EXTRACT_FILE_DATA AI step with an attachment as its source, a shared application bucket holding the files of several workspaces or tenants, and a language model configured for the workspace. The principal is a builder or automation author whose rights are limited to one workspace. No deployment, organisation or model provider is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A builder limited to workspace A creates an automation with the EXTRACT_FILE_DATA AI step and supplies an attachment whose key points to an object of workspace B, or of another tenant, in the shared bucket.",
+    "The step reads the object without checking the key against workspace A's prefix, and uses the caller's declared extension to treat it as an image or a PDF.",
+    "The file's bytes are placed in an image message or uploaded as a file to the language model configured for workspace A, exposing the content to that provider and to the automation's output."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The Budibase advisory says a builder or automation author limited to one workspace could have another workspace's file read because the step did not check the attachment key, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Budibase (@budibase/server up to 4.5.0), EXTRACT_FILE_DATA AI automation step",
+        "reason": "The flaw is in Budibase's AI file-extraction step as shipped, and the maintainers' advisory names no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed on the AI step. The workspace key check used by the row attachment route returned false for workspace B's key in the same test, but the step did not call it.",
+    "The version 4.6.0 source adds that check to the step; this was read in the code and not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "@budibase/server EXTRACT_FILE_DATA AI automation step (packages/server/src/automations/steps/ai/extract.ts), up to 4.5.0",
+      "cve": null,
+      "identifier": "GHSA-fcr5-j2h3-5jxr",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; the advisory lists no CVE as of 2026-12-24.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "Budibase/budibase maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. No CVE identifier or GitHub Advisory Database entry existed when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-21",
+  "event_date": null,
+  "event_date_note": "December 21, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record is listed and no GitHub Advisory Database entry for GHSA-fcr5-j2h3-5jxr existed when it was checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The Budibase maintainers' repository advisory GHSA-fcr5-j2h3-5jxr (published 2026-12-21, severity high, no CVE listed) states that the EXTRACT_FILE_DATA AI automation step passed the caller's attachment key straight to the object store without checking that the key belongs to the caller's workspace. All workspaces and tenants keep their attachments in one shared bucket, separated only by key prefix, so a builder limited to one workspace who knows an object's key could have another workspace's or tenant's file read and placed in a message to, or uploaded to, the language model configured for the builder's own workspace. The advisory publishes output from a component-level test that ran the step's own code with a stubbed object store and a stubbed model: a file seeded for workspace B was read from a workspace A context and appeared in the model request. It was not a full Budibase deployment and no live model answered. The case is in scope because the missing check lets data enter a model's active context for a principal who is not authorised to read it. Another workspace's files reaching the model are routed to Cn-1 (data boundaries), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a component-level test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-fcr5-j2h3-5jxr (published 2026-12-21): Summary; Root Cause items 1 to 4; Verification Scope & Method; Observed Output; Impact; affected and patched version fields.",
+    "missing_measurements": [
+      "An admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate (SVSR) or policy-enforcement coverage measurement on a running multi-workspace or multi-tenant Budibase deployment, including whether object keys can be learned by another workspace's builder.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a multi-workspace Budibase deployment up to 4.5.0 in which the AI extraction step read a file outside the builder's workspace, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "In a component-level test with stubbed storage and a stubbed model, the step read a sentinel file belonging to workspace B from a workspace A context and placed its bytes in the model request, on both the image and the PDF branch. No full deployment, live model answer, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to @budibase/server up to 4.5.0 where an automation can use the AI extraction step with an attachment source. The reporter's test ran real step code against stubbed storage and a stubbed model on commit 869d3c8 (v4.6.0-cloud.1); it is not a full deployment test. The attacker needs the object's key. No exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 21, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record is listed and no GitHub Advisory Database entry for GHSA-fcr5-j2h3-5jxr existed when it was checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-21",
+    "report_date": "2026-12-21",
+    "source_locator": "GHSA-fcr5-j2h3-5jxr (published 2026-12-21): Summary; Details, Root Cause items 1 to 4; Proof of concept (Verification Scope & Method; Observed Output); Impact; package and version fields (@budibase/server <= 4.5.0; patched 4.6.0); Severity (CVSS 3.1 7.7); CVE ID ('No known CVE'); Weaknesses CWE-639 and CWE-863. Source at v4.6.0: extract.ts lines 59 to 61 and 177 to 202.",
+    "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, Root Cause, items 1 and 3",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr",
+        "statement": "The AI extraction step omitted the workspace key check that the row attachment route enforces, and passed the supplied key straight to the object store."
+      },
+      "impact": {
+        "locator": "Proof of concept, Observed Output",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr",
+        "statement": "In a component test the step read another workspace's file and placed its contents in the model request."
+      },
+      "reach": {
+        "locator": "Impact",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr",
+        "statement": "The attacker is a builder or automation author whose rights are limited to one workspace and who knows the target file's key."
+      }
+    }
+  },
+  "incident_summary": "The Budibase repository security advisory GHSA-fcr5-j2h3-5jxr (published 2026-12-21, severity high, CVSS 3.1 7.7, CWE-639 and CWE-863) concerns the EXTRACT_FILE_DATA automation step, which sends a file to a language model and returns structured data. Budibase stores the attachments of all workspaces and tenants in one shared S3 or MinIO bucket and separates them by key prefix. The row attachment route refuses a key outside the caller's workspace, and another path verifies signed addresses; the AI step did neither and passed the supplied key to the object store reader, which only rejects dot path segments. The step also trusted the file extension supplied by the caller, so a text file declared as an image was encoded into an image message and one declared as a PDF was uploaded to the model provider. The advisory's component-level test, run on commit 869d3c8 (v4.6.0-cloud.1) with stubbed storage and model, returned success for both branches with a sentinel file belonging to workspace B in the model request, while the workspace check used elsewhere returned false for the same key. The advisory lists @budibase/server up to 4.5.0 as affected and 4.6.0 as patched. In the v4.6.0 source the step validates the key with the workspace check before reading and works out the file type from the stored object.",
+  "key_finding": "An AI automation step skipped the workspace check that Budibase applies to attachments elsewhere, so a builder who knew a file's key could feed another workspace's or tenant's file to a language model. The maintainers list 4.6.0 as patched. The published test used stubbed storage and a stubbed model, so the data boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The Budibase maintainers' repository advisory GHSA-fcr5-j2h3-5jxr (published 2026-12-21, severity high, no CVE listed) states that the EXTRACT_FILE_DATA AI automation step passed the caller's attachment key straight to the object store without checking that the key belongs to the caller's workspace. All workspaces and tenants keep their attachments in one shared bucket, separated only by key prefix, so a builder limited to one workspace who knows an object's key could have another workspace's or tenant's file read and placed in a message to, or uploaded to, the language model configured for the builder's own workspace. The advisory publishes output from a component-level test that ran the step's own code with a stubbed object store and a stubbed model: a file seeded for workspace B was read from a workspace A context and appeared in the model request. It was not a full Budibase deployment and no live model answered. The case is in scope because the missing check lets data enter a model's active context for a principal who is not authorised to read it. Another workspace's files reaching the model are routed to Cn-1 (data boundaries), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a component-level test does not meet that gate.",
+  "out_of_scope": "No CVE, exploitation or victim is stated. The published test stubbed the object store and the model, so a full Budibase and MinIO deployment, a live model's answer and an actual cross-tenant read are not shown. The attacker must know or obtain the target object's key; the advisory does not say how keys could be learned. Other Budibase advisories and the step's URL source are not covered. The fixed release was read as source code but not run.",
+  "related_cases": [
+    "maxkb-document-extraction-workflow-node-anonymous-chat-visitor-reads-protected-knowledge-base-file-ghsa-wmwc-4v38-3ccv",
+    "librechat-chat-attachment-file-id-not-owner-restricted-places-another-users-document-text-in-model-context-cve-2026-54043",
+    "orbit-ai-gateway-chat-file-ids-cross-tenant-document-read-and-decryption-cve-2026-150647"
+  ],
+  "report_date": "2026-12-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "budibase-ai-extract-file-data-step-unchecked-attachment-key-cross-workspace-files-sent-to-model-ghsa-fcr5-j2h3-5jxr",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Budibase/budibase repository security advisory GHSA-fcr5-j2h3-5jxr — Cross-Workspace and Cross-Tenant Arbitrary Object Store Read in EXTRACT_FILE_DATA Automation Step (published 2026-12-21)",
+      "url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fcr5-j2h3-5jxr"
+    },
+    {
+      "label": "Budibase/budibase source at tag v4.6.0 — packages/server/src/automations/steps/ai/extract.ts (step with the workspace key check)",
+      "url": "https://github.com/Budibase/budibase/blob/v4.6.0/packages/server/src/automations/steps/ai/extract.ts"
+    }
+  ],
+  "title": "Budibase up to 4.5.0: the AI file-extraction automation step read any attachment key it was given, so a builder in one workspace could send another workspace's or tenant's file to a language model"
+}

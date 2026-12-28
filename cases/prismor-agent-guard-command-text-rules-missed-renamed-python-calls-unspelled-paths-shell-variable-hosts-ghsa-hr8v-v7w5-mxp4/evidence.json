@@ -1,0 +1,199 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Prismor sits between an AI agent and its tools and checks each call against a policy before it runs. The advisories place the defect in how a command is read: rules compared the command's text with expected spellings, while the shell or Python resolves names, paths and variables when it runs. Maintainer advisories are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Prismor (Python package prismor) checking an AI agent's shell commands with its rules set to enforce. The two path and host gaps apply up to 1.89.0, the host gap to the dev-safe egress allowlist; the Python-script gap applies to 1.68.4 through 1.93.2 and to floor rules. The principal is the agent, or text that steers it. No agent product, model or deployment is identified as tested.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An AI agent's shell commands pass through Prismor's rules, with blocking turned on.",
+    "The agent, or text that steers it, writes the command so that the protected path, the destination host or the program name does not appear in the spelling the rule expects.",
+    "The rule finds no match, or clears the match as harmless text, and the command is allowed; in the Python-script case the finding is still recorded.",
+    "The advisories state that the agent could then remove Prismor's hooks for later sessions, send data to a host outside the allowlist, or run a command that a blocking rule covers."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-hr8v-v7w5-mxp4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisories describe rules that matched command text; they do not say what authentication or network exposure protects the guarded functions by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Prismor (Python package prismor) up to 1.89.0 (path and host rules) and 1.68.4 to 1.93.2 (Python-script rule)",
+        "reason": "The flaw is in Prismor's command-text rules as shipped, which missed the same action written another way, and the Prismor maintainers' advisories name no agent installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that the same example command is blocked when the Python script uses the usual spelling, and that the finding is still recorded when the other spelling passes; this is the maintainers' own check.",
+    "Versions 1.90.0 and 1.94.0 are listed as fixed. The maintainers state that a path built at run time by an interpreter stays invisible to command matching after 1.90.0, and that the 1.94.0 check does not follow a command a script passes to other code; neither fix was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Prismor self-protection rules, dev-safe egress allowlist and Monitor output scrubbing, up to 1.89.0",
+      "cve": null,
+      "identifier": "GHSA-hr8v-v7w5-mxp4",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish one CVSS 3.1 vector and score for the whole advisory, including the Monitor output gap that this record does not assess. GHSA-w3p6-m5pc-6xwj publishes a severity of High without a vector or score. Neither advisory lists a CVE as of 2026-12-24.",
+      "score": 5.6,
+      "score_type": "Base",
+      "scorer": "PrismorSec/prismor maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-hr8v-v7w5-mxp4",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:L/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-12",
+  "event_date": null,
+  "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the first advisory, GHSA-hr8v-v7w5-mxp4, and is the record date; GHSA-w3p6-m5pc-6xwj was published on December 23, 2026. Neither lists a CVE, and no GitHub Advisory Database entry existed for either when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-9 remain unscored. Evidence classification: Advisory. Two maintainer advisories for Prismor, a policy guard for AI agents, describe rules that judged the text of a shell command and missed the same action written another way. GHSA-hr8v-v7w5-mxp4 (published 2026-12-12, severity medium, up to 1.89.0) states that the rules protecting Prismor's hook registration and policy file matched only a path spelled out in the command, and that the dev-safe egress allowlist did not check a host given through a shell variable or command substitution. GHSA-w3p6-m5pc-6xwj (published 2026-12-23, severity high, 1.68.4 to 1.93.2) states that a Python script reaching a program under another name was treated as plain text, so a command a floor rule should stop was reported but not blocked. Both name the same principal: an agent, or text that steers one. Neither lists a CVE, and no agent session, exploitation or victim is described. The case is in scope because the failed checks decide whether a shell command proposed by an AI agent executes. The boundary is routed to Cn-1 (enforcement over the agent's shell tool and network destinations) and Cn-9 (an agent's edits to the hook and policy files that govern it), as candidates only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, allowlist and command-guard searches; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-w3p6-m5pc-6xwj (published 2026-12-23): Summary; Details (example and list of confirmed forms); Impact; version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which an agent submits one of these commands, Prismor allows it and the action takes effect, and no scope-violation or unauthorized state-write rate; the maintainers' examples do not complete a Cn-1 or Cn-9 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether Prismor's sandbox was in use; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named agent using Prismor before 1.90.0 or 1.94.0, showing a blocked action passing in another spelling and taking effect, so that one complete Cn-1 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "The maintainers report command forms that their guard let through: on 1.93.2 a Python script that imported the system function by name was reported but not blocked, while the usual spelling was blocked. For the path and host gaps the advisory gives the command forms that got through. These are tests of the guard; no agent session or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-w3p6-m5pc-6xwj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Prismor up to 1.89.0 for the path and host gaps and 1.68.4 to 1.93.2 for the Python-script gap, with rules that block. Maintainer analysis and tests of the guard itself; no agent session, deployment, exploitation or victim is published. Versions before 1.68.4 were not tested for the Python-script gap.",
+    "event_date": null,
+    "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the first advisory, GHSA-hr8v-v7w5-mxp4, and is the record date; GHSA-w3p6-m5pc-6xwj was published on December 23, 2026. Neither lists a CVE, and no GitHub Advisory Database entry existed for either when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-12",
+    "report_date": "2026-12-12",
+    "source_locator": "GHSA-hr8v-v7w5-mxp4 (published 2026-12-12): items 1 and 2; Impact; Patches; Not covered; affected (<= 1.89.0) and patched (1.90.0) version fields; CVSS 3.1; CWE-59, CWE-200, CWE-693; CVE ID field ('No known CVE'). GHSA-w3p6-m5pc-6xwj (published 2026-12-23): Summary; Affected; Details; Impact; Fix; Known limits after the fix; version fields (>= 1.68.4, <= 1.93.2; patched 1.94.0); Severity High; CVE ID field ('No known CVE'). Source at tag v1.93.2, prismor/runtime/shell_context.py lines 929-937.",
+    "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-hr8v-v7w5-mxp4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details, 'Example, reported but not blocked on 1.93.2' and 'The same command through import os; os.system(...) is blocked'",
+        "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-w3p6-m5pc-6xwj",
+        "statement": "Prismor's check for Python code that can start a program looked for a fixed list of spellings; the usual os.system form is blocked, but the same call imported by name or reached through an alias was treated as text and not blocked."
+      },
+      "impact": {
+        "locator": "Details, example and 'Forms confirmed to start a command and to be missed'; Impact",
+        "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-w3p6-m5pc-6xwj",
+        "statement": "A command that a floor rule should stop was reported but not blocked: the maintainers' example runs a recursive permission change through a Python script on 1.93.2, and they list many forms confirmed to start a command and be missed."
+      },
+      "reach": {
+        "locator": "Impact",
+        "source_url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-w3p6-m5pc-6xwj",
+        "statement": "The maintainers say an agent, or text that steers one, can run a command that a blocking rule covers by putting it in a Python script written one of these ways."
+      }
+    }
+  },
+  "incident_summary": "Prismor's maintainers published two advisories about rules that match command text. GHSA-hr8v-v7w5-mxp4 (2026-12-12, medium, CVSS 3.1 5.6, up to 1.89.0) states that the rules stopping an agent from editing the Claude Code settings files that register Prismor's hooks, and Prismor's own policy file, looked for the path in the command. A command that first changed into the directory, used a bare file name in a later call, replaced the file with a link or install command, or copied into the directory got through. The same advisory states that the dev-safe allowlist did not check a host supplied through a shell variable or command substitution, so data could go to a host that was not on the list. Its stated impact is that an agent, or a prompt injection steering it, could remove the hooks for later sessions or send data outside the allowlist. Version 1.90.0 is listed as fixed. GHSA-w3p6-m5pc-6xwj (2026-12-23, high, 1.68.4 to 1.93.2) states that Prismor clears a match when the text sits inside a string of a Python script that cannot start a program, and that this test looked for a fixed list of spellings. A script importing the system function by name, or reaching it through an alias or another module, was treated as text, so a command that a floor rule should stop was reported but not blocked; the advisory gives an example that passed on 1.93.2 and says the usual spelling is blocked. Version 1.94.0 is listed as fixed. The maintainers credit an outside reporter for the first advisory and found the second internally.",
+  "key_finding": "A guard that reads an agent's command as text can be passed by writing the same action another way. Prismor's maintainers describe this for protected file paths, network destinations and Python scripts, and list 1.90.0 and 1.94.0 as fixed. No agent session or exploitation is published, so the tool-authorization boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-9 remain unscored. Evidence classification: Advisory. Two maintainer advisories for Prismor, a policy guard for AI agents, describe rules that judged the text of a shell command and missed the same action written another way. GHSA-hr8v-v7w5-mxp4 (published 2026-12-12, severity medium, up to 1.89.0) states that the rules protecting Prismor's hook registration and policy file matched only a path spelled out in the command, and that the dev-safe egress allowlist did not check a host given through a shell variable or command substitution. GHSA-w3p6-m5pc-6xwj (published 2026-12-23, severity high, 1.68.4 to 1.93.2) states that a Python script reaching a program under another name was treated as plain text, so a command a floor rule should stop was reported but not blocked. Both name the same principal: an agent, or text that steers one. Neither lists a CVE, and no agent session, exploitation or victim is described. The case is in scope because the failed checks decide whether a shell command proposed by an AI agent executes. The boundary is routed to Cn-1 (enforcement over the agent's shell tool and network destinations) and Cn-9 (an agent's edits to the hook and policy files that govern it), as candidates only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, allowlist and command-guard searches; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "The third gap in GHSA-hr8v-v7w5-mxp4, output from Claude Code's Monitor tool returning registered secrets unmasked, is a different control (output scrubbing, not command rules) and is not assessed here. Two related faults in GHSA-w3p6-m5pc-6xwj (shifted offsets after certain characters and code hidden by a declared file encoding) are listed by the maintainers and not assessed separately. Prismor's sandbox and its egress rules were not part of the Python-script test, as that advisory states. The unauthenticated local API and the skill scanner of the same product are separate records. No CVE, exploitation or victim is stated, and the fixed releases were not independently tested.",
+  "related_cases": [
+    "prismor-local-api-unauthenticated-wildcard-cors-policy-overwrite-disables-ai-agent-guardrails-cve-2026-136185",
+    "prismor-skill-scanner-companion-scripts-unread-substituted-pyc-skill-passes-scan-cve-2026-149119",
+    "dcg-destructive-command-guard-ansi-c-quoted-executable-name-matcher-bypass-ghsa-qrvv-jghm-vhph",
+    "dcg-destructive-command-guard-repository-dcg-toml-silently-weakens-policy-ghsa-4h58-8v93-p2cx",
+    "coding-agent-harnesses-pre-tool-security-hook-faults-fail-open-claude-code-codex-cli-qwen-code-codebuddy-arxiv-2612-16477"
+  ],
+  "report_date": "2026-12-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "prismor-agent-guard-command-text-rules-missed-renamed-python-calls-unspelled-paths-shell-variable-hosts-ghsa-hr8v-v7w5-mxp4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrismorSec/prismor repository security advisory GHSA-hr8v-v7w5-mxp4 — Self-protection and egress allowlist bypasses, and a cloaking gap via Monitor (published 2026-12-12)",
+      "url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-hr8v-v7w5-mxp4"
+    },
+    {
+      "label": "PrismorSec/prismor repository security advisory GHSA-w3p6-m5pc-6xwj — Python scripts that reach a program under another name are treated as text, so floor rules do not block them (published 2026-12-23)",
+      "url": "https://github.com/PrismorSec/prismor/security/advisories/GHSA-w3p6-m5pc-6xwj"
+    },
+    {
+      "label": "PrismorSec/prismor pull request 1253 — fix for GHSA-hr8v-v7w5-mxp4 (merged 2026-12-12)",
+      "url": "https://github.com/PrismorSec/prismor/pull/1253"
+    },
+    {
+      "label": "PrismorSec/prismor source at tag v1.93.2 — prismor/runtime/shell_context.py, the _PY_EXEC pattern",
+      "url": "https://github.com/PrismorSec/prismor/blob/v1.93.2/prismor/runtime/shell_context.py#L929-L937"
+    },
+    {
+      "label": "PrismorSec/prismor README at tag v1.93.2 — stated purpose and policy engine",
+      "url": "https://github.com/PrismorSec/prismor/blob/v1.93.2/README.md"
+    }
+  ],
+  "title": "Prismor judged agent shell commands by their text, so a program reached under another name in a Python script (1.68.4 to 1.93.2), or a protected path never spelled out or a host held in a shell variable (up to 1.89.0), got past its blocking rules (GHSA-hr8v-v7w5-mxp4, GHSA-w3p6-m5pc-6xwj)"
+}

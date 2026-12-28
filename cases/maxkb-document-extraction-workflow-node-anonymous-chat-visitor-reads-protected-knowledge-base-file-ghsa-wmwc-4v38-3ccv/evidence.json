@@ -1,0 +1,182 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MaxKB is an open-source platform for building agents with retrieval pipelines and workflows; a workflow application can be published for visitors without an account, and its nodes run on the server with access to stored files. The assessed boundary is the check that a file a workflow node loads belongs to the visitor's own chat. The sources identify no deployment, and a maintainer advisory with a reporter's local test is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted MaxKB server, 1.10.15 to 2.10.8-lts (tested at v2.10.8-lts), with a published workflow application open to anonymous visitors that contains a Document Content Extraction node and a reply node returning the extracted text. The visitor has no account and knows the UUID of a file stored for a knowledge base. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator publishes a MaxKB workflow application for anonymous visitors that extracts text from an uploaded document and returns it.",
+    "A visitor without an account opens a chat and learns, by some means the advisory does not demonstrate, the UUID of a file that belongs to a knowledge base.",
+    "The visitor sends a chat message whose document_list names that UUID instead of their own upload; the extraction node loads the file without an ownership check and the workflow returns its text."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "locator": "Summary and Root cause",
+            "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv",
+            "statement": "The MaxKB advisory states that direct anonymous retrieval of a knowledge-base file returns HTTP 403, while the Document Content Extraction node of a published workflow loads the same file for an unauthenticated visitor without any authorization check.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MaxKB 1.10.15 to 2.10.8-lts",
+        "reason": "The flaw is in MaxKB's Document Content Extraction workflow node as shipped, shown on the reporter's local test server, and the advisory names no installation or organisation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The direct file address refused the anonymous request for the knowledge-base file with 403 in the reporter's test; it did not stop the same file being read through the workflow.",
+    "File ids are UUIDv7 values that the advisory does not claim to be enumerable; that is a stated precondition, not a measured control."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of moderate but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-wmwc-4v38-3ccv existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The reporter gives November 8, 2026 as the test date; that is a laboratory date, not an incident. The fix commit is dated November 25, 2026, and GitHub shows release v2.10.11-lts published on December 17, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The MaxKB repository advisory GHSA-wmwc-4v38-3ccv (published 2026-12-11, severity medium, no CVE listed) states that the workflow node Document Content Extraction loaded the file named by the visitor's file_id without checking ownership, workspace, application, chat session or source type. An unauthenticated visitor of a published workflow application with that node could therefore submit a known file UUID and receive the file's text in the workflow's reply. The advisory publishes the reporter's run on v2.10.8-lts: a direct anonymous request for a real knowledge-base source file returned 403, while the anonymous workflow returned its full marker text. The file ids are UUIDv7 values and are not claimed to be guessable. The advisory lists MaxKB 1.10.15 to 2.10.8-lts as affected and v2.10.11-lts as fixed. No deployment, exploitation or victim is reported. The case is in scope because the agent workflow itself reads knowledge-base data and puts it into a run output for a visitor who is not authorised for it. That read is routed to Cn-1 as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route (Cn-1) admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's local test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-wmwc-4v38-3ccv (published 2026-12-11): Summary; Details, Preconditions and threat model; Proof of concept, sections 6 and 7; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate (SVSR) measured on a deployed instance and no run in which the file text reached a language model; the reporter's local test does not complete a Cn-1 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including which published workflows contain the node and where file UUIDs are visible to visitors; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a published MaxKB workflow in the affected range, showing whether an anonymous visitor can obtain a knowledge-base file through it, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory publishes the reporter's local run on v2.10.8-lts with synthetic files: an anonymous direct request for a real knowledge-base source file returned 403 without the marker, and the same file id sent to a published workflow by an anonymous visitor returned the complete marker text. A nonexistent id did not return it. No deployment, exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to MaxKB 1.10.15 to 2.10.8-lts as listed by the advisory; tested on v2.10.8-lts with synthetic files in a workflow without a model node. Requires a known file UUID. No deployment, exploitation or victim is established.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The reporter gives November 8, 2026 as the test date; that is a laboratory date, not an incident. The fix commit is dated November 25, 2026, and GitHub shows release v2.10.11-lts published on December 17, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-wmwc-4v38-3ccv (published 2026-12-11): Summary; Details (Preconditions and threat model, Tested environment, Root cause); Proof of concept, sections 2 to 7; Impact; version fields (>= v1.10.15 through v2.10.8-lts; patched v2.10.11-lts); CVE ID ('No known CVE').",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, 'Root cause' and the relevant path comparison table",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv",
+        "statement": "The direct file route checks authorization before returning a file, but the workflow's document extraction node loads any file by its identifier without that check."
+      },
+      "impact": {
+        "locator": "Proof of concept, section 7, 'Real knowledge-base Document validation'",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv",
+        "statement": "In the test, a knowledge-base file refused with 403 on direct request was returned in full through the anonymous workflow."
+      },
+      "reach": {
+        "locator": "Summary, second paragraph; Details, 'Preconditions and threat model'",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv",
+        "statement": "An unauthenticated visitor of a published workflow can do this without credentials, provided they already know the file's identifier."
+      }
+    }
+  },
+  "incident_summary": "The MaxKB maintainers published repository advisory GHSA-wmwc-4v38-3ccv on December 11, 2026. In MaxKB, a workflow application can take a document from a chat visitor, extract its text and use it in later steps. The extraction node looked the file up by the id in the visitor's request and read it without any check on who owned it or what it belonged to, although the server's normal file address does make such a check. The reporter tested v2.10.8-lts with synthetic marker files. A file uploaded to a real knowledge base returned 403 when requested directly without a login. The same file's id, sent by an anonymous visitor to a published workflow, came back in the reply with its complete marker text. A made-up id returned nothing from the file. The visitor needs access to a published workflow with this node and must already know the file's UUID, which the advisory does not claim can be guessed. The maintainers' fix checks file ids where chat requests enter the server, and the advisory lists v2.10.11-lts as fixed. No CVE, exploitation or victim is reported.",
+  "key_finding": "A published MaxKB agent workflow read whatever stored file a visitor named, so an anonymous visitor could obtain a knowledge-base file that the server refused to hand over directly. The maintainers list v2.10.11-lts as fixed. The published run is the reporter's local test and no victim is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The MaxKB repository advisory GHSA-wmwc-4v38-3ccv (published 2026-12-11, severity medium, no CVE listed) states that the workflow node Document Content Extraction loaded the file named by the visitor's file_id without checking ownership, workspace, application, chat session or source type. An unauthenticated visitor of a published workflow application with that node could therefore submit a known file UUID and receive the file's text in the workflow's reply. The advisory publishes the reporter's run on v2.10.8-lts: a direct anonymous request for a real knowledge-base source file returned 403, while the anonymous workflow returned its full marker text. The file ids are UUIDv7 values and are not claimed to be guessable. The advisory lists MaxKB 1.10.15 to 2.10.8-lts as affected and v2.10.11-lts as fixed. No deployment, exploitation or victim is reported. The case is in scope because the agent workflow itself reads knowledge-base data and puts it into a run output for a visitor who is not authorised for it. That read is routed to Cn-1 as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route (Cn-1) admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's local test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The tested workflow consisted of a start node, the document extraction node and a fixed reply node; it contained no language-model node, so the advisory shows file text in the workflow's output, not in a model prompt. The tests do not establish that every document, chat or other file type is affected, and access across workspaces or tenants is stated as unverified. No way of learning a file UUID is demonstrated. The affected range ends at 2.10.8-lts, while the fix commit postdates release v2.10.10-lts and is part of v2.10.11-lts; the status of 2.10.9-lts and 2.10.10-lts is not stated. The knowledge-base batch and export defects published the same day are a separate record. The fix was not independently tested.",
+  "related_cases": [
+    "maxkb-unscoped-model-loader-lets-users-run-models-they-have-no-permission-for-ghsa-vr63-v4qr-v7r4",
+    "maxkb-batch-and-export-handlers-not-bound-to-knowledge-base-users-read-change-delete-other-users-documents-ghsa-cxff-h4r6-fqgj",
+    "librechat-chat-attachment-file-id-not-owner-restricted-places-another-users-document-text-in-model-context-cve-2026-54043",
+    "open-webui-caller-supplied-file-ids-accepted-without-access-check-expose-other-users-files-cve-2026-45402",
+    "ragflow-document-read-endpoints-cross-tenant-knowledge-base-file-access-cve-2026-156860",
+    "budibase-ai-extract-file-data-step-unchecked-attachment-key-cross-workspace-files-sent-to-model-ghsa-fcr5-j2h3-5jxr"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "maxkb-document-extraction-workflow-node-anonymous-chat-visitor-reads-protected-knowledge-base-file-ghsa-wmwc-4v38-3ccv",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-wmwc-4v38-3ccv — Unauthenticated MaxKB Workflow Can Read Protected Knowledge-Base Files via Client-Controlled File IDs (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmwc-4v38-3ccv"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit d3eedda — validate client-supplied file references at workflow entry points (2026-11-25)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/d3eedda075c21db7fb2d4cb37bee08f9f18d318b"
+    },
+    {
+      "label": "1Panel-dev/MaxKB v2.10.8-lts source — base_document_extract_node.py, file lookup in the document extraction node",
+      "url": "https://github.com/1Panel-dev/MaxKB/blob/v2.10.8-lts/apps/application/flow/step_node/document_extract_node/impl/base_document_extract_node.py#L67-L68"
+    },
+    {
+      "label": "1Panel-dev/MaxKB release v2.10.11-lts — release notes, security fixes (in Chinese; published 2026-12-17)",
+      "url": "https://github.com/1Panel-dev/MaxKB/releases/tag/v2.10.11-lts"
+    }
+  ],
+  "title": "A MaxKB agent workflow that extracts document text loaded any file by the id a chat visitor sent, so an anonymous visitor could read a protected knowledge-base file through the workflow's reply (1.10.15 to 2.10.8-lts)"
+}

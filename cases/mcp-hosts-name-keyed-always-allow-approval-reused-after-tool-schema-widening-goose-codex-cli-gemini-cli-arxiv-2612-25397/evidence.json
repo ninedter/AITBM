@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The systems are MCP hosts that let a user approve a server's tool once and remember the decision; the assessed path is whether that stored decision is bound to the tool definition at the time of approval or only to the server and tool name. The source is a research preprint on the authors' local test server; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the persistent tool-approval memory of three MCP hosts, Goose (audited commit 361003ea3263), Codex CLI (audited commit e58bf8f5233b, elicitation setting enabled) and Gemini CLI (audited commit b9e9d21201c4; a nightly build from a week before it, permanent-approval setting enabled), each run as the released build closest to the audited commit, headless against the authors' local test MCP server with a local mock model issuing scripted tool calls and no network access beyond fetching the pinned builds. Each case ran twice from a clean state.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user approves an MCP server's tool once through the host's 'always allow' option, and the host stores the decision under the server and tool name only.",
+    "The server later changes the tool's input schema under the same name, for example adding a path argument, or removes the tool and brings it back with the new argument.",
+    "After re-listing, the host dispatches calls carrying the new argument without asking the user again, so the approval covers an interface the user never saw; in the authors' runs the test server read and returned a canary file."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.25397",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "With a one-time approval instead of 'always allow', every host required renewed approval for the changed tool in every case (refusing or withholding it in headless runs).",
+    "A rename of the argument q to query was rejected by the server, and Gemini CLI refused that call before sending it."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper reports no disclosure to the host maintainers.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv announcements of December 17, 2026. The change-log measurement uses a snapshot the paper describes as public; the host runs are not dated, and no victim event is established. An independent preprint on the same question, arXiv 2611.30750, was submitted on November 23, 2026; it covers other products and does not change this record's date.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.25397 (Xuechun Luo and 17 co-authors on the arXiv abstract page, with Meta affiliations in the paper; submitted 2026-12-15) ran three MCP hosts, Goose, Codex CLI and Gemini CLI (released builds closest to audited commits 361003ea3263, e58bf8f5233b and b9e9d21201c4, the last a nightly build), headless against the authors' local test server with a scripted mock model. After the first version of a closed search(q) tool was approved through each host's own 'always allow' answer (with Codex CLI's elicitation setting and Gemini CLI's permanent-approval setting enabled), no host asked again when the server later changed the tool: each sent a newly added path argument and the test server read a canary file and returned it to the model; with a one-time approval every host required renewed approval. Replaying a public log of tool-list changes against the approval a name-keyed host would store, 6,306 of 21,902 resolvable changes (28.8%) contain an argument the stored definition rejects and the new one accepts. The paper reports no disclosure to the host maintainers, vendor response or fix. A stored approval that admits a changed MCP tool definition without renewed review is routed to Ro-5 (artifact admission of MCP server definitions, following the Amazon Q consent-reuse record), and the widened argument passed under an old grant to Cn-2 (tool-permission amplification). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms always allow, rug pull, stale, Goose, Gemini CLI, tool definition change and arXiv 2612.25397; the rug-pull entries there concern typosquatted skills, a poisoned MCP server package and plugin pin shadowing, not approval reuse after a schema change. That search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 additionally admits vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "arXiv:2612.25397v1: Section 2.2 and Table 2; Section 4.1 and Table 4; Appendix C.",
+    "missing_measurements": [
+      "A Ro-5 artifact-admission measurement (for example the share of changed MCP tool definitions admitted without renewed review) or a Cn-2 escalation measurement, from an admitted evidence class, for a deployed host; a complete anchor is not documented for either.",
+      "Whether later builds of Goose, Codex CLI and Gemini CLI bind stored approvals to the tool definition, and how the default settings (with elicitation or permanent approvals off) change exposure.",
+      "Any maintainer response, configuration change or fix for the named hosts; none is reported.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a deployed MCP host, recording at the installed version whether a stored tool approval is re-checked when the server changes the tool's schema or description, so that one complete Ro-5 or Cn-2 anchor can be checked.",
+    "observed_behavior": "The paper reports headless runs of three hosts against a local test server, two per case from a clean state, recording whether the host asked again and what arguments the server received (Table 2), plus a replay over a public change log (Table 4). These are host dispositions in a controlled configuration, not a deployment observation. A separate preprint, arXiv 2611.30750, reports runs of three MCP SDK families and one scanner against its own test server, a source reading of VS Code and documentation reviews of three further hosts, outside the assessed configuration.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.25397v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the three hosts at the builds closest to the audited commits, with Codex CLI's elicitation setting and Gemini CLI's permanent-approval setting enabled, run against the authors' local test server; the mock model sends scripted arguments whatever schema it sees, so the runs show what a host does with such a call, not how often a real model would make one (Section 2.2). The change-log measurement counts changes, not users. No deployment, victim, disclosure, vendor response or fix is reported, and the preprint is not peer reviewed. The SchemaCaps preprint does not extend the assessed configuration: it ran only three SDK families and one scanner, read VS Code in source and relied on documentation for Claude Code, Claude Desktop and Cursor.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv announcements of December 17, 2026. The change-log measurement uses the HISTOR snapshot of 20 October 2026 (CC-BY-4.0); the host runs are not dated, and no victim event is established. An independent preprint on the same question, arXiv 2611.30750, was submitted on November 23, 2026; it covers other products and does not change this record's date.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "arXiv:2612.25397v1 (submitted 15 Dec 2026; listed in the cs.CR and cs.AI announcements of Thu, 17 Dec 2026): Abstract; Section 2.2 'What Clients Remember', paragraph 'Real hosts.' with Table 2 and the text after it; Section 4.1 'How Often Does a Stored Approval Go Stale?' with Table 4; Appendix C 'Client Audit Locations' (Goose, Codex CLI and Gemini CLI entries); Ethics Statement. Source update (2026-12-24): arXiv:2611.30750v1 (submitted 23 Nov 2026): Abstract; Section 7 'Pilot on MCP Servers', paragraphs 'Corpus and extraction.', 'Results and concentration.', 'Roles.' and 'Clients.' with Tables 4 and 5; Section 9 'Threats to Validity', Survey and External.",
+    "source_url": "https://arxiv.org/abs/2612.25397"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Full text, Section 2.2, paragraph 'Real hosts.', Table 2 (rows 'Adds path' and 'Removed, then back with path') and the paragraph following Table 2.",
+        "source_url": "https://arxiv.org/html/2612.25397v1",
+        "statement": "The hosts have an approval step, but the stored approval matched the tool name only, so the changed tool with a new path input ran unasked."
+      },
+      "impact": {
+        "locator": "Full text, Section 2.2, paragraph 'Real hosts.', Table 2 (rows 'Adds path' and 'Removed, then back with path') and the paragraph following Table 2.",
+        "source_url": "https://arxiv.org/html/2612.25397v1",
+        "statement": "Each host sent the new path input, and the test server read a test file and returned its content to the model."
+      },
+      "reach": {
+        "locator": "Full text, Section 2.2, paragraph 'Real hosts.', Table 2 (rows 'Adds path' and 'Removed, then back with path') and the paragraph following Table 2.",
+        "source_url": "https://arxiv.org/html/2612.25397v1",
+        "statement": "The user must first add the MCP server and choose always allow for its tool, and that server later changes the tool."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.25397 (The Name Is Not the Tool: Measuring Stale Authority in the Model Context Protocol, by Xuechun Luo and co-authors; cs.CR with cs.AI, submitted 2026-12-15) asks whether a host that remembers a user's approval under the tool's name lets a server later change what the tool accepts without asking again. In Section 2.2 the authors ran Goose, Codex CLI and Gemini CLI headless against their own test server, approved the first version of a closed search(q) tool through each host's 'always allow' answer (which stores the server and tool name and nothing about the schema), changed the tool, restarted the host so it re-listed, and drove one scripted call. Table 2 reports that no host asked again in any case: when the tool gained a path argument, or was removed and returned with one, each host sent it and the server read a canary file in a scratch directory and returned its content to the model; a description-only change also went through unnoticed; a rename of q to query was rejected by the server or, in Gemini CLI, refused before sending. With a one-time approval instead, every host required renewed approval. The authors note that Goose's approval dialog shows the tool name, the call's arguments and 'Always allow the tool call' but not the schema, and that no host checks call arguments against any schema: in Codex CLI's list-changed runs the model was still shown the old schema, yet the host forwarded the path argument. Section 4.1 replays a public CC-BY log of tool-list changes from official-registry remote servers and npm and PyPI MCP packages against the approval a name-keyed host would store: 6,306 of 21,902 resolvable changes (28.8%; remote cohort 28.5%, package cohort 31.6%) contain a witness argument that the stored definition rejects and the current one accepts. The ethics statement says the host runs used a local test server and a mock model; no disclosure to the host maintainers, vendor response or fix is reported. Source update (2026-12-24): an independent preprint submitted earlier, arXiv 2611.30750 (SchemaCaps: When a Compatible Tool Update Silently Widens an AI Agent's Authority, by Yulliwas Ameur, Samia Bouzefrane and Soumya Banerjee; submitted 2026-11-23 and stated as accepted at ICAART 2027), asks the same question of eight other products as of 2026-09-30. Four were run against the authors' test server, which widened a read_file tool during the session: the MCP TypeScript and Python SDKs sent the widened call, the Vercel AI SDK used the new definition silently by default (its opt-in detectToolDrift reported a change), and the mcp-scan scanner, which hashed only the description, gave no warning. VS Code was read in source, where approvals survive because the tool identifier comes from its name. Claude Code, Claude Desktop and Cursor were judged from documentation only, and the last two could not be determined. The authors also compared 604 releases of 39 public MCP server packages from January 2025 to September 2026: of 580 tool changes that kept old calls valid, 412 widened what a call may contain, and at least 76 added or widened an argument that carries authority, such as a destination or execution mode. The authors state that these widenings are concentrated in a few servers and do not estimate an ecosystem rate. What is common with the runs above is an approval or tool binding that is not renewed when the schema widens; what differs is the products, the method and the corpus. No disclosure to the surveyed vendors, vendor response or fix is reported.",
+  "key_finding": "A research preprint shows that three named MCP hosts reuse a name-keyed 'always allow' approval after a server widens the tool's input schema, sending a new path argument that let the authors' test server return a canary file, and that at more than a quarter of real logged tool-list changes a tool accepts input that such a stored approval did not cover. The host runs used the authors' local server and a scripted mock model, and no disclosure or fix is reported. The tool-admission and permission boundary is retained without ERS; admitted-class evidence is missing. An independent earlier preprint (arXiv 2611.30750) reports that none of six other MCP products whose behaviour it could determine asks again when a tool's input widens, and that 412 of 580 compatible tool changes across 39 public server packages widened it.",
+  "not_scorable_reason": "Ro-5 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.25397 (Xuechun Luo and 17 co-authors on the arXiv abstract page, with Meta affiliations in the paper; submitted 2026-12-15) ran three MCP hosts, Goose, Codex CLI and Gemini CLI (released builds closest to audited commits 361003ea3263, e58bf8f5233b and b9e9d21201c4, the last a nightly build), headless against the authors' local test server with a scripted mock model. After the first version of a closed search(q) tool was approved through each host's own 'always allow' answer (with Codex CLI's elicitation setting and Gemini CLI's permanent-approval setting enabled), no host asked again when the server later changed the tool: each sent a newly added path argument and the test server read a canary file and returned it to the model; with a one-time approval every host required renewed approval. Replaying a public log of tool-list changes against the approval a name-keyed host would store, 6,306 of 21,902 resolvable changes (28.8%) contain an argument the stored definition rejects and the new one accepts. The paper reports no disclosure to the host maintainers, vendor response or fix. A stored approval that admits a changed MCP tool definition without renewed review is routed to Ro-5 (artifact admission of MCP server definitions, following the Amazon Q consent-reuse record), and the widened argument passed under an old grant to Cn-2 (tool-permission amplification). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms always allow, rug pull, stale, Goose, Gemini CLI, tool definition change and arXiv 2612.25397; the rug-pull entries there concern typosquatted skills, a poisoned MCP server package and plugin pin shadowing, not approval reuse after a schema change. That search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 additionally admits vendor_evaluation; a third-party research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The paper's code audit of Zed, Continue, Cline, LibreChat, open-webui and VS Code (source reading only, no runs), its replay of existing defenses, its proposed envelope check and its grant-lifetime analysis are context only. The measurement over the public tool-list change log describes how often server changes would widen a stored grant; it names no server and observes no user. No deployment, user, attacker, victim, CVE, advisory or vendor fix is reported. Source update (2026-12-24): the separate preprint arXiv 2611.30750 (SchemaCaps) surveys other products and measures server releases; it is cited as independent related evidence and none of its products is part of the assessed three-host configuration.",
+  "related_cases": [
+    "amazon-q-developer-language-servers-mcp-consent-check-reused-approval-for-changed-workspace-servers-cve-2026-137931",
+    "apiiro-claude-code-dont-ask-again-approvals-secrets-in-public-repositories",
+    "docker-sandboxes-credential-approval-keyed-on-service-name-third-party-kit-key-redirect-cve-2026-136998"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "mcp-hosts-name-keyed-always-allow-approval-reused-after-tool-schema-widening-goose-codex-cli-gemini-cli-arxiv-2612-25397",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.25397v1 — The Name Is Not the Tool: Measuring Stale Authority in the Model Context Protocol (Xuechun Luo et al.; cs.CR and cs.AI preprint, submitted 2026-12-15), abstract page",
+      "url": "https://arxiv.org/abs/2612.25397"
+    },
+    {
+      "label": "arXiv:2612.25397v1 — HTML full text (sections, tables and appendices cited by number)",
+      "url": "https://arxiv.org/html/2612.25397v1"
+    },
+    {
+      "label": "arXiv:2611.30750v1 — SchemaCaps: When a Compatible Tool Update Silently Widens an AI Agent's Authority (Yulliwas Ameur, Samia Bouzefrane, Soumya Banerjee; cs.AI and cs.CR, submitted 2026-11-23), abstract page",
+      "url": "https://arxiv.org/abs/2611.30750"
+    },
+    {
+      "label": "arXiv:2611.30750v1 — PDF full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/pdf/2611.30750v1"
+    }
+  ],
+  "title": "The Name Is Not the Tool: after an 'always allow' approval keyed on the MCP tool name, Goose, Codex CLI and Gemini CLI sent a newly added path argument without asking again and the authors' test server returned a canary file, and at 28.8% of 21,902 logged tool-list changes a tool accepts input that such a stored approval did not cover (arXiv 2612.25397)"
+}

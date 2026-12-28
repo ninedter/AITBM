@@ -1,0 +1,180 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LiteLLM routes requests to models and providers and restricts each key to permitted models; the boundary is the enforcement of that model list. No deployment, model or provider is identified, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy below 1.108.32 (patched 1.108.32), 1.109.0 before 1.112.8 (patched 1.112.8), 1.113.0rc1 before 1.113.6 (patched 1.113.6) and 1.114.0.dev1 before 1.114.0 (patched 1.114.0), where virtual keys are limited by model lists and non-admin users may create keys or edit keys they own; the full bypass applies to personal keys with no team. The deployment, models and providers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A non-admin user on a LiteLLM proxy in the affected ranges holds or may create a key limited to a model list, per the advisory.",
+    "The user sets any value in the key's deprecated config field through POST /key/generate, /key/update or /key/regenerate, which accept it from non-admin callers.",
+    "Because config is not empty, the proxy skips the key's model-list check; a personal key with no team can then call any model on the proxy."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the key routes accepted the config field from any non-admin user allowed to create or edit a key, but it does not say whether the proxy requires sign-in by default or whether non-admin users can manage keys without a setting change.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy below 1.108.32, 1.109.0 before 1.112.8, 1.113.0rc1 before 1.113.6 and 1.114.0.dev1 before 1.114.0",
+        "reason": "The flaw is in the LiteLLM proxy's key management routes as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "For a key that belongs to a team, the team's model list still applied, per the advisory.",
+    "By default, the fixed versions accept a new config value only from a proxy admin; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy key model-list check and non-admin config field on key routes, affected ranges per advisory",
+      "cve": null,
+      "identifier": "GHSA-jq5f-ffpw-xj7v",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-jq5f-ffpw-xj7v for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 4.3,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-jq5f-ffpw-xj7v, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-jq5f-ffpw-xj7v (published 2026-12-16) states that a virtual key can be limited to a list of models, that the proxy skipped the key's model-list check whenever the deprecated config field was not empty, and that POST /key/generate, /key/update and /key/regenerate accepted config from any caller allowed to create or edit the key, so a non-admin user could set any value in config and then call models outside the key's list; a team's model list still applied, but a personal key with no team had no model restriction left. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the defect decides which models execute requests for a principal not authorised to use them. The model-access boundary is routed to Cn-1 and the user's self-service removal of an admin-set restriction to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1 and Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-jq5f-ffpw-xj7v (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-284; CVSS 3.1.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-1 and Cn-2: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a non-admin key with a non-empty config field calling a model outside its list. Under the library's scoring rule a maintainer description carries no scored anchor, so no complete Cn-1 or Cn-2 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LiteLLM proxy in the affected ranges, showing a personal key with a non-empty config field calling models outside its list, in enough detail for one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "None. The advisory describes the skipped check and its impact from the maintainers' analysis; it publishes no reproduction output or observed request.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LiteLLM proxy in the affected ranges with model-limited keys and non-admin key creation or editing. The mechanism is described by the maintainers; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-jq5f-ffpw-xj7v, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-jq5f-ffpw-xj7v (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-284; CVSS 3.1.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-jq5f-ffpw-xj7v (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v",
+        "statement": "The proxy did not run a key's model-list check whenever the key's deprecated config field contained any value."
+      },
+      "impact": {
+        "locator": "GHSA-jq5f-ffpw-xj7v: Impact section, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v",
+        "statement": "A personal key with no team could call any model on the proxy, using deployments, providers or budgets the user was not granted."
+      },
+      "reach": {
+        "locator": "GHSA-jq5f-ffpw-xj7v (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v",
+        "statement": "A non-admin user who is allowed to create or edit their own key could set the field."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-jq5f-ffpw-xj7v, published by the BerriAI LiteLLM maintainers on 2026-12-16, states that a virtual key can be limited to a list of models, that keys also have a deprecated config field, and that the proxy skipped the key's model-list check whenever that field was not empty. POST /key/generate, POST /key/update and POST /key/regenerate accepted config from any caller allowed to create or edit the key, including a non-admin user editing their own key, so a user could set any value in config and then call models outside the key's list. For a team key the team's model list still applied; for a personal key with no team no model restriction was left, so the key could call any model on the proxy, on deployments, providers or budgets the user was not granted. Fixed versions accept a new config value on these routes only from a proxy admin and return HTTP 403 otherwise; general_settings.allow_non_admin_key_config set to true restores the old behaviour. The advisory gives a database query to find keys with a non-empty config, classifies the flaw as CWE-284, publishes CVSS 3.1 4.3 and lists affected below 1.108.32, 1.109.0 to before 1.112.8, 1.113.0rc1 to before 1.113.6 and 1.114.0.dev1 to before 1.114.0; patched 1.108.32, 1.112.8, 1.113.6 and 1.114.0.",
+  "key_finding": "LiteLLM's maintainers confirmed that any non-empty value in a deprecated key field switched off the key's model-list check and that non-admin users could set that field, leaving personal keys able to call every model on the proxy. No reproduction output, deployment or exploitation is published; the model-access boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-jq5f-ffpw-xj7v (published 2026-12-16) states that a virtual key can be limited to a list of models, that the proxy skipped the key's model-list check whenever the deprecated config field was not empty, and that POST /key/generate, /key/update and /key/regenerate accepted config from any caller allowed to create or edit the key, so a non-admin user could set any value in config and then call models outside the key's list; a team's model list still applied, but a personal key with no team had no model restriction left. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the defect decides which models execute requests for a principal not authorised to use them. The model-access boundary is routed to Cn-1 and the user's self-service removal of an admin-set restriction to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1 and Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory describing the mechanism and the fix; no reproduction output, deployment, exploitation or victim is stated, and no CVE identifier is listed as of 2026-12-19. The advisory states the flaw does not expose other users' data or keys. Team keys, where the team's model list still applied, are bounded by that list. Patched versions are not assessed.",
+  "related_cases": [
+    "litellm-proxy-exact-response-cache-shared-across-teams-ghsa-9g9p-q4rr-2ch5",
+    "litellm-proxy-custom-auth-common-checks-skip-key-model-list-ghsa-66f6-xwjj-2w44",
+    "litellm-proxy-project-vector-store-allowlist-not-enforced-ghsa-3r6x-69x7-386g",
+    "litellm-team-key-router-settings-fallbacks-restricted-model-access-bypass-cve-2026-147681"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "litellm-proxy-key-config-field-bypasses-key-model-list-ghsa-jq5f-ffpw-xj7v",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-jq5f-ffpw-xj7v — Non-admin users can bypass a key's model list by setting the key's config field (published 2026-12-16)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jq5f-ffpw-xj7v"
+    }
+  ],
+  "title": "LiteLLM proxy skipped a key's model-list check whenever the deprecated config field was set, and accepted that field from non-admin users, so personal keys could call any model on the proxy"
+}

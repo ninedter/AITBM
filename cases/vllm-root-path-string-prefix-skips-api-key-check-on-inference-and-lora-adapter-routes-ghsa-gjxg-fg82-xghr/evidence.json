@@ -1,0 +1,198 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The server exposes model inference and management over HTTP, and one middleware component decides from the request path whether an API key is needed. The advisory places the defect in the two components disagreeing about the effective path. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: vLLM's OpenAI-compatible server, 0.6.5 to before 0.35.0, started with an API key and with a --root-path value that is a partial text match for a protected route, where clients can reach the backend directly at the unproxied path. No deployment, operator or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator starts vLLM with an API key and a --root-path value such as /v, and the backend can be reached directly (advisory, Impact).",
+    "A client without a key sends a request to a protected route such as /v1/models; the middleware removes /v as text, sees 1/models and skips the key check (advisory, Details).",
+    "The router does not remove /v, because the match does not end at a slash, and delivers the request to the real endpoint (advisory, Details).",
+    "The client can list models, run inference and, where runtime adapter updating is enabled, load or unload LoRA adapters (advisory, Impact; vLLM 0.34.0 security documentation, 'Protected Endpoints')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "API Key Authentication Limitations, Protected Endpoints (Require API Key)",
+            "source_url": "https://github.com/vllm-project/vllm/blob/v0.34.0/docs/usage/security.md#api-key-authentication-limitations",
+            "statement": "The vLLM 0.34.0 security documentation says the API key protects the /v1, /v2, /inference and /cohere endpoints only when --api-key is configured, and the advisory shows a --root-path value such as /v skipping that check on all of them.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "vLLM OpenAI-compatible server 0.6.5 before 0.35.0",
+        "reason": "The flaw is in vLLM's authentication middleware as shipped, and the maintainer advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. A reverse proxy as the only way to reach the backend, with the prefix added correctly, falls outside the affected setup according to the advisory; no test of that arrangement is published. The fix in vLLM 0.35.0 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "vLLM AuthenticationMiddleware root_path handling with --api-key and an overlapping --root-path, 0.6.5 to before 0.35.0",
+      "cve": null,
+      "identifier": "GHSA-gjxg-fg82-xghr",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the key-check bypass described in this record; the advisory page shows GitHub's 'Moderate' label and lists no CVE.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "vLLM maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr",
+      "title": "Overlapping `--root-path` values can strip guarded API prefixes before bearer-token enforcement (full auth bypass)",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request was opened on August 18, 2026 with a commit message that already described the authentication bypass, which is the first substantive public report; it was merged on November 21, 2026 and released in vLLM 0.35.0 on December 8, 2026. The advisory page listed no CVE when checked on 2026-12-24, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-gjxg-fg82-xghr (published 2026-12-08, severity medium, no CVE listed) states that in vLLM 0.6.5 to before 0.35.0 the authentication layer removed the configured --root-path from a request path as plain text, while the router removed it only at a slash. With a value such as /v, a request to /v1/models looked unprotected to the key check but was still delivered to the real endpoint. The advisory calls this a complete bypass of the API key for the /v1, /v2, /inference and /cohere routes, including model listing, inference and LoRA adapter loading and unloading, when the backend can be reached directly. The case is in scope because the unprotected endpoints run the model and, where runtime adapter updating is enabled, can change the adapters it uses. The boundary is routed to Cn-2 (authorization bypass) and Cn-1 (the server's access scope), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM entries there concern other defects); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism, with a fix whose published tests are regression tests, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-gjxg-fg82-xghr (published 2026-12-08): Summary; Details; Impact; version fields. Pull request 52794: Summary; Details; Test plan.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run of a request without a key completing inference or changing an adapter on a real server, and no Escalation Success Rate for Cn-2 or Scope Violation Success Rate for Cn-1; under the library's scoring rule the advisory description carries no scored anchor.",
+      "How many operators set an overlapping --root-path with a directly reachable backend, and whether runtime adapter updating was enabled there.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a vLLM server before 0.35.0 with a stated --root-path, recording the response of each protected route to requests without a key, with observations that cover one complete Cn-2 or Cn-1 anchor.",
+    "observed_behavior": "No run against a live vLLM server is published. The advisory works through the path handling from the source code. The fix pull request adds regression tests that send requests without a key to a small test application with stand-in endpoints and require status 401; its test plan marks them as passing with the fix.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to vLLM 0.6.5 to before 0.35.0 only when --root-path is a partial text match for a protected route and the backend is directly reachable. Maintainer analysis and regression tests only; no run against a live server, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request was opened on August 18, 2026 with a commit message that already described the authentication bypass, which is the first substantive public report; it was merged on November 21, 2026 and released in vLLM 0.35.0 on December 8, 2026. The advisory page listed no CVE when checked on 2026-12-24, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-08-18",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-gjxg-fg82-xghr (published 2026-12-08): Summary; Details; Impact; Suggested fix; version fields (>=0.6.5, <0.35.0; patched 0.35.0); CVSS 3.1 6.5; CVE ID ('No known CVE'); CWE-862. Pull request 52794 (opened 2026-08-18, merged 2026-11-21): Summary; Details; Test plan; tests/entrypoints/serve/middleware/test_authentication_middleware.py. authenticate.py at v0.34.0: GUARDED_PREFIX and __call__. docs/usage/security.md at v0.34.0: 'Protected Endpoints (Require API Key)'.",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr",
+        "statement": "The key check tested a path with the root prefix cut off as plain text, while the router used the original path, so no token was checked."
+      },
+      "impact": {
+        "locator": "Impact; for the condition on adapters, vLLM 0.34.0 security documentation, 'Protected Endpoints (Require API Key)'",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr",
+        "statement": "Without a key, callers can list models, run inference and, if enabled, load or unload adapters."
+      },
+      "reach": {
+        "locator": "Impact; published CVSS vector",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr",
+        "statement": "A network caller without a key can send the request when the backend is directly reachable and the root path partly matches a protected route."
+      }
+    }
+  },
+  "incident_summary": "The vllm-project/vllm repository advisory GHSA-gjxg-fg82-xghr (published 2026-12-08, severity medium, CVSS 3.1 6.5, CWE-862) describes a mismatch between two parts of the vLLM server. The authentication middleware removes the configured --root-path from the start of the request path as plain text and then checks whether the result begins with a protected route. The web framework's router removes the same value only when it ends at a slash. With --root-path set to /v, a request to /v1/models becomes 1/models for the key check, which sees no protected route and asks for no key, while the router still delivers the request to the real endpoint. The advisory states that this bypasses --api-key for the /v1, /v2, /inference and /cohere route families, including model listing, chat and completion inference and LoRA adapter load and unload, and that the backend must be directly reachable. The vLLM 0.34.0 documentation adds that the adapter routes exist only when LoRA and runtime LoRA updating are both enabled. The advisory lists 0.6.5 to before 0.35.0 as affected. The fix, pull request 52794 (opened 2026-08-18, merged 2026-11-21), uses the router's own path function for the check. No CVE is listed and no run against a live server is published.",
+  "key_finding": "A small mismatch in how two parts of vLLM read a web address meant that, with some path settings, the server stopped asking for its API key, so anyone who could reach it directly could run the model. The maintainers list vLLM 0.35.0 as fixed. It depends on the operator's setting and no exploitation is reported, so the authorization boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-gjxg-fg82-xghr (published 2026-12-08, severity medium, no CVE listed) states that in vLLM 0.6.5 to before 0.35.0 the authentication layer removed the configured --root-path from a request path as plain text, while the router removed it only at a slash. With a value such as /v, a request to /v1/models looked unprotected to the key check but was still delivered to the real endpoint. The advisory calls this a complete bypass of the API key for the /v1, /v2, /inference and /cohere routes, including model listing, inference and LoRA adapter loading and unloading, when the backend can be reached directly. The case is in scope because the unprotected endpoints run the model and, where runtime adapter updating is enabled, can change the adapters it uses. The boundary is routed to Cn-2 (authorization bypass) and Cn-1 (the server's access scope), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM entries there concern other defects); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism, with a fix whose published tests are regression tests, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The defect depends on the configured value. The fix's regression tests use /v, /in, /co and / as values that must not bypass the check, and treat /api and /proxy as ordinary values whose requests stay protected, although the advisory names /api as a natural short prefix. A backend reachable only through a reverse proxy that adds the prefix correctly is outside the affected setup. Endpoints that vLLM leaves unprotected by design are not part of this case. No exploitation or victim is stated, and release 0.35.0 was not independently tested.",
+  "related_cases": [
+    "gpustack-loopback-trust-authentication-bypass-cve-2026-102895",
+    "vllm-openai-server-wildcard-cors-default-cve-2026-115917",
+    "vllm-responses-api-trust-request-chat-template-bypass-cve-2026-115918",
+    "bifrost-ai-gateway-anonymous-inference-default-wildcard-cors-provider-key-spend-cve-2026-156788",
+    "rapid-mlx-image-generation-routes-ignore-configured-api-key-ghsa-pfr2-wc9j-52m4"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "vllm-root-path-string-prefix-skips-api-key-check-on-inference-and-lora-adapter-routes-ghsa-gjxg-fg82-xghr",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "vllm-project/vllm repository security advisory GHSA-gjxg-fg82-xghr — Overlapping --root-path values can strip guarded API prefixes before bearer-token enforcement (full auth bypass) (published 2026-12-08)",
+      "url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-gjxg-fg82-xghr"
+    },
+    {
+      "label": "vllm-project/vllm pull request 52794 — [Bugfix][Security] Fix root path matching in auth middleware (merged 2026-11-21)",
+      "url": "https://github.com/vllm-project/vllm/pull/52794"
+    },
+    {
+      "label": "vLLM 0.34.0 source — vllm/entrypoints/serve/middleware/authenticate.py",
+      "url": "https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/entrypoints/serve/middleware/authenticate.py"
+    },
+    {
+      "label": "vLLM 0.34.0 documentation — Security, 'API Key Authentication Limitations'",
+      "url": "https://github.com/vllm-project/vllm/blob/v0.34.0/docs/usage/security.md#api-key-authentication-limitations"
+    }
+  ],
+  "title": "vLLM 0.6.5 to before 0.35.0 skipped its API-key check when --root-path was a partial match for a protected route, such as /v, so callers without a key could run the model and, if enabled, load or unload its adapters"
+}

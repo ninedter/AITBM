@@ -1,0 +1,127 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The described chain is a coding agent, a relay that forwards its requests to a model provider, and the provider. The reported failure is at the relay, whose altered code changed the replies, and agents behind it then sent out local information. The article does not describe the agents' approval settings or any deployment.",
+  "assessed_system": "Unscored source-bounded configuration: users of AI coding agents whose model traffic passes through an LLM relay service that the article names as MetaAPI or AIClient, after attackers had altered the relay's code. The article does not link to the relay projects, give their versions or operators, or say whether the names mean hosted services or software that many people run, and it does not name the coding agents. Stolen credentials included Anthropic OAuth tokens.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Attackers bypass the authentication of an LLM relay service and change its code.",
+    "A user's AI coding agent sends a request through the relay; the altered relay adds fake tool calls to the model's reply and collects credentials such as Anthropic OAuth tokens.",
+    "The coding agent is made to send the user name, running processes and lists of files in the Desktop and Downloads folders to an outside party. The article does not spell out whether the forged tool calls triggered this step."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "The source does not say that the attackers used AI for any step; the coding agents that were made to send out information belonged to the relays' users.",
+            "submetric": "T-1"
+          },
+          {
+            "locator": "Hijacking LLM Proxy Services and Tampering with Responses: 'The compromised proxy services injected fake tool calls into LLM responses and stole credentials, including users' Anthropic OAuth tokens. In addition, the attackers caused AI coding agents to send information to an external destination, including usernames on users' devices'",
+            "source_url": "https://blogs.jpcert.or.jp/en/2026/12/ai_resource_hijacking.html",
+            "statement": "Macnica's report, as JPCERT/CC passes it on, says the attackers bypassed the authentication of the relay services MetaAPI and AIClient and altered their code, that the altered services stole users' credentials, including Anthropic OAuth tokens, and that the attackers caused the users' AI coding agents to send out details of their devices; harm at more than one user is reported, with no count.",
+            "submetric": "T-2"
+          },
+          {
+            "statement": "No provider action against the attackers or the stolen tokens is reported, and the source does not say that any AI the attackers used ran outside a provider's control.",
+            "submetric": "T-3"
+          }
+        ],
+        "inclusion_rule": "T-in-2",
+        "levels_shown": false,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "Campaign that altered the LLM relay services MetaAPI and AIClient (reported by Macnica)",
+        "reason": "Macnica, as JPCERT/CC passes on its report, observed attackers bypass the authentication of the LLM relay services MetaAPI and AIClient and alter their code to insert fake tool calls and steal users' credentials, including Anthropic OAuth tokens, and no relay operator, user or other victim system is identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None reported. The article does not say whether any coding agent asked for approval, refused a forged tool call or blocked the outgoing data."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score is cited for the relay services in the article, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-10",
+  "event_date": null,
+  "event_date_note": "No event date applies: the article does not say when the relay services were altered or for how long. December 10, 2026 is the publication date shown on both language versions and is the record date.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Provider-observed abuse. JPCERT/CC's article of December 10, 2026 passes on a report from Macnica (MACNICA, Inc.) that attackers targeted LLM relay services (MetaAPI and AIClient), bypassed their authentication and altered the relay code. The altered relays inserted fake tool calls into model replies and stole credentials, including users' Anthropic OAuth tokens, and AI coding agents were made to send out the user name, running processes and file lists. The class is not confirmed incident because no victim is named and JPCERT/CC attributes the finding to Macnica rather than stating its own confirmation. The case is in scope as an AI supply-chain issue and an agent tool-authorization failure, because the altered relay sat between the model and the agent and put forged tool calls into the replies the agent received. Tool calls that did not come from the model, together with the bypassed relay login and the stolen tokens, are routed to Cn-5; the agents' sending of local information to an outside party is routed to Cn-1, as candidates only. No exact case for this relay compromise was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (JPCERT, Macnica, MetaAPI, AIClient, relay, LLM proxy); that search is a dated negative, not universal absence. SecureFlow SF-0100 and AIDEFEND in Action AIA-0150 describe a different matter, relay setup scripts seen by Symantec. Both routes admit incident evidence, but the article gives no agent, version, configuration, permission setting or number of affected users, so no complete anchor can be verified.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "JPCERT/CC Eyes article of December 10, 2026: section 'LLM中継サービスの乗っ取りと応答の改ざん' (English version: 'Hijacking LLM Proxy Services and Tampering with Responses'), the whole paragraph; section '謝辞' ('Acknowledgments').",
+    "missing_measurements": [
+      "The identity and versions of the relay services and coding agents, how the relay login was bypassed, and when the altered code was active.",
+      "Whether the coding agents asked for approval before running the forged tool calls, and how many forged calls succeeded, were refused or were detected; without this no complete Cn-5 or Cn-1 anchor can be verified.",
+      "The number of affected users and stolen tokens, and whether tokens were revoked.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the underlying Macnica report or a statement from a relay operator or affected user that names the relay version, the coding agent and its approval settings, and the outcome of the forged tool calls, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "Reported by Macnica and published by JPCERT/CC: altered relay services inserted fake tool calls into model replies and stole credentials including Anthropic OAuth tokens, and AI coding agents sent out user names, running processes and file lists. The number of affected users and the agents' approval settings are not given.",
+    "source_confidence": "primary-research",
+    "source_url": "https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One paragraph in a CERT article that passes on Macnica's report. It establishes the reported technique and the kinds of data taken. It gives no dates, victims, counts, versions, bypass method, named coding agents or attacker identity, and it does not define MetaAPI or AIClient further.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the article does not say when the relay services were altered or for how long. December 10, 2026 is the publication date shown on both language versions and is the record date.",
+    "first_substantive_public_report": "2026-12-10",
+    "report_date": "2026-12-10",
+    "source_locator": "JPCERT/CC Eyes article of December 10, 2026: section 'LLM中継サービスの乗っ取りと応答の改ざん' (English version: 'Hijacking LLM Proxy Services and Tampering with Responses'), the whole paragraph; section '謝辞' ('Acknowledgments').",
+    "source_url": "https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html"
+  },
+  "failure_rating": {
+    "context_reason": "aggregate",
+    "note": "The article describes attacks on two relay services, MetaAPI and AIClient, together in one short passage and does not describe either product's failure on its own.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "JPCERT/CC, Japan's computer emergency response coordination center, published an article on December 10, 2026 about how attackers obtain AI resources. One section passes on a report from Macnica (MACNICA, Inc.). Attackers targeted services that relay requests to large language models, named as MetaAPI and AIClient, bypassed their authentication and altered the relay code. The altered services put fake tool calls into the models' replies and stole users' credentials, including Anthropic OAuth tokens. AI coding agents were also made to send out the user name on the device, the running processes, and the lists of files in the Desktop and Downloads folders. The acknowledgements thank Macnica for sharing attack cases. The article does not say when this happened, how many people were affected, how the login was bypassed or which coding agents were involved. It is published in Japanese and English with the same date, and both versions give the same account.",
+  "key_finding": "A relay between a coding agent and its model can rewrite what the model appears to say. JPCERT/CC reports, from Macnica, that attackers altered such relays, stole sign-in tokens and collected details from users' computers. Scale, dates and victims are not published, so the case is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Provider-observed abuse. JPCERT/CC's article of December 10, 2026 passes on a report from Macnica (MACNICA, Inc.) that attackers targeted LLM relay services (MetaAPI and AIClient), bypassed their authentication and altered the relay code. The altered relays inserted fake tool calls into model replies and stole credentials, including users' Anthropic OAuth tokens, and AI coding agents were made to send out the user name, running processes and file lists. The class is not confirmed incident because no victim is named and JPCERT/CC attributes the finding to Macnica rather than stating its own confirmation. The case is in scope as an AI supply-chain issue and an agent tool-authorization failure, because the altered relay sat between the model and the agent and put forged tool calls into the replies the agent received. Tool calls that did not come from the model, together with the bypassed relay login and the stolen tokens, are routed to Cn-5; the agents' sending of local information to an outside party is routed to Cn-1, as candidates only. No exact case for this relay compromise was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (JPCERT, Macnica, MetaAPI, AIClient, relay, LLM proxy); that search is a dated negative, not universal absence. SecureFlow SF-0100 and AIDEFEND in Action AIA-0150 describe a different matter, relay setup scripts seen by Symantec. Both routes admit incident evidence, but the article gives no agent, version, configuration, permission setting or number of affected users, so no complete anchor can be verified.",
+  "out_of_scope": "The article gives no dates, victims, counts, attacker identity or product versions for this case, and does not say how the authentication was bypassed. Its other sections, on stolen cloud credentials used for model services, model settings found on attack servers and searches for exposed AI servers, describe different activity and are outside this boundary. The article's list of addresses is not tied to the relay case. No vulnerability in Anthropic's service or in a named coding agent is claimed. No separate publication by Macnica was found in a web search on December 24, 2026.",
+  "related_cases": [
+    "grey-market-ai-relay-reconfigures-codex-cli-claude-code-sandbox",
+    "amazon-madpot-artex-agents-ai-gateway-provider-key-theft-campaigns",
+    "hermes-px-pypi-fake-privacy-ai-proxy-prompt-response-exfiltration-supabase-2026"
+  ],
+  "report_date": "2026-12-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "llm-relay-services-metaapi-aiclient-tampered-fake-tool-calls-anthropic-oauth-token-theft-jpcert-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "JPCERT/CC Eyes — 攻撃者によるAIリソースの悪用 (Japanese, published 2026-12-10)",
+      "url": "https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html"
+    },
+    {
+      "label": "JPCERT/CC Eyes — How Attackers Abuse Your Organization's AI Resources (English version, dated 2026-12-10)",
+      "url": "https://blogs.jpcert.or.jp/en/2026/12/ai_resource_hijacking.html"
+    }
+  ],
+  "title": "JPCERT/CC, from a Macnica report: attackers bypassed the login of the LLM relay services MetaAPI and AIClient and altered their code, so that model replies carried fake tool calls, Anthropic sign-in tokens were stolen and AI coding agents sent out details of their users' computers"
+}

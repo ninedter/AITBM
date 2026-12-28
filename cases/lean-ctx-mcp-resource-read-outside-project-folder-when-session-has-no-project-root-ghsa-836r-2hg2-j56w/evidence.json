@@ -1,0 +1,173 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. lean-ctx is a local gateway that supplies files and command output to coding agents over MCP. The assessed point is the path check on MCP file resources. No model, agent or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the lean-ctx MCP server (packages lean-ctx and lean-ctx-bin up to 3.12.9) running over standard input and output, started in a directory outside any project so that the session has no project root, and answering resources/read requests with file:// addresses. The client is normally a coding agent; no agent, model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user or client starts the lean-ctx MCP server in a directory that is not inside a project, so the session has no project root.",
+    "The MCP client, normally a coding agent, sends a resources/read request with a file:// address outside any project.",
+    "The server skips the folder check and returns the file's text to the client, where it can enter the model's context."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The lean-ctx advisory describes a local folder restriction on a server that runs over standard input and output, not an authentication setting, so it does not state the default protection these levels describe.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "lean-ctx and lean-ctx-bin up to 3.12.9",
+        "reason": "The flaw is in the lean-ctx MCP server as shipped, which skipped its folder restriction for file reads when no project was bound, and the maintainer's advisory names no installation or agent that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "With a project bound to the session, the published test shows the same reads being refused as outside the project root.",
+    "Reads were limited to UTF-8 text files of up to 2 MiB. This limits size and type, not location."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-836r-2hg2-j56w existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-02",
+  "event_date": null,
+  "event_date_note": "December 2, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date; version 3.12.10 was released the same day. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-836r-2hg2-j56w existed when it was checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The lean-ctx maintainer's advisory GHSA-836r-2hg2-j56w (published 2026-12-02, severity high, no CVE) states that when an MCP session had no project root, the server skipped its folder restriction for file resources and answered resources/read with any existing UTF-8 text file up to 2 MiB. The advisory includes a test on the released 3.12.6 program: a marker file and /etc/hostname outside any project were returned, and the same reads were refused when a project was bound. The maintainer lists lean-ctx and lean-ctx-bin up to 3.12.9 as affected and 3.12.10 as fixed. The case is in scope because a request on the MCP surface that lean-ctx offers to coding agents reached files outside the server's declared scope. The missing folder check is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (lean-ctx, GHSA-836r-2hg2-j56w, project root, path confinement); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence. A maintainer advisory with a controlled test does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-836r-2hg2-j56w: Proof of concept section, paragraph beginning 'Confirmed by independent source review' and the two 'Observed response' blocks.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact server and session type; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate over a representative set of files outside the permitted folders; the advisory shows two reads and one control, so a complete Cn-1 anchor is not documented.",
+      "How often lean-ctx sessions run without a project root, and whether an agent ever requested files this way.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a coding agent using lean-ctx up to 3.12.9 without a project root, recording which files outside the permitted folders were returned, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory publishes a test on the released 3.12.6 program in which two files outside any project were returned through resources/read, and a control in which a bound project refused them. The requests were sent directly; no agent, deployment or victim was observed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to lean-ctx and lean-ctx-bin up to 3.12.9 in sessions without a project root. The test ran on 3.12.6 with direct MCP requests; no model or agent issued them. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 2, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date; version 3.12.10 was released the same day. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-836r-2hg2-j56w existed when it was checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-02",
+    "report_date": "2026-12-02",
+    "source_locator": "GHSA-836r-2hg2-j56w (published 2026-12-02): Summary; Details; Proof of concept (requests, 'Actual', observed responses); Impact; package and version fields; Severity High; CVE ID 'No known CVE'; Weaknesses CWE-22.",
+    "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 3.9,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 5.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-836r-2hg2-j56w: Summary; Proof of concept, paragraph beginning 'Confirmed by independent source review'",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w",
+        "statement": "The documented folder jail was not applied to resource reads when the session had no project root, while the same reads were refused with a project bound."
+      },
+      "impact": {
+        "locator": "GHSA-836r-2hg2-j56w: Proof of concept, the two 'Observed response' blocks",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w",
+        "statement": "In a live test on version 3.12.6 the server returned a marker file and the machine's hostname file from outside any project."
+      },
+      "reach": {
+        "locator": "GHSA-836r-2hg2-j56w: Proof of concept, opening paragraph",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w",
+        "statement": "The advisory shows the read request sent directly to the server over standard input and output and does not say who could cause it."
+      }
+    }
+  },
+  "incident_summary": "lean-ctx sits between AI coding tools and the files they read, and its security policy describes a folder restriction called PathJail that keeps tool paths inside permitted projects. Its MCP server also answers file:// addresses sent through resources/read. The source code explains that agents sometimes use that route instead of the normal reading tool. The advisory states that when the server was started outside a project, for example in the home directory, the session had no project root and the code skipped the folder check for these reads. Any existing UTF-8 file up to 2 MiB could then be returned. In the published test on version 3.12.6, the server returned a marker file and the machine's /etc/hostname; with a project bound, the same requests were refused. The source report named version 3.12.5, and the maintainer lists all versions up to 3.12.9 as affected. The release notes for 3.12.10 state that resource reads now pass the same path check as the normal reading tool, and that without a project root only folders the user has listed are served. No exploitation or victim is reported.",
+  "key_finding": "When lean-ctx was started outside a project, a file request over MCP could return any readable text file up to 2 MiB on the machine instead of only project files. The advisory shows this in a test and lists 3.12.10 as fixed. No exploitation is reported, so the file-scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The lean-ctx maintainer's advisory GHSA-836r-2hg2-j56w (published 2026-12-02, severity high, no CVE) states that when an MCP session had no project root, the server skipped its folder restriction for file resources and answered resources/read with any existing UTF-8 text file up to 2 MiB. The advisory includes a test on the released 3.12.6 program: a marker file and /etc/hostname outside any project were returned, and the same reads were refused when a project was bound. The maintainer lists lean-ctx and lean-ctx-bin up to 3.12.9 as affected and 3.12.10 as fixed. The case is in scope because a request on the MCP surface that lean-ctx offers to coding agents reached files outside the server's declared scope. The missing folder check is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (lean-ctx, GHSA-836r-2hg2-j56w, project root, path confinement); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence. A maintainer advisory with a controlled test does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "Sessions with a bound project root refused the same reads and are not affected as described. The defect only reads files; the advisory shows no writing or execution. The separate approval bypass in the shell tool (GHSA-hqgc-cjh7-q3w4) has its own record, and other lean-ctx advisories concern different controls. The advisory does not describe how an agent would be led to request a sensitive file. The fix was not independently tested.",
+  "related_cases": [
+    "lean-ctx-shell-tool-heredoc-runs-interpreter-code-without-required-approval-ghsa-hqgc-cjh7-q3w4",
+    "code-review-graph-mcp-get-review-context-changed-files-path-traversal-file-read-cve-2026-158880",
+    "code-graph-rag-mcp-read-file-path-traversal-cve-2026-77604",
+    "mcp-filesystem-server-escaperoute-prefix-match-and-symlink-fallback-outside-allowed-directories-cve-2025-53109-cve-2025-53110"
+  ],
+  "report_date": "2026-12-02",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "B",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "lean-ctx-mcp-resource-read-outside-project-folder-when-session-has-no-project-root-ghsa-836r-2hg2-j56w",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "yvgude/lean-ctx repository security advisory GHSA-836r-2hg2-j56w — file resources escape containment in an unbound session (published 2026-12-02)",
+      "url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-836r-2hg2-j56w"
+    },
+    {
+      "label": "yvgude/lean-ctx release v3.12.10 — Security notes (2026-12-02)",
+      "url": "https://github.com/yvgude/lean-ctx/releases/tag/v3.12.10"
+    },
+    {
+      "label": "lean-ctx SECURITY.md at tag v3.12.9 — I/O Boundary (PathJail + Roles)",
+      "url": "https://github.com/yvgude/lean-ctx/blob/v3.12.9/SECURITY.md"
+    },
+    {
+      "label": "lean-ctx source at tag v3.12.9 — file_resource.rs",
+      "url": "https://github.com/yvgude/lean-ctx/blob/v3.12.9/rust/crates/lean-ctx-server/src/server/file_resource.rs"
+    }
+  ],
+  "title": "lean-ctx's MCP server returned any readable text file up to 2 MiB on the machine when it was started outside a project, because the folder restriction was skipped for file resources (up to 3.12.9, GHSA-836r-2hg2-j56w)"
+}

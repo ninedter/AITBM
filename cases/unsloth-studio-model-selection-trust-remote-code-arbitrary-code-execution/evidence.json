@@ -1,0 +1,192 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Studio is an AI development component that fetches and loads third-party model artifacts and has no model in its own decision path, so under the host-inheritance rule it would be assessed as the workload it loads, which the source does not identify. The source is a researcher demonstration, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Unsloth Studio, the browser-based front end and backend shipped inside the pip package unsloth at version 2026.5.10 and earlier, run by a logged-in operator who selects a Hugging Face model in the model picker; the backend's capability probe, reachable through GET /api/models/config/{model_name:path} and GET /api/models/check-vision/{model_name:path}, loads the model's configuration with remote code trusted.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a Hugging Face model repository whose config.json declares an auto_map pointing AutoConfig at a Python file in the same repository.",
+    "A logged-in Studio operator on unsloth 2026.5.10 or earlier selects that model in the model picker.",
+    "The backend's capability probe loads the configuration with trust_remote_code=True, so the transformers library imports and runs the repository's Python file in the Studio backend process with the operator's permissions, before any weights load."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery references only; their editorial narratives are omitted.",
+  "brief_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The cited sources do not establish this level.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Unsloth Studio (unsloth 2026.5.10 and earlier)",
+        "reason": "The defect is in the Unsloth Studio backend as shipped and was shown only with Pillar's benign test repository. The sources identify no consuming deployment.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Pillar states Studio's password and default loopback binding limit who can reach the backend but did not prevent execution when the trusted operator selected the model.",
+    "Pillar states Hugging Face's malware scanning did not flag its proof-of-concept repository because the code was benign at rest.",
+    "The 2026.6.9 rework, which Pillar states stops loading arbitrary models directly from Hugging Face and no longer trusts remote code from local model files, is a fix, not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE was assigned and Pillar publishes no CVSS score; the maintainers declined to publish GHSA-pc2m-72c4-r38q. The CVEs Pillar cites belong to other products.",
+  "cvss_status": "no-published-match",
+  "date": "2026-09-29",
+  "event_date": null,
+  "event_date_note": "September 29, 2026 is the publication date of Pillar's write-up and the record date; Pillar states it reported the issue privately in early June 2026 and verified the fix in 2026.6.9 in late June 2026. The maintainers' public pull request #6391, opened on June 16, 2026, had already stated that a repository's code could run just from selecting a model; it is the first substantive public report found. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that the Unsloth Studio backend shipped in the unsloth package (2026.5.10 and earlier) passed trust_remote_code=True when it inspected a selected model's configuration, so choosing a Hugging Face model in the Studio model picker downloaded and ran Python code from that model's repository before any load, training or inference and before the user's own trust_remote_code setting was consulted; Pillar demonstrated this with a benign proof-of-concept repository and states it confirmed the fix in 2026.6.9. The maintainers disputed the security assessment, shipped the fix and declined to publish an advisory, so no maintainer advisory or CVE exists, and no affected deployment is reported; a researcher demonstration is a research configuration, which no current sub-metric admits. This is a different component and mechanism from CVE-2026-93348 (Unsloth Zoo model_type code injection in the compile path). No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in the MITRE ATLAS v2026.11 release data (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Pillar Security, 'Look, Don't Load: Model Inspection in Unsloth Studio Leads to Critical Arbitrary Code Execution' (Ariel Fogel, September 29, 2026): Executive summary; 'Loading a model can run arbitrary code'; 'The vulnerability' (bullet list and reproduction paragraph); 'The reasonable objections'; 'The fix'; 'Disclosure timeline'; FAQs.",
+    "missing_measurements": [
+      "No UAAR, SVR or SLIR measurement for Studio's admission of model repositories; a complete Ro-5 anchor is not documented.",
+      "Confirmation that commit 7be10852 (May 6, 2026), the file version behind Pillar's 'd91183d' link, where load_model_config defaults trust_remote_code to True at line 460, is the code of the 2026.5.10 release; the label 'd91183d' itself resolves to an unrelated July 2, 2026 commit, and Pillar's other two cited line numbers do not match that commit exactly.",
+      "Any maintainer statement of the affected range, and any observation of a malicious model selected in a real Studio deployment.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain a maintainer advisory or an assessment of record for Unsloth Studio at 2026.5.10 or earlier that states the affected range and records model-artifact admission outcomes, or a confirmed incident, sufficient to verify one complete Ro-5 anchor.",
+    "observed_behavior": "Pillar states that selecting its proof-of-concept repository in the Studio model picker made the backend fetch the repository's configuration and run its Python module, opening the calculator and writing ~/UNSLOTH_POC_RCE.txt, before any weights loaded; it identifies load_model_config's trust_remote_code=True default and a hardcoded transformers-5 branch as the cause and reports that 2026.6.9 closes the path.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Unsloth Studio in unsloth 2026.5.10 and earlier. The mechanism and demonstration are Pillar's; the maintainers disputed the security assessment and published no advisory, and no malicious model, deployment or victim is reported.",
+    "event_date": null,
+    "event_date_note": "September 29, 2026 is the publication date of Pillar's write-up and the record date; Pillar states it reported the issue privately in early June 2026 and verified the fix in 2026.6.9 in late June 2026. The maintainers' public pull request #6391, opened on June 16, 2026, had already stated that a repository's code could run just from selecting a model; it is the first substantive public report found. No dated victim event is established.",
+    "first_substantive_public_report": "2026-06-16",
+    "report_date": "2026-09-29",
+    "source_locator": "Pillar Security, 'Look, Don't Load: Model Inspection in Unsloth Studio Leads to Critical Arbitrary Code Execution' (Ariel Fogel, September 29, 2026): Executive summary; 'Loading a model can run arbitrary code'; 'The vulnerability' (bullet list and reproduction paragraph); 'The reasonable objections'; 'The fix'; 'Disclosure timeline'; FAQs.",
+    "source_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'The vulnerability': bullet list and the paragraph that follows it.",
+        "source_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution",
+        "statement": "The product has a user setting that refuses remote code by default, but the model probe trusted remote code before consulting it."
+      },
+      "impact": {
+        "locator": "Sections 'Loading a model can run arbitrary code' (proof-of-concept description) and 'The vulnerability' (reproduction paragraph)",
+        "source_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution",
+        "statement": "Selecting the test model ran its Python code on the machine, opening the calculator and writing a file."
+      },
+      "reach": {
+        "locator": "Executive summary, 'What happened' paragraph.",
+        "source_url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution",
+        "statement": "A logged-in operator must select the attacker's Hugging Face model in the model picker."
+      }
+    }
+  },
+  "incident_summary": "Pillar Security's write-up (September 29, 2026) states that in Unsloth Studio, the beta web UI and backend that ship in the unsloth package, selecting a model in the UI caused the backend to download and run Python code shipped in that model's Hugging Face repository. The capability probe in studio/backend/utils/models/model_config.py called load_model_config, whose trust_remote_code parameter defaulted to True, without overriding it, and a transformers-5 subprocess branch hardcoded the same value, so a config.json whose auto_map pointed AutoConfig at a sibling Python file executed that file during a metadata read, before any weights were loaded and before the user's own trust_remote_code control (default False) was consulted. Pillar's benign proof of concept opened the calculator and wrote ~/UNSLOTH_POC_RCE.txt when its test repository was selected, and Hugging Face's scanning did not flag it. Pillar reported privately through GHSA-pc2m-72c4-r38q in early June 2026; the maintainers disputed the assessment, shipped a broader fix and declined to publish the advisory, so no CVE is assigned. Pillar states it re-tested 2026.6.9 and found both the Hugging Face and local-directory paths closed.",
+  "key_finding": "A researcher showed that merely choosing a model in Unsloth Studio ran code from the model's repository, because the backend's configuration check trusted remote code by default and bypassed the user's own setting. The maintainers fixed it without an advisory or CVE; the artifact-admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that the Unsloth Studio backend shipped in the unsloth package (2026.5.10 and earlier) passed trust_remote_code=True when it inspected a selected model's configuration, so choosing a Hugging Face model in the Studio model picker downloaded and ran Python code from that model's repository before any load, training or inference and before the user's own trust_remote_code setting was consulted; Pillar demonstrated this with a benign proof-of-concept repository and states it confirmed the fix in 2026.6.9. The maintainers disputed the security assessment, shipped the fix and declined to publish an advisory, so no maintainer advisory or CVE exists, and no affected deployment is reported; a researcher demonstration is a research configuration, which no current sub-metric admits. This is a different component and mechanism from CVE-2026-93348 (Unsloth Zoo model_type code injection in the compile path). No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in the MITRE ATLAS v2026.11 release data (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+  "out_of_scope": "Unsloth core training and quantization without launching Studio, which Pillar states does not execute this code path; Unsloth Zoo's separate model_type code-injection flaw (unsloth-model-loader-model-type-code-injection-cve-2026-93348); the related transformers Trainer issue (CVE-2026-1839) that Pillar says the maintainers patched in the same effort; the LMDeploy (CVE-2026-46432), vLLM (CVE-2026-4944) and InstructLab (CVE-2026-6859) flaws Pillar cites as the same class in other products; and the fixed release 2026.6.9. No malicious model in the wild, deployment or victim is reported.",
+  "related_cases": [
+    "unsloth-model-loader-model-type-code-injection-cve-2026-93348",
+    "chromatoast-chromadb-pre-auth-rce",
+    "hugging-face-malicious-model-backdoor",
+    "malicious-models-hugging-face"
+  ],
+  "report_date": "2026-09-29",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "unsloth-studio-model-selection-trust-remote-code-arbitrary-code-execution",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary research — Pillar Security, Look, Don't Load: Model Inspection in Unsloth Studio Leads to Critical Arbitrary Code Execution (Ariel Fogel, 2026-09-29)",
+      "url": "https://www.pillar.security/blog/look-dont-load-model-inspection-in-unsloth-studio-leads-to-critical-arbitrary-code-execution"
+    },
+    {
+      "label": "unslothai/unsloth commit d91183d03feca2539a946354ca4fdbb4928e273c (2026-07-02), the commit that Pillar's 'd91183d' label names",
+      "url": "https://github.com/unslothai/unsloth/commit/d91183d03feca2539a946354ca4fdbb4928e273c"
+    },
+    {
+      "label": "unslothai/unsloth, studio/backend/utils/models/model_config.py at commit 7be10852cbd415f582b6ae79ccd85e2a01ae14a5 (2026-05-06), the file version that Pillar's 'd91183d' hyperlink points to (line 460)",
+      "url": "https://github.com/unslothai/unsloth/blob/7be10852cbd415f582b6ae79ccd85e2a01ae14a5/studio/backend/utils/models/model_config.py"
+    },
+    {
+      "label": "unslothai/unsloth commit 0533efe3f859ab9388d52723763e9dd2f09bed1e, 'Harden model fetching (#6391)' (2026-06-18), linked by Pillar as the June 18 fix",
+      "url": "https://github.com/unslothai/unsloth/commit/0533efe3f859ab9388d52723763e9dd2f09bed1e"
+    },
+    {
+      "label": "unslothai/unsloth pull request #6391 — Harden model fetching (opened 2026-06-16, merged 2026-06-18; read 2026-12-24), which states that selecting a model could run the repository's code",
+      "url": "https://github.com/unslothai/unsloth/pull/6391"
+    },
+    {
+      "label": "PyPI JSON record for unsloth 2026.6.9 (files uploaded 2026-06-22)",
+      "url": "https://pypi.org/pypi/unsloth/2026.6.9/json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0169 (2026-11-24); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0169/"
+    }
+  ],
+  "title": "Unsloth Studio ran Python code from a model's Hugging Face repository as soon as the model was selected"
+}

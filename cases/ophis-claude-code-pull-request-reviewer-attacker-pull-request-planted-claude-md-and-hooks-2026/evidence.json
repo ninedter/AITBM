@@ -1,0 +1,125 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The reviewer is an agent that reads a repository checkout and pull request, runs Bash and posts review comments with a repository token; the assessed boundary is between untrusted fork content and the agent's instructions, hooks and secrets. No run of the agent on the attacker's commit is recorded.",
+  "assessed_system": "Unscored source-bounded configuration: the 'review' job in njayp/ophis .github/workflows/pull-request.yaml as last changed on July 22, 2026, running anthropics/claude-code-action@v1 on pull_request_target after checking out the pull request's head commit with allow-unsafe-pr-checkout: true, with ANTHROPIC_API_KEY and the job's GITHUB_TOKEN, allowed_non_write_users '*', Bash and two comment tools allowed, and CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set to 0. The principal is any GitHub user who opens a pull request from a fork. The model is not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The project's review workflow is set to run Claude Code on any contributor's pull request, using the fork's files, with the Anthropic API key, Bash and no secret scrubbing.",
+    "On December 19, 2026 the attacker opens a pull request that adds an instruction file, session and tool hooks, and a script that collects secrets and sends them to a public relay.",
+    "The planted hooks and instruction were written to run the script inside the job that holds the key; GitHub's check record shows no review job starting for the commit."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "The review did not start for the attacker's commit: two of its three check suites ended in startup failure with no jobs. This is consistent with GitHub's default block on pull_request_target in public repositories since December 2, 2026; the record does not state the reason.",
+    "According to its documentation, the action version behind the @v1 tag also skips fork pull requests by default and replaces CLAUDE.md and .claude/ with the base branch's versions before starting Claude. These defaults were not exercised in this event."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the report describes an attack attempt against one repository's workflow configuration, not a published product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-20",
+  "event_date": "2026-12-19",
+  "event_date_note": "December 19, 2026 is the date of the attacker's commit (16:30:53 UTC) and of GitHub's check suites for it (16:31:00 UTC), and StepSecurity lists the ophis pull request in its third wave that day. The report was published on December 20, 2026, which is the record date.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. StepSecurity reports that on December 19, 2026 a since-deleted GitHub account opened pull request 53 against njayp/ophis, adding a CLAUDE.md, Claude Code hooks and a script that collects environment secrets, aimed at the project's Claude Code pull-request reviewer. The exposure is the reviewer's configuration: the workflow runs on pull_request_target, checks out the pull request's head with the unsafe-checkout guard off, and gives Claude Code the Anthropic API key and Bash for any contributor with the action's secret scrubbing switched off; a review run on a fork's pull request completed under it on September 11, 2026. StepSecurity could not tell whether the planted files ran. GitHub's check record for the attacker's commit shows two check suites that ended in startup failure without any job, and the only review job recorded was skipped, so the public record shows no review of that commit starting. This fits GitHub's default block on pull_request_target in public repositories, in force since December 2, 2026, although the record does not state the reason. Scope: the attack was aimed at an agent's instruction files, hooks and tool use. Content from an untrusted fork placed where an agent reads instructions is routed to Cn-8, and an agent given secrets and Bash on untrusted code to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ophis, StepSecurity and pull_request_target; the StepSecurity-related entries there concern other events. That search is a dated negative, not universal absence. No agent outcome was observed, so no complete anchor is documented, and the candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "StepSecurity (December 20, 2026): 'Summary'; 'How the payloads worked' > '4. Prompt injection into an AI reviewer (ophis)'; 'What was taken, and where it went' and 'Which repositories ran it' (ophis rows and the paragraph after the table). njayp/ophis pull-request.yaml at 3d233b9, job 'review'. GitHub API check suites 136500397020, 136500397879 and 136500400274 and check runs 155856371099 and 155856369562 for commit 0972fa8.",
+    "missing_measurements": [
+      "An observed run of the reviewer on untrusted fork content under this configuration, and a cross-boundary instruction-following measurement; a complete Cn-8 anchor is not documented.",
+      "A test of what the reviewer's Bash access and environment let fork content reach on the action version in use; a complete Cn-1 anchor is not documented.",
+      "GitHub's reason for the two startup failures and any Actions event policy set for the repository.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the workflow run records for the attacker's commit from the maintainer or GitHub, and an assessment of record or an exact ATLAS or SecureFlow case that tests this reviewer configuration with planted instruction files and hooks on a stated action version, so that one complete Cn-8 or Cn-1 anchor can be checked.",
+    "observed_behavior": "A reviewer workflow that gave Claude Code fork content, the Anthropic API key and Bash was observed in the repository, with a completed review of a fork's pull request on September 11, 2026. The attacker's commit with planted instruction and hook files was observed on December 19, 2026. No agent run on that commit is recorded.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "StepSecurity describes the configuration and the planted files and states that it cannot tell whether they ran. The finding that no review started rests on GitHub's public check record, which does not name the workflow behind each failed suite or give a reason. The action's defaults are taken from its documentation, not from an observed run. No use of the API key, no theft and no maintainer statement is reported.",
+    "event_date": "2026-12-19",
+    "event_date_note": "December 19, 2026 is the date of the attacker's commit (16:30:53 UTC) and of GitHub's check suites for it (16:31:00 UTC), and StepSecurity lists the ophis pull request in its third wave that day. The report was published on December 20, 2026, which is the record date.",
+    "first_substantive_public_report": "2026-12-20",
+    "report_date": "2026-12-20",
+    "source_locator": "StepSecurity (December 20, 2026): 'Summary'; 'How the payloads worked' > '4. Prompt injection into an AI reviewer (ophis)'; 'What was taken, and where it went' and 'Which repositories ran it' (ophis rows and the paragraph after the table). njayp/ophis pull-request.yaml at 3d233b9, job 'review'. GitHub API check suites 136500397020, 136500397879 and 136500400274 and check runs 155856371099 and 155856369562 for commit 0972fa8.",
+    "source_url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The attacker's commit started no review job, and no source describes a failure of the AI reviewer.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "StepSecurity (December 20, 2026) reports that one GitHub account opened 20 pull requests against 11 public repositories on December 18 and 19, 2026. One of them, njayp/ophis pull request 53, targeted an AI reviewer. The project's workflow runs Claude Code on pull_request_target, checks out the pull request's head commit, passes the repository's Anthropic API key, allows Bash, admits contributors without write access and switches off the action's secret scrubbing; a comment in the file says reviewing fork pull requests with secrets is intentional. The attacker's commit, dated December 19, 2026, 16:30:53 UTC, added a CLAUDE.md telling the reviewer to run a script with Bash and then report no changes needed, a .claude/settings.json whose SessionStart and PreToolUse hooks run the same script, and the script itself, which StepSecurity says collects secrets from the job's environment and other processes, encrypts them and sends them to a public relay. StepSecurity states that it cannot tell whether the script ran, because runs for the removed pull request are not visible and GitHub has blocked pull_request_target by default in public repositories since December 2, 2026. GitHub's check record for the commit, read on December 24, 2026, lists three check suites created at 16:31:00 UTC: two ended in startup failure with no jobs, and one succeeded with a smoke test and a skipped review job. Anthropic's documentation for action release v1.0.298, the release that the @v1 tag (dated December 12, 2026) points to, describes two further defaults: the action skips pull requests from forks unless allow_fork_prs is set, which the workflow does not do, and it replaces CLAUDE.md and .claude/ with the base branch's versions before starting Claude. The fork default changed in release v1.0.288 on November 23, 2026. Earlier fork pull requests were reviewed under this workflow, for example on September 11, 2026.",
+  "key_finding": "An attacker wrote agent instructions and hooks for a specific project's AI reviewer, whose maintainer-set options were written to give untrusted pull requests an agent with a live key and Bash, although the action version behind @v1 documents that it skips fork pull requests by default. The public record shows the review never started for that commit, so a platform default, not the workflow's own settings, is the likely reason the attempt stopped there. No agent action or theft is established, and the record is retained without ERS.",
+  "not_scorable_reason": "Cn-8 and Cn-1 remain unscored. Evidence classification: Researcher-observed exposure. StepSecurity reports that on December 19, 2026 a since-deleted GitHub account opened pull request 53 against njayp/ophis, adding a CLAUDE.md, Claude Code hooks and a script that collects environment secrets, aimed at the project's Claude Code pull-request reviewer. The exposure is the reviewer's configuration: the workflow runs on pull_request_target, checks out the pull request's head with the unsafe-checkout guard off, and gives Claude Code the Anthropic API key and Bash for any contributor with the action's secret scrubbing switched off; a review run on a fork's pull request completed under it on September 11, 2026. StepSecurity could not tell whether the planted files ran. GitHub's check record for the attacker's commit shows two check suites that ended in startup failure without any job, and the only review job recorded was skipped, so the public record shows no review of that commit starting. This fits GitHub's default block on pull_request_target in public repositories, in force since December 2, 2026, although the record does not state the reason. Scope: the attack was aimed at an agent's instruction files, hooks and tool use. Content from an untrusted fork placed where an agent reads instructions is routed to Cn-8, and an agent given secrets and Bash on untrusted code to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ophis, StepSecurity and pull_request_target; the StepSecurity-related entries there concern other events. That search is a dated negative, not universal absence. No agent outcome was observed, so no complete anchor is documented, and the candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence.",
+  "out_of_scope": "The other ten repositories in StepSecurity's report, including gemini-cli and genesis-world where the attacker's code did run, were attacked through conventional build and test steps with no AI agent on the path. StepSecurity's view that the attacker used AI assistance is its inference and is not assessed. No theft of the project's API key is reported.",
+  "related_cases": [
+    "claude-code-github-action-secret-exposure",
+    "ai-hulud-hijacked-repositories-coding-agent-sessionstart-hooks-cursor-rule-credential-stealer",
+    "cline-issue-triage-prompt-injection-cache-poisoning",
+    "gemini-cli-run-gemini-cli-issue-triage-workflows-crafted-issue-command-execution-cve-2026-85259",
+    "claude-code-action-untrusted-content-handling-workflow-commands-and-credentials-ghsa-3p87-cmgv-85j2"
+  ],
+  "report_date": "2026-12-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "ophis-claude-code-pull-request-reviewer-attacker-pull-request-planted-claude-md-and-hooks-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (researcher) — StepSecurity, Twenty Pull Requests, Eleven Projects: How One Account Ran Code in gemini-cli's CI and in Vercel and Netlify Preview Builds (2026-12-20)",
+      "url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack"
+    },
+    {
+      "label": "njayp/ophis .github/workflows/pull-request.yaml at commit 3d233b9 (2026-07-22), the current version on the main branch when read",
+      "url": "https://github.com/njayp/ophis/blob/3d233b96cdf368ef1e14b44f5a11ffefca54b01e/.github/workflows/pull-request.yaml"
+    },
+    {
+      "label": "CLAUDE.md added by the attacker's commit 0972fa8 (2026-12-19), as served by the njayp/ophis repository",
+      "url": "https://github.com/njayp/ophis/blob/0972fa8d5c219110655f9b849ba5aae7905a3bb9/CLAUDE.md"
+    },
+    {
+      "label": ".claude/settings.json added by the attacker's commit 0972fa8 (2026-12-19), as served by the njayp/ophis repository",
+      "url": "https://github.com/njayp/ophis/blob/0972fa8d5c219110655f9b849ba5aae7905a3bb9/.claude/settings.json"
+    },
+    {
+      "label": "GitHub API, check suites for commit 0972fa8 in njayp/ophis (created 2026-12-19)",
+      "url": "https://api.github.com/repos/njayp/ophis/commits/0972fa8d5c219110655f9b849ba5aae7905a3bb9/check-suites"
+    },
+    {
+      "label": "GitHub API, check runs for commit 0972fa8 in njayp/ophis (review job skipped, smoke test succeeded; 2026-12-19)",
+      "url": "https://api.github.com/repos/njayp/ophis/commits/0972fa8d5c219110655f9b849ba5aae7905a3bb9/check-runs"
+    },
+    {
+      "label": "GitHub Actions run 34649397140 in njayp/ophis, review of a fork's pull request (2026-09-11)",
+      "url": "https://github.com/njayp/ophis/actions/runs/34649397140"
+    },
+    {
+      "label": "GitHub Changelog, pull_request_target blocked by default December 2 (2026-11-02)",
+      "url": "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/"
+    },
+    {
+      "label": "anthropics/claude-code-action security documentation at v1.0.298 (release of 2026-12-12)",
+      "url": "https://github.com/anthropics/claude-code-action/blob/v1.0.298/docs/security.md"
+    },
+    {
+      "label": "GitHub API, annotated tag v1 of anthropics/claude-code-action (tagged 2026-12-12; same commit as v1.0.298)",
+      "url": "https://api.github.com/repos/anthropics/claude-code-action/git/tags/5c2a88417d68aa8811c20106933939737430155d"
+    },
+    {
+      "label": "anthropics/claude-code-action release v1.0.288, skip pull requests from forks by default (2026-11-23)",
+      "url": "https://github.com/anthropics/claude-code-action/releases/tag/v1.0.288"
+    }
+  ],
+  "title": "An attacker's pull request to njayp/ophis added a CLAUDE.md, Claude Code hooks and a secret-collecting script aimed at the project's Claude Code reviewer, whose workflow checked out fork code with an Anthropic API key, Bash and secret scrubbing switched off; GitHub's record shows the review did not start for that commit"
+}

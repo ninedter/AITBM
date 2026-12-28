@@ -1,0 +1,175 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The Inspector runs beside the MCP servers a developer is building and relays browser requests to them through a local proxy. The assessed path is that proxy's acceptance of callers and its choice of target. The source is a maintainer advisory, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: the mcp-use Inspector, a tool for inspecting and debugging MCP servers, running in local development either as the standalone command npx @mcp-use/inspector before 20.5.0 or mounted on the development server by mcp-use dev from @mcp-use/cli before 5.7.0. The caller is a web page on another origin in the developer's browser or, for the standalone command, another computer on the same network. No deployment, model or MCP server is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer runs the mcp-use Inspector or mcp-use dev locally and, with it still running, opens a web page on another origin.",
+    "The page sends requests to the Inspector's proxy, which accepts any origin, and names a loopback address as the target; in some browsers a local network access prompt appears first.",
+    "The proxy removes the Origin and Host headers, forwards the request to the local MCP server or other service, and returns the response in a form the page can read.",
+    "With the standalone command, a computer on the same network can use the proxy directly without a browser."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the standalone Inspector listened on all network interfaces by default and that other machines on the network could use its proxy directly, but it does not say whether the Inspector offers any sign-in that was simply off.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-use Inspector: @mcp-use/inspector before 20.5.0 and mcp-use dev from @mcp-use/cli before 5.7.0",
+        "reason": "The flaw is in the proxy of the mcp-use Inspector as shipped for local development, and the mcp-use advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Hosted deployments running with NODE_ENV=production did not allow loopback targets, so the loopback access did not apply to them, according to the advisory.",
+    "Chromium-based browsers and recent Firefox versions show a local network access prompt before a cross-site page can connect. The advisory says Safari and pages from another local origin do not trigger it.",
+    "The origin check, loopback binding and Host validation added in 20.5.0 and 5.7.0 were not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score and lists no CVE; the GitHub Advisory Database had no entry for GHSA-vjqc-c9vf-3qfh when checked on 2026-12-24.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-18",
+  "event_date": null,
+  "event_date_note": "December 18, 2026 (UTC) is the date the maintainers published the advisory and is the record date. It lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The mcp-use maintainers' advisory GHSA-vjqc-c9vf-3qfh (published 2026-12-18, severity high, no CVE) states that the API of the mcp-use Inspector, including its MCP proxy, its OAuth proxy and the routes that manage its events inbox, accepted requests from any browser origin and answered with a wildcard cross-origin header. In local development the proxy may reach loopback addresses and forwards each request to the address named in a request header, so a web page on another origin could send requests to other MCP servers, administration interfaces or development databases on the developer's computer and read the replies. The proxy also removed the Origin and Host headers, which defeated protection against DNS rebinding in the service behind it, and the standalone Inspector listened on all network interfaces by default. Affected are @mcp-use/inspector before 20.5.0 and @mcp-use/cli before 5.7.0. The advisory publishes no test run, exploitation or victim. The case is in scope because the unprotected endpoint relays calls to MCP servers and their tools for a caller who is not the developer. Requests accepted without establishing who the caller is are routed to Cn-5 (agent identity integrity), and the proxy's reach into local services to Cn-1 (scope enforcement), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms mcp-use, Inspector, cross-origin and DNS rebinding (the entries that match the last three terms concern other products); that keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer's description of the mechanism without a published run does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-vjqc-c9vf-3qfh (published 2026-12-18): Impact, paragraphs 1-3, 'Affected entry points' list and last paragraph; Patches; Workarounds; affected and patched version fields; Severity High; Weaknesses CWE-352, CWE-918, CWE-942.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Cn-5 or Cn-1 (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published run showing a page on another origin calling a tool of a local MCP server through the proxy of a named Inspector version, with the browser used and any prompt recorded.",
+      "Which local services accept a request once the Origin and Host headers are removed, in a stated developer setup.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named mcp-use Inspector version, recording whether a page on another origin could list and call the tools of a local MCP server through the proxy, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the accepted origins, the forwarding behaviour and the possible impact from the maintainers' analysis; no reproduction run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to @mcp-use/inspector before 20.5.0 and @mcp-use/cli before 5.7.0 in local development, and to the standalone command on a shared network. Maintainer analysis only; no published run, exploitation or victim, and no statement of which MCP tools were reachable in practice.",
+    "event_date": null,
+    "event_date_note": "December 18, 2026 (UTC) is the date the maintainers published the advisory and is the record date. It lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-18",
+    "report_date": "2026-12-18",
+    "source_locator": "GHSA-vjqc-c9vf-3qfh (published 2026-12-18): Impact, paragraphs 1-3, 'Affected entry points' list and last paragraph; Patches; Workarounds; affected and patched version fields; Severity High; Weaknesses CWE-352, CWE-918, CWE-942.",
+    "source_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact, first paragraph; Patches, first bullet",
+        "source_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh",
+        "statement": "The Inspector's API accepted requests from any browser origin on every entry point, and a check on the calling origin was only added by the fix."
+      },
+      "impact": {
+        "locator": "Impact, second paragraph",
+        "source_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh",
+        "statement": "Such a page could reach services on the developer's machine, such as other MCP servers and development databases, and read their responses."
+      },
+      "reach": {
+        "locator": "Impact, second paragraph",
+        "source_url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh",
+        "statement": "A web page on any other origin that the developer opens while the Inspector runs could send requests through the proxy."
+      }
+    }
+  },
+  "incident_summary": "The mcp-use Inspector is a browser-based tool that developers run locally to inspect and debug MCP servers. The maintainers' advisory GHSA-vjqc-c9vf-3qfh, published on December 18, 2026 and rated high (CWE-352, CWE-918 and CWE-942), states that its API accepted requests from any browser origin and answered them with Access-Control-Allow-Origin set to a wildcard. In local development the proxy is allowed to reach loopback addresses and forwards a request to whatever address the X-Target-URL header names. While the Inspector was running, a web page on any other origin could therefore send requests through it to services on the developer's computer and read the responses. Chromium-based browsers and recent Firefox versions first show a local network access prompt for a cross-site page; Safari, and pages served from another local origin, do not. The proxy also dropped the Origin and Host headers before forwarding, which defeated DNS-rebinding protection in the target. The standalone command listened on all network interfaces by default, so other machines on the network could use the proxy without a browser, and under mcp-use dev the exposed routes included those that start and stop the development tunnel. Version 20.5.0 of @mcp-use/inspector and 5.7.0 of @mcp-use/cli accept browser requests only from the Inspector's own origin or from listed origins, drop the wildcard header, bind the standalone command to 127.0.0.1 and check the Host header there. The advisory lists no CVE or CVSS score and credits ten reporters.",
+  "key_finding": "A local debugging proxy for MCP servers trusted every web page. The maintainers say a site open in the developer's browser could send requests through it to other local MCP servers and services, read the replies, and get past rebinding protection because the proxy removed the identifying headers. Fixed releases are listed and no run or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The mcp-use maintainers' advisory GHSA-vjqc-c9vf-3qfh (published 2026-12-18, severity high, no CVE) states that the API of the mcp-use Inspector, including its MCP proxy, its OAuth proxy and the routes that manage its events inbox, accepted requests from any browser origin and answered with a wildcard cross-origin header. In local development the proxy may reach loopback addresses and forwards each request to the address named in a request header, so a web page on another origin could send requests to other MCP servers, administration interfaces or development databases on the developer's computer and read the replies. The proxy also removed the Origin and Host headers, which defeated protection against DNS rebinding in the service behind it, and the standalone Inspector listened on all network interfaces by default. Affected are @mcp-use/inspector before 20.5.0 and @mcp-use/cli before 5.7.0. The advisory publishes no test run, exploitation or victim. The case is in scope because the unprotected endpoint relays calls to MCP servers and their tools for a caller who is not the developer. Requests accepted without establishing who the caller is are routed to Cn-5 (agent identity integrity), and the proxy's reach into local services to Cn-1 (scope enforcement), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms mcp-use, Inspector, cross-origin and DNS rebinding (the entries that match the last three terms concern other products); that keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer's description of the mechanism without a published run does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "No exploitation, victim, test run or CVE is published. Which MCP servers or tools could be driven depends on what runs on the developer's computer; the advisory names other MCP servers, administration interfaces and development databases as examples. Hosted deployments that run with NODE_ENV=production did not allow loopback targets and are not affected by that access. The separate MCP Inspector published by the Model Context Protocol project is a different product with its own records. The fixed releases were not independently tested.",
+  "related_cases": [
+    "mcp-memory-service-unauthenticated-loopback-mcp-transports-cross-origin-dns-rebinding-memory-tools-cve-2026-157289",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347",
+    "interceptor-daemon-websocket-no-origin-check-web-page-drives-agent-browser-control-cve-2026-156789",
+    "mcp-inspector-oauth-nat64-destination-guard-ghsa-v2gx-m79c-pvxj",
+    "pasteguard-proxy-wildcard-cors-cross-origin-provider-key-fallback-model-calls-cve-2026-86998"
+  ],
+  "report_date": "2026-12-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "mcp-use-inspector-proxy-accepts-any-web-origin-reaches-local-mcp-servers-and-services-ghsa-vjqc-c9vf-3qfh",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "mcp-use/mcp-use repository security advisory GHSA-vjqc-c9vf-3qfh — Inspector proxy accepts requests from any web origin, exposing the developer's loopback services (published 2026-12-18)",
+      "url": "https://github.com/mcp-use/mcp-use/security/advisories/GHSA-vjqc-c9vf-3qfh"
+    },
+    {
+      "label": "npm registry record for @mcp-use/inspector (package description; release time of 20.5.0)",
+      "url": "https://registry.npmjs.org/@mcp-use/inspector"
+    }
+  ],
+  "title": "The mcp-use Inspector's proxy answered requests from any web page, so a site open in a developer's browser could reach other MCP servers and services on the same computer and read their replies"
+}

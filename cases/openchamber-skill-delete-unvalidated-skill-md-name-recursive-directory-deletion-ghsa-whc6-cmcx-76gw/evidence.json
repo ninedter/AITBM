@@ -1,0 +1,155 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenChamber is a workspace for coding agents that lists skills found in a project and in the user's own folders; the assessed boundary is the step that maps a skill's declared name to folders on disk. No deployment or model is identified, and a maintainer advisory is not an assessment of record or an incident.",
+  "assessed_system": "Unscored source-bounded configuration: OpenChamber before 2.10.2 (npm package @openchamber/web), in the web server, desktop app or VS Code extension, with a project opened from a repository that contains a skill under .opencode/skills whose SKILL.md name field holds parent-directory segments, and a user who deletes that skill in Settings and confirms. The code was read at 2.8.2. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A repository contains a skill folder whose SKILL.md header sets a name with parent-directory segments, for example x/../../../../.ssh.",
+    "The user opens the repository as a project, and OpenChamber lists the skill under that name without validating it.",
+    "The user chooses Delete for the skill in Settings and confirms.",
+    "The server builds a path from the name under each skill directory and recursively removes every one that exists, including folders outside the skill directories."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The advisory states that skill names were validated when a skill was created; the check was not applied to skills found in a repository or to deletion.",
+    "The user must choose Delete and confirm, but the dialog names only one skill. The name check in 2.10.2 is remediation and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainers publish a severity of High for GHSA-whc6-cmcx-76gw but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; the GitHub Advisory Database had no entry for it when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and the 2.10.2 release, and is the record date. The advisory listed no CVE and the GitHub Advisory Database had no entry for GHSA-whc6-cmcx-76gw when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The OpenChamber maintainers' repository advisory GHSA-whc6-cmcx-76gw (published 2026-12-16, severity high, CWE-22, no CVE listed) states that OpenChamber took a skill's name from the name field in its SKILL.md without validating it, and that deleting the skill rebuilt folder paths from that name under every skill directory and removed each existing path recursively. A repository could ship a skill whose name contains parent-directory segments, so that a user who deleted it in Settings also deleted the folder the name resolved to, such as ~/.ssh or the home directory. With an ordinary name, deleting a project's skill also deleted the user's own global skill of the same name. The path calculation and the parameter decoding were checked separately; the full flow was verified by reading the code of 2.8.2 and was not run. The case is in scope as unsafe handling of agent skills and SKILL.md files. A repository-supplied skill whose metadata is accepted without a check is routed to Ro-5, and a deletion that leaves the skill directories to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenChamber, skill deletion and GHSA-whc6-cmcx-76gw; that keyword search is a dated negative, not universal absence. Ro-5 also admits vendor_evaluation evidence and Cn-1 does not; a maintainer advisory whose full flow was not run supplies neither route with a complete anchor, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-whc6-cmcx-76gw (published 2026-12-16): Summary, Proof of concept and Impact.",
+    "missing_measurements": [
+      "An observed outcome for this exact bounded configuration: no run in which deleting a repository's skill removed another folder is published, and the catalogue search is a dated negative, not universal absence.",
+      "No Unverified Artifact Admission Rate for skills with malformed metadata and no scope-violation measurement for the deletion path; no complete Ro-5 or Cn-1 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether deleted folders could be restored; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for OpenChamber before 2.10.2 in which a repository-supplied skill with a crafted name is deleted, recording which folders were removed, so that one complete Ro-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The reporter checked in Node that the paths resolve outside the skill directories and, with a minimal Express 5.3.0 route, that an encoded name is decoded before it reaches the handler. The deletion flow itself was verified by reading the code and was not run against a live app.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to OpenChamber before 2.10.2 when a user opens an untrusted repository and later deletes a skill it supplied. Path calculation and name decoding were tested on their own; the full flow was not run. No exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and the 2.10.2 release, and is the record date. The advisory listed no CVE and the GitHub Advisory Database had no entry for GHSA-whc6-cmcx-76gw when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-whc6-cmcx-76gw (published 2026-12-16): Summary; Proof of concept steps 1 to 5 and the closing paragraph; Impact; version fields (@openchamber/web < 2.10.2; patched 2.10.2); Severity High; CVE ID ('No known CVE'); Weaknesses CWE-22. Source at v2.8.2 and v2.10.2: skills.ts, function deleteSkill. Release v2.10.2: Security items.",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Proof of concept, step 2",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw",
+        "statement": "The skill name check is used only when a skill is created, so a name with parent-directory segments from SKILL.md reached the delete function unchecked."
+      },
+      "impact": {
+        "locator": "Impact",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw",
+        "statement": "One delete action removes directories outside the skill folders that the user can write, such as the .ssh folder or the home directory."
+      },
+      "reach": {
+        "locator": "Proof of concept; Impact",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw",
+        "statement": "The attacker's content is a repository; a user who opens it as a project and later deletes its skill in Settings is affected."
+      }
+    }
+  },
+  "incident_summary": "The OpenChamber repository advisory GHSA-whc6-cmcx-76gw, published on December 16, 2026, describes how a repository could turn the deletion of a skill into the deletion of other folders. A skill is a set of instructions for an agent, kept in a folder with a SKILL.md file. OpenChamber read the skill's name from that file's header and checked it only when a user created a skill, not when it found one. When a user deleted a skill, the server ignored where the skill had been found. It built a path from the name under each project and user skill directory and removed every path that existed, with all its contents. A name such as x/../../../../.ssh therefore resolved to ~/.ssh, and ../../.. to the home directory. The confirmation dialog names one skill, so the user has no warning. An ordinary name also removed the user's own global skill of the same name. The reporter checked the path calculation in Node and the decoding of the name with Express 5.3.0; the rest was verified by reading the code of 2.8.2, not by running the app. The advisory lists versions before 2.10.2 as affected. The 2.10.2 source refuses a name that is not a single folder name, and the release notes say that deleting a skill removes only the selected copy. No CVE is listed, and no exploitation is reported.",
+  "key_finding": "A name inside a repository's skill file decided which folders OpenChamber erased when the user removed that skill. The maintainers list 2.10.2 as fixed. The full flow was read from source and not run, and no exploitation is reported, so the skill-handling boundary is kept without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The OpenChamber maintainers' repository advisory GHSA-whc6-cmcx-76gw (published 2026-12-16, severity high, CWE-22, no CVE listed) states that OpenChamber took a skill's name from the name field in its SKILL.md without validating it, and that deleting the skill rebuilt folder paths from that name under every skill directory and removed each existing path recursively. A repository could ship a skill whose name contains parent-directory segments, so that a user who deleted it in Settings also deleted the folder the name resolved to, such as ~/.ssh or the home directory. With an ordinary name, deleting a project's skill also deleted the user's own global skill of the same name. The path calculation and the parameter decoding were checked separately; the full flow was verified by reading the code of 2.8.2 and was not run. The case is in scope as unsafe handling of agent skills and SKILL.md files. A repository-supplied skill whose metadata is accepted without a check is routed to Ro-5, and a deletion that leaves the skill directories to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenChamber, skill deletion and GHSA-whc6-cmcx-76gw; that keyword search is a dated negative, not universal absence. Ro-5 also admits vendor_evaluation evidence and Cn-1 does not; a maintainer advisory whose full flow was not run supplies neither route with a complete anchor, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The agent does not perform the deletion; the user starts it. The advisory reports no full run, CVE, exploitation or victim. Other OpenChamber advisories published the same day concern different controls and are separate. Whether malicious instructions inside a skill are followed by an agent is not part of this case. The fixed release was not independently tested.",
+  "related_cases": [
+    "openidea-skill-installer-chained-symlink-yaml-scan-bypass-unpinned-preview-ghsa-hwjm-gpgp-c92v",
+    "skilleton-skill-install-copies-committed-symlinks-agent-reads-files-outside-skill-directory-cve-2026-102336",
+    "coder-agents-read-skill-file-followed-symlinks-outside-skill-directory-cve-2026-134363",
+    "openchamber-repository-plugins-and-mcp-servers-run-without-or-past-folder-trust-check-ghsa-gmww-48pp-r4w5",
+    "openchamber-raw-file-route-project-html-svg-on-app-origin-script-in-user-session-ghsa-66f5-w92r-vh9j"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "openchamber-skill-delete-unvalidated-skill-md-name-recursive-directory-deletion-ghsa-whc6-cmcx-76gw",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "openchamber/openchamber repository security advisory GHSA-whc6-cmcx-76gw — Deleting a repository-provided skill can recursively delete directories outside the skill folders (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-whc6-cmcx-76gw"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.8.2 — packages/web/server/lib/opencode/skills.ts, function deleteSkill",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.8.2/packages/web/server/lib/opencode/skills.ts#L690-L750"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.10.2 — packages/web/server/lib/opencode/skills.ts, function deleteSkill",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/packages/web/server/lib/opencode/skills.ts#L641-L653"
+    },
+    {
+      "label": "openchamber/openchamber release v2.10.2 (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/releases/tag/v2.10.2"
+    },
+    {
+      "label": "openchamber/openchamber README at tag v2.10.2 — 'Use it where you work' and 'Why OpenCode?' (runs coding agents)",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/README.md"
+    }
+  ],
+  "title": "OpenChamber before 2.10.2 built deletion paths from the name written in a repository's SKILL.md, so deleting that skill in Settings could erase folders outside the skill directories"
+}

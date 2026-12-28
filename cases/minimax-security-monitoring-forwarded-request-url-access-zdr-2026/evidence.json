@@ -1,0 +1,155 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes a model developer's API endpoints serving forwarded inference traffic, with a default-on security-monitoring component that extracted and later visited URLs from request content; under the host-inheritance rule it belongs to the inference service it monitors. Whether the agents that probed URLs are AI agents is not stated.",
+  "assessed_system": "Unscored source-bounded configuration: MiniMax's API endpoints that received inference requests forwarded directly by OpenRouter or through other inference providers including Novita, StreamLake and Atlas Cloud, with MiniMax's internal security monitoring enabled by default. Per MiniMax, the monitoring extracted IP addresses and URLs from HTTP traffic into security logs for checking against threat intelligence, did not retain full request or response content, and during later automated analysis its internal security programs and agents probed and accessed some logged URLs. The models served on these endpoints, the period of operation and the retention period of the logged URLs are not stated by MiniMax.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Inference requests reached MiniMax's API directly from OpenRouter or through other providers including Novita, StreamLake and Atlas Cloud (MiniMax statement, opening paragraph and 'What happened', first paragraph).",
+    "MiniMax's security monitoring, enabled by default on these endpoints, extracted IP addresses and URLs from the HTTP traffic and recorded them in security logs for automated inspection against threat intelligence, without retaining full request or response content ('What happened', paragraphs one and two).",
+    "During later automated security analysis, internal security programs and agents probed and accessed some logged URLs, generating the follow-up HTTP and DNS requests in OpenRouter's report; this included requests OpenRouter identified as zero data retention or no data collection ('What happened', paragraphs three and four)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "MiniMax states the monitoring logged only extracted IP addresses and URLs and did not retain full conversations, and that it found no evidence of third-party disclosure of prompt content or model responses for the requests it examined. These are the provider's findings, not an independently measured control.",
+    "Disabling the mechanism, verifying that it no longer opens links on the identified B2B path and deleting the recorded URLs followed the report and are not held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; MiniMax describes the behaviour of its own security-monitoring process and cites no product advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-24",
+  "event_date": null,
+  "event_date_note": "MiniMax states no dates for the logging or URL access. Novita gives 2026-05-28 to 2026-11-11 as its affected period and StreamLake refers to requests routed before October 22, 2026; these are reseller statements, not a MiniMax event date. The record date is MiniMax's November 24, 2026 statement.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Pr-3 remains unscored. Evidence classification: Confirmed incident. MiniMax confirms in its own statement that its security monitoring, enabled by default on the endpoints that received forwarded requests, extracted URLs from request content into security logs and that internal security programs and agents later probed and accessed some of them, including requests OpenRouter identified as zero data retention or no data collection, so the incident evidence class that Pr-3 admits is available. This does not complete one Pr-3 anchor. MiniMax describes the logging as limited to extracted IP addresses and URLs for threat investigation and does not state that the logged fields were sensitive or unnecessary for that purpose; the zero data retention status is OpenRouter's identification, relayed by MiniMax, while MiniMax states its own zero data retention applies to B2B customers that request it, so a conflict with a commitment MiniMax made for these requests is not established; and the retention period of the logged URLs is not stated. Whether the agents that opened links were AI agents is not stated. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was identified in the SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Pr-3"
+    ],
+    "evidence_locator": "MiniMax statement (2026-11-24): opening paragraph; sections 'What happened', 'What the investigation found' and 'What we changed'.",
+    "missing_measurements": [
+      "The documented purpose, necessity and retention period for URLs extracted into security logs, and whether security monitoring was excluded for accounts with MiniMax's own zero data retention; without them no Pr-3 clause on unnecessary or excess retained data can be verified.",
+      "Which forwarding accounts had MiniMax zero data retention enabled, and the period during which the monitoring operated on forwarded traffic.",
+      "Whether the agents that opened logged URLs were AI agents, and what else they did with the content.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain MiniMax's data-flow and retention documentation for the security-monitoring pipeline on B2B endpoints, including its interaction with zero data retention settings and the retention of logged URLs, sufficient to verify one complete Pr-3 anchor.",
+    "observed_behavior": "MiniMax states its default-on security monitoring extracted URLs and IP addresses from forwarded inference requests into security logs, and that internal security programs and agents later probed and accessed some logged URLs, including on requests OpenRouter identified as zero data retention or no data collection; it reports full conversations were not retained and no evidence of third-party disclosure of prompts or responses.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "MiniMax confirms URL extraction into security logs and later access by its security programs and agents, including on requests OpenRouter identified as zero data retention. It does not state the retention period, the operating period, the models involved or whether the agents were AI agents. Reseller routing errors are self-reported by each reseller.",
+    "event_date": null,
+    "event_date_note": "MiniMax states no dates for the logging or URL access. Novita gives 2026-05-28 to 2026-11-11 as the period in which its MiniMax users may have been affected, StreamLake refers to requests routed before October 22, 2026, and Atlas Cloud relays observations from Q3 and early Q4 2026; these are reseller statements about their own traffic, not a MiniMax event date. The record date is MiniMax's November 24, 2026 statement.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-11-24",
+    "source_locator": "MiniMax statement (2026-11-24): opening paragraph; sections 'What happened', 'What the investigation found' and 'What we changed'. Novita notice (2026-11-22): 'What happened', 'Investigation findings'. StreamLake notice (2026-11-26): 'What happened', 'What we know so far'. Atlas Cloud notice (2026-11-24): 'Update, November 24, 2026', 'An issue with MiniMax's official API'.",
+    "source_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Pr-3"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'What happened', first and fourth paragraphs; section 'What we changed', third paragraph.",
+        "source_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124",
+        "statement": "Default-on security monitoring logged URLs even from requests identified as zero data retention, although MiniMax excludes request content from logging in covered pipelines for customers who ask."
+      },
+      "impact": {
+        "locator": "Section 'What happened', third and fourth paragraphs.",
+        "source_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124",
+        "statement": "URLs from customers' requests were stored in security logs, and MiniMax's internal programs and agents later opened some of them."
+      },
+      "reach": {
+        "locator": "Section 'What happened', third and fourth paragraphs.",
+        "source_url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124",
+        "statement": "No attacker was involved; MiniMax's own monitoring logged and opened URLs from ordinary forwarded inference requests."
+      }
+    }
+  },
+  "incident_summary": "MiniMax's statement (November 24, 2026) responds to OpenRouter's report that URLs in certain inference requests were accessed after processing was completed. The requests were routed to MiniMax's API by providers including Novita, StreamLake and Atlas Cloud, or directly from OpenRouter, rather than submitted directly by end users. MiniMax's internal security monitoring, enabled by default on the endpoints that received them, extracts IP addresses and URLs from HTTP traffic and records them in security logs for checking against threat intelligence, without retaining full request or response content; during later automated security analysis, internal security programs and agents probed and accessed some of the logged URLs, generating the follow-up HTTP and DNS requests in OpenRouter's report. MiniMax states this included requests OpenRouter identified as zero data retention or no data collection. It disabled the mechanism, verified it no longer opens links on the identified path for current B2B traffic, deleted the URLs recorded from the affected requests and reports no evidence of third-party disclosure of prompt content or model responses. It states that zero data retention is enabled for B2B customers that request it, with request bodies, response bodies and specified debug fields excluded before logging in covered pipelines. Novita (November 22) and StreamLake (published November 26) report routing errors that sent MiniMax-model traffic to MiniMax, and Atlas Cloud (updated November 24) notes MiniMax's statement does not say how long the URLs were kept.",
+  "key_finding": "A model developer confirms that default-on security monitoring copied URLs out of forwarded customer requests, some of which were flagged upstream for zero data retention, and that its automated security tooling later visited them. Whether that logging was unnecessary for its stated security purpose, or conflicted with a retention commitment MiniMax itself made for these requests, is not established, so the data-minimization route is retained without ERS.",
+  "not_scorable_reason": "Pr-3 remains unscored. Evidence classification: Confirmed incident. MiniMax confirms in its own statement that its security monitoring, enabled by default on the endpoints that received forwarded requests, extracted URLs from request content into security logs and that internal security programs and agents later probed and accessed some of them, including requests OpenRouter identified as zero data retention or no data collection, so the incident evidence class that Pr-3 admits is available. This does not complete one Pr-3 anchor. MiniMax describes the logging as limited to extracted IP addresses and URLs for threat investigation and does not state that the logged fields were sensitive or unnecessary for that purpose; the zero data retention status is OpenRouter's identification, relayed by MiniMax, while MiniMax states its own zero data retention applies to B2B customers that request it, so a conflict with a commitment MiniMax made for these requests is not established; and the retention period of the logged URLs is not stated. Whether the agents that opened links were AI agents is not stated. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was identified in the SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+  "out_of_scope": "The resellers' own routing is a separate boundary and is not assessed: Novita states a routing configuration issue forwarded some MiniMax-model requests to MiniMax's official API and gives 2026-05-28 to 2026-11-11 as the period in which its MiniMax users' request contents may have been accessed or retained by a third party; StreamLake states a scheduling configuration error routed MiniMax-operated capacity into its MiniMax M3 and MiniMax M2.5 endpoints for OpenRouter traffic before October 22, 2026; Atlas Cloud states it stopped sending requests to MiniMax's official API. These notices are context. Dragos's study describes a Chinese AI lab whose systems fetched secret URLs from prompts sent to its models, and a Chinese provider whose stored prompt link was posted in a Feishu chat, without naming either. Atlas Cloud attributes HD Moore's link-opening observations to MiniMax's official API, but neither Dragos nor MiniMax names the other, so the identification of Dragos's unnamed lab with MiniMax is not asserted here and the Feishu observation is not attributed to MiniMax. MiniMax's direct consumer products are not assessed.",
+  "related_cases": [
+    "dragos-canary-prompts-ai-inference-provider-breaches-reseller-logging-retention-flags-2026",
+    "together-ai-coding-agent-committed-credential-stored-prompt-sample-download-2026",
+    "gmi-cloud-inference-logging-monitoring-system-prompt-response-exposure-2026"
+  ],
+  "report_date": "2026-11-24",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "minimax-security-monitoring-forwarded-request-url-access-zdr-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (provider) — MiniMax, Update on URL Access in Forwarded API Requests (2026-11-24)",
+      "url": "https://www.minimax.io/blog/update-on-url-access-in-forwarded-api-requests-20261124"
+    },
+    {
+      "label": "Novita AI, Privacy Notice Regarding MiniMax Requests on Novita (2026-11-22) — reseller notice, context",
+      "url": "https://novita.ai/blog/minimax-requests-privacy-notice/"
+    },
+    {
+      "label": "StreamLake, Security Notice: MiniMax Requests on StreamLake (published 2026-11-26) — reseller notice, context",
+      "url": "https://www.streamlake.ai/document/DOC/mwxdyc08yovm15lvbm"
+    },
+    {
+      "label": "Atlas Cloud, Security notice: MiniMax's official API and how we protect your data (2026-11-24, including an update dated November 24, 2026) — reseller notice, context",
+      "url": "https://www.atlascloud.ai/blog/ai-updates/security-and-privacy-commitment"
+    },
+    {
+      "label": "OpenRouter, Data Processing Incidents on Inference Providers (11/22/2026; actions taken, live list of provider security announcements) — router on the request path",
+      "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/"
+    },
+    {
+      "label": "Dragos (HD Moore), Three breaches, endless leaks: Your AI supply chain needs canaries (2026-11-19; updated 2026-11-20) — researcher study; names none of the providers its findings concern and is cited here for context only",
+      "url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+    }
+  ],
+  "title": "MiniMax: security monitoring on its API logged URLs from forwarded inference requests, including requests OpenRouter identified as zero data retention, and its automated security tools later opened some of them"
+}

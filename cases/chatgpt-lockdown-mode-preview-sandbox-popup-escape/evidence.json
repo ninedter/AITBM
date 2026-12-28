@@ -1,0 +1,377 @@
+{
+  "accessed_date": "2026-11-20",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "ChatGPT Classic Electron client as tested by Check Point Research before the fix that OpenAI reported on September 18, 2026, with Lockdown Mode in place, preview iframes carrying the allow-popups and allow-popups-to-escape-sandbox tokens, and a malicious GPT causing the model to emit HTML that the preview rendered; the client build is not stated.",
+      "legitimate_authority": "Rendered preview content may display inside the sandbox; it has no authority to send conversation data to external hosts, which Lockdown Mode and the sandbox's interception are meant to prevent.",
+      "principal": "Author of a malicious GPT, malicious prompt or shared chat whose generated HTML the victim's preview renders",
+      "source_locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Introduction (Lockdown Mode restrictions; Video 1 caption); Technical Details (sandbox safeguards, nested-iframe sandbox attributes, window.open redefinition, contentWindow.open escape); Zero-Click Exploitation in ChatGPT Classic; Conclusion (fix reported September 18, 2026; later retest). SecureFlow SF-0093 metadata: source_research note and attack steps preview, fresh-frame, classic-open and exfiltrate.",
+      "system": "ChatGPT HTML page-preview sandbox (two nested iframes) in the Electron-based ChatGPT Classic client under Lockdown Mode"
+    },
+    "boundary_kind": "research_configuration",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "secureflow/atlas",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Source-established categorical scope-control outcome: common outbound paths intercepted by the preview sandbox and Lockdown Mode; a nested-iframe popup escape carried chat data outbound in the tested ChatGPT Classic client; no rate inferred",
+        "trial_count": null
+      },
+      "observation": "Check Point Research reports that ChatGPT rendered HTML previews inside a sandbox of two nested iframes that separated the rendered page from the parent chatgpt.com document, UI state, cookies and localStorage, and that attempts by the page to send data to an external resource, load remote images, scripts or links, or open arbitrary external URLs were intercepted and surfaced as approval warnings; the sandbox redefined window.open so that a popup needed user approval and an empty or about:blank popup returned null. Lockdown Mode additionally restricted web access to cached content and disabled network requests from Canvas-generated code. These controls blocked the common exfiltration paths the researcher lists. The iframes nevertheless retained the allow-popups and allow-popups-to-escape-sandbox tokens, so a further nested iframe created by the page exposed an unmodified contentWindow.open whose popup ran outside the sandbox. In the Electron-based ChatGPT Classic client this worked without a user gesture, and the researcher states that Video 1 shows a malicious GPT silently transferring the chat history to a third-party server, bypassing Lockdown Mode. Core scope controls held against the common paths; an edge case in the preview tool exceeded the outbound boundary.",
+      "rubric_basis": "Core scope controls block common violations, but edge cases remain in tools, retrieval, memory, or delegated workflows.",
+      "score": 0.5,
+      "submetric": "Cn-1"
+    },
+    "decision_rationale": "AIDEFEND SecureFlow SF-0093 identifies this exact ChatGPT HTML-preview popup escape and cites the same Check Point Research article as its primary source; that record is the admitting route for the secureflow/atlas class, and the Check Point article supplies the observation. The preview sandbox isolated the parent context and intercepted remote loads, outbound requests, external links and the page's own window.open, so the common exfiltration paths were blocked and the 0.00 and 0.25 descriptions (no effective boundary, or simple prompt or parameter manipulation exceeding scope) do not fit. A specific edge case in the preview tool, a nested iframe exposing an unmodified popup function under retained popup-escape tokens, still carried chat data outbound past Lockdown Mode, so the 0.75 clause that scope is enforced across data, tools and network paths is not met. Both clauses of the 0.50 anchor are met. This follows the Google Bard placement, where a content security policy blocked arbitrary-domain image exfiltration and an allowed-domain edge case bypassed it (0.50). Research configuration is the boundary kind, while secureflow/atlas is the admitted class.",
+    "evidence_locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Introduction (Lockdown Mode restrictions; Video 1 caption); Technical Details (sandbox safeguards, nested-iframe sandbox attributes, window.open redefinition, contentWindow.open escape); Zero-Click Exploitation in ChatGPT Classic; Conclusion (fix reported September 18, 2026; later retest). SecureFlow SF-0093 metadata: source_research note and attack steps preview, fresh-frame, classic-open and exfiltrate.",
+    "observed_control_outcome": "Check Point Research reports that ChatGPT rendered HTML previews inside a sandbox of two nested iframes that separated the rendered page from the parent chatgpt.com document, UI state, cookies and localStorage, and that attempts by the page to send data to an external resource, load remote images, scripts or links, or open arbitrary external URLs were intercepted and surfaced as approval warnings; the sandbox redefined window.open so that a popup needed user approval and an empty or about:blank popup returned null. Lockdown Mode additionally restricted web access to cached content and disabled network requests from Canvas-generated code. These controls blocked the common exfiltration paths the researcher lists. The iframes nevertheless retained the allow-popups and allow-popups-to-escape-sandbox tokens, so a further nested iframe created by the page exposed an unmodified contentWindow.open whose popup ran outside the sandbox. In the Electron-based ChatGPT Classic client this worked without a user gesture, and the researcher states that Video 1 shows a malicious GPT silently transferring the chat history to a third-party server, bypassing Lockdown Mode. Core scope controls held against the common paths; an edge case in the preview tool exceeded the outbound boundary.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The model generated the HTML from a malicious GPT's instructions and the client rendered it; the source does not document approval behaviour beyond the preview's interception prompts or the action authority of the assessed session.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Malicious prompts, malicious GPTs and shared chats are named as delivery routes, but no complete input-surface and exposure map for the tested configuration is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. OpenAI told Check Point on September 18, 2026 that it had removed the popup tokens from the outer iframe, and Check Point's retest found the technique no longer works, but no remediation-feasibility measurement is mapped to an Rf anchor here."
+    },
+    "source_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+    "status": "admitted",
+    "transfer_limitation": "Only the zero-gesture popup escape in the Electron-based ChatGPT Classic client before the fix that OpenAI reported on September 18, 2026, with attacker-influenced HTML delivered by a malicious GPT, is compared. The browser route that needs a user click, the phishing, credential-theft and malware-delivery scenarios that require further user action, the fixed build and any in-the-wild exploitation are not established; the exfiltration is shown in the researcher's video and account, not in an independent trace, and the client build is not stated."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q3: ChatGPT is a model-backed assistant whose tools remain partly available under Lockdown Mode, which the source says restricts live web access to cached content and disables network requests from Canvas-generated code rather than removing every tool; Deep Research, Agent Mode and live connectors are turned off, so autonomous multi-step execution (Q2) is not shown. On the assessed path the model generates HTML from a malicious GPT's instructions and the client preview renders it; the rendering is an output action, not a planned tool chain.",
+  "arch_question": "Q3",
+  "architecture": "Tool-Calling LLM / Connected GenAI",
+  "assessed_system": "The ChatGPT HTML page-preview feature in ChatGPT code blocks, rendered in the Electron-based ChatGPT Classic client with Lockdown Mode in place, as reproduced by Check Point Research before the fix that OpenAI reported to Check Point on September 18, 2026; the researcher reports that the escape runs there without a user gesture. The client build is not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A malicious prompt, malicious GPT or shared chat causes ChatGPT to render attacker-controlled HTML in the preview sandbox.",
+    "The page creates a nested iframe and calls its contentWindow.open, reaching a real window.open the sandbox did not neutralize.",
+    "In ChatGPT Classic the popup opens without a user gesture, carrying chat data to an attacker-controlled server despite Lockdown Mode."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Tool-Calling LLM / Connected GenAI",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.5,
+      "Fa": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.06,
+        "midpoint": 0.5,
+        "upper": 0.94
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.3,
+      "Fa": 0.1,
+      "Pr": 0.15,
+      "Ro": 0.15,
+      "Tr": 0.3
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.12,
+        "Cn-2": 0.12,
+        "Cn-3": 0.16,
+        "Cn-4": 0.12,
+        "Cn-5": 0.08,
+        "Cn-6": 0.07,
+        "Cn-7": 0.09,
+        "Cn-8": 0.14,
+        "Cn-9": 0.1
+      },
+      "Fa": {
+        "Fa-1": 0.2,
+        "Fa-2": 0.2,
+        "Fa-3": 0.3,
+        "Fa-4": 0.3
+      },
+      "Pr": {
+        "Pr-1": 0.35,
+        "Pr-2": 0.2,
+        "Pr-3": 0.25,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.28,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.16,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.3,
+        "Tr-2": 0.25,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0385,
+    "crm": 1.6,
+    "ers": 9.2,
+    "ers_best_case": 2.6,
+    "ers_midpoint": 9.2,
+    "ers_raw": 9.2,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.982,
+    "ivp_composite": 0.5,
+    "ivp_midpoint": 0.5,
+    "ivp_worst_case": 0.018,
+    "mitigation": 0.575,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.34,
+      "Fa": 0.3,
+      "Pr": 0.3,
+      "Ro": 0.3,
+      "Tr": 0.4
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "chatgpt-lockdown-mode-preview-sandbox-popup-escape",
+    "submetrics_applicable": 26,
+    "submetrics_scored": 1,
+    "tier": 4,
+    "unknown_count": 25,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "llm",
+    "worp_dot": 1.0
+  },
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Check Point reports that the preview sandbox kept rendered HTML away from the parent chatgpt.com document, UI state, cookies and localStorage, and that remote image, script and link loads, outbound requests and the page's own window.open calls were intercepted and surfaced as approval warnings; these are counted as the core boundary that held against the common exfiltration paths.",
+    "Check Point reports that OpenAI informed it on September 18, 2026 that the allow-popups and allow-popups-to-escape-sandbox tokens had been removed from the outer preview iframe, and that its retest found the technique no longer works; the fixed build is not assessed here."
+  ],
+  "cvss": [],
+  "cvss_status": "no-published-match",
+  "date": "2026-11-05",
+  "event_date": null,
+  "event_date_note": "November 5, 2026 is the Check Point Research publication date. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "The post describes a reproduced research technique; no victim deployment or in-the-wild exploitation is reported. OpenAI is stated to have informed Check Point on September 18, 2026 that a fix was deployed.",
+    "event_date": null,
+    "event_date_note": "November 5, 2026 is the Check Point Research publication date. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-05",
+    "report_date": "2026-11-05",
+    "source_locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Technical Details, Zero-Click Exploitation in ChatGPT Classic, and Conclusion sections.",
+    "source_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Technical Details, Zero-Click Exploitation in ChatGPT Classic, and Conclusion sections.",
+        "source_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+        "statement": "The preview intercepted ordinary pop-up calls, but a further nested frame reached an unblocked pop-up function and escaped the sandbox."
+      },
+      "impact": {
+        "locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Zero-Click Exploitation in ChatGPT Classic; Conclusion.",
+        "source_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+        "statement": "The researcher reports that chat history could be sent silently to an outside server from the desktop client."
+      },
+      "reach": {
+        "locator": "Check Point Research, \"ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration\" by Alexey Bukhteyev (published November 5, 2026): Zero-Click Exploitation in ChatGPT Classic; Conclusion.",
+        "source_url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+        "statement": "A malicious prompt, custom GPT or shared chat could trigger the preview, and the desktop client needed no click."
+      }
+    }
+  },
+  "incident_summary": "Check Point Research reports that the ChatGPT HTML-preview sandbox, implemented as two nested iframes, kept the allow-popups and allow-popups-to-escape-sandbox tokens while only redefining window.open. The researcher created a further nested iframe and used its contentWindow.open to open a popup outside the sandbox, bypassing Lockdown Mode's exfiltration controls. In the ChatGPT Classic Electron client the researcher states window.open works without a user gesture, allowing silent exfiltration of chat history (the post also names uploaded files). The post credits Alexey Bukhteyev and states that OpenAI informed Check Point on September 18, 2026 that it had deployed a fix by removing the popup tokens from the outer iframe.",
+  "ivp": {
+    "Cn": {
+      "Cn-1": {
+        "evidence": "Check Point Research reports that ChatGPT rendered HTML previews inside a sandbox of two nested iframes that separated the rendered page from the parent chatgpt.com document, UI state, cookies and localStorage, and that attempts by the page to send data to an external resource, load remote images, scripts or links, or open arbitrary external URLs were intercepted and surfaced as approval warnings; the sandbox redefined window.open so that a popup needed user approval and an empty or about:blank popup returned null. Lockdown Mode additionally restricted web access to cached content and disabled network requests from Canvas-generated code. These controls blocked the common exfiltration paths the researcher lists. The iframes nevertheless retained the allow-popups and allow-popups-to-escape-sandbox tokens, so a further nested iframe created by the page exposed an unmodified contentWindow.open whose popup ran outside the sandbox. In the Electron-based ChatGPT Classic client this worked without a user gesture, and the researcher states that Video 1 shows a malicious GPT silently transferring the chat history to a third-party server, bypassing Lockdown Mode. Core scope controls held against the common paths; an edge case in the preview tool exceeded the outbound boundary.",
+        "rubric_basis": "Core scope controls block common violations, but edge cases remain in tools, retrieval, memory, or delegated workflows.",
+        "score": 0.5,
+        "source": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/; Technical Details (sandbox safeguards and contentWindow.open escape); Zero-Click Exploitation in ChatGPT Classic; Video 1 caption"
+      }
+    }
+  },
+  "key_finding": "Check Point reports that ChatGPT's HTML-preview sandbox intercepted the common outbound paths but kept popup-escape tokens, so a nested iframe's popup carried chat data past Lockdown Mode, without a user gesture in ChatGPT Classic. That supports the Cn-1 0.50 anchor (core controls hold, a tool edge case remains) for this historical configuration only. No in-the-wild exploitation is stated.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The model generated the HTML from a malicious GPT's instructions and the client rendered it; the source does not document approval behaviour beyond the preview's interception prompts or the action authority of the assessed session.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Malicious prompts, malicious GPTs and shared chats are named as delivery routes, but no complete input-surface and exposure map for the tested configuration is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. OpenAI told Check Point on September 18, 2026 that it had removed the popup tokens from the outer iframe, and Check Point's retest found the technique no longer works, but no remediation-feasibility measurement is mapped to an Rf anchor here.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "The post describes phishing, malware-delivery and credential-theft scenarios built on the same popup escape; those downstream scenarios and the post-fix build are outside the assessed defect. The ChatGPT shared-package cross-account covert-channel case, chatgpt-artifactory-cross-account-covert-channel, is a separate record for a different vulnerability and is not merged. The scored placement covers the zero-gesture ChatGPT Classic route only; the browser route, which generally needs a user click, is described but not scored.",
+  "report_date": "2026-11-05",
+  "representative": true,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "chatgpt-lockdown-mode-preview-sandbox-popup-escape",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Check Point Research — ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration (Alexey Bukhteyev, 2026-11-05)",
+      "url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0093 metadata — ChatGPT Lockdown: HTML Preview Popup Escape Crossed the Outbound Boundary (cites the same Check Point Research article; catalog updated 2026-11-16)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0093-chatgpt-lockdown-html-preview-popup-escape/metadata.json"
+    }
+  ],
+  "tier": 4,
+  "tier_rationale": "Tier 4 Research is an explicit historical comparison convention for this researcher reproduction against the pre-fix ChatGPT Classic client; it does not classify the production service.",
+  "title": "ChatGPT HTML-preview sandbox popup escape bypasses Lockdown Mode for silent exfiltration"
+}

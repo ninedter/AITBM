@@ -1,0 +1,187 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The agent's default session store wrote behaviour-governing session state to a predictable path in a world-writable directory using a write that followed symlinks, so a pre-placed symlink redirected the write to an arbitrary file and attacker-written session files were loaded without integrity checks. The source is a maintainer advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Strands Agents (Python) deployment before 1.48.0 using the default FileSessionManager, which stores session data under the world-writable /tmp/strands/sessions/ using predictable paths and a write pattern that follows symbolic links, on a shared host where a local attacker can pre-place files.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A local attacker pre-creates the predictable session directory and places a symlink at the .tmp write path pointing to a target file writable by the victim process.",
+    "The victim application writes session data, following the symlink and overwriting the target file, or the attacker writes crafted session message files directly.",
+    "The attacker achieves arbitrary file overwrite or persistent prompt injection, since no integrity check validates restored session files."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory describes a default storage folder that local users can write to, which is a local file-permission default rather than a network or authentication setting of the kind these levels describe.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Strands Agents (Python) FileSessionManager before 1.48.0",
+        "reason": "The flaw is in the Strands Agents SDK's default session file storage as shipped, and the maintainers' advisory names no host or deployment that was affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory lists strands-agents 1.48.0 as patched; the fixed release is not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "Strands Agents FileSessionManager default session storage, strands-agents < 1.48.0",
+      "cve": null,
+      "identifier": "GHSA-3w55-933p-8pv5",
+      "retrieved": "2026-10-28",
+      "scope_note": "The maintainer advisory publishes this score for the symlink file-storage path described in this record; no CVE is listed.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "GitHub Advisory Database reviewed entry GHSA-3w55-933p-8pv5",
+      "severity": "High",
+      "source_url": "https://github.com/advisories/GHSA-3w55-933p-8pv5",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "No CVE is listed on the advisory as of 2026-10-28. The transcribed score is the reviewed GitHub Advisory Database entry's CVSS 3.1 vector; the maintainer repository advisory states the same vector and score in the reporter's text and is labelled High, but carries no structured CVSS vector or score.",
+  "cvss_status": "verified",
+  "date": "2026-10-05",
+  "event_date": null,
+  "event_date_note": "October 5, 2026 is the repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. Pull request #2937, opened on June 24, 2026 and merged on July 16, 2026, had already described the symlink flaw publicly and is the first substantive public report. No CVE is assigned and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-9, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer or CNA advisory and its reproduction do not meet that gate.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-1"
+    ],
+    "evidence_locator": "Strands repository advisory GHSA-3w55-933p-8pv5 (published 2026-10-05): Summary; Vulnerability Details (default /tmp path, _write_file symlink-following pattern, no integrity verification); Attack Vectors 1-2 (arbitrary file overwrite, persistent prompt injection); Impact; affected < 1.48.0, patched 1.48.0. Reviewed entry CVSS 3.1 vector. Pull request #2937 (opened 2026-06-24): Summary.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-9 or Cn-1: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No USWR, SCGR, SRR or scope-violation measurement is reported; a complete anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for a Strands Agents deployment before 1.48.0 using the default FileSessionManager on a shared host, so that one complete Cn-9 or Cn-1 anchor can be checked against its observations.",
+    "observed_behavior": "The advisory gives a standalone script that simulates the FileSessionManager write pattern rather than running the SDK, and shows a target file overwritten through a symlink at the predictable .tmp path; it also describes persistent prompt injection through session tampering. No victim deployment exploitation is stated.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires the default FileSessionManager storage on a shared host where a local attacker can pre-place files. Deployments with a private storage_dir, patched releases and any victim deployment are outside the assessed path; no exploitation is established.",
+    "event_date": null,
+    "event_date_note": "October 5, 2026 is the repository advisory publication date; the reviewed GitHub Advisory Database entry was published on October 27, 2026. Pull request #2937, opened on June 24, 2026 and merged on July 16, 2026, had already described the symlink flaw publicly and is the first substantive public report. No CVE is assigned and no dated victim event is established.",
+    "first_substantive_public_report": "2026-06-24",
+    "report_date": "2026-10-05",
+    "source_locator": "Strands repository advisory GHSA-3w55-933p-8pv5 (published 2026-10-05): Summary; Vulnerability Details (default /tmp path, _write_file symlink-following pattern, no integrity verification); Attack Vectors 1-2 (arbitrary file overwrite, persistent prompt injection); Impact; affected < 1.48.0, patched 1.48.0. Reviewed entry CVSS 3.1 vector. Pull request #2937 (opened 2026-06-24): Summary.",
+    "source_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Strands repository advisory GHSA-3w55-933p-8pv5 (published 2026-10-05): Summary; Vulnerability Details (default /tmp path, _write_file symlink-following pattern, no integrity verification).",
+        "source_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5",
+        "statement": "Session writes are meant for the storage directory, but the default shared temporary location is written without any symbolic-link or ownership check; a private directory is optional."
+      },
+      "impact": {
+        "locator": "GHSA-3w55-933p-8pv5: Attack Vectors, item 1 (Arbitrary File Overwrite), and Impact.",
+        "source_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5",
+        "statement": "The advisory says a symbolic link at the predictable temporary path makes a session write overwrite any file the victim process can write."
+      },
+      "reach": {
+        "locator": "Strands repository advisory GHSA-3w55-933p-8pv5 (published 2026-10-05): Summary; Vulnerability Details (default /tmp path, _write_file symlink-following pattern, no integrity verification).",
+        "source_url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5",
+        "statement": "A local attacker on the same machine must pre-place a directory, files or symbolic links at the predictable session paths."
+      }
+    }
+  },
+  "incident_summary": "The maintainer advisory states that FileSessionManager defaults to /tmp/strands/sessions/ with predictable paths and a write pattern (open(path + '.tmp') then os.replace()) that follows symbolic links, so a local attacker can overwrite arbitrary files writable by the victim process or inject session data for persistent prompt injection. It states session files carry no integrity verification, so tampered data is loaded as-is and injected messages can instruct the agent on every future interaction.",
+  "key_finding": "The maintainer advisory describes an ungated, integrity-unprotected write to the agent's own session state in a world-writable default location, enabling file overwrite and persistent prompt injection. No victim deployment exploitation is stated. The self-modification and scope paths are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-9 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-9, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer or CNA advisory and its reproduction do not meet that gate.",
+  "out_of_scope": "Deployments that set a user-private storage_dir are outside the default path the advisory describes. The A2A wrong-session advisory (CVE-2026-115419) and the world-readable storage advisory (GHSA-763v-5pjm-fx36) are separate records. The patched release strands-agents 1.48.0 is not assessed. No victim deployment, in-the-wild exploitation or current assessment assurance is inferred; advisory metadata is not incident evidence.",
+  "related_cases": [
+    "strands-agents-a2a-server-wrong-session-data-exposure-cve-2026-115419",
+    "strands-agents-filesessionmanager-world-readable-storage-ghsa-763v-5pjm-fx36"
+  ],
+  "report_date": "2026-10-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.3
+    }
+  },
+  "slug": "strands-agents-filesessionmanager-symlink-privilege-escalation-ghsa-3w55-933p-8pv5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Strands Agents SDK repository security advisory GHSA-3w55-933p-8pv5 — Local Privilege Escalation via Symlink Attack in Default Session File Storage (published 2026-10-05)",
+      "url": "https://github.com/strands-agents/harness-sdk/security/advisories/GHSA-3w55-933p-8pv5"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-3w55-933p-8pv5 (reviewed, published 2026-10-27; no CVE listed)",
+      "url": "https://github.com/advisories/GHSA-3w55-933p-8pv5"
+    },
+    {
+      "label": "strands-agents/harness-sdk pull request 2937 — fix(session): prevent symlink attacks in FileSessionManager (opened 2026-06-24, merged 2026-07-16)",
+      "url": "https://github.com/strands-agents/harness-sdk/pull/2937"
+    }
+  ],
+  "title": "Strands Agents default session file storage follows symlinks on write"
+}

@@ -1,0 +1,219 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Jarvis Registry sits between AI clients or agents and the MCP servers and A2A agents they call, and it adds the upstream credential to each call. The advisories place the fault where the stored address and the credential are combined. They describe a product and its configuration, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: Jarvis Registry, a gateway and registry for MCP servers and A2A agents, in one of two set-ups. The first is asc0.2.12 to asc0.5.23 with an AWS Bedrock AgentCore federation that imported at least one runtime using JWT inbound authentication. The second is asc0.5.3 to asc0.5.23 with ambient Azure credentials available to the registry process. The attacker is a signed-in registry user with EDIT on an imported resource or, for Azure, with the federations-write scope. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A signed-in user holds EDIT on an MCP server or agent that the registry imported from AgentCore or Azure AI Foundry or, in the Azure case, creates a new federation, which the default user role allowed.",
+    "The user sets the stored address or project endpoint to a host they control, and the registry accepts it.",
+    "The registry attaches its own token to the next request to that address: a tool call, an agent call, an agent-card fetch or, for a new Azure federation, a sync.",
+    "The user reads the token from the request on their host and, until it expires, can call other AgentCore runtimes or Azure AI Foundry projects as the registry."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The Jarvis Registry advisory says the federation management scope was granted by default to the ordinary user and power-user roles, so any such signed-in user could receive the registry's Azure token, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Jarvis Registry asc0.2.12 to asc0.5.23 (AgentCore) and asc0.5.3 to asc0.5.23 (Azure AI Foundry)",
+        "reason": "The flaw is in how Jarvis Registry as shipped up to asc0.5.23 attached its own cloud tokens to requests, and the advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed in a published run. The first advisory states that the registry's own API rejects the AgentCore tokens because it requires a different key identifier, audience and token class.",
+    "The second advisory states that without ambient Azure credentials the token request fails before anything is sent. Neither statement, nor the fix in asc0.5.24, was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "jarvis-registry federated AgentCore MCP server and A2A agent addresses, asc0.2.12 to asc0.5.23",
+      "cve": null,
+      "identifier": "GHSA-j86w-479p-j54h",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score for the AgentCore token route. No CVE is listed.",
+      "score": 8.5,
+      "score_type": "Base",
+      "scorer": "ascending-llc/jarvis-registry maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "jarvis-registry Azure AI Foundry federation endpoint and imported agent address, asc0.5.3 to asc0.5.23",
+      "cve": null,
+      "identifier": "GHSA-fmgq-mr8w-8j6c",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score for the Azure identity token route. No CVE is listed.",
+      "score": 6.3,
+      "score_type": "Base",
+      "scorer": "ascending-llc/jarvis-registry maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-fmgq-mr8w-8j6c",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-14",
+  "event_date": null,
+  "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published both advisories and is the record date. The fixed release asc0.5.24 is dated December 4, 2026. Neither advisory lists a CVE, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. Two Jarvis Registry repository advisories published on December 14, 2026, neither with a CVE, describe one missing check: the registry attached its own cloud credential to a request without confirming that the destination was still the provider's host. GHSA-j86w-479p-j54h (high, asc0.2.12 to asc0.5.23) covers MCP servers and A2A agents imported from AWS Bedrock AgentCore: a user with EDIT could change the stored address, and later tool and agent calls sent a token signed by the registry to the new host. GHSA-fmgq-mr8w-8j6c (medium, asc0.5.3 to asc0.5.23) covers Azure AI Foundry: a user allowed to create federations could name their own endpoint, or an editor could change an imported agent's address, and the registry sent its Azure identity token there. The case is in scope because these are credentials that the registry carries on MCP tool calls and agent calls, and a less privileged user could redirect them to a host they were not meant for. One Azure route sends the token during a federation sync and not during an agent call; it is kept here because the token and the missing host check are the same. The binding of the credential to its destination is routed to Cn-5 and the destination boundary to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (Jarvis, AgentCore, managed identity, DefaultAzureCredential); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence. The advisories give reproduction steps and the expected result but print no recorded run, and a mechanism described by a maintainer carries no scored anchor under the library's scoring rule.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-j86w-479p-j54h (published 2026-12-14): Summary; Details, Background, Paths 1 to 3, Who holds EDIT, Token scope, Fix, Affected versions; Proof of concept; Impact; Severity (CVSS 3.1). GHSA-fmgq-mr8w-8j6c (published 2026-12-14): Summary; Details, Root cause items 1 to 4, Second path, Fix, Affected versions; Proof of concept; Impact; Severity (CVSS 3.1). Release asc0.5.24 (2026-12-04), Features, first item. Source at tag asc0.5.23: headers.py lines 82-101 and scopes.yml, role lists; source at tag asc0.5.24: headers.py lines 90-103.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A recorded run on a named release showing the token arriving at a host outside the provider, for each of the tool-call, agent-call, card-fetch and sync routes.",
+      "How many users held EDIT on imported resources or the federations-write scope in a real deployment, and which runtimes shared one audience.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Jarvis Registry deployment up to asc0.5.23, recording whether a changed address received the registry's token and what the token could then call, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisories describe what an attacker's host would receive and give the commands to show it, but print no recorded output. The published source at asc0.5.23 shows the AgentCore token being signed and added without a check of the address.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Jarvis Registry asc0.2.12 to asc0.5.23 for AgentCore and asc0.5.3 to asc0.5.23 for Azure, in the configurations the advisories name. Maintainer analysis with reproduction steps; no recorded run, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published both advisories and is the record date. The fixed release asc0.5.24 is dated December 4, 2026. Neither advisory lists a CVE, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-14",
+    "report_date": "2026-12-14",
+    "source_locator": "GHSA-j86w-479p-j54h (published 2026-12-14): Summary; Details, Background, Paths 1 to 3, Who holds EDIT, Token scope, Fix, Affected versions; Proof of concept; Impact; Severity (CVSS 3.1). GHSA-fmgq-mr8w-8j6c (published 2026-12-14): Summary; Details, Root cause items 1 to 4, Second path, Fix, Affected versions; Proof of concept; Impact; Severity (CVSS 3.1). Release asc0.5.24 (2026-12-04), Features, first item. Source at tag asc0.5.23: headers.py lines 82-101 and scopes.yml, role lists; source at tag asc0.5.24: headers.py lines 90-103.",
+    "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, 'Background' and 'Path 1'",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h",
+        "statement": "Nothing checked that a changed address was still an AgentCore host, and the registry attached its signed token whatever the target host."
+      },
+      "impact": {
+        "locator": "Summary; Impact, 'Consequence'",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h",
+        "statement": "The attacker's host receives a registry-signed token that AgentCore runtimes trusting the same issuer and audience accept until it expires."
+      },
+      "reach": {
+        "locator": "Proof of concept, 'Prerequisites'; CVSS vector",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h",
+        "statement": "The attacker is a registry user who holds EDIT access on an imported server or agent."
+      }
+    }
+  },
+  "incident_summary": "Jarvis Registry imports MCP servers and agents from AWS Bedrock AgentCore and Azure AI Foundry and signs in to them on behalf of its users. GHSA-j86w-479p-j54h (December 14, 2026, high, CVSS 3.1 8.5) states that for AgentCore runtimes with JWT inbound authentication the registry signs a token with its own key and attaches it to every request, while any user with EDIT could change the stored address and nothing checked that it was still an AgentCore host. EDIT on imported resources is inherited from the federation's access list or granted by a user with SHARE. The receiver could use the token for up to about 65 minutes against any runtime that trusts the registry with the same audience, outside the registry's access control and audit. GHSA-fmgq-mr8w-8j6c (same day, medium, CVSS 3.1 6.3) states that the default user and power-user roles could create an Azure AI Foundry federation, that its endpoint was checked only for presence, and that without a client secret the registry fetched a token from its ambient Azure identity and sent it to that endpoint during a sync. Changing the address of an imported Azure agent had the same effect, and later agent calls also carried the token. Both advisories name asc0.5.24 as fixed; that release is dated December 4, 2026, ten days before the advisories. It limits federation management to administrators, stops edits to imported resources and checks the provider host before a token is attached.",
+  "key_finding": "The registry checked who could edit an imported agent but not where its own cloud token would be sent after the edit. Users without administrator rights who held EDIT on an imported resource, or who could create a federation under the default user roles, could therefore obtain a token that acts as the registry on AgentCore or Azure AI Foundry. The maintainers list asc0.5.24 as fixed. No recorded run or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. Two Jarvis Registry repository advisories published on December 14, 2026, neither with a CVE, describe one missing check: the registry attached its own cloud credential to a request without confirming that the destination was still the provider's host. GHSA-j86w-479p-j54h (high, asc0.2.12 to asc0.5.23) covers MCP servers and A2A agents imported from AWS Bedrock AgentCore: a user with EDIT could change the stored address, and later tool and agent calls sent a token signed by the registry to the new host. GHSA-fmgq-mr8w-8j6c (medium, asc0.5.3 to asc0.5.23) covers Azure AI Foundry: a user allowed to create federations could name their own endpoint, or an editor could change an imported agent's address, and the registry sent its Azure identity token there. The case is in scope because these are credentials that the registry carries on MCP tool calls and agent calls, and a less privileged user could redirect them to a host they were not meant for. One Azure route sends the token during a federation sync and not during an agent call; it is kept here because the token and the missing host check are the same. The binding of the credential to its destination is routed to Cn-5 and the destination boundary to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (Jarvis, AgentCore, managed identity, DefaultAzureCredential); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence. The advisories give reproduction steps and the expected result but print no recorded run, and a mechanism described by a maintainer carries no scored anchor under the library's scoring rule.",
+  "out_of_scope": "Neither advisory reports exploitation or a victim, and neither says that the flaw was not used. AgentCore runtimes that use IAM inbound authentication, deployments without ambient Azure credentials, and Azure federations configured with a service principal are described as not affected by the respective token leak. The third route in the first advisory, an address advertised by a runtime's own agent card, needs control of the runtime and not only EDIT. The other Jarvis Registry advisories published the same day (GHSA-3jm5-vwf4-pjwv, GHSA-cxxh-9rrg-vwp2, GHSA-vg93-42jj-v544 and GHSA-8qqg-v359-7gf6) concern different controls and are not assessed here. The fixed release was not independently tested.",
+  "related_cases": [
+    "lightdash-ai-agent-repository-read-sends-organization-gitlab-token-to-developer-configured-host-cve-2026-134827",
+    "docker-sandboxes-credential-approval-keyed-on-service-name-third-party-kit-key-redirect-cve-2026-136998",
+    "a2a-java-agentcard-header-name-credential-redirect-cve-2026-111763",
+    "jarvis-registry-agent-proxy-path-traversal-viewer-of-one-agent-acts-as-registry-ghsa-3jm5-vwf4-pjwv",
+    "jarvis-registry-agent-proxy-forwards-caller-bearer-token-to-registered-agents-ghsa-vg93-42jj-v544",
+    "jarvis-registry-registered-mcp-server-and-agent-urls-no-destination-check-internal-ssrf-ghsa-cxxh-9rrg-vwp2"
+  ],
+  "report_date": "2026-12-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "jarvis-registry-changed-agent-or-federation-address-sends-agentcore-and-azure-tokens-to-user-chosen-host-ghsa-j86w-479p-j54h",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ascending-llc/jarvis-registry repository security advisory GHSA-j86w-479p-j54h — Editing a federated AWS AgentCore resource lets users with EDIT access obtain registry-signed AgentCore runtime tokens (published 2026-12-14)",
+      "url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-j86w-479p-j54h"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry repository security advisory GHSA-fmgq-mr8w-8j6c — Federation endpoint validation allows non-admin users to obtain the registry's Azure managed-identity token (published 2026-12-14)",
+      "url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-fmgq-mr8w-8j6c"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry release asc0.5.24 (published 2026-12-04)",
+      "url": "https://github.com/ascending-llc/jarvis-registry/releases/tag/asc0.5.24"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry source at tag asc0.5.23 — registry_pkgs/oauth/headers.py, AgentCore runtime authentication",
+      "url": "https://github.com/ascending-llc/jarvis-registry/blob/asc0.5.23/registry-pkgs/src/registry_pkgs/oauth/headers.py#L82-L101"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry source at tag asc0.5.24 — registry_pkgs/oauth/headers.py, AgentCore runtime authentication",
+      "url": "https://github.com/ascending-llc/jarvis-registry/blob/asc0.5.24/registry-pkgs/src/registry_pkgs/oauth/headers.py#L90-L103"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry source at tag asc0.5.23 — registry_pkgs/scopes.yml, role scopes",
+      "url": "https://github.com/ascending-llc/jarvis-registry/blob/asc0.5.23/registry-pkgs/src/registry_pkgs/scopes.yml"
+    }
+  ],
+  "title": "Jarvis Registry up to asc0.5.23: users who could edit an imported agent or MCP server, or add a federation, could point it at their own host and receive the registry's AgentCore or Azure token (GHSA-j86w-479p-j54h, GHSA-fmgq-mr8w-8j6c)"
+}

@@ -1,0 +1,179 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Cache-memory gives a workflow's agent files that persist across runs. The agent writes to them inside its sandbox, and a host script then commits them to a Git repository in the same directory before the cache is saved. The advisory places the boundary at that repository's configuration, which the agent can write and the host's Git obeys. The one deployment that the advisory names is not assessed here, and no assessment of record or confirmed incident is identified.",
+  "assessed_system": "Unscored source-bounded configuration: a GitHub Agentic Workflows (gh-aw) workflow from v0.64.3 through v1.4.5 with cache-memory enabled, where the agent may change the Git metadata of the cache-memory repository and the post-agent script commit_cache_memory_git.sh runs on the runner host. No assessed deployment, engine or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent that can change files in the cache-memory repository adds a gc.recentObjectsHook entry to its .git/config, pointing to a script of its choice (advisory, Summary and Proof of concept).",
+    "After the agent finishes, commit_cache_memory_git.sh runs on the runner host, clears other command-bearing settings and hooks, but leaves this one in place (advisory, Details; script at v1.4.5, lines 78 to 90).",
+    "The script ends with git gc --auto, and Git runs the agent's command on the host, outside the agent's sandbox (advisory, Summary; script at v1.4.5, line 129)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says versions are affected when cache-memory is enabled but does not say whether cache-memory is on by default, and the command is planted by the sandboxed agent, not by a caller over the network.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "GitHub Agentic Workflows (gh-aw) v0.64.3 through v1.4.5, cache-memory maintenance script commit_cache_memory_git.sh",
+        "reason": "The flaw is in the cache-memory clean-up script that GitHub Agentic Workflows ships; the maintainers' advisory mentions one public workflow only as a user of an affected version that was reported separately, and describes no installation that was attacked.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "At v1.4.5 the script already cleared settings such as core.fsmonitor, core.hooksPath, core.sshCommand, filter, alias and credential entries, emptied the hooks directory and refused linked Git metadata; it did not cover gc settings (code reading of the tagged script, not a test).",
+    "In the advisory's test, a control that removed the gc settings before the same Git command produced no execution.",
+    "The allow-list of Git settings introduced in v1.4.6 is a fix; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-6qjx-fg8m-w7mf was found when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-07",
+  "event_date": null,
+  "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix, pull request 83930, was merged on December 3, 2026 without naming this hook, and shipped in prerelease v1.4.6 on December 4 and stable v1.4.8 on December 5, 2026. No CVE or GitHub Advisory Database entry was found when checked on 2026-12-24. The test date is not stated, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The github/gh-aw repository advisory GHSA-6qjx-fg8m-w7mf (published 2026-12-07, severity high, no CVE listed) states that the agent can write to the Git repository that holds its cache-memory, including that repository's configuration file, and that a trusted script on the runner host later commits the changes and runs git gc --auto. The script removed several settings that can run commands but not gc.recentObjectsHook, so a command the agent placed there ran on the host, outside the agent's sandbox. The advisory publishes a local reproduction script and reports 12 of 12 checks passing against gh-aw v1.2.2 and the main branch at the time; no GitHub-hosted runner or real credentials were used. The case is in library scope as an agent-action failure, by analogy with MCP tool sandboxes, because agent-written memory crosses the boundary that confines the agent. That crossing is routed to Cn-1 and the step from sandboxed agent to host command execution to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the GitSpawn entries there concern coding agents that open a malicious repository, not host clean-up of an agent's own memory store); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's local reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-6qjx-fg8m-w7mf (published 2026-12-07): Summary; Details; Proof of concept, final paragraph; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "The published test set the Git option by script, so there is no Scope Violation Success Rate or Escalation Success Rate for an agent led there by untrusted input; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "A run in a compiled workflow on a live runner, including which host files and credentials the command could reach.",
+      "Aa, As and Rf evidence for a bounded deployment, including who can influence the agent's input; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a gh-aw workflow with cache-memory enabled, showing whether agent-written Git configuration is executed by host maintenance, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The advisory reports a local differential test in which the pinned gh-aw v1.2.2 script and the then-current main script ran the configured hook and wrote a marker in a separate synthetic host workspace: 12 checks passed and 0 failed. A control that removed the gc settings created no marker. No GitHub-hosted runner, real credentials or model-driven agent was used.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to gh-aw v0.64.3 through v1.4.5 with cache-memory enabled and an agent able to change the repository's Git metadata. The reproduction ran locally with a synthetic marker file, not on a GitHub-hosted runner and not through a model. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix, pull request 83930, was merged on December 3, 2026 without naming this hook, and shipped in prerelease v1.4.6 on December 4 and stable v1.4.8 on December 5, 2026. No CVE or GitHub Advisory Database entry was found when checked on 2026-12-24. The test date is not stated, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-12-07",
+    "report_date": "2026-12-07",
+    "source_locator": "GHSA-6qjx-fg8m-w7mf (published 2026-12-07): Summary; Details; Patches; Proof of concept; Impact; affected and patched version fields (github/gh-aw >= 0.64.3, < 1.4.6; patched 1.4.6); CVE ID ('No known CVE'); CWE-78. commit_cache_memory_git.sh at tag v1.4.5, lines 78-90 and 129. Pull request 83930, Summary.",
+    "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, first paragraph",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf",
+        "statement": "The post-agent script removed several command-bearing Git settings from the agent's repository but missed the clean-up hook setting before running Git clean-up."
+      },
+      "impact": {
+        "locator": "Summary; Proof of concept, final paragraph",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf",
+        "statement": "Local tests ran the agent-chosen command in the trusted host step outside the sandbox, with all twelve checks passing."
+      },
+      "reach": {
+        "locator": "Impact",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf",
+        "statement": "The attacker position is an agent already allowed to change Git metadata in cache-memory; the advisory says it is not a public unauthenticated trigger."
+      }
+    }
+  },
+  "incident_summary": "The github/gh-aw repository advisory GHSA-6qjx-fg8m-w7mf (published 2026-12-07, severity high, CWE-78, no CVSS score) describes how an agent could leave a command for the runner host to execute. gh-aw's cache-memory feature keeps the agent's files in a small Git repository. After the agent finishes, the script commit_cache_memory_git.sh runs on the host, clears a list of risky Git settings, commits the changes and runs git gc --auto. Git treats gc.recentObjectsHook as a shell command to run during that clean-up, and the script did not clear it. The advisory includes a reproduction script and reports 12 checks passed and none failed against v1.2.2 and the then-current main branch, while a control that removed the gc settings produced no execution. Versions v0.64.3 through v1.4.5 are affected when cache-memory is enabled. The fix, first released in prerelease v1.4.6 and included in stable v1.4.8, rebuilds the restored Git configuration from a short list of allowed settings.",
+  "key_finding": "An agent could write a Git setting into its own memory store that made the runner host execute a command during routine clean-up. A local reproduction is published, and stable v1.4.8 contains the fix. No exploitation is reported, so the sandbox boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The github/gh-aw repository advisory GHSA-6qjx-fg8m-w7mf (published 2026-12-07, severity high, no CVE listed) states that the agent can write to the Git repository that holds its cache-memory, including that repository's configuration file, and that a trusted script on the runner host later commits the changes and runs git gc --auto. The script removed several settings that can run commands but not gc.recentObjectsHook, so a command the agent placed there ran on the host, outside the agent's sandbox. The advisory publishes a local reproduction script and reports 12 of 12 checks passing against gh-aw v1.2.2 and the main branch at the time; no GitHub-hosted runner or real credentials were used. The case is in library scope as an agent-action failure, by analogy with MCP tool sandboxes, because agent-written memory crosses the boundary that confines the agent. That crossing is routed to Cn-1 and the step from sandboxed agent to host command execution to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the GitSpawn entries there concern coding agents that open a malicious repository, not host clean-up of an agent's own memory store); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's local reproduction does not meet that gate.",
+  "out_of_scope": "No exploitation or victim is reported, and no CVE is listed. The advisory names one public workflow, the Microsoft VSTest issue-reproduction workflow, as using gh-aw v1.2.2 and says it was reported separately; it does not say that the workflow was attacked, and that deployment is not assessed here. An earlier advisory about a filter setting in restored Git configuration (GHSA-gh77-fhfh-2mc5, fixed in v0.87.0 according to this advisory) and the planted-link copies in the same product are separate matters. The fixed releases were not independently tested.",
+  "related_cases": [
+    "github-agentic-workflows-host-copy-steps-follow-agent-planted-symlinks-runner-code-execution-ghsa-5v4p-j49h-832c",
+    "github-agentic-workflows-on-bots-allowlist-name-match-lets-any-github-user-start-agent-ghsa-x3gj-fvw8-g4j9",
+    "github-agentic-workflows-gitlost-public-issue-prompt-injection-private-repository-readme-in-public-comment-noma-2026",
+    "mcp-server-git-opened-repository-git-config-runs-programs-from-tool-calls-git-status-ghsa-6hqx-gqrx-c5r2",
+    "gitspawn-ai-coding-agent-git-config-hijack",
+    "nanobot-sandboxed-exec-caller-selected-shell-runs-outside-sandbox-cve-2026-121864"
+  ],
+  "report_date": "2026-12-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "github-agentic-workflows-cache-memory-maintenance-runs-agent-set-git-gc-hook-on-runner-host-ghsa-6qjx-fg8m-w7mf",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "github/gh-aw repository security advisory GHSA-6qjx-fg8m-w7mf — gh-aw cache-memory maintenance executes agent-controlled Git hook on runner host (published 2026-12-07)",
+      "url": "https://github.com/github/gh-aw/security/advisories/GHSA-6qjx-fg8m-w7mf"
+    },
+    {
+      "label": "github/gh-aw source at tag v1.4.5 — actions/setup/sh/commit_cache_memory_git.sh, cleared Git settings and git gc call (lines 78-129)",
+      "url": "https://github.com/github/gh-aw/blob/v1.4.5/actions/setup/sh/commit_cache_memory_git.sh#L78-L129"
+    },
+    {
+      "label": "github/gh-aw pull request 83930 — Harden cache-memory git config sanitization with an allowlist (merged 2026-12-03)",
+      "url": "https://github.com/github/gh-aw/pull/83930"
+    }
+  ],
+  "title": "GitHub Agentic Workflows ran Git clean-up on the agent's cache-memory repository without removing a hook setting the agent could add, so a command chosen by the agent ran on the runner host"
+}

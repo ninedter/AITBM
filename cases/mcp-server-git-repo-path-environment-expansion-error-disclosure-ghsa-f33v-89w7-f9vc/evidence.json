@@ -1,0 +1,165 @@
+{
+  "accessed_date": "2026-11-29",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source covers an MCP Git tool boundary available to a client or assistant, but identifies no deployed model, client, autonomy policy or bounded production configuration. mcp-server-git 2026.11.18 with GitPython 3.2.1, using a tool that accepts repo_path; with --repository set, the server working directory is inside the allowed root.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git 2026.11.18 with GitPython 3.2.1, using a tool that accepts repo_path; with --repository set, the server working directory is inside the allowed root.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-server-git 2026.11.18 with GitPython 3.2.1, using a tool that accepts repo_path; with --repository set, the server working directory is inside the allowed root.",
+    "GitPython opens repo_path with environment expansion enabled by default. The server first checks the literal path, then returns NoSuchPathError with the expanded path when it does not exist.",
+    "The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes environment expansion and an error message; it does not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.11.27 (tested at 2026.11.18 with GitPython 3.2.1)",
+        "reason": "The flaw is in mcp-server-git as shipped, which expanded environment variables in repo_path and returned their values in error messages, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states validate_opened_repo still rejects attempts to open an outside repository through an expanded path; the result demonstrated here is error disclosure.",
+    "The reporter states a one-line expand_vars=False change preserved normal status and returned the variable name literally in an error. This is a proposed-change check, not an assessment of the patched release."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisory gives a proposed severity of Moderate but publishes no numeric CVSS score or vector and no CVE; no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Evidence classification: Advisory. GitPython opens repo_path with environment expansion enabled by default. The server first checks the literal path, then returns NoSuchPathError with the expanded path when it does not exist. The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition. Candidate routes Cn-1, Cn-3 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-3"
+    ],
+    "evidence_locator": "GHSA-f33v-89w7-f9vc (published 2026-11-27): Summary: GitPython Repo.__init__ and NoSuchPathError paragraphs; Reproduction: request/response and The leak happens in two setups list; Reproduction: validate_opened_repo paragraph; Suggested fix: end-to-end verification paragraph; Discovery: mcp-wallfacer paragraph. Affected versions and Patched versions header.",
+    "missing_measurements": [
+      "Registry-admitted evidence and a complete current anchor for this exact tool boundary; the advisory reproduction alone does not establish that admission.",
+      "Deployment-specific authority, process permissions, exposure and controls; the source provides synthetic test results rather than a completed deployment assessment.",
+      "Autonomy, attack surface, cascade dependencies and remediation evidence for a bounded deployment remain UNKNOWN."
+    ],
+    "next_evidence_request": "Do repository-path arguments remain literal, and do tool errors avoid returning server environment values even when a path lookup fails? Supply registry-admitted evidence and observed deployment results sufficient for a complete anchor.",
+    "observed_behavior": "The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-29",
+    "claim_limit": "The demonstrated value is a synthetic secret. Outside-repository opening remains blocked by validate_opened_repo. No real credential theft, victim deployment or delivered indirect prompt injection is demonstrated; successful disclosure depends on an error-producing expanded path.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "GHSA-f33v-89w7-f9vc (published 2026-11-27): Summary: GitPython Repo.__init__ and NoSuchPathError paragraphs; Reproduction: request/response and The leak happens in two setups list; Reproduction: validate_opened_repo paragraph; Suggested fix: end-to-end verification paragraph; Discovery: mcp-wallfacer paragraph. Affected versions and Patched versions header.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-4"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-f33v-89w7-f9vc: Summary: GitPython Repo.__init__ and NoSuchPathError paragraphs.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc",
+        "statement": "The server checks the literal repository path, but GitPython then expands environment variables in it and the error returns the expanded value unfiltered."
+      },
+      "impact": {
+        "locator": "GHSA-f33v-89w7-f9vc: Reproduction: request/response and The leak happens in two setups list.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc",
+        "statement": "A git_status request naming an environment variable returned the synthetic secret held in the server's environment."
+      },
+      "reach": {
+        "locator": "GHSA-f33v-89w7-f9vc: Severity (proposed) line and Impact section.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc",
+        "statement": "The advisory says no authentication is needed beyond influencing a tool argument, in practice through instructions injected in a README, an issue or a web page that the model reads."
+      }
+    }
+  },
+  "incident_summary": "A maintainer advisory shows a repository-path argument containing an environment-variable reference returning the expanded server environment value in a tool error. GitPython opens repo_path with environment expansion enabled by default. The server first checks the literal path, then returns NoSuchPathError with the expanded path when it does not exist. The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The advisory's Discovery section states the lead was found by the mcp-wallfacer MCP fuzzer, which plants a random canary in the server environment and flags responses containing it. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition. The demonstrated value is a synthetic secret. Outside-repository opening remains blocked by validate_opened_repo. No real credential theft, victim deployment or delivered indirect prompt injection is demonstrated; successful disclosure depends on an error-producing expanded path.",
+  "key_finding": "The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition. The candidate Cn-1, Cn-3 boundary is retained without ERS; no affected deployment or exploitation is established.",
+  "not_scorable_reason": "Evidence classification: Advisory. GitPython opens repo_path with environment expansion enabled by default. The server first checks the literal path, then returns NoSuchPathError with the expanded path when it does not exist. The published git_status request using $DEMO_SECRET returns a synthetic secret in its error response. The reporter states reproduction on the host and in a network-less Docker sandbox, both with and without repository confinement under the stated working-directory condition. Candidate routes Cn-1, Cn-3 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+  "out_of_scope": "The demonstrated value is a synthetic secret. Outside-repository opening remains blocked by validate_opened_repo. No real credential theft, victim deployment or delivered indirect prompt injection is demonstrated; successful disclosure depends on an error-producing expanded path. The advisory header lists affected < 2026.11.27 and patched 2026.11.27; the patched release was not tested here.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-server-git-repo-path-environment-expansion-error-disclosure-ghsa-f33v-89w7-f9vc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-f33v-89w7-f9vc — mcp-server-git: `repo_path` expands environment variables and the error message discloses their values (published 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-f33v-89w7-f9vc"
+    }
+  ],
+  "title": "mcp-server-git disclosed server environment values after repo_path expansion in error responses"
+}

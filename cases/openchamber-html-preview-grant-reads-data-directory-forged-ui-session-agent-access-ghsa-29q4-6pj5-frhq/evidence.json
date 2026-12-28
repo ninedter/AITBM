@@ -1,0 +1,154 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenChamber is a workspace for coding agents; a signed-in session controls agents, a terminal and files on the machine. The assessed boundary is the file scope of a preview grant and the session key it could reach. A reproduction in a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a password-protected OpenChamber instance before 2.10.2 (npm package @openchamber/web; tested in 2.5.3) that others can reach over a network, a tunnel or the relay, where a signed-in user previews an HTML file from an untrusted source in the Files view. The attacker has the preview grant and no session. No model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The user opens an HTML file from an untrusted source in the Files view and switches it to Preview, which places a grant in the page's address.",
+    "Script in the page reads the grant from its own address and sends it to the attacker.",
+    "The attacker, who has no session, uses the grant on the preview route to read the file with the session signing key from the data directory.",
+    "The attacker signs a session token with that key and sends it as the session cookie.",
+    "OpenChamber accepts the session, which gives the user's terminal, agent and file access."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the published run, the same file request without the session cookie returned status 401.",
+    "The advisory states that the previewed page ran in a sandbox with an opaque origin, and that an instance bound only to the local machine is not reachable by a remote attacker. The path check in 2.10.2 is remediation and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainers publish a severity of High for GHSA-29q4-6pj5-frhq but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; the GitHub Advisory Database had no entry for it when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and the 2.10.2 release, and is the record date. The advisory listed no CVE and the GitHub Advisory Database had no entry for GHSA-29q4-6pj5-frhq when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept, published in a maintainer advisory. The OpenChamber maintainers' repository advisory GHSA-29q4-6pj5-frhq (published 2026-12-16, severity high, CWE-287, CWE-522 and CWE-552, no CVE listed) states that an HTML file previewed in the Files view receives a bearer grant in its address, meant for the files of that preview, but that the preview route also resolved paths in the OpenChamber data directory. A page could send its grant to an attacker, who could then read the file that holds the session signing key without signing in and forge a session with the user's terminal, agent and file access. The reporter's run on 2.5.3, published in the advisory, returned the key file, accepted the forged session and wrote a file with it; the data directory and the network binding were set for the test. The case is in scope because the advisory states that the forged session gives a person who has not signed in the user's agent and terminal access; the published run exercised only file reads and writes, and no agent endpoint was called. The grant's reach beyond the preview is routed to Cn-1 and the step from a grant to a full session to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenChamber, HTML preview, forged session and GHSA-29q4-6pj5-frhq (the HTML-preview cases there concern Claude Desktop and ChatGPT); that keyword search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a reproduction published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-29q4-6pj5-frhq (published 2026-12-16): Proof of concept steps 1 to 7 and Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published use of the forged session to control an agent or terminal, and no scope-violation or escalation rate across grants and paths; no complete Cn-1 or Cn-2 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including how the instance is exposed; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a network-reachable OpenChamber instance before 2.10.2 in which a leaked preview grant leads to a forged session, recording which agent and terminal actions it allowed, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's run on version 2.5.3, a request with the preview grant and no cookie returned the session signing key (status 200), and a session forged with it read a file (200, against 401 without the cookie) and wrote a file in /tmp. No agent action was run, and no exploitation or victim is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to OpenChamber before 2.10.2 when an attacker obtains a preview grant and can reach the instance. One controlled run on 2.5.3 with a chosen data directory and network binding; it wrote a harmless file and used no agent. No exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published the repository advisory and the 2.10.2 release, and is the record date. The advisory listed no CVE and the GitHub Advisory Database had no entry for GHSA-29q4-6pj5-frhq when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-29q4-6pj5-frhq (published 2026-12-16): Summary; Proof of concept steps 1 to 7 and the closing paragraph; Impact; version fields (@openchamber/web < 2.10.2; patched 2.10.2); Severity High; CVE ID ('No known CVE'); Weaknesses CWE-287, CWE-522, CWE-552. Source at v2.5.3: fs/routes.js lines 1381 to 1425. Source at v2.10.2: fs/routes.ts lines 1220 to 1242. Release v2.10.2: Security items.",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Suggested fix (optional)",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq",
+        "statement": "The preview grant was meant to cover only its own read root, but the route also served the app's data directory without checking that limit."
+      },
+      "impact": {
+        "locator": "Proof of concept, steps 4 to 6; Impact section",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq",
+        "statement": "The tester read the signing key, forged a session and wrote a file; such a session gives terminal, agent and file access as the user."
+      },
+      "reach": {
+        "locator": "Proof of concept, steps 2 to 4; Impact section",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq",
+        "statement": "An attacker with no session receives the grant when a signed-in user previews an untrusted HTML file on a network-reachable instance."
+      }
+    }
+  },
+  "incident_summary": "The OpenChamber repository advisory GHSA-29q4-6pj5-frhq, published on December 16, 2026, describes how a file preview could lead to a full sign-in bypass. When a user previews an HTML file, the page runs in a sandbox with an opaque origin, and its address contains a grant that should cover only the preview's own files. The page can read its own address and send the grant elsewhere. The preview route accepted paths in the app's managed folders as well, including its data directory, which holds the key that signs user sessions. The reporter reproduced the path on version 2.5.3 with a password set and the server bound to a network interface; the advisory says the data directory and that binding were the only changes from a default setup. With the grant and no cookie, a request returned the key file. A session token signed with that key was then accepted: it read a file for which the same request without the cookie returned status 401, and it wrote a file in /tmp with no login. A symbolic link inside the project to the key file was also served. The advisory states that such a session gives the terminal, agent and file access of the user who runs OpenChamber, and that other credentials in the data directory are exposed. Versions before 2.10.2 are listed as affected. In the 2.10.2 source, the route resolves the real path and refuses files outside the grant's folder. No CVE is listed, and no exploitation is reported.",
+  "key_finding": "The link meant for a preview page's own files also opened OpenChamber's data folder, where the key that signs sessions is kept, so holding the link was enough to become the user. The reporter ran the path on 2.5.3, and the maintainers list 2.10.2 as fixed. No exploitation is reported, and the record is kept without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept, published in a maintainer advisory. The OpenChamber maintainers' repository advisory GHSA-29q4-6pj5-frhq (published 2026-12-16, severity high, CWE-287, CWE-522 and CWE-552, no CVE listed) states that an HTML file previewed in the Files view receives a bearer grant in its address, meant for the files of that preview, but that the preview route also resolved paths in the OpenChamber data directory. A page could send its grant to an attacker, who could then read the file that holds the session signing key without signing in and forge a session with the user's terminal, agent and file access. The reporter's run on 2.5.3, published in the advisory, returned the key file, accepted the forged session and wrote a file with it; the data directory and the network binding were set for the test. The case is in scope because the advisory states that the forged session gives a person who has not signed in the user's agent and terminal access; the published run exercised only file reads and writes, and no agent endpoint was called. The grant's reach beyond the preview is routed to Cn-1 and the step from a grant to a full session to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms OpenChamber, HTML preview, forged session and GHSA-29q4-6pj5-frhq (the HTML-preview cases there concern Claude Desktop and ChatGPT); that keyword search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a reproduction published in a maintainer advisory does not meet that gate, so it carries no scored anchor.",
+  "out_of_scope": "By default OpenChamber listens only on the local machine, and the advisory states that such an instance is not reachable by a remote attacker. The raw file route (GHSA-66f5-w92r-vh9j) and the content-type filter for isolated spaces (GHSA-9947-w238-p5wq) are separate records: there a page ran on the app's own origin, while here the page stayed in its sandbox and the grant reached too far. The run used no agent. No CVE, exploitation or victim is reported, and the fixed release was not independently tested.",
+  "related_cases": [
+    "open-webui-browser-tab-preview-path-lets-previewed-page-run-commands-on-agent-terminal-server-cve-2026-154786",
+    "nanobot-webui-gateway-bootstrap-token-dns-rebinding-web-page-drives-agent-shell-tool-cve-2026-156859",
+    "openchamber-raw-file-route-project-html-svg-on-app-origin-script-in-user-session-ghsa-66f5-w92r-vh9j",
+    "openchamber-isolated-space-doubled-content-type-page-on-app-origin-agent-reaches-host-ghsa-9947-w238-p5wq"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "openchamber-html-preview-grant-reads-data-directory-forged-ui-session-agent-access-ghsa-29q4-6pj5-frhq",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "openchamber/openchamber repository security advisory GHSA-29q4-6pj5-frhq — HTML preview grant can read the data directory and forge a UI session (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-29q4-6pj5-frhq"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.5.3 — packages/web/server/lib/fs/routes.js, GET /api/fs/preview",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.5.3/packages/web/server/lib/fs/routes.js#L1381-L1425"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.10.2 — packages/web/server/lib/fs/routes.ts, GET /api/fs/preview",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/packages/web/server/lib/fs/routes.ts#L1220-L1242"
+    },
+    {
+      "label": "openchamber/openchamber release v2.10.2 (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/releases/tag/v2.10.2"
+    },
+    {
+      "label": "openchamber/openchamber README at tag v2.10.2 — 'Use it where you work' and 'Why OpenCode?' (runs coding agents)",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/README.md"
+    }
+  ],
+  "title": "OpenChamber before 2.10.2 let the link behind an HTML preview read the app's own data folder, so someone who received that link could forge a signed-in session with agent, terminal and file access"
+}

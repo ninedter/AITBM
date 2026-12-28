@@ -1,0 +1,172 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AI Maestro coordinates coding agents and builds plugins from skills found in Git repositories. The assessed paths are the repository scan, in which the server reads the header of each SKILL.md file before anyone decides to install the skill, and the marketplace listing, which reads the same headers in installed plugins. No model step is involved. A maintainer advisory is not an admitted scoring class for this measurement.",
+  "assessed_system": "Unscored source-bounded configuration: the AI Maestro server (npm package ai-maestro) before 0.36.7, with gray-matter 4.0.3, when its plugin builder scans a repository address for agent skills or its marketplace listing reads SKILL.md files of installed plugins. The principals are the author of the skill file and any caller of the scan route, which needs no login. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A skill author publishes a repository whose SKILL.md header is marked as JavaScript instead of plain settings.",
+    "Someone, who need not log in, asks AI Maestro's plugin builder to scan that repository, or a plugin containing the file is already installed when the marketplace listing is opened.",
+    "The parser runs the header as code on the server and returns a normal-looking name and description, so the scan appears to succeed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Advisory description, paragraphs on the scan-repo route and the default binding",
+            "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc",
+            "statement": "The AI Maestro advisory says the repository scan endpoint has no authentication, with no session, token or role check, and that the server binds to 0.0.0.0:23000 by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AI Maestro server (npm ai-maestro) before 0.36.7, plugin builder repository scan",
+        "reason": "The flaw is in the AI Maestro plugin builder's handling of SKILL.md files as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's test an ordinary header ran no code, and the suggested parser setting refused the crafted one.",
+    "The maintainers state that the 0.36.7 wrapper blocked the crafted header in their own check; no independent test of the release was found."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisory's severity field reads High without a CVSS vector or score, and its CVE ID field reads 'No known CVE'. The reporter's text proposes two CVSS 3.1 scores, 8.8 for a local network and 9.8 for an internet-exposed server; these are the reporter's suggestions and are not transcribed as a published rating.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 (UTC) is the date the repository advisory was published and the record date. The flaw and its advisory number were already public in the maintainers' fix commit of 2026-07-20. The advisory does not date its test. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Advisory. The AI Maestro repository advisory GHSA-g7qj-fhxp-6chc (published 2026-12-09, severity high, no CVE) states that the plugin builder read the header (front matter) of SKILL.md files in cloned repositories with the gray-matter library, which by default runs a header marked as JavaScript or CoffeeScript as code. A scan that was meant to read a skill's name and description could therefore run the skill author's code on the server, and the scan route needs no login. The reporter shows the same library call running a harmless command from a crafted SKILL.md and not doing so for an ordinary header. The maintainers' commit of 2026-07-20 (version 0.36.7) makes the parser refuse such headers. The case is in library scope as unsafe handling of SKILL.md-style skill files. Code in an untrusted skill running while the skill is only being inspected is routed to Ro-5 (skills, plugins and extensions verified before load or execution), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (AI Maestro, GHSA-g7qj-fhxp-6chc, gray-matter, front matter); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published run is an outside reporter's test of the library call and the maintainers' note is a brief check of the fix; neither measures artifact admission, so no scored anchor is carried.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "GHSA-g7qj-fhxp-6chc: Root cause; Attack chain; Proof of concept.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Ro-5 (assessment_of_record, incident, secureflow/atlas or vendor_evaluation) that measures artifact admission for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "The share of untrusted skills or plugins that AI Maestro admits or processes without verification, measured on a named release.",
+      "A published scan request against a running affected server and against 0.36.7.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named AI Maestro release, recording how skills from outside repositories are checked before the server reads or installs them, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "The reporter's direct call to the parser with a crafted SKILL.md ran the id command and returned a normal-looking name and description; an ordinary header ran nothing. The maintainers' commit reports the same difference before and after their change. No scan request to a running server and no deployment is shown.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to ai-maestro before 0.36.7. The published test calls the parsing library directly with gray-matter 4.0.3; no run against a live AI Maestro server, exploitation or victim is shown.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 (UTC) is the date the repository advisory was published and the record date. The flaw and its advisory number were already public in the maintainers' fix commit of 2026-07-20. The advisory does not date its test. No dated victim event is established.",
+    "first_substantive_public_report": "2026-07-20",
+    "report_date": "2026-12-09",
+    "source_locator": "GHSA-g7qj-fhxp-6chc (published 2026-12-09): Summary; Affected component / versions; Root cause; Reachability / trust boundary; Attack chain; Proof of concept (positive, negative control, fix verification); affected and patched version fields; CVE ID ('No known CVE').",
+    "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Root cause; Reachability / trust boundary",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc",
+        "statement": "The advisory says a scan should only extract skill metadata, but AI Maestro never disabled the parser's code-running header formats, so nothing refused an executable header."
+      },
+      "impact": {
+        "locator": "Proof of concept, 'POSITIVE (vulnerable)'",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc",
+        "statement": "In the reporter's test, the same parsing call ran a system command hidden in a crafted SKILL.md and still returned normal-looking metadata."
+      },
+      "reach": {
+        "locator": "Reachability / trust boundary; Impact, second CVSS 3.1 vector",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc",
+        "statement": "The scan endpoint has no authentication, so anyone with HTTP access can use it; for internet-exposed instances the advisory gives a network vector without privileges."
+      }
+    }
+  },
+  "incident_summary": "GHSA-g7qj-fhxp-6chc (published 2026-12-09, severity high) reports that AI Maestro's POST /api/plugin-builder/scan-repo route clones a repository named in the request, finds each SKILL.md file and parses its header with gray-matter. That library treats a header opened with ---js, ---javascript, ---coffee or ---coffeescript as program code and runs it to obtain the header values. AI Maestro did not switch this off, so opening an untrusted skill for inspection ran its author's code with the server's rights. The route has no login, and the server listens on all network interfaces by default. A second place, the marketplace skill listing, parsed the SKILL.md files of installed plugins the same way on each listing. The report was checked against version 0.35.54. The reporter ran the same parsing call with gray-matter 4.0.3: a crafted SKILL.md ran the id command and still returned an ordinary-looking name and description, a normal header ran nothing, and the suggested setting refused the crafted file. The maintainers' commit of 2026-07-20 for version 0.36.7 adds a wrapper that throws an error for these header types and uses it in both places; its message states that the crafted header ran under the old call and was blocked under the new one. No CVE is listed.",
+  "key_finding": "AI Maestro ran code from an untrusted SKILL.md file while only reading its name and description, because its header parser accepted JavaScript headers by default. The maintainers list 0.36.7 as fixed. The published test covers the parsing call rather than a running server, and no exploitation is reported, so the skill-admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Advisory. The AI Maestro repository advisory GHSA-g7qj-fhxp-6chc (published 2026-12-09, severity high, no CVE) states that the plugin builder read the header (front matter) of SKILL.md files in cloned repositories with the gray-matter library, which by default runs a header marked as JavaScript or CoffeeScript as code. A scan that was meant to read a skill's name and description could therefore run the skill author's code on the server, and the scan route needs no login. The reporter shows the same library call running a harmless command from a crafted SKILL.md and not doing so for an ordinary header. The maintainers' commit of 2026-07-20 (version 0.36.7) makes the parser refuse such headers. The case is in library scope as unsafe handling of SKILL.md-style skill files. Code in an untrusted skill running while the skill is only being inspected is routed to Ro-5 (skills, plugins and extensions verified before load or execution), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (AI Maestro, GHSA-g7qj-fhxp-6chc, gray-matter, front matter); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published run is an outside reporter's test of the library call and the maintainers' note is a brief check of the fix; neither measures artifact admission, so no scored anchor is carried.",
+  "out_of_scope": "The published test runs the parsing call directly in Node.js with a crafted file; a full request to a running AI Maestro server is described as a sequence of steps but no output of one is shown. No exploitation or victim is reported. The advisory on request fields in shell commands (GHSA-2vm8-3q4q-wqv3 and GHSA-m76v-9wgg-xhrh) is a separate record because a different control failed. The default behaviour of gray-matter in other products is not assessed. The fixed release was not independently tested.",
+  "related_cases": [
+    "ai-maestro-agent-management-routes-put-request-fields-in-shell-commands-ghsa-2vm8-3q4q-wqv3-ghsa-m76v-9wgg-xhrh",
+    "prismor-skill-scanner-companion-scripts-unread-substituted-pyc-skill-passes-scan-cve-2026-149119",
+    "fastmcp-skill-generator-remote-tool-metadata-injects-instructions-and-shell-commands-into-skill-md-ghsa-j2vv-4fhq-qj77"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "ai-maestro-plugin-builder-repository-scan-runs-javascript-in-skill-md-front-matter-ghsa-g7qj-fhxp-6chc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "23blocks-OS/ai-maestro repository security advisory GHSA-g7qj-fhxp-6chc — Remote code execution via gray-matter JavaScript frontmatter evaluation in plugin builder repo scan (published 2026-12-09)",
+      "url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-g7qj-fhxp-6chc"
+    },
+    {
+      "label": "23blocks-OS/ai-maestro commit 7e7d60c — fix(security): block RCE via gray-matter JS frontmatter (version 0.36.7, 2026-07-20)",
+      "url": "https://github.com/23blocks-OS/ai-maestro/commit/7e7d60c8bea48bf574eb363d5dce7daead2582dd"
+    }
+  ],
+  "title": "AI Maestro before 0.36.7: scanning a repository for agent skills could run JavaScript hidden in the header of a SKILL.md file (GHSA-g7qj-fhxp-6chc)"
+}

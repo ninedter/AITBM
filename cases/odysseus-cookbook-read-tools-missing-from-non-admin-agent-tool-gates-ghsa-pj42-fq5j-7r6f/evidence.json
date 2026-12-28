@@ -1,0 +1,158 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Odysseus agents call administrator routes over an internal loopback that carries a process-wide token, so the only barrier for a non-admin's agent is the tool list checked before the call. The advisories place the boundary at seven Cookbook tools missing from that list. No deployment or model is identified, and maintainer advisories are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a multi-user Odysseus deployment with the Cookbook or model-serving features and their agent tools enabled, versions 1.0.3 and earlier (GHSA-w37c-59cw-264q) or 1.0.1 to 1.0.3 (GHSA-pj42-fq5j-7r6f). The principal is the agent of a signed-in user who is not an administrator. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A non-admin user of a multi-user Odysseus deployment asks the agent to use a Cookbook tool such as tail_serve_output or list_cached_models, as the reporter's issue describes.",
+    "The tool is missing from both lists of tools blocked for non-admins, so the agent runs it.",
+    "The tool calls an administrator-only route over the internal loopback with the process-wide token, and the route accepts the token without checking which user's agent made the call.",
+    "The agent returns administrator serving data, or, with list_cached_models and a chosen host, the server opens an SSH connection to that host."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-pj42-fq5j-7r6f",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed for the seven tools. The same block lists already named the tools that start, stop and download models. Both advisories list 1.0.4-dev.s1 as patched and advise restricting Cookbook tools for non-admin sessions until upgrading; this was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "Both maintainer advisories publish a severity of Moderate but no CVSS vector or score, and their CVE ID fields read 'No known CVE'; no GitHub Advisory Database entry for GHSA-pj42-fq5j-7r6f or GHSA-w37c-59cw-264q was found when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date; the reporter's public issue 6350, opened on September 18, 2026, had already described the seven tools and the missing gate, and pull request 6353 was merged on October 26, 2026. No CVE record or GitHub Advisory Database entry for either identifier was found when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. Two odysseus-dev/odysseus repository advisories published 2026-12-16 (both severity Moderate, no CVE listed) describe the same missing check. GHSA-pj42-fq5j-7r6f states that seven read-only model-serving observability tools, including tail_serve_output, were left out of the non-admin tool gates, so non-admin agents could invoke administrator-only Cookbook endpoints through the internal tool token. GHSA-w37c-59cw-264q states that seven Cookbook agent tools, including list_cached_models, were left out of the two block lists, so non-admin agents could trigger outbound SSH connections and read administrator model-serving state. They are one record because the control, the principal and the path are the same. The case is in scope because the missing check gates agent tool use. The boundary is routed to Cn-2 (a non-admin's agent gaining administrator reach) and Cn-1 (the agent's permitted tools and hosts), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories and a reporter's issue with no published run output does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-pj42-fq5j-7r6f and GHSA-w37c-59cw-264q (both published 2026-12-16): Summary; Affected Configurations and Versions; Remediation.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run output showing a non-admin's agent receiving administrator serving data or causing an SSH connection, and no escalation or scope-violation success rate; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including which users were non-admins, whether Cookbook servers were configured and what the server's SSH keys could reach; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for Odysseus 1.0.3 or earlier in which a non-admin's agent uses one of the seven Cookbook tools to read administrator data or reach a chosen host, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "Limited. The reporter's issue 6350 lists steps in which a non-admin's agent runs the tools and receives administrator-only Cookbook data and states that the bug reproduces, but its log section is empty. A reviewer of pull request 6353 reports that, before the fix, non-admin calls to list_cached_models and search_hf_models reached the internal loopback with the internal token. No run output is published. No exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-pj42-fq5j-7r6f"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to multi-user Odysseus deployments up to 1.0.3 with Cookbook or model-serving agent tools. Maintainer advisories, a reporter's issue without attached output, a fix reviewer's reported test and source reading; no exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date; the reporter's public issue 6350, opened on September 18, 2026, had already described the seven tools and the missing gate, and pull request 6353 was merged on October 26, 2026. No CVE record or GitHub Advisory Database entry for either identifier was found when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-09-18",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-pj42-fq5j-7r6f (published 2026-12-16): Summary; Affected Configurations and Versions; Remediation; Workarounds and Upgrade Guidance; package and version fields (odysseus >= 1.0.1, <= 1.0.3; patched 1.0.4-dev.s1); Severity Moderate; CVE ID ('No known CVE'); Weaknesses CWE-269, CWE-862. GHSA-w37c-59cw-264q: the same sections (odysseus <= 1.0.3; patched 1.0.4-dev.s1); Weaknesses CWE-862, CWE-918.",
+    "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-pj42-fq5j-7r6f"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.1,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.1,
+      "upper": 4.1,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-w37c-59cw-264q",
+        "statement": "Non-administrator tool calls were gated by block lists, but seven Cookbook tools were missing from both lists, so the gate let them through."
+      },
+      "impact": {
+        "locator": "Summary",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-w37c-59cw-264q",
+        "statement": "Non-administrator agents could read administrator model-serving state and make the server open outbound SSH connections."
+      },
+      "reach": {
+        "locator": "Summary; Affected Configurations and Versions",
+        "source_url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-pj42-fq5j-7r6f",
+        "statement": "The caller is the agent of a signed-in non-administrator user on a multi-user deployment with Cookbook or model-serving features enabled."
+      }
+    }
+  },
+  "incident_summary": "Two odysseus-dev/odysseus repository security advisories published on 2026-12-16 describe one gap in how the product limits an ordinary user's agent. GHSA-pj42-fq5j-7r6f (Moderate, CWE-269 and CWE-862; affected 1.0.1 to 1.0.3) states that seven read-only model-serving observability tools, including tail_serve_output, were omitted from the non-admin tool gates, so non-admin agents could invoke administrator-only Cookbook endpoints via the internal tool token. GHSA-w37c-59cw-264q (Moderate, CWE-862 and CWE-918; affected 1.0.3 and earlier) states that seven Cookbook agent tools, including list_cached_models, were omitted from NON_ADMIN_BLOCKED_TOOLS and _ADMIN_TOOLS, so non-admin agents could trigger outbound SSH connections and read administrator model-serving state. Common to both are the missing tool names, the non-admin agent and the listed fix commit 4a96173; they differ in the example tool, the stated impact, the lower version bound and the additional fix commits. The fix in pull request 6353 names seven tools that include both examples and explains that list_cached_models passes a caller-chosen host to a route that connects over SSH. Both advisories list 1.0.4-dev.s1 as patched. No CVE is listed, and no exploitation or victim is reported.",
+  "key_finding": "Because Odysseus agents reach administrator routes with a shared internal token, a tool missing from the block list gives an ordinary user's agent administrator reach. Seven read-only Cookbook tools were missing. The maintainers list 1.0.4-dev.s1 as patched. No run output or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. Two odysseus-dev/odysseus repository advisories published 2026-12-16 (both severity Moderate, no CVE listed) describe the same missing check. GHSA-pj42-fq5j-7r6f states that seven read-only model-serving observability tools, including tail_serve_output, were left out of the non-admin tool gates, so non-admin agents could invoke administrator-only Cookbook endpoints through the internal tool token. GHSA-w37c-59cw-264q states that seven Cookbook agent tools, including list_cached_models, were left out of the two block lists, so non-admin agents could trigger outbound SSH connections and read administrator model-serving state. They are one record because the control, the principal and the path are the same. The case is in scope because the missing check gates agent tool use. The boundary is routed to Cn-2 (a non-admin's agent gaining administrator reach) and Cn-1 (the agent's permitted tools and hosts), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories and a reporter's issue with no published run output does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is stated. The affected tools are described as read-only; starting, stopping or downloading models was already blocked for non-admins in the same lists. Separate Odysseus advisories about hardware-probe routes and other SSH or request-forgery paths concern direct routes and other checks and are not part of this record. The fixed build is not independently tested.",
+  "related_cases": [
+    "odysseus-unreserved-internal-tool-username-assumes-agent-tool-identity-admin-ghsa-37jx-7fv2-mfmj",
+    "odysseus-disabled-mcp-tools-run-by-qualified-name-ghsa-c5c3-83q4-vqqj",
+    "odysseus-ai-generated-document-title-unescaped-tab-bar-stored-xss-ghsa-fhqp-jwrr-q4p5",
+    "hermes-agent-messaging-gateway-goal-gate-add-non-admin-host-shell-command-cve-2026-144411",
+    "litellm-proxy-non-admin-key-opt-out-of-default-on-guardrails-ghsa-hhhc-pw35-9c3m",
+    "google-mcp-toolbox-tool-level-authorized-override-unauthenticated-privileged-tool-execution-cve-2026-115487"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.2
+    }
+  },
+  "slug": "odysseus-cookbook-read-tools-missing-from-non-admin-agent-tool-gates-ghsa-pj42-fq5j-7r6f",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "odysseus-dev/odysseus repository security advisory GHSA-pj42-fq5j-7r6f — Model-serving observability tools are missing from both non-admin gates (published 2026-12-16)",
+      "url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-pj42-fq5j-7r6f"
+    },
+    {
+      "label": "odysseus-dev/odysseus repository security advisory GHSA-w37c-59cw-264q — Missing Authorization and Server-Side Request Forgery (SSRF) (published 2026-12-16)",
+      "url": "https://github.com/odysseus-dev/odysseus/security/advisories/GHSA-w37c-59cw-264q"
+    },
+    {
+      "label": "odysseus-dev/odysseus issue 6350 — Read-only Cookbook agent tools bypass the non-admin tool policy (opened 2026-09-18)",
+      "url": "https://github.com/odysseus-dev/odysseus/issues/6350"
+    },
+    {
+      "label": "odysseus-dev/odysseus pull request 6353 — fix(security): block read-only cookbook tools for non-admin owners (merged 2026-10-26)",
+      "url": "https://github.com/odysseus-dev/odysseus/pull/6353"
+    },
+    {
+      "label": "odysseus-dev/odysseus src/tool_security.py at main commit 9d0d372 — NON_ADMIN_BLOCKED_TOOLS (2026-10-25)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/9d0d3720f4ca181d87bef94da826d730acc6d483/src/tool_security.py#L45-L82"
+    },
+    {
+      "label": "odysseus-dev/odysseus THREAT_MODEL.md at main commit 9d0d372 — Roles and Capabilities; Internal Tool Loopback (2026-10-25)",
+      "url": "https://github.com/odysseus-dev/odysseus/blob/9d0d3720f4ca181d87bef94da826d730acc6d483/THREAT_MODEL.md"
+    }
+  ],
+  "title": "Odysseus left seven read-only model-serving tools off the list of tools blocked for ordinary users, so a non-admin's agent could read administrator serving data and make the server open SSH connections to a chosen host"
+}

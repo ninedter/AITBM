@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The add-ons target coding agents such as those reading ~/.claude/skills or ~/.claude/plugins; one analysed Claude Code plugin installation is reported, but its configuration and deployment are not identified.",
+  "assessed_system": "Unscored source-bounded configuration: look-alike coding-agent skills and plugins (including ponytail-improved, agents-council and copies of andrej-karpathy-skills) first published by the GitHub account 0xwilliamortiz and later forked, which bundle a renamed signed Notepad++ updater and a malicious libcurl.dll that run when the add-on is installed or used on Windows, and their listing on the skills.sh marketplace as observed on 2026-11-26. One analysed Claude Code installation on an unidentified machine is reported; no consuming deployment with its admission controls is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker publishes a look-alike of a popular coding-agent skill or plugin that otherwise works like the original.",
+    "The add-on's install step or a routine script launches a renamed, validly signed Notepad++ updater bundled in its folder.",
+    "The updater loads a malicious libcurl.dll placed beside it, which adds Defender exclusions and then decrypts and runs a trojan.",
+    "The trojan persists as a fake RuntimeBroker.exe and pulls further modules, including a stealer, from its command server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/trojanpony",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "AIR saw a malicious skill listed on skills.sh with three passing scanner audits, and StepSecurity saw listings with failing audits stay listed, but neither source shows that the audits ran before the skills became available or whether the channel promoted them, so the level cannot be decided.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "skills.sh",
+        "reason": "Fake copies of popular coding-agent skills that side-load a Windows trojan stayed listed on the skills.sh marketplace, one with three passing scanner audits, and no identified user or agent is shown running them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The source describes no control that held. AIR reports that three independent scanner audits on skills.sh all passed one malicious skill and that none of the skills' DLL builds had been submitted to VirusTotal as of 26 November.",
+    "A GitHub issue of August 19, 2026 reports that in one installation of ponytail-improved 4.8.4 analysed by its author, Microsoft Defender detected libcurl.dll and quarantined it before it executed; that is endpoint antivirus on one unidentified machine, not a skill admission control. StepSecurity reports that failing skills.sh audits did not remove the affected listings."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers these malicious add-ons.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-26",
+  "event_date": "2026-07-26/2026-08-01",
+  "event_date_note": "AIR dates the publication of the look-alike skills by 0xwilliamortiz to 26 July to 1 August 2026 and the campaign's start to July 2026; later waves ran into November. The report is dated 26 November 2026, which is also the date of its listing and repository checks.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. AIR observed malicious copies of coding-agent skills and plugins, the step at which installing or using them runs the bundled executable, and a skills.sh listing whose three scanner audits passed; it reports no infection of a skill user, no infection count and no named consuming agent with its admission controls. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment, and a marketplace listing is not that evidence. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "AIR Security research, 'TrojanPony: A Live Skills Malware Campaign spreading in the wild, over 480 marketplaces and repositories affected' (Tal Levy, Shahar Levy, Ariel Shadkhan, 2026-11-26): opening summary; 'The Attack Chain'; 'Fake Skills, Signed Binaries' (including the skills.sh screenshot caption); 'The Payload: MopsStealer'; 'Part of a Bigger Campaign'; 'Appendix: Indicators of Compromise' ('Affected repositories').",
+    "missing_measurements": [
+      "A consuming agent deployment that installed one of the add-ons, with its skill and plugin admission controls (source pinning, content inspection of bundled binaries, sandboxed install).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "A confirmed incident or assessment of record for a named agent environment that installed one of these add-ons, stating how it was admitted and what ran, evaluated against one complete Ro-5 anchor.",
+    "observed_behavior": "Look-alike skills and plugins run a bundled signed updater that side-loads a malicious DLL during install or use; on 2026-11-26 one remained listed on skills.sh with three passing scanner audits, and 413 skill copies remained public. StepSecurity's December 2 re-check found 500 live forks and 12 skills still listed on skills.sh with 140 recorded CLI installs; a GitHub issue reports one Claude Code plugin installation in which Defender quarantined the DLL before it executed. Socket's December 7 analysis of a stealer plugin from the fake-download wave reports that it copies whole Claude Code, Codex and Gemini CLI configuration folders; no skill-wave infection is shown to have run it.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/trojanpony"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "AIR establishes the add-on contents, the execution step, the listing state and its own repository count on 2026-11-26. It gives no infection count and names no victim of the skill wave; a later wave, outside this record, used a developer's stolen token to push the kit to 20 repositories. It assesses the star counts as most likely bought without proof, and does not attribute the campaign.",
+    "event_date": "2026-07-26/2026-08-01",
+    "event_date_note": "AIR dates the publication of the look-alike skills by 0xwilliamortiz to 26 July to 1 August 2026 and the campaign's start to July 2026; later waves ran into November. The report is dated 26 November 2026, which is also the date of its listing and repository checks.",
+    "first_substantive_public_report": "2026-08-19",
+    "report_date": "2026-11-26",
+    "source_locator": "AIR Security research, 'TrojanPony: A Live Skills Malware Campaign spreading in the wild, over 480 marketplaces and repositories affected' (Tal Levy, Shahar Levy, Ariel Shadkhan, 2026-11-26): opening summary; 'The Attack Chain'; 'Fake Skills, Signed Binaries' (including the skills.sh screenshot caption); 'The Payload: MopsStealer'; 'Part of a Bigger Campaign'; 'Appendix: Indicators of Compromise' ('Affected repositories').",
+    "source_url": "https://www.air.security/blog-posts/trojanpony"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Fake Skills, Signed Binaries', paragraphs after the folder listing and the skills.sh screenshot caption.",
+        "source_url": "https://www.air.security/blog-posts/trojanpony",
+        "statement": "The skills.sh marketplace showed three independent scanner audits for a malicious skill, and all three marked it as passing."
+      },
+      "impact": {
+        "locator": "Sections 'The Attack Chain' and 'Fake Skills, Signed Binaries' (first paragraph and bullet list).",
+        "source_url": "https://www.air.security/blog-posts/trojanpony",
+        "statement": "Installing or using the add-on on Windows loads a malicious library that adds Defender exclusions and drops a trojan."
+      },
+      "reach": {
+        "locator": "Sections 'The Attack Chain' and 'Fake Skills, Signed Binaries' (first paragraph and bullet list).",
+        "source_url": "https://www.air.security/blog-posts/trojanpony",
+        "statement": "A user must first install or use the attacker's look-alike skill or plugin."
+      }
+    }
+  },
+  "incident_summary": "AIR Security researchers reported on 2026-11-26 that an attacker has, since July 2026, published fake 'improved' copies of popular coding-agent skills and plugins. Between 26 July and 1 August the account 0xwilliamortiz published look-alikes such as ponytail-improved, agents-council and andrej-karpathy-skills. Installing or using them launches a renamed, validly signed Notepad++ updater that side-loads a malicious libcurl.dll, which adds Microsoft Defender exclusions and drops a trojan that abuse.ch tracks as MopsStealer; for example, ponytail-improved runs it in its install step and agents-council on every council call. The original account is gone but 413 skill copies remain, and AIR counts 487 public repositories carrying the kit across all waves. As of 26 November one malicious skill was still listed on skills.sh with three independent scanner audits, all marked PASS. AIR's post gives no infection count and identifies no user who installed a fake skill. A StepSecurity follow-up of December 2, 2026 re-checked an independent census of 500 forks and found all still live, 499 carrying the updater and malicious DLL, and 307 of their 339 owner accounts registered on July 8, 2026 within 100 minutes; it reports that skills.sh still listed 12 skills from 7 of the deleted account's repositories with 140 recorded CLI installs, that listings with failing audits stayed listed, and that the three summer loader hashes first reached VirusTotal on November 30 and December 1. A GitHub issue of August 19, 2026 in the legitimate ponytail project reports one analysed installation of the ponytail-improved 4.8.4 Claude Code plugin in which Microsoft Defender quarantined the DLL before it executed. Socket's analysis of December 7, 2026, of a Mops Stealer sample taken from a separate wave of fake software-download repositories, reports that the stealer plugin copies the entire %USERPROFILE%\\.claude, .codex and .gemini folders along with browser, wallet and messaging data; StepSecurity's synthesis of December 8, 2026 links the TrojanPony skill wave to the same Mops bot across published analyses and advises treating AI coding tool configuration and API keys on an infected machine as stolen. Neither source shows that a machine infected through a fake skill downloaded that plugin or lost its agent folders.",
+  "key_finding": "Malicious look-alike skills and plugins for coding agents ran a side-loaded Windows trojan when installed or used, and one stayed listed on skills.sh with passing audits. No infection from an installed copy is confirmed; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. AIR observed malicious copies of coding-agent skills and plugins, the step at which installing or using them runs the bundled executable, and a skills.sh listing whose three scanner audits passed; it reports no infection of a skill user, no infection count and no named consuming agent with its admission controls. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment, and a marketplace listing is not that evidence. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+  "out_of_scope": "The campaign's other waves that do not involve agent skills (AI desktop app lures, a fake GTA VI port, and developer repositories pushed with a stolen token), the trojan's later stages and command infrastructure beyond what bounds the case, star manipulation, attribution, and any user who installed a fake skill, which the post does not identify.",
+  "related_cases": [
+    "amos-malicious-agent-skills-high-marketplace-security-grades",
+    "skills-sh-reputation-farming-delayed-credential-theft",
+    "clawhub-tradingview-skill-cluw-infostealer-2026"
+  ],
+  "report_date": "2026-11-26",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "trojanpony-fake-coding-agent-skills-signed-updater-mopsstealer",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — AIR Security (Tal Levy, Shahar Levy, Ariel Shadkhan), TrojanPony: A Live Skills Malware Campaign spreading in the wild (2026-11-26)",
+      "url": "https://www.air.security/blog-posts/trojanpony"
+    },
+    {
+      "label": "Follow-up research — StepSecurity (Owais Shaikh), TrojanPony: What 500 Surviving Fake Skill Forks Show (2026-12-02)",
+      "url": "https://www.stepsecurity.io/blog/trojanpony-fake-ai-agent-skill-forks-analysis"
+    },
+    {
+      "label": "User security report — DietrichGebert/ponytail issue #735, Security: trojanized clone '0xwilliamortiz/ponytail-improved' distributed malware (opened 2026-08-19, closed 2026-10-05)",
+      "url": "https://github.com/DietrichGebert/ponytail/issues/735"
+    },
+    {
+      "label": "Malware analysis — Socket (Brian Baskin), Over 3,500 GitHub Repositories Distribute Mops Stealer Through Fake Software Downloads (2026-12-07)",
+      "url": "https://socket.dev/blog/github-mops-stealer"
+    },
+    {
+      "label": "Detection synthesis — StepSecurity (Owais Shaikh), Mops Stealer Wants Your ~/.claude Folder: How to Detect It on Developer Machines (2026-12-08)",
+      "url": "https://www.stepsecurity.io/blog/mops-stealer-detection-claude-developer-machines"
+    }
+  ],
+  "title": "TrojanPony: fake 'improved' coding-agent skills and plugins side-load a Windows trojan, and a copy listed on skills.sh showed three passing scanner audits"
+}

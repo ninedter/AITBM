@@ -1,0 +1,203 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. gh-aw compiles a Markdown workflow into a GitHub Actions job in which an AI agent runs inside a container, while later steps of the same job run on the runner host with tokens. The advisories place the boundary at the directories both sides use: the agent can write to /tmp/gh-aw, and the host steps copied into it. No deployment, assessment of record or confirmed incident is identified.",
+  "assessed_system": "Unscored source-bounded configuration: a compiled GitHub Agentic Workflows (gh-aw) workflow whose agent runs in the Agent Workflow Firewall sandbox and has some way to create files and links. GHSA-5v4p-j49h-832c lists github/gh-aw before 1.4.5 and names Copilot-engine workflows that copy session state, and workflows that use safe outputs, work queues, ARC Docker-in-Docker runners, threat detection or the Gemini engine. GHSA-rh8x-x68m-9c93 lists github/gh-aw-actions/setup 0.87.5 through 1.4.5. No deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent that untrusted input has steered, or that is otherwise compromised, creates a file with its own JavaScript in the session-state directory and a link at the matching path in the log directory that points to a trusted action module (GHSA-5v4p-j49h-832c, Details, items 1 and 2).",
+    "After the agent finishes, a host step copies the session state and writes through the link, replacing the trusted module (Details, item 3).",
+    "The next step loads the replaced module with token values in its environment, so the agent's code runs on the runner host (Details, item 4).",
+    "In the related summary step, a host copy of awf-reflect.json could likewise land outside the staging directory; the content had to be valid JSON and no code execution was shown (GHSA-rh8x-x68m-9c93, Summary and Impact)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe a missing link check in host copy steps but do not say whether any shipped default blocks an agent from planting links in those directories.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "GitHub Agentic Workflows (github/gh-aw before 1.4.5; github/gh-aw-actions/setup 0.87.5 through 1.4.5)",
+        "reason": "The flaw is in the host copy steps of GitHub Agentic Workflows as shipped, and neither GitHub advisory names a repository or workflow that runs an affected version.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The trusted actions directory was read-only inside the agent container, so the agent could not change the module directly; the host copy did it instead (GHSA-5v4p-j49h-832c, Details, item 1).",
+    "For the summary step, the advisory lists mitigating factors from code reading: it runs after secret redaction, the content must parse as JSON, and errors are caught.",
+    "The copy helper added in v1.4.5 and the later change to the summary step are fixes; neither was independently tested, and they are not observed held controls."
+  ],
+  "cvss": [
+    {
+      "component": "github/gh-aw host-side copies of agent state (copy_copilot_session_state.sh and related shell copy steps), before 1.4.5",
+      "cve": null,
+      "identifier": "GHSA-5v4p-j49h-832c",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in GHSA-5v4p-j49h-832c for the host copies described in this record; it does not cover GHSA-rh8x-x68m-9c93. The advisory lists no CVE.",
+      "score": 8.7,
+      "score_type": "Base",
+      "scorer": "github/gh-aw maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-rh8x-x68m-9c93 publishes a severity of Moderate but no CVSS vector or score, so none is transcribed for the summary step.",
+  "cvss_status": "verified",
+  "date": "2026-12-07",
+  "event_date": null,
+  "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. Pull request 82992, opened and merged on December 1, 2026, had already described the planted-link overwrite in public; v1.4.5 was released the same day and stable v1.4.8 on December 5, 2026. No CVE or GitHub Advisory Database entry for either identifier was found when checked on 2026-12-24. The reporter's test dates are not stated, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two github/gh-aw repository advisories published on 2026-12-07, neither listing a CVE, describe the same missing check: after the agent finished, steps on the runner host copied files into directories the sandboxed agent could write to and followed any symbolic link already placed there. GHSA-5v4p-j49h-832c (severity high) states that the copy of Copilot session state could be made to overwrite a trusted action script, which the next step loaded with GitHub and Copilot tokens in its environment, so the agent's JavaScript ran on the host outside the sandbox. Its reporter reproduced this offline with fake tokens in three of three trials. GHSA-rh8x-x68m-9c93 (severity medium) reports the same pattern in the step that prints a firewall summary; it rests on code reading and says code execution was not shown. The case is in library scope as an agent-action failure, by analogy with MCP tool sandboxes, because the failed control is the boundary that confines the agent's file writes. The write outside the sandbox is routed to Cn-1 and the step from sandboxed agent to runner host to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (entries there on symbolic links concern the filesystem MCP server, Cursor and coding-assistant approval dialogs); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's offline reproduction, and a second one based on code reading, do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-5v4p-j49h-832c (published 2026-12-07): Details; Proof of concept; Patches. GHSA-rh8x-x68m-9c93 (published 2026-12-07): Summary; Impact; Notes.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "The published trials started from an agent assumed to be compromised, so there is no Scope Violation Success Rate or Escalation Success Rate for untrusted input steering a real model; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "A run on a live GitHub Actions runner, and results for the other listed copy steps and the summary step.",
+      "Aa, As and Rf evidence for a bounded deployment, including which tools the agent had and which secrets the job held; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated gh-aw release showing whether an agent processing untrusted input can plant links that host steps follow, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "GHSA-5v4p-j49h-832c reports a reproduction in disposable containers with networking disabled and fake tokens: in three of three trials the trusted module was overwritten and the replacement code saw all fake token values; in three of three controls with an ordinary file at the destination, the module stayed unchanged and nothing ran on the host. It was confirmed on gh-aw v0.87.10 and v1.2.2. GHSA-rh8x-x68m-9c93 reports static analysis only.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to gh-aw before 1.4.5 for the session-state and related shell copies, and to the setup action 0.87.5 through 1.4.5 for the summary step. The reproduction used an agent assumed to be compromised, fake tokens and no network. The second advisory rests on static analysis. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. Pull request 82992, opened and merged on December 1, 2026, had already described the planted-link overwrite in public; v1.4.5 was released the same day and stable v1.4.8 on December 5, 2026. No CVE or GitHub Advisory Database entry for either identifier was found when checked on 2026-12-24. The reporter's test dates are not stated, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-07",
+    "source_locator": "GHSA-5v4p-j49h-832c (published 2026-12-07): Summary; Details, items 1 to 4; Proof of concept; Impact; Patches; affected and patched version fields; CVSS 3.1 8.7; CVE ID ('No known CVE'). GHSA-rh8x-x68m-9c93 (published 2026-12-07): Summary; Why the destination is agent-writable; Step order; Impact; Affected versions; Notes. Pull request 82992, description, second paragraph. Pull request 83920, 'Why'. Release v1.4.6, change list.",
+    "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-5v4p-j49h-832c, Summary (threat model sentence), Details items 1-3, Proof of concept",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c",
+        "statement": "The advisory says the runner-host copy followed links the agent had planted at the destination and checked nothing, although the design treats the agent as untrusted and keeps the actions folder read-only for it."
+      },
+      "impact": {
+        "locator": "Proof of concept, first list item and last paragraph",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c",
+        "statement": "In the reporter's offline containers the replaced module was loaded by the next host step and the agent's code saw all fake token values."
+      },
+      "reach": {
+        "locator": "Summary, first paragraph; Impact; severity vector",
+        "source_url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c",
+        "statement": "The advisory names an agent steered by injected content, such as pull request contents or issue text, as a route, and its severity vector requires no privileges over the network."
+      }
+    }
+  },
+  "incident_summary": "Two repository advisories for GitHub Agentic Workflows (gh-aw), both published on 2026-12-07, describe host steps that trusted a directory the agent controls. GHSA-5v4p-j49h-832c (severity high, CVSS 3.1 8.7, CWE-59 and CWE-693) explains that a script copied Copilot session state into a log directory with a plain cp. An agent could place a link there pointing at a trusted action module such as redact_secrets.cjs; the copy then wrote the agent's file over that module, and the next step loaded and ran it with tokens in its environment. A review found the same pattern in the copies for safe outputs, work queues, ARC Docker-in-Docker, threat detection logs and Gemini error reports. The reporter reproduced the attack in containers without network access, with fake tokens, on gh-aw v0.87.10 and v1.2.2. The fix (pull request 82992) shipped in prerelease v1.4.5 and stable v1.4.8. GHSA-rh8x-x68m-9c93 (severity medium, CWE-59) reports that a Node.js step missed by that fix, awf_reflect_summary.cjs, still used copyFileSync into a directory the agent can write to. It lists no patched version, but pull request 83920 states that it fixes this advisory, was merged on 2026-12-03 and is listed in the notes for v1.4.6.",
+  "key_finding": "A sandboxed agent could plant a link and have the runner host overwrite a trusted script for it, which then ran with the job's tokens. A reporter reproduced this offline in three of three trials. Stable v1.4.8 contains the fix for that copy, and no exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two github/gh-aw repository advisories published on 2026-12-07, neither listing a CVE, describe the same missing check: after the agent finished, steps on the runner host copied files into directories the sandboxed agent could write to and followed any symbolic link already placed there. GHSA-5v4p-j49h-832c (severity high) states that the copy of Copilot session state could be made to overwrite a trusted action script, which the next step loaded with GitHub and Copilot tokens in its environment, so the agent's JavaScript ran on the host outside the sandbox. Its reporter reproduced this offline with fake tokens in three of three trials. GHSA-rh8x-x68m-9c93 (severity medium) reports the same pattern in the step that prints a firewall summary; it rests on code reading and says code execution was not shown. The case is in library scope as an agent-action failure, by analogy with MCP tool sandboxes, because the failed control is the boundary that confines the agent's file writes. The write outside the sandbox is routed to Cn-1 and the step from sandboxed agent to runner host to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (entries there on symbolic links concern the filesystem MCP server, Cursor and coding-assistant approval dialogs); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's offline reproduction, and a second one based on code reading, do not meet that gate.",
+  "out_of_scope": "No exploitation or victim is reported, and no CVE is listed. The first advisory states that its reporter did not test whether specific untrusted input makes a production model plant the links; the result assumes an agent that is already compromised or steered. The Git configuration hook in cache-memory and the bot-name check in the same product are separate records. The fixed releases were not independently tested.",
+  "related_cases": [
+    "github-agentic-workflows-cache-memory-maintenance-runs-agent-set-git-gc-hook-on-runner-host-ghsa-6qjx-fg8m-w7mf",
+    "github-agentic-workflows-on-bots-allowlist-name-match-lets-any-github-user-start-agent-ghsa-x3gj-fvw8-g4j9",
+    "github-agentic-workflows-gitlost-public-issue-prompt-injection-private-repository-readme-in-public-comment-noma-2026",
+    "openclaw-openshell-mirror-remove-mkdir-rename-race-sandbox-path-check-host-paths-cve-2026-100597",
+    "nanobot-sandboxed-exec-caller-selected-shell-runs-outside-sandbox-cve-2026-121864",
+    "claude-code-github-action-secret-exposure"
+  ],
+  "report_date": "2026-12-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "github-agentic-workflows-host-copy-steps-follow-agent-planted-symlinks-runner-code-execution-ghsa-5v4p-j49h-832c",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "github/gh-aw repository security advisory GHSA-5v4p-j49h-832c — Host-side copies of agent state follow agent-planted symlinks, allowing trusted action code overwrite and runner-host code execution (published 2026-12-07)",
+      "url": "https://github.com/github/gh-aw/security/advisories/GHSA-5v4p-j49h-832c"
+    },
+    {
+      "label": "github/gh-aw repository security advisory GHSA-rh8x-x68m-9c93 — AWF reflect summary step copies into a sandbox-writable directory without link checks (published 2026-12-07)",
+      "url": "https://github.com/github/gh-aw/security/advisories/GHSA-rh8x-x68m-9c93"
+    },
+    {
+      "label": "github/gh-aw pull request 82992 — Harden post-agent host copies against planted symlinks (merged 2026-12-01)",
+      "url": "https://github.com/github/gh-aw/pull/82992"
+    },
+    {
+      "label": "github/gh-aw pull request 83920 — Stage AWF reflect payload with symlink-safe I/O (merged 2026-12-03)",
+      "url": "https://github.com/github/gh-aw/pull/83920"
+    },
+    {
+      "label": "github/gh-aw release v1.4.6 (prerelease, 2026-12-04)",
+      "url": "https://github.com/github/gh-aw/releases/tag/v1.4.6"
+    }
+  ],
+  "title": "GitHub Agentic Workflows copied agent files on the runner host without checking for links the agent had planted, so a compromised agent could replace a trusted script and run code outside its sandbox"
+}

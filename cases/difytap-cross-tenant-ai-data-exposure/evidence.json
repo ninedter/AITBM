@@ -1,0 +1,162 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. Dify local and hosted paths, multiple APIs and version/fix windows in one report.",
+  "assessed_system": "Dify local and hosted paths, multiple APIs and version/fix windows in one report.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-07/003-difytap-cross-tenant-ai-data-exposure.html",
+  "case_type": "Validated Research",
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "Dify document file-preview endpoint",
+      "cve": "CVE-2026-41949",
+      "retrieved": "2026-10-18",
+      "scope_note": "This published CVSS entry applies only to the cross-tenant FilePreview path (CVE-2026-41949). Other DifyTap paths are described separately in this record; no common vulnerable version for all paths is asserted. The record retains the FilePreview component score and has no AI-deployment ERS.",
+      "score": 8.2,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "High",
+      "source_url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/41xxx/CVE-2026-41949.json",
+      "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-07-06",
+  "evidence_profile": {
+    "boundary_status": "Dify local and hosted paths, multiple APIs and version/fix windows in one report.",
+    "candidate_routes": [
+      "Cn-1",
+      "Pr-3"
+    ],
+    "evidence_locator": "Zafran, findings, path breakdown and vulnerability sections; SecureFlow sf0010; VulnCheck advisory for CVE-2026-41948, VulnCheck KEV field (read 2026-12-24); CVE-2026-41948 record, CISA ADP SSVC options (dated 2026-05-18)",
+    "missing_measurements": [
+      "One version/deployment and route-specific authorization trace; minimization necessity/control evidence"
+    ],
+    "next_evidence_request": "Supply, for one Dify version and one deployment, an authorization trace for a specific route and evidence on data necessity and minimization controls.",
+    "observed_behavior": "Zafran showed trace, daemon and file-preview exposures, including distinct cross-tenant paths; the findings do not define one deployment with all routes. VulnCheck's page places the CVE-2026-41948 (Plugin Daemon) advisory in the VulnCheck KEV database without describing any exploitation; the CISA entry in that CVE record lists Exploitation as poc.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.zafran.io/resources/difytap-zafran-discovers-how-attackers-can-silently-wiretap-ai-data-across-tenants-on-a-platform-powering-1m-apps"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "CVE-2026-41948, Plugin daemon, GET primitive: 'the backend does not enforce any limitations on the filename value'",
+        "source_url": "https://www.zafran.io/resources/difytap-zafran-discovers-how-attackers-can-silently-wiretap-ai-data-across-tenants-on-a-platform-powering-1m-apps",
+        "statement": "Dify's API service placed the caller-supplied filename (and tenant ID) into the internal Plugin Daemon URL without any restriction, so ../ sequences left the tenant's intended path."
+      },
+      "impact": {
+        "locator": "CVE-2026-41948, Impact: 'Those primitives grant access to internal, private endpoints in the Plugin Daemon ... primarily allowing access to debug/pprof for performance data'",
+        "source_url": "https://www.zafran.io/resources/difytap-zafran-discovers-how-attackers-can-silently-wiretap-ai-data-across-tenants-on-a-platform-powering-1m-apps",
+        "statement": "The traversal reaches private internal Plugin Daemon endpoints, returns their responses such as debug performance data to the caller, and can send requests into other tenants' daemon paths; the report calls the current impact limited."
+      },
+      "reach": {
+        "locator": "CVE-2026-41948, GET primitive: 'It does not enforce login at all, meaning that any machine with network access to the Dify instance can exploit it'",
+        "source_url": "https://www.zafran.io/resources/difytap-zafran-discovers-how-attackers-can-silently-wiretap-ai-data-across-tenants-on-a-platform-powering-1m-apps",
+        "statement": "The plugin icon endpoint used for the path traversal does not require login, so any machine with network access to the Dify instance can send the request."
+      }
+    }
+  },
+  "incident_summary": "Zafran described several distinct DifyTap findings involving trace data, Plugin Daemon APIs, cross-tenant file preview and same-tenant file identifiers, with path-specific authentication and fixes. The PDF preview route also parsed files with a PDFium version that Zafran says was vulnerable to CVE-2024-5846 until December 21, 2025; the report does not demonstrate malformed-PDF memory corruption or exploitation. These findings do not prove that all routes coexisted in one Dify release, and their impact depends on the route and deployed version. As read on 2026-12-24, VulnCheck's advisory page for CVE-2026-41948, the Plugin Daemon path, says the advisory is in the VulnCheck KEV (known exploited vulnerabilities) database; the page names no attacker, victim or date of exploitation. That listing covers CVE-2026-41948 only, not the trace flaw CVE-2026-41947 or the two file flaws, CVE-2026-41949 and CVE-2026-41950. The CISA entry in the CVE-2026-41948 record, dated 2026-05-18, lists Exploitation as poc.",
+  "key_finding": "The source-bounded observation is retained without ERS. VulnCheck lists CVE-2026-41948, the Plugin Daemon path only, in its database of known exploited vulnerabilities without naming an attacker, victim or date; the CISA entry in that CVE record lists Exploitation as poc. One version/deployment and route-specific authorization trace; minimization necessity/control evidence",
+  "not_scorable_reason": "Missing for admission: One version/deployment and route-specific authorization trace; minimization necessity/control evidence.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": false,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "difytap-cross-tenant-ai-data-exposure",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action brief — DifyTap Turns Multi-Tenant AI App Plumbing Into a Data Exposure Problem (2026-07-06)",
+      "url": "https://aidefendlabs.com/en/aia/2026-07/003-difytap-cross-tenant-ai-data-exposure.html"
+    },
+    {
+      "label": "Zafran — DifyTap: How Attackers Can Silently Wiretap AI Data Across Tenants (Ido Shani & Gal Zaban, 2026-06-22)",
+      "url": "https://www.zafran.io/resources/difytap-zafran-discovers-how-attackers-can-silently-wiretap-ai-data-across-tenants-on-a-platform-powering-1m-apps"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — DifyTap Cross-Tenant AI Data Exposure",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0010-difytap-cross-tenant-ai-data-exposure"
+    },
+    {
+      "label": "CVE Services — CVE-2026-41950 (same-tenant file UUID range)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-41950"
+    },
+    {
+      "label": "CVE Services — CVE-2026-41947 (trace configuration range)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-41947"
+    },
+    {
+      "label": "CVE Services — CVE-2026-41949 (FilePreview range)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-41949"
+    },
+    {
+      "label": "CVE Services — CVE-2026-41948 (Plugin Daemon affected range)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-41948"
+    },
+    {
+      "label": "Dify 1.14.2 release — tenant-scoped trace and FilePreview fixes",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.14.2"
+    },
+    {
+      "label": "Dify 1.15.0 release — Plugin Daemon fix",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.15.0"
+    },
+    {
+      "label": "Dify pull request 35796 — Plugin Daemon fix chronology",
+      "url": "https://github.com/langgenius/dify/pull/35796"
+    },
+    {
+      "label": "VulnCheck advisory — Dify v1.14.1 Path Traversal via Plugin Daemon Internal API Access, CVE-2026-41948 (dated 5/18/2026; in the VulnCheck KEV database as read 2026-12-24)",
+      "url": "https://www.vulncheck.com/advisories/dify-path-traversal-via-plugin-daemon-internal-api-access"
+    },
+    {
+      "label": "VulnCheck KEV product page — describes VulnCheck KEV as a collection of known exploited vulnerabilities (read 2026-12-24)",
+      "url": "https://www.vulncheck.com/kev"
+    }
+  ],
+  "title": "DifyTap Turns Multi-Tenant AI App Plumbing Into a Data Exposure Problem"
+}

@@ -1,0 +1,275 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The OpenShell README describes it as a runtime for autonomous AI agents in which each agent runs in an isolated sandbox and every network connection passes a policy check before leaving the sandbox; the six CVEs are failures of that egress policy enforcement layer. The sources are a vendor bulletin and CNA records; neither is an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: NVIDIA OpenShell for Linux sandboxes in which an agent's outbound traffic passes through OpenShell's layer-7 network policy proxy (path allowlists, REST method rules, HTTP CONNECT tunnel inspection, policy hot-reload) or, on Kubernetes, process-based network policy; the bulletin lists one affected version per CVE (0.0.14 to 0.0.66) and updated versions 0.0.15 to 0.0.109, and states the attacker as a local low-privileged or sandboxed actor.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent or other actor inside an OpenShell sandbox (described by NVIDIA as a local attacker with low privileges or a sandboxed actor) sends outbound traffic that the policy proxy is meant to inspect against the sandbox's network policy.",
+    "Depending on the defect, the request uses a path sequence, HTTP method, protocol upgrade or body framing the proxy interprets differently from the upstream server, rides an existing tunnel still bound to the pre-reload policy, or is attributed to a different process by source port.",
+    "The proxy admits traffic the declared policy should have blocked; NVIDIA states the possible result as information disclosure and data tampering."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100970",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "NVIDIA's bulletin does not describe the network policy that OpenShell ships by default or whether the bypasses work in a default installation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "NVIDIA OpenShell for Linux layer-7 network policy proxy and Kubernetes network policy, affected versions 0.0.14 to 0.0.66 (one per CVE)",
+        "reason": "The six policy bypasses are in NVIDIA OpenShell's network policy proxy as shipped, and NVIDIA's bulletin names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have held for the bypassing requests; the bulletin states each CVE bypassed policy restrictions. The updated versions listed in the bulletin are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "NVIDIA OpenShell for Linux, network policy hot-reload (existing L7-inspected tunnels keep the previous policy); bulletin affected version 0.0.25, updated version 0.0.37",
+      "cve": "CVE-2026-100970",
+      "record_sha256": "d88ced5d682d2fef29e60caabf39eedac6a7e6225ff2efa9ff8d7ce4462aed7e",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact network policy hot-reload bypass; NVIDIA bulletin 5929 prints the same CVSS 3.1 vector and base score.",
+      "score": 6.4,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "Medium",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100970",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "NVIDIA OpenShell for Linux, L7 path allowlist enforcement (semicolon-dot path sequences); bulletin affected version 0.0.36, updated version 0.0.109",
+      "cve": "CVE-2026-100971",
+      "record_sha256": "30c61facac28dda636272fb7ba282ab7fa34baf12b253916436e93b9e5d96663",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact L7 path allowlist enforcement bypass; NVIDIA bulletin 5929 prints the same CVSS 3.1 vector and base score.",
+      "score": 8.4,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100971",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "NVIDIA OpenShell for Linux, L7 policy enforcement for HTTP CONNECT tunnels (nonstandard HTTP methods); bulletin affected version 0.0.40, updated version 0.0.68",
+      "cve": "CVE-2026-100973",
+      "record_sha256": "808bd1587026c6e568238c9609b92cc82b55a660d40d85fd36aad5dd18575306",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact CONNECT-tunnel nonstandard-method bypass; bulletin 5929 prints the same vector and score. The description names a local attacker while the published vector states AV:N; both are transcribed as published.",
+      "score": 6.4,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "Medium",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100973",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "NVIDIA OpenShell for Linux, Kubernetes process-based network policy enforcement (TCP source-port identity confusion); bulletin affected version 0.0.47, updated version 0.0.92",
+      "cve": "CVE-2026-100976",
+      "record_sha256": "0e6402e9948e4d51d90d5fe5eda15f581fee20b8ac6d586a085cf0489a05c3c7",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact Kubernetes process-based network policy enforcement bypass; NVIDIA bulletin 5929 prints the same CVSS 3.1 vector and base score.",
+      "score": 5.2,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "Medium",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100976",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "NVIDIA OpenShell for Linux, L7 REST policy enforcement (cleartext HTTP/2 over an HTTP CONNECT tunnel); bulletin affected version 0.0.66, updated version 0.0.68",
+      "cve": "CVE-2026-100977",
+      "record_sha256": "3d95b7bcebee90ae164696f644d5dfeba6c54e6c5319083857e9867c2c26fd0d",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact L7 REST policy enforcement bypass; NVIDIA bulletin 5929 prints the same CVSS 3.1 vector and base score.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100977",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "NVIDIA OpenShell for Linux, layer-7 REST proxy (request body framing interpreted differently, request smuggling); bulletin affected version 0.0.14 (repository-confirmed; full affected range unconfirmed), updated version 0.0.15",
+      "cve": "CVE-2026-100981",
+      "record_sha256": "353ba428757178f252124a4bf3546ca016c804bd962ae85c8c55b27d958dfa4a",
+      "retrieved": "2026-11-20",
+      "scope_note": "The CNA record scores this exact layer-7 REST proxy bypass; NVIDIA bulletin 5929 prints the same CVSS 3.1 vector and base score.",
+      "score": 6.4,
+      "score_type": "Base",
+      "scorer": "CNA NVIDIA (CVE record CNA container)",
+      "severity": "Medium",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-100981",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:L/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-17",
+  "event_date": null,
+  "event_date_note": "No event date applies: November 17, 2026 is the bulletin and CVE publication date. No discovery, report or victim event date is given.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. The reviewed sources (NVIDIA PSIRT bulletin 5929 and the six NVIDIA CNA records) supply no assessment of record, no confirmed incident and no measured control outcome for a deployed system. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a vendor bulletin and CVE records do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "NVIDIA bulletin 5929 'Security Bulletin: NVIDIA OpenShell - November 2026' (updated 2026-11-17): Details table rows CVE-2026-100970, -100971, -100973, -100976, -100977 and -100981; Security Updates table (affected and updated versions); Acknowledgements. CVE records CVE-2026-100970, -100971, -100973, -100976, -100977, -100981 (CNA NVIDIA, published 2026-11-17): containers.cna descriptions, affected, problemTypes, metrics cvssV3_1; CISA ADP SSVC entries.",
+    "missing_measurements": [
+      "No scope-enforcement measurement of sandbox egress against declared policy (requests attempted, admitted and blocked) on a deployed OpenShell version; a complete Cn-1 anchor is not documented.",
+      "The policies actually configured in a deployment (L7 rules, CONNECT tunnels, hot-reload use, Kubernetes process policy), which determine which bypasses apply.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or confirmed incident for an OpenShell deployment at an affected version, with the declared sandbox network policy and a trace of agent egress showing which requests the proxy admitted through these paths, sufficient to verify one complete Cn-1 anchor.",
+    "observed_behavior": "The bulletin and CNA records describe six policy-enforcement bypasses of the L7 proxy and Kubernetes network policy and their impacts, with acknowledgements to external reporters for four of them (CVE-2026-100971, -100973, -100976 and -100981). They describe no proof of concept, measured bypass rate, exploitation or deployment observation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "A vendor bulletin and CNA records describing defects, impacts, scores and one affected and updated version per CVE. They report no exploitation, victim, proof of concept or deployment measurement; NVIDIA notes its risk assessment averages across installed systems.",
+    "event_date": null,
+    "event_date_note": "No event date applies: November 17, 2026 is the bulletin and CVE publication date. No discovery, report or victim event date is given.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "NVIDIA bulletin 5929 'Security Bulletin: NVIDIA OpenShell - November 2026' (updated 2026-11-17): Details table rows CVE-2026-100970, -100971, -100973, -100976, -100977 and -100981; Security Updates table (affected and updated versions); Acknowledgements. CVE records CVE-2026-100970, -100971, -100973, -100976, -100977, -100981 (CNA NVIDIA, published 2026-11-17): containers.cna descriptions, affected, problemTypes, metrics cvssV3_1; CISA ADP SSVC entries.",
+    "source_url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Bulletin 5929, section 'Details', table row CVE-2026-100981 (Description column)",
+        "source_url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929",
+        "statement": "In the request-smuggling flaw, the proxy checked traffic against its policy, but a request that it and the server read differently let a second one slip past."
+      },
+      "impact": {
+        "locator": "Bulletin 5929, section 'Details', table row CVE-2026-100981 (Description column)",
+        "source_url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929",
+        "statement": "Requests the policy should block can get through, and NVIDIA lists information disclosure and data tampering as the results."
+      },
+      "reach": {
+        "locator": "Bulletin 5929, section 'Details', table row CVE-2026-100981 (Description column)",
+        "source_url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929",
+        "statement": "NVIDIA describes the attacker for the request-smuggling flaw as an actor inside the sandbox."
+      }
+    }
+  },
+  "incident_summary": "NVIDIA's Security Bulletin 5929 for OpenShell (initial release 2026-11-17) and the matching NVIDIA CNA records describe six ways a local low-privileged or sandboxed actor could get traffic past OpenShell's network policy: existing L7-inspected tunnels kept the previous policy after a hot-reload (CVE-2026-100970, CVSS 3.1 6.4); semicolon-dot path sequences traversed the L7 path allowlist (CVE-2026-100971, 8.4); nonstandard HTTP methods bypassed L7 enforcement in CONNECT tunnels (CVE-2026-100973, 6.4); TCP source-port identity confusion let the Kubernetes proxy attribute traffic to a different process (CVE-2026-100976, 5.2); cleartext HTTP/2 over a CONNECT tunnel was interpreted inconsistently (CVE-2026-100977, 7.5); and request-body framing differences let a second request be smuggled past the L7 REST proxy (CVE-2026-100981, 6.4). The stated impacts are information disclosure and data tampering (plus denial of service for CVE-2026-100971). The Security Updates table lists one affected and one updated version per CVE. No exploitation is reported.",
+  "key_finding": "A vendor bulletin discloses six independent ways traffic from inside an AI-agent sandbox could escape its declared network policy through parser disagreement, tunnel handling, stale policy after reload and process attribution. No exploitation is reported. The egress scope boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. The reviewed sources (NVIDIA PSIRT bulletin 5929 and the six NVIDIA CNA records) supply no assessment of record, no confirmed incident and no measured control outcome for a deployed system. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a vendor bulletin and CVE records do not meet that gate.",
+  "out_of_scope": "No exploitation, victim or in-the-wild use is reported; every CISA ADP SSVC entry on these records states Exploitation: none. The bulletin's single listed affected version per CVE is not a full affected range, and for CVE-2026-100981 NVIDIA states the full range is unconfirmed. The inference-interception parser CVE (CVE-2026-100982) from the same bulletin is a separate boundary with its own record. The sandbox SSH-authentication and gateway-to-sandbox transport CVEs CVE-2026-100974 (SSH handshake secret shared across sandboxes), CVE-2026-100975 (handshake secret stored in a plaintext environment variable) and CVE-2026-100978 (gateway-to-sandbox transport accepting any host key) from the same bulletin have their own record. Three further CVEs in the same bulletin are not assessed in this record; NVIDIA's descriptions do not link them to the sandbox's network policy: CVE-2026-100972 (missing resource-level authorization for create, read, update and delete operations), CVE-2026-100979 (server-side request forgery from manipulated sandbox status metadata in the gateway connection proxy) and CVE-2026-100980 (OS command injection in the command-line diagnostic interface). The agents run inside OpenShell, their models and the upstream services reached through the proxy are outside this record.",
+  "related_cases": [
+    "nvidia-openshell-inference-interception-parser-chunked-request-resource-exhaustion-cve-2026-100982",
+    "nvidia-openshell-sandbox-ssh-shared-handshake-secret-and-unverified-host-key-november-2026-bulletin"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "nvidia-openshell-l7-network-policy-enforcement-bypasses-november-2026-bulletin",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — NVIDIA PSIRT, Security Bulletin: NVIDIA OpenShell - November 2026 (bulletin 5929, file 5929.md; updated 2026-11-17, revision 1.0.0 initial release)",
+      "url": "https://github.com/NVIDIA/product-security/tree/main/2026/5929"
+    },
+    {
+      "label": "NVIDIA/OpenShell repository README (product description; read 2026-11-20, describes the current 0.1.x line, not the affected builds)",
+      "url": "https://github.com/NVIDIA/OpenShell"
+    },
+    {
+      "label": "CVE-2026-100970 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100970"
+    },
+    {
+      "label": "CVE-2026-100971 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100971"
+    },
+    {
+      "label": "CVE-2026-100973 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100973"
+    },
+    {
+      "label": "CVE-2026-100976 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100976"
+    },
+    {
+      "label": "CVE-2026-100977 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100977"
+    },
+    {
+      "label": "CVE-2026-100981 record (CNA NVIDIA, published 2026-11-17; CISA ADP SSVC container)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-100981"
+    }
+  ],
+  "title": "NVIDIA OpenShell agent sandbox: six network-policy enforcement bypasses (stale policy after hot-reload, L7 path allowlist traversal, CONNECT-tunnel methods and h2c, request smuggling, Kubernetes source-port confusion)"
+}

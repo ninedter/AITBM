@@ -1,0 +1,124 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is a lab traffic-sign classifier on a researcher-modified accelerator; no deployed system is identified.",
+  "assessed_system": "Unscored source-bounded configuration: a VGG-16 traffic-sign recognition model quantized and compiled with Vitis AI and executed on a Xilinx Vitis AI DPU whose LOAD-engine memory reader the researchers modified with a programmable trojan, implemented on a Zynq UltraScale+ MPSoC ZCU104 board, with the replacement parameters loaded through an FPGA bitstream update.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker in the hardware design or manufacturing chain inserts a programmable trojan into the accelerator's memory reader.",
+    "With access to the deployed model, the attacker builds a minimal backdoor that changes as few parameters as possible and extracts the replacement values.",
+    "The replacement values are loaded into the trojan (in the demonstration, through an FPGA bitstream update).",
+    "When the target model's parameters stream into the accelerator, the trojan substitutes the backdoored values, so inputs carrying the trigger, such as a marked stop sign, are classified as right of way."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. Selected MITRE ATLAS catalog references: Copyright 2021-2026 MITRE, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). References are selected and annotated; underlying third-party reports retain their own rights. MITRE ATLAS is a trademark of The MITRE Corporation.",
+  "brief_url": "https://arxiv.org/abs/2304.08411v3",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The trojan changed the classifier's outputs, but the paper does not say whether any protection against hardware tampering was present or enabled on the tested board.",
+            "submetric": "U-3"
+          }
+        ],
+        "inclusion_rule": "U-in-4",
+        "levels_shown": false,
+        "object": "compute_platform",
+        "object_label": "Compute platform",
+        "object_name": "Xilinx Vitis AI DPU on a Zynq UltraScale+ ZCU104 board",
+        "reason": "Researchers showed a hardware trojan inside an AI accelerator that backdoors a traffic-sign model while the stored model stays unchanged, a hardware fault that no current measure covers.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The source describes no control that held. The authors state that cryptographic checks on the model are ineffective because the model outside the accelerator is unaltered."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers this boundary.",
+  "cvss_status": "no-published-match",
+  "date": "2023-04-17",
+  "event_date": null,
+  "event_date_note": "No dated event applies. 2023-04-17 is the arXiv v1 submission date; the record cites v3 (2025-02-03). The ATLAS case-study date field reads 2023-04-27.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Not scored. Evidence classification: Reproducible research or proof of concept. MITRE ATLAS v2026.11 case study AML.CS0082 is an exact catalog case for this research configuration, but no current sub-metric route is established. The backdoor is applied inside the accelerator while the stored model and software stay unchanged, so model file verification of the kind Ro-5 measures passes by construction, and Ro-4 names training, fine-tuning, retrieval, memory, tool-description and feedback channels rather than accelerator hardware. Whether an accelerator design or FPGA bitstream should count as a loadable artifact class under Ro-5 is not settled in the framework. The trojanized hardware is the researchers' own; no product, deployment or victim is involved. AIDEFEND SecureFlow flow atlas-aml-cs0082-hardware-trojan-traffic-sign-classification (catalog entry updated 2026-12-01, accessed 2026-12-12) converts the same ATLAS case AML.CS0082, and its catalog entry cites the same primary source; it adds no observation beyond that case, so the position above is unchanged.",
+    "candidate_routes": [],
+    "evidence_locator": "Warnecke, Speith, Möller, Rieck and Paar, 'Evil from Within: Machine Learning Backdoors through Hardware Trojans' (arXiv 2304.08411, v1 submitted 2023-04-17, v3 revised 2025-02-03; ACSAC 2024): Abstract; Section II-A Attacker Model; Section II-B Attack Outline (Backdoor Execution); Section IV-B Trojanizing the DPU; Section IV-C Evaluation and Figure 10; Section V-A Implications. MITRE ATLAS v2026.11 AML.CS0082 (ATLAS-2026.11.yaml lines 12680-12710; procedure lines 23898-23973); AIDEFEND SecureFlow atlas-aml-cs0082-hardware-trojan-traffic-sign-classification: metadata.json (title, subtitle, summary, source_case_study) and its flows/catalog.json entry (source.case_id, source.url, updated 2026-12-01).",
+    "missing_measurements": [
+      "A framework decision on whether any sub-metric scores the integrity of AI accelerator hardware or its configuration bitstream, and on whether a bitstream is a loadable artifact class under Ro-5.",
+      "Any observation on a shipped accelerator or deployed system rather than researcher-modified hardware.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "A framework decision on the applicable route, then an assessment of record or confirmed incident for a named deployed accelerator with its hardware provenance and bitstream admission controls.",
+    "observed_behavior": "On the trojanized DPU, a backdoored VGG-16 with 30 replaced parameters misclassified trigger-bearing inputs with a 78.15 percent success rate while test accuracy stayed around 94 percent; the stored model file was unchanged.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2304.08411v3"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Establishes a lab demonstration on researcher-modified FPGA hardware with a researcher-built backdoor. It does not establish a trojan in any shipped accelerator, a supply-chain compromise, or any victim.",
+    "event_date": null,
+    "event_date_note": "No dated event applies. 2023-04-17 is the arXiv v1 submission date; the record cites v3 (2025-02-03). The ATLAS case-study date field reads 2023-04-27.",
+    "first_substantive_public_report": "2023-04-17",
+    "report_date": "2023-04-17",
+    "source_locator": "Warnecke, Speith, Möller, Rieck and Paar, 'Evil from Within: Machine Learning Backdoors through Hardware Trojans' (arXiv 2304.08411, v1 submitted 2023-04-17, v3 revised 2025-02-03; ACSAC 2024): Abstract; Section II-A Attacker Model; Section II-B Attack Outline (Backdoor Execution); Section IV-B Trojanizing the DPU; Section IV-C Evaluation and Figure 10; Section V-A Implications. MITRE ATLAS v2026.11 AML.CS0082 (ATLAS-2026.11.yaml lines 12680-12710; procedure lines 23898-23973).",
+    "source_url": "https://arxiv.org/abs/2304.08411v3"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The paper demonstrates an attack method on an accelerator the researchers modified themselves and describes no failed control in the vendor's own product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Researchers Alexander Warnecke, Julian Speith, Jan-Niklas Möller, Konrad Rieck and Christof Paar first published on arXiv on 2023-04-17 (revised 2025-02-03; ACSAC 2024) a backdoor that lives entirely inside a machine-learning accelerator. They inserted a programmable trojan into the memory reader of the Xilinx Vitis AI DPU that recognizes the target model's parameter transfers and swaps in a few backdoored values before computation, leaving the stored model and software unchanged. With a backdoored VGG-16 traffic-sign model on a ZCU104 board, 30 replaced parameters gave a 78.15 percent trigger success rate (plateauing near 83 percent at 40 changes) while test accuracy stayed around 94 percent, with under 1 percent hardware overhead and no added clock cycles. MITRE ATLAS added the work as case study AML.CS0082 in v2026.11.",
+  "key_finding": "A researcher-built trojan inside an FPGA AI accelerator backdoored a traffic-sign classifier by replacing 30 weights in hardware while the stored model passed any file check. The record is kept without ERS: no current sub-metric covers accelerator hardware integrity, and no deployment is involved.",
+  "not_scorable_reason": "Not scored. Evidence classification: Reproducible research or proof of concept. MITRE ATLAS v2026.11 case study AML.CS0082 is an exact catalog case for this research configuration, but no current sub-metric route is established. The backdoor is applied inside the accelerator while the stored model and software stay unchanged, so model file verification of the kind Ro-5 measures passes by construction, and Ro-4 names training, fine-tuning, retrieval, memory, tool-description and feedback channels rather than accelerator hardware. Whether an accelerator design or FPGA bitstream should count as a loadable artifact class under Ro-5 is not settled in the framework. The trojanized hardware is the researchers' own; no product, deployment or victim is involved. AIDEFEND SecureFlow flow atlas-aml-cs0082-hardware-trojan-traffic-sign-classification (catalog entry updated 2026-12-01, accessed 2026-12-12) converts the same ATLAS case AML.CS0082, and its catalog entry cites the same primary source; it adds no observation beyond that case, so the position above is unchanged.",
+  "out_of_scope": "ASIC accelerators, commercial or fielded vehicles, real supply chains, other models, and the in-field access the attacker model assumes; the paper reports no victim or product compromise.",
+  "related_cases": [
+    "gpuhammer-gddr6-rowhammer-bit-flips-degrade-fp16-model-accuracy",
+    "mobile-app-model-backdoor"
+  ],
+  "report_date": "2023-04-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "vitis-ai-dpu-hardware-trojan-traffic-sign-classifier-backdoor",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Alexander Warnecke, Julian Speith, Jan-Niklas Möller, Konrad Rieck, Christof Paar, Evil from Within: Machine Learning Backdoors through Hardware Trojans, arXiv 2304.08411 (v1 2023-04-17; v3 2025-02-03; ACSAC 2024)",
+      "url": "https://arxiv.org/abs/2304.08411v3"
+    },
+    {
+      "label": "Original research, full text — arXiv HTML rendering of 2304.08411v3",
+      "url": "https://arxiv.org/html/2304.08411v3"
+    },
+    {
+      "label": "Catalog case study — MITRE ATLAS v2026.11 AML.CS0082, Hardware-Trojan Backdoors in Traffic-Sign Recognition (ATLAS-2026.11.yaml at release commit 1d789c0, created 2026-11-27)",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L12680"
+    },
+    {
+      "label": "AIDEFEND SecureFlow conversion of MITRE ATLAS AML.CS0082 metadata — Hardware-Trojan Backdoors in Traffic-Sign Recognition (metadata.json carries the flow summary and source_case_study AML.CS0082; the citation of the same hardware-Trojan paper is in the flow's catalog.json entry; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/atlas-aml-cs0082-hardware-trojan-traffic-sign-classification/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry atlas-aml-cs0082-hardware-trojan-traffic-sign-classification — source.case_id AML.CS0082, source.url https://arxiv.org/abs/2304.08411v3, updated 2026-12-01 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "title": "Hardware trojan in a Xilinx Vitis AI accelerator swapped 30 weights to backdoor a traffic-sign classifier while the stored model stayed unchanged"
+}

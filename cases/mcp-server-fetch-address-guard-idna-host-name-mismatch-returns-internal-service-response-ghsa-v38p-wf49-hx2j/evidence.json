@@ -1,0 +1,198 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an MCP server whose tool downloads a URL supplied in the tool call and returns the text to the client. The advisory places the boundary at the server's own destination check, which examined a different host name from the one used for the connection. A maintainer advisory with a reporter's test is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: PyPI mcp-server-fetch 2026.10.10 to 2026.10.19 in its default settings, without --allow-private-ips and without a proxy, serving an MCP client. The reporter's run used 2026.10.10 with httpx 0.28.1 and Python 3.12.15. The attacker controls a domain and needs the server to fetch a URL on it, directly or through a redirect. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker who controls a domain gives two forms of one internationalized host name different addresses: a public one for the form the guard looks up and an internal one for the form the client connects to.",
+    "The model or a user has the fetch tool open a URL on that name, or a page redirects to it. The advisory names prompt injection in fetched content as one way; the published run set the URL directly.",
+    "The guard approves the public answer, the client connects to the internal address, and the response is returned as the tool result."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory states that the address guard was on by default and was bypassed, but not whether the fetch tool is reachable over the network or protected by authentication in the default installation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-fetch (PyPI) 2026.10.10 to 2026.10.19",
+        "reason": "The flaw is in the address guard of the MCP project's reference fetch server as shipped, which checked a different form of an internationalized host name than the one it connected to, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's run the guard refused http://127.0.0.1 and an ordinary host name that resolved to 127.0.0.1. It did not stop the internationalized names.",
+    "The advisory states that the bypass works only with characters that the HTTP library's encoder accepts. The corrected check in 2026.10.24 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-fetch address guard (_refuse_private_destination), 2026.10.10 to 2026.10.19",
+      "cve": null,
+      "identifier": "GHSA-v38p-wf49-hx2j",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 4.0 vector and score in the advisory's severity field. The text also gives a CVSS 3.1 equivalent of 7.4 (High) without a vector, so that value is not listed as a separate row.",
+      "score": 6.3,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:N/SC:H/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-10-25",
+  "event_date": null,
+  "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published the advisory and is the record date; the fixed package 2026.10.24 was published the same day. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The modelcontextprotocol/servers repository advisory GHSA-v38p-wf49-hx2j (published 2026-10-25, severity medium, no CVE listed) states that the address guard in mcp-server-fetch 2026.10.10 to 2026.10.19 looked up one form of an internationalized host name while the HTTP client connected to another. The owner of a domain could point the first form at a public address and the second at an internal one. In the reporter's run the real server, driven over stdio, returned the response of a loopback service that stood in for a metadata endpoint, while the guard refused the plain loopback address. No deployment, exploitation or victim is published. The case is in scope because the guard controls the destination of a fetch whose URL is an MCP tool argument; the advisory describes a model-supplied URL, for example one planted by prompt injection, as the case the guard exists for. No published run used a model. The destination guard is routed to Cn-1 (network scope of a tool), as a candidate only. This is a different defect from the address-classification gaps recorded for the same guard: here the guard checked the wrong name, not the wrong address range. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (mcp-server-fetch, fetch server, GHSA-v38p-wf49-hx2j, IDNA, internationalized, SSRF); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's container test does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-v38p-wf49-hx2j: Proof of concept section, results table and the paragraph after it.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact server and version; the catalogue search is a dated negative, not universal absence.",
+      "A run in which a model, steered by content it reads, fetches such a URL, with the number of trials.",
+      "No Scope Violation Success Rate over a representative set of destinations for a deployed server, so a complete Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an mcp-server-fetch deployment on 2026.10.10 to 2026.10.19, recording which internal destinations were reached through internationalized names, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's container run on 2026.10.10, three internationalized URLs returned the stub service's test credentials through the fetch tool, while 127.0.0.1 and an ordinary name resolving to it were refused. The run used a scripted MCP client and a loopback stub. No model-driven run or deployment observation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-server-fetch 2026.10.10 to 2026.10.19 in default settings without a proxy. The bypass is the reporter's container test against a loopback stub on 2026.10.10; no model-driven run, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published the advisory and is the record date; the fixed package 2026.10.24 was published the same day. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-25",
+    "report_date": "2026-10-25",
+    "source_locator": "GHSA-v38p-wf49-hx2j (published 2026-10-25): Summary; Details; Proof of concept, reproduction steps and results table; Impact, including Limits; affected versions >= 2026.10.10, <= 2026.10.19, patched 2026.10.24; CWE-918; CVSS 4.0 field.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-v38p-wf49-hx2j, Summary and Details ('the hook and the connection resolve different names'; proxy-only branch 'skips the check when the hook's lookup fails'); Proof of concept table",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j",
+        "statement": "The default private-address guard looked up one form of an internationalized host name while the server connected to another, so the name actually used was never checked and an internal service's response was returned."
+      },
+      "impact": {
+        "locator": "Proof of concept, results table",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j",
+        "statement": "In the reporter's run the fetch tool returned an internal test service's response, including its test credentials, for three such URLs."
+      },
+      "reach": {
+        "locator": "Impact, first paragraph and Limits",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j",
+        "statement": "The attacker needs only a domain and a link that the model fetches, for example one planted by prompt injection in fetched content."
+      }
+    }
+  },
+  "incident_summary": "From 2026.10.10, mcp-server-fetch refuses loopback, private, link-local and cloud metadata addresses by default. The advisory GHSA-v38p-wf49-hx2j states that the guard passed the decoded Unicode form of a host name to Python's resolver, which applied the older IDNA 2003 rules, while the HTTP library connected to the IDNA 2008 form. For a name containing the German letter ß, the guard looked up the spelling with 'ss' and the client connected to a different name, xn--fa-hia in the example. A domain owner could give the first name a public address and the second an internal one. A related path skipped the check altogether when the first name did not exist. Both applied to the URL in the tool call and to every redirect. The reporter ran the real server in one container with a test DNS server and a local stub service. It refused 127.0.0.1 and an ordinary name that resolved to it, but returned the stub's test credentials for three internationalized addresses. The advisory states that the response goes back to the model, that the attacker needs the model to fetch the URL through prompt injection or a user request, and that reach depends on where the server runs. The affected range is 2026.10.10 to 2026.10.19. Version 2026.10.24, published on 2026-10-25, checks the exact name that the connection uses. The advisory lists no CVE, and no exploitation or victim is reported.",
+  "key_finding": "Two weeks after the MCP reference fetch server began refusing internal addresses by default, an advisory showed that an internationalized domain could pass the check and still connect inside, because the check and the connection used different names. A test run returned an internal service's response. No exploitation is reported, so the tool's network boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The modelcontextprotocol/servers repository advisory GHSA-v38p-wf49-hx2j (published 2026-10-25, severity medium, no CVE listed) states that the address guard in mcp-server-fetch 2026.10.10 to 2026.10.19 looked up one form of an internationalized host name while the HTTP client connected to another. The owner of a domain could point the first form at a public address and the second at an internal one. In the reporter's run the real server, driven over stdio, returned the response of a loopback service that stood in for a metadata endpoint, while the guard refused the plain loopback address. No deployment, exploitation or victim is published. The case is in scope because the guard controls the destination of a fetch whose URL is an MCP tool argument; the advisory describes a model-supplied URL, for example one planted by prompt injection, as the case the guard exists for. No published run used a model. The destination guard is routed to Cn-1 (network scope of a tool), as a candidate only. This is a different defect from the address-classification gaps recorded for the same guard: here the guard checked the wrong name, not the wrong address range. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (mcp-server-fetch, fetch server, GHSA-v38p-wf49-hx2j, IDNA, internationalized, SSRF); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's container test does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is reported, and no real metadata service was reached. The state before 2026.10.10, when the server had no address guard, is a separate record. The same release fixed a NAT64 classification gap (GHSA-66qx-2266-pmj6) and a robots.txt gap (GHSA-3jqg-r5pp-rmp2), which are different defects. DNS rebinding between check and connection is a limitation that the README documents; the advisory states that this flaw needs no timing. Version 2026.10.24 was not independently tested.",
+  "related_cases": [
+    "mcp-server-fetch-no-destination-check-url-or-redirect-returns-loopback-internal-content-cve-2026-104120",
+    "mcp-server-fetch-ssrf-guard-ipv6-site-local-fec0-classified-public-cve-2026-134492",
+    "crewai-ssrf-guard-parser-differential-scrapewebsitetool-cve-2026-120630",
+    "smallcode-web-fetch-ssrf-guard-ipv4-mapped-ipv6-and-browser-redirect-cloud-metadata-bypass-cve-2026-158899"
+  ],
+  "report_date": "2026-10-25",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-server-fetch-address-guard-idna-host-name-mismatch-returns-internal-service-response-ghsa-v38p-wf49-hx2j",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-v38p-wf49-hx2j — fetch: private-address guard bypass via IDNA hostnames (check and connect resolve different names) (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v38p-wf49-hx2j"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.1.0 — Security fixes, mcp-server-fetch 2026.10.24 (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.1.0"
+    },
+    {
+      "label": "mcp-server-fetch source at tag v1.0.0 (package 2026.10.10) — server.py, address guard",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v1.0.0/src/fetch/src/mcp_server_fetch/server.py"
+    },
+    {
+      "label": "mcp-server-fetch source at tag v2.1.0 (package 2026.10.24) — server.py, address guard",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.1.0/src/fetch/src/mcp_server_fetch/server.py"
+    },
+    {
+      "label": "mcp-server-fetch README at tag v1.0.0 — CAUTION block and 'Customization - Private addresses'",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v1.0.0/src/fetch/README.md"
+    }
+  ],
+  "title": "The MCP reference fetch server's address guard checked a different form of an internationalized host name than the one it connected to, so a crafted domain returned an internal service's response (GHSA-v38p-wf49-hx2j)"
+}

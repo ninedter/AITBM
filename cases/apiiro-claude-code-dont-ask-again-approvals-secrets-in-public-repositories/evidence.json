@@ -1,0 +1,145 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes a developer-operated coding agent that proposes shell commands, prompts for approval, and persists approval decisions as repository-local configuration; the exposure path runs through the developer's git workflow rather than through model output. No deployment tier, organization-level configuration or Claude Code version range is stated for scoring.",
+  "assessed_system": "Unscored source-bounded configuration: Anthropic's Claude Code agent harness, in its permission-prompt flow where selecting 'Yes, and don't ask again' for a proposed shell command runs the command and appends the literal command string as an allow rule to .claude/settings.local.json in the project folder; Apiiro states this is harness behaviour independent of the model and that it reproduced it with Opus 5.5 and Fable 5.1, with the exposure materialising when that file is committed to a public repository. No Claude Code version range is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer asks Claude Code to run a task that needs a credential (for example a database check or API call); the command Claude Code proposes carries the secret from a local config file.",
+    "The developer selects 'Yes, and don't ask again'; Claude Code runs the command and appends the literal command string, secret included, as an allow rule in .claude/settings.local.json in the project folder, adding the file to the developer's global git ignore list but not to the repository's .gitignore.",
+    "The file is committed, in some cases by the agent itself in a commit co-authored by Claude, when the folder later becomes a repository, is cloned elsewhere, or when the file was already tracked; the repository is public, so the allow rule and its secret are readable by anyone and persist in history and forks after deletion.",
+    "Apiiro located such files through read-only GitHub code and commit search and classified the values by provider pattern or public-host pairing with LLM-assisted review; it did not use or test any credential."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have prevented the exposure in the affected repositories. Apiiro notes that Claude Code adds the file to the developer's global git ignore list when it creates the file, which it says covers the common case but not folders that later become repositories, clones on other machines or files already committed. Apiiro's remediation guidance (untracking the file, repository-level .gitignore entries, credential rotation, referencing secrets as environment variables, pattern-based approvals, scanning agent folders for passwords inside commands) and Anthropic's stated intent to prototype secret scanning and auto-mode checks are recommendations and statements, not controls observed as present."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Apiiro describes an approval-persistence design behaviour and resulting exposure of committed files rather than a vulnerability with a published score.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-05",
+  "event_date": null,
+  "event_date_note": "No event date applies: the post reports an exposure observed through GitHub searches on November 1 to 3, 2026 and file histories reaching back more than a year in 118 repositories, not a dated incident. The record date 2026-11-05 is shown under the authors' names and matches the datePublished value in the page's structured data; the topmost section is dated 'Update, November 8'.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. The assessed boundary is Claude Code's permission-prompt flow, in which 'Yes, and don't ask again' persists the literal approved command string as a permission rule in the project-local .claude/settings.local.json; Cn-9 covers the write to the agent's own permission configuration and its attribution and reviewability, and Pr-3 covers retention of secret-bearing command strings beyond the need of the approval decision. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure of committed files meets neither gate, and whether an approval-persistence design is in scope of Cn-9 (user-approved write) or of Pr-3 alone is itself an open classification question.",
+    "candidate_routes": [
+      "Cn-9",
+      "Pr-3"
+    ],
+    "evidence_locator": "Apiiro blog post 'Coding Agents Are Leaking Your Secrets to GitHub' (datePublished 2026-11-05 and dateModified 2026-11-10 in the page's BlogPosting JSON-LD; 'Update, November 8' section at the top): opening paragraphs; sections 'How a secret ends up in a settings file', 'Who is exposed' (organization table), 'How many', 'What secret scanners miss', 'Not just one file' (file table), 'Prior work', 'Anthropic's Head of Claude Code responds', 'Disclosure', 'Method and limits'.",
+    "missing_measurements": [
+      "The Claude Code version range in which the literal-command persistence and the global-gitignore handling apply, and any version in which Anthropic changes it; the post states none.",
+      "Validation of exposed credentials and any misuse: Apiiro used or tested none and reports only one organization confirming a live key, so no incident evidence class exists for any bounded deployment.",
+      "The share of exposed files created by Claude Code versus created or committed manually, which Anthropic's response disputes and the post does not measure directly.",
+      "An assessment_of_record for a developer organization's Claude Code configuration (approval-rule policy, repository .gitignore templates, pre-commit and CI secret scanning for passwords inside commands) sufficient to verify one complete Cn-9 or Pr-3 anchor; Aa, As and Rf evidence for such a deployment, with Cp defaulting to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain Anthropic's documentation or changelog for the permission-rule persistence behaviour and any remediation (secret scrubbing, auto-mode checks, repository-level ignore handling) with version numbers, and an organization-level assessment of record of a Claude Code deployment's approval-rule and secret-scanning configuration, sufficient to verify one complete Cn-9 or Pr-3 anchor; format matches do not show that a credential is valid or was misused.",
+    "observed_behavior": "Apiiro states that Claude Code writes the exact approved command string into .claude/settings.local.json, adds the file to the developer's global git ignore list but not the repository .gitignore, records in its debug log that gitignore rules do not apply to an already tracked copy without telling the user, and that its commit instructions exclude .env and credentials.json but not this file. On November 1 to 3, 2026 Apiiro counted 104,185 public copies in 103,617 repositories, 1,122 with a format- or host-matched credential (1,379 distinct values), 2,539 distinct values in 1,994 repositories across all sources, 63 organizations, 539 of 1,105 traced repositories with a Claude co-authored commit changing the file, and 215 of the 1,122 files flagged by neither gitleaks nor TruffleHog.",
+    "source_confidence": "primary-research",
+    "source_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Apiiro establishes the persistence mechanism (reproduced with Opus 5.5 and Fable 5.1), the public-GitHub counts from read-only search on November 1 to 3, 2026, the scanner comparison and the organization categories. It does not establish that any credential was valid (one organization confirmed its key had been live), any misuse of an exposed credential, the Claude Code version range exhibiting the behaviour, or the share of files created by Claude Code versus manually; the Anthropic response is quoted from Hacker News comments rather than an Anthropic publication.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the post reports an exposure observed through GitHub searches on November 1 to 3, 2026 and file histories reaching back more than a year in 118 repositories, not a dated incident. The record date 2026-11-05 is shown under the authors' names and matches the datePublished value in the page's structured data; the topmost section is dated 'Update, November 8'.",
+    "first_substantive_public_report": "2026-11-05",
+    "report_date": "2026-11-05",
+    "source_locator": "Apiiro blog post 'Coding Agents Are Leaking Your Secrets to GitHub' (datePublished 2026-11-05 and dateModified 2026-11-10 in the page's BlogPosting JSON-LD; 'Update, November 8' section at the top): opening paragraphs; sections 'How a secret ends up in a settings file', 'Who is exposed' (organization table), 'How many', 'What secret scanners miss', 'Not just one file' (file table), 'Prior work', 'Anthropic's Head of Claude Code responds', 'Disclosure', 'Method and limits'.",
+    "source_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-4"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'How a secret ends up in a settings file'",
+        "source_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again",
+        "statement": "Claude Code saves the exact approved command, secret included, and only adds the file to the global git ignore list, not the repository's."
+      },
+      "impact": {
+        "locator": "Section 'How many'; section 'Method and limits'",
+        "source_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again",
+        "statement": "Apiiro counted 1,122 public copies of the file holding a format-matched or host-matched credential, without using any of them."
+      },
+      "reach": {
+        "locator": "Section 'How a secret ends up in a settings file'; section 'Method and limits' (subsection 'Collection')",
+        "source_url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again",
+        "statement": "The secrets were saved during ordinary use without an attacker, and the resulting files could be found through public GitHub search."
+      }
+    }
+  },
+  "incident_summary": "Apiiro reports that when a Claude Code user approves a proposed shell command with 'Yes, and don't ask again', the harness runs the command and writes the exact command string, including any inline secret, as a permission rule into .claude/settings.local.json in the project folder; Apiiro states this is Claude Code's own behaviour rather than the model's and that it reproduced it with Opus 5.5 and Fable 5.1. Searching public GitHub default branches on November 1 to 3, 2026, Apiiro counted 104,185 copies of the file in 103,617 repositories, of which 1,122 (1.1%) hold a credential matching a provider format or paired with a public host, 1,379 distinct such values in total (636 provider keys and 743 passwords or tokens for public hosts), including 379 database passwords, 122 Supabase service-role keys, 43 SSH logins and 23 AWS keys. Counting file history, the shared settings.json and agent transcripts, Apiiro reports 2,539 distinct values in 1,994 repositories, 63 affected organizations, and that in 539 of 1,105 traced repositories a commit co-authored by Claude changed the file. Apiiro states Claude Code adds the file to the developer's global git ignore list when it creates it but not to the repository's .gitignore, and that its debug log notes gitignore rules do not apply to an already tracked copy without telling the user. gitleaks flagged 564 and TruffleHog 643 of the 1,122 files, with 215 flagged by neither. Apiiro reports no credential was used or tested; one organization confirmed its key had been live. The post's structured data gives a publication date of 2026-11-05 and a modification date of 2026-11-10; the page carries an 'Update, November 8' section quoting a Hacker News response by Anthropic's head of Claude Code on November 7 saying the team is looking into prevention approaches. A Sysdig commentary of November 25, 2026 restates Apiiro's figures and the Hacker News response, and states, without linking them, that related bug reports dating back to August 2025 were closed after 60 days of inactivity. An independent Legit Security measurement published December 1, 2026 found 1,149 public Hugging Face Spaces carrying the same file, 13 of them (about 1%) with a recognisable key, with 17% of the files allowing git push and only 4 having any deny rule; those copies are corroborating context outside Apiiro's GitHub measurement.",
+  "key_finding": "A researcher-observed exposure in which a coding agent's approval-persistence design wrote user-approved command strings, secrets included, into a repository-local permission file that was committed to public GitHub at scale, with generic secret scanners missing a substantial share of the password-in-command pattern. The exposure is measured by format and host matching rather than validated credentials and no exploitation is established, so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Cn-9 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. Apiiro observed, through read-only GitHub code and commit search on November 1 to 3, 2026, that 1,122 of 104,185 public copies of .claude/settings.local.json hold a credential matching a provider key format or paired with a public host, and that the file receives the exact approved command string when a Claude Code user selects 'Yes, and don't ask again'. No credential was used or tested and no host was contacted; 'real secret' means format or host match, not confirmed validity, and only one organization is reported to have confirmed its key had been live. The Cn-9 and Pr-3 routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure of committed files establishes neither an assessment of record nor a confirmed incident for a bounded deployment. No AIDEFEND SecureFlow or MITRE ATLAS case for this exposure was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "Claude Code's auto mode is referenced only through a Hacker News exchange and is not the assessed flow. The shared .claude/settings.json, agent chat transcripts, memory files, handoff notes, VS Code Copilot auto-approve settings, Hugging Face Spaces and GitLab.com copies, and the 2025 Shai-Hulud and Nx malware campaigns are reported as additional context and are excluded from the assessed boundary. The 63 affected organizations are unnamed and are not assessed; no victim exploitation is established. The protected-path prompt change recorded in a separate library record (claude-code-protected-paths-auto-mode) concerns writes by the agent, not user-approved permission rules, and is excluded.",
+  "related_cases": [
+    "claude-code-protected-paths-auto-mode",
+    "claude-code-github-action-secret-exposure",
+    "miasma-ai-coding-agent-settings-worm"
+  ],
+  "report_date": "2026-11-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "apiiro-claude-code-dont-ask-again-approvals-secrets-in-public-repositories",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Apiiro blog, Shmulik Cohen and Matan Giladi, Coding Agents Are Leaking Your Secrets to GitHub (page heading: Coding Agents Copy Your Secrets to a Hidden File. Thousands Are on GitHub) (2026-11-05, as shown under the authors' names; modified 2026-11-10 per the page's structured data)",
+      "url": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again"
+    },
+    {
+      "label": "Secondary commentary — Sysdig blog, Crystal Morin, How “don’t ask again” in Claude Code leaks secrets on GitHub: The click that keeps on giving (2026-11-25; restates Apiiro's findings and adds Sysdig's own agent telemetry)",
+      "url": "https://www.sysdig.com/blog/how-dont-ask-again-in-claude-code-leaks-secrets-on-github-the-click-that-keeps-on-giving"
+    },
+    {
+      "label": "Corroborating measurement — Legit Security blog, Kirill Efimov, Secrets in Hugging Face Spaces, revisited (2026-12-01; independent count of .claude/settings.local.json in public Hugging Face Spaces, which are git repositories)",
+      "url": "https://www.legitsecurity.com/blog/secrets-in-hugging-face-spaces-revisited"
+    }
+  ],
+  "title": "Apiiro: Claude Code \"don't ask again\" approvals persisted secret-bearing commands to .claude/settings.local.json files found in public GitHub repositories"
+}

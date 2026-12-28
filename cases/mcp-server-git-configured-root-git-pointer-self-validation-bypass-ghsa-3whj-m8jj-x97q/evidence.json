@@ -1,0 +1,191 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source covers an MCP Git tool boundary available to a client or assistant, but identifies no deployed model, client, autonomy policy or bounded production configuration. mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with --repository naming a root whose regular .git file points to a separate readable repository; the proof used Python 3.11.2 and GitPython 3.2.1.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with --repository naming a root whose regular .git file points to a separate readable repository; the proof used Python 3.11.2 and GitPython 3.2.1.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with --repository naming a root whose regular .git file points to a separate readable repository; the proof used Python 3.11.2 and GitPython 3.2.1.",
+    "validate_opened_repo checks resolved git_dir and common_dir against the configured root, but its escaped-directory branch reopens that root and accepts matching metadata. An attacker-supplied regular .git pointer therefore makes the redirected external directories validate against themselves.",
+    "The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes the repository-root check that accepted a redirected .git pointer; it mentions an unauthenticated loopback Streamable HTTP endpoint only as a condition of one supported multiuser deployment and does not state the default transport, binding or sign-in setting for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.11.27 (tested at 2026.11.18)",
+        "reason": "The flaw is in how mcp-server-git as shipped checked its configured repository root, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The direct sibling repository request is rejected in the published proof.",
+    "The regular-repository control returns its own marker and does not return the outside secret.",
+    "The 2026.11.27 fix was not independently tested, and the record of the root's Git directories it added was removed in 2026.12.11; the maintainers state that a direct request for an outside path is still refused."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-git 2026.11.18: configured root git pointer self validation bypass",
+      "cve": null,
+      "identifier": "GHSA-3whj-m8jj-x97q",
+      "retrieved": "2026-11-29",
+      "scope_note": "Exact advisory variant. Reporter-published Base score in Impact; structured advisory CVSS fields are empty. This is not a maintainer-endorsed environmental rating.",
+      "score": 5.9,
+      "score_type": "Base",
+      "scorer": "Reporter in modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Base score is transcribed from the reporter’s Impact section, not inferred from empty structured fields. The same section requests a conditional 8.6 High environmental score for a multiuser service-account deployment with a sensitive sibling repository and a directly callable unauthenticated loopback endpoint: CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:H/I:N/A:N/E:X/RL:X/RC:X/CR:H/IR:X/AR:X/MAV:X/MAC:X/MPR:X/MUI:N/MS:X/MC:X/MI:X/MA:X. It is not a universal Base score and the report says the maintainer may lower the requested label; it is preserved only in this note because the structured metric group supports Base.",
+  "cvss_status": "verified",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Evidence classification: Advisory. validate_opened_repo checks resolved git_dir and common_dir against the configured root, but its escaped-directory branch reopens that root and accepts matching metadata. An attacker-supplied regular .git pointer therefore makes the redirected external directories validate against themselves. The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. Candidate routes Cn-1 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-3whj-m8jj-x97q (published 2026-11-27): Technical Details: first paragraph, escaped-directory branch; PoC: attack output excerpt and independent regular-repository control; Appendix: Complete PoC (create_client_server_memory_streams substituted for stdio_server); Advisory History: paragraph contrasting GHSA-w766-5x43-whvw and GHSA-q74p-4wrc-q7w6. Affected versions and Patched versions header. Pull request #5673 (merged 2026-11-27): How Has This Been Tested?, Inspector CLI (stdio) table.",
+    "missing_measurements": [
+      "Registry-admitted evidence and a complete current anchor for this exact tool boundary; the advisory reproduction alone does not establish that admission.",
+      "Deployment-specific authority, process permissions, exposure and controls; the source provides synthetic test results rather than a completed deployment assessment.",
+      "Autonomy, attack surface, cascade dependencies and remediation evidence for a bounded deployment remain UNKNOWN."
+    ],
+    "next_evidence_request": "Is the configured repository identity bound independently of caller-controlled .git metadata, so reopening the same redirected root cannot establish its own allowlist? Supply registry-admitted evidence and observed deployment results sufficient for a complete anchor.",
+    "observed_behavior": "The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires supplying the configured root’s .git pointer, invoking the tool and server-account access to the separate repository. Only committed-data disclosure is demonstrated; arbitrary host-file reads, writes, code execution and availability impact are not demonstrated. No version sweep or test of the released 2026.11.27 package is published; the published stdio run is the Inspector CLI call in pull request #5673, made on the unfixed branch and the fix branch.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "GHSA-3whj-m8jj-x97q (published 2026-11-27): Technical Details: first paragraph, escaped-directory branch; PoC: attack output excerpt and independent regular-repository control; Appendix: Complete PoC (create_client_server_memory_streams substituted for stdio_server); Advisory History: paragraph contrasting GHSA-w766-5x43-whvw and GHSA-q74p-4wrc-q7w6. Affected versions and Patched versions header. Pull request #5673 (merged 2026-11-27): src/git/README.md, sentence on the root's Git directory being fixed at startup; pull request description, How Has This Been Tested?, Inspector CLI (stdio) table. Release v2.8.0 (published 2026-12-11): mcp-server-git 2026.12.11 section. Pull request #5853 (merged 2026-12-08): Description, first paragraph, Removed and Kept lists; Inspector CLI table.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-3whj-m8jj-x97q: Technical Details: first paragraph, escaped-directory branch.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q",
+        "statement": "The repository check rejects a direct sibling path, but a redirected .git pointer in the configured root validates against itself."
+      },
+      "impact": {
+        "locator": "GHSA-3whj-m8jj-x97q: PoC: attack output excerpt and independent regular-repository control; Appendix: Complete PoC (create_client_server_memory_streams substituted for stdio_server).",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q",
+        "statement": "The published reproduction returned a synthetic committed secret from a separate repository outside the configured root."
+      },
+      "reach": {
+        "locator": "GHSA-3whj-m8jj-x97q: Technical Details, third paragraph; Impact, second paragraph (explanation of the CVSS vector)",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q",
+        "statement": "The attacker must supply the project content at the configured root, including the .git pointer; the advisory describes a local project contributor or account."
+      }
+    }
+  },
+  "incident_summary": "A maintainer advisory shows the configured repository root validating its own redirected Git metadata, allowing git_show to read committed content from a different repository. validate_opened_repo checks resolved git_dir and common_dir against the configured root, but its escaped-directory branch reopens that root and accepts matching metadata. An attacker-supplied regular .git pointer therefore makes the redirected external directories validate against themselves. The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch. Requires supplying the configured root’s .git pointer, invoking the tool and server-account access to the separate repository. Only committed-data disclosure is demonstrated; arbitrary host-file reads, writes, code execution and availability impact are not demonstrated. No version sweep or test of the released 2026.11.27 package is published; the published stdio run is the Inspector CLI call in pull request #5673, made on the unfixed branch and the fix branch. The fix in 2026.11.27 recorded the root's Git directories when the server starts. On 2026-12-11 the maintainers released 2026.12.11, which removed that record with the other checks on repository contents: the server now trusts the repository as Git does, a .git file is followed as Git follows it, and --repository limits only the path a tool call names.",
+  "key_finding": "The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch. The candidate Cn-1 boundary is retained without ERS; no affected deployment or exploitation is established. The maintainers fixed this in 2026.11.27, then removed the check by design in 2026.12.11, trusting the repository as Git does.",
+  "not_scorable_reason": "Evidence classification: Advisory. validate_opened_repo checks resolved git_dir and common_dir against the configured root, but its escaped-directory branch reopens that root and accepts matching metadata. An attacker-supplied regular .git pointer therefore makes the redirected external directories validate against themselves. The published reproduction exercises the shipped serve() implementation through an in-memory MCP transport and returns the synthetic outside secret through the configured-root git_show call while rejecting the direct sibling path. The advisory prose says the script uses MCP stdio streams, but its Appendix substitutes in-memory streams for stdio_server. A regular-root control in the advisory returns its own marker and does not return the outside secret. Pull request #5673 separately records an Inspector CLI call over stdio that returned the outside repository's content on the unfixed branch and was refused on the fix branch. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. Candidate routes Cn-1 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+  "out_of_scope": "Requires supplying the configured root’s .git pointer, invoking the tool and server-account access to the separate repository. Only committed-data disclosure is demonstrated; arbitrary host-file reads, writes, code execution and availability impact are not demonstrated. No version sweep or test of the released 2026.11.27 package is published; the published stdio run is the Inspector CLI call in pull request #5673, made on the unfixed branch and the fix branch. The advisory header lists affected < 2026.11.27 and patched 2026.11.27; the released fix was not independently tested. The embedded report says no patched version is identified; that older report statement differs from the current advisory header. The header is recorded as maintainer release metadata, not as proof of remediation. From 2026.12.11 the maintainers document following a repository's .git file to a Git directory elsewhere as intended behavior for trusted repositories; that design decision is not assessed as a defect.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "mcp-server-git-configured-root-git-pointer-self-validation-bypass-ghsa-3whj-m8jj-x97q",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-3whj-m8jj-x97q — Configured Git repository root can be retargeted through a .git pointer (published 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3whj-m8jj-x97q"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5673 — fix(git): GHSA-3whj-m8jj-x97q - the --repository root can be retargeted to another repository through its .git pointer (merged 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5673"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5853 — feat(git): remove the repository-content confinement (cuts 3 and 4) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5853"
+    }
+  ],
+  "title": "mcp-server-git self-accepted a configured-root .git pointer and disclosed outside committed content"
+}

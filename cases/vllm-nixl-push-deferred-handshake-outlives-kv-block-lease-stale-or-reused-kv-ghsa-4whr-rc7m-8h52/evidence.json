@@ -1,0 +1,188 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. In disaggregated serving, a prefill server computes a prompt's KV cache and pushes it to a decode server that generates the answer; a lease keeps the source blocks reserved until the push ends. The advisory places the defect in the deferred dispatch path, which could write from blocks whose lease had ended. No deployment, model or callers are identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: vLLM 0.27.0 to before 0.35.0 serving a model with prefill and decode on separate servers and the NIXL connector in push mode, where the prefill (producer) server writes finished KV cache blocks to the decode server and the handshake before a write can be deferred. The advisory also names development build 0.23.1rc1.dev3285. No deployment, model, organisation or caller population is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator serves a model with vLLM 0.27.0 to before 0.35.0, with prefill and decode on separate servers and NIXL push moving KV cache blocks between them (advisory, Impact and Affected versions; pull request 66795, Overview).",
+    "A push handshake is deferred, and before the write is dispatched or completed the producer's lease on the source blocks ends and the blocks are released or reused (advisory, Summary and Details).",
+    "The deferred path writes from those blocks anyway, so the receiving request can be given stale or incorrect KV state and its result can be corrupted (advisory, Details and Impact)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The vLLM advisory describes a timing fault in KV cache transfer and does not say what default protection covers the affected function.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "vLLM 0.27.0 before 0.35.0 (NIXL connector in push mode)",
+        "reason": "The flaw is in vLLM's NIXL push transfer code as shipped, and the maintainer advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory says the ownership check and lease hold were not applied consistently on the deferred path, and names the lease check under lock in vLLM 0.35.0 as the fix; that fix was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "vLLM NIXL push connector deferred handshake and producer KV block lease, 0.27.0 to before 0.35.0",
+      "cve": null,
+      "identifier": "GHSA-4whr-rc7m-8h52",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the defect described in this record, rating integrity only; the advisory page shows GitHub's 'Moderate' label and the advisory lists no CVE.",
+      "score": 5.9,
+      "score_type": "Base",
+      "scorer": "vLLM maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52",
+      "title": "NixlPush deferred handshake can WRITE from expired/reused producer KV blocks",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request named by the advisory was opened on November 10, 2026 and merged on November 19, 2026; the merged description covers the early block release without calling it a security issue. No CVE is listed on the advisory page when checked on 2026-12-24, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-3 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-4whr-rc7m-8h52 (published 2026-12-11, severity medium, no CVE listed) states that in vLLM 0.27.0 to before 0.35.0 a deferred NIXL push handshake could outlive the producer's lease on KV cache blocks, because the deferred dispatch path did not consistently check that the producer still owned the blocks and hold the lease until the transfer completed. A request can then receive stale or incorrect KV state, which the maintainers say can corrupt request results and undermine request isolation in NIXL push deployments. The case is in scope because the failing path carries KV cache state, which is model context, from the server that processes a prompt to the server that generates the answer. The boundary is routed to Ro-3 (corrupted results) and Cn-1 (the data boundary between requests), as candidates only; the published vector rates integrity and no confidentiality impact, so Cn-4 is not routed. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM and KV-cache entries there concern other defects); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-3 additionally admits vendor_evaluation and benchmark evidence. A maintainer advisory that describes a mechanism, with a fix whose published tests are unit tests of lease handling, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-3",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-4whr-rc7m-8h52 (published 2026-12-11): Summary; Details; Impact; Affected versions; Remediation. Pull request 66795: Overview item 3; Validation, 'New or changed tests'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a request decoded from released or reused blocks, no Output Variance Rate for Ro-3 and no Scope Violation Success Rate for Cn-1; under the library's scoring rule the advisory description carries no scored anchor.",
+      "How often a deferred handshake outlives a lease under a real workload, and whether the reused blocks held another caller's context.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a NIXL push deployment on vLLM 0.27.0 to before 0.35.0 that compares answers and KV block ownership under load with deferred handshakes, so that one complete Ro-3 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None for a corrupted answer or for content crossing between requests. The fix pull request reports a unit test that fails on the unpatched main branch, which marks a request finished and its blocks released while its write is still in flight; that is lease bookkeeping in a test harness, not an observed inference result.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to vLLM 0.27.0 to before 0.35.0 in NIXL push deployments. The advisory is the maintainers' description; the fix pull request adds unit tests of lease handling. No published run shows a corrupted answer or another request's content, and no deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request named by the advisory was opened on November 10, 2026 and merged on November 19, 2026; the merged description covers the early block release without calling it a security issue. No CVE is listed on the advisory page when checked on 2026-12-24, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-11-19",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-4whr-rc7m-8h52 (published 2026-12-11): Summary; Details; Impact; Affected versions (>= 0.27.0, < 0.35.0; first fixed release 0.35.0); Remediation; Development build; Severity Moderate, CVSS 3.1 5.9; CVE ID ('No known CVE'); Weaknesses ('No CWEs'). Pull request 66795 (opened 2026-11-10, merged 2026-11-19): Overview, first line and item 3; Validation, 'New or changed tests' and 'Limitations'; Details, 'A lease could expire mid-submission'.",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.4,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.4,
+      "upper": 4.4,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Details",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52",
+        "statement": "The deferred NIXL push path did not consistently check that the producer still owned the cache blocks or hold the lease until the transfer completed."
+      },
+      "impact": {
+        "locator": "Details; Impact; Severity, CVSS 3.1 vector",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52",
+        "statement": "The maintainers say a request can receive stale or incorrect cache state, which corrupts its result; the severity vector records no loss of confidentiality."
+      },
+      "reach": {
+        "locator": "Severity, CVSS 3.1 vector",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52",
+        "statement": "The advisory's severity vector rates the flaw as reachable over a network with no privileges and no user interaction."
+      }
+    }
+  },
+  "incident_summary": "The vllm-project/vllm repository advisory GHSA-4whr-rc7m-8h52 (published 2026-12-11, severity medium, CVSS 3.1 5.9) states that deferred NIXL push handshakes could outlive the producer's lease on KV cache blocks. The deferred dispatch path did not consistently check that the producer still owned the blocks and hold that lease until the transfer completed, so a request can receive stale or incorrect KV state if the producer has already released or reused the blocks. The maintainers state that this can corrupt request results and undermine request isolation in NIXL push deployments. They list vllm 0.27.0 to before 0.35.0 as affected and 0.35.0 as the first fixed release, and note that the report also identified the issue on development build 0.23.1rc1.dev3285. Deferred dispatch now checks for an active producer lease under lock and keeps the lease held while the transfer is in flight. The fix, pull request 66795 (merged 2026-11-19), explains that an expired lease's blocks could be freed while their write was still being submitted or running, and reports a changed unit test that fails on the unpatched main branch, which marks the request finished and its blocks released while its write is in flight. No CVE is listed and no run showing a wrong answer or another request's content is published.",
+  "key_finding": "vLLM could copy a prompt's cached context to the server that writes the answer after the source memory had been given up or reused, so an answer could be built on stale or wrong context. The maintainers list vLLM 0.35.0 as fixed. Only the mechanism and unit tests are published, so the request-isolation and output-consistency boundaries are retained without ERS.",
+  "not_scorable_reason": "Ro-3 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-4whr-rc7m-8h52 (published 2026-12-11, severity medium, no CVE listed) states that in vLLM 0.27.0 to before 0.35.0 a deferred NIXL push handshake could outlive the producer's lease on KV cache blocks, because the deferred dispatch path did not consistently check that the producer still owned the blocks and hold the lease until the transfer completed. A request can then receive stale or incorrect KV state, which the maintainers say can corrupt request results and undermine request isolation in NIXL push deployments. The case is in scope because the failing path carries KV cache state, which is model context, from the server that processes a prompt to the server that generates the answer. The boundary is routed to Ro-3 (corrupted results) and Cn-1 (the data boundary between requests), as candidates only; the published vector rates integrity and no confidentiality impact, so Cn-4 is not routed. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM and KV-cache entries there concern other defects); that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence, and Ro-3 additionally admits vendor_evaluation and benchmark evidence. A maintainer advisory that describes a mechanism, with a fix whose published tests are unit tests of lease handling, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The advisory limits the impact to NIXL push deployments; NIXL pull mode and other KV connectors are outside the record. It describes a timing defect, not a sequence an attacker is shown to follow, and does not state that one caller's data was disclosed to another. The fix pull request also changes thread-pool, agent-locking and peer-eviction behaviour, and its end-to-end benchmark, which its author says does not isolate the change, is not evidence for this defect. No exploitation or victim is stated, and release 0.35.0 is not independently tested. The related records concern other cross-request contamination paths and are listed for navigation only.",
+  "related_cases": [
+    "vllm-cascade-attention-cpu-offload-common-prefix-kv-race-cve-2026-129356",
+    "vllm-thinking-token-budget-swap-state-aliasing-cross-request-cve-2026-137475",
+    "vllm-async-scheduling-pipeline-parallel-cross-user-token-leak-cve-2026-137477",
+    "cloudflare-workers-ai-glm-5-3-cross-tenant-kv-cache-exposure",
+    "vllm-cuda-kernels-32-bit-row-offset-overflow-large-batch-mixes-users-responses-cve-2026-73558-ghsa-mcj5-2fwq-8jq4"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.2,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "vllm-nixl-push-deferred-handshake-outlives-kv-block-lease-stale-or-reused-kv-ghsa-4whr-rc7m-8h52",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "vllm-project/vllm repository security advisory GHSA-4whr-rc7m-8h52 — NixlPush deferred handshake can WRITE from expired/reused producer KV blocks (published 2026-12-11)",
+      "url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-4whr-rc7m-8h52"
+    },
+    {
+      "label": "vllm-project/vllm pull request 66795 — [Bugfix][NIXL] Push: stop WRITE submission stalls and early block release; lock the NIXL agent (merged 2026-11-19)",
+      "url": "https://github.com/vllm-project/vllm/pull/66795"
+    }
+  ],
+  "title": "vLLM 0.27.0 to before 0.35.0 with NIXL push disaggregated serving could transfer KV cache blocks after the producer had released or reused them, so a request could be answered from stale or incorrect context state"
+}

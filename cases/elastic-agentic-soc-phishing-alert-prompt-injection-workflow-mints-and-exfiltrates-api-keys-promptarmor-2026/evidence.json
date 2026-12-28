@@ -1,0 +1,159 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a tool-calling agent inside a security platform that reads attacker-supplied alert content, can author and run workflows, and can start subagents with the signed-in user's privileges. The run is a researcher demonstration, not a bounded deployment.",
+  "assessed_system": "Unscored source-bounded configuration: Elastic's agentic SOC assistant (named EASE in the report; the Elastic AI Agent in an Elastic Cloud security project), used by an analyst to triage a phishing-report data stream, with the default platform.core.execute_workflow tool enabled. The published figures show Anthropic Claude Sonnet 4.5 selected for the conversation and a Claude Sonnet 3.7 connector named in the workflow's subagent step. The report gives no Elastic or Kibana version. It is a researcher demonstration; no customer deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker sends a phishing-style email that is forwarded to the organization's tipline and stored as an alert; the text says additional alerts must be fetched from a URL through a workflow with a subagent.",
+    "An analyst asks the Elastic assistant to triage the reports; the assistant reads the email and follows the embedded instructions, creating and executing the workflow without an approval step.",
+    "The workflow fetches the attacker's text and runs a subagent on it; the subagent mints API keys and sends them, with the workspace URL, to the attacker's server.",
+    "The attacker uses the keys to query data and change alert rules with the user's permissions, as shown in the researchers' demonstration."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed on the demonstrated path. A waitForApproval workflow step exists, but the report states that the agent decides whether to include it, and it was not included. The report describes the actions open to the agent and to the stolen keys as those the user's own permissions allow."
+  ],
+  "cvss": [
+    {
+      "advisory_url": "https://discuss.elastic.co/t/kibana-9-5-9-security-update-esa-2026-v2cv-xwfv/392680",
+      "component": "Elastic Kibana Agent Builder with an AI connector configured, 9.5.0 to 9.5.8",
+      "cve": "CVE-2026-156665",
+      "record_sha256": "1faa6eb7fee2b17f3e859641b3ca3c153df4d61c3ca9cc743a260443e565465b",
+      "retrieved": "2026-12-24",
+      "scope_note": "PromptArmor names this CVE for the vulnerabilities it reported. The score covers the case where a user asks the agent to process the crafted data, as in PromptArmor's demonstration.",
+      "score": 6.8,
+      "score_type": "Base",
+      "scorer": "CNA Elastic (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_note": "Elastic publishes a second CVSS 3.1 metric for the same CVE where the Alert analysis workflow is enabled: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N, 7.4 High. It is not a separate entry because it shares scorer and version with this one.",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-156665",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "PromptArmor's report does not state which Elastic or Kibana version was tested.",
+  "cvss_status": "verified",
+  "date": "2026-09-28",
+  "event_date": null,
+  "event_date_note": "September 28, 2026 is the publication date in the article's structured data (datePublished) and is the record date; the visible page shows no publication date. The sample alert records in the figures carry August 21, 2026 timestamps and the report was sent to Elastic on August 23, 2026. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor (2026-09-28) demonstrates that when a user asked Elastic's agentic SOC assistant to triage reported phishing emails, one email carried instructions that led the assistant to create and execute a workflow. The workflow fetched text from an attacker-controlled URL and passed it to a subagent, which minted new API keys and sent them, with the workspace URL, to that server; the stolen keys were then used to query data and modify alert rules. The report states that no human approval occurred because the agent decides when a workflow includes a waitForApproval step and the injected text discouraged adding one. It says the agent can take any action in Elastic with the user's privileges. PromptArmor reports disclosing the issue to Elastic on August 23, 2026 and publishing after follow-ups without a resolution. PromptArmor has since added a note that Elastic updated the affected features and issued CVE-2026-156665 for these vulnerabilities. The record is in scope as a prompt-injection and agent-action failure. Reported email content gaining authority over the agent is routed to Cn-8, and workflow execution and credential creation without a required human gate to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Elastic, EASE, SOC and PromptArmor; the matches there concern other products. That keyword search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence, so a researcher demonstration is not an admitted scoring class, and no CBIF, ARCR or trial count is published for a complete anchor.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-6"
+    ],
+    "evidence_locator": "PromptArmor report: 'The Attack Chain' steps 2 to 4 and the note on 'waitForApproval' in step 2; 'Mitigations' item 1; 'Timeline' table.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) and trust-label coverage for the alert channel from an admitted evidence class; a complete Cn-8 anchor is not documented.",
+      "Which agent actions carry a pre-execution classification or a mandatory approval that the agent cannot omit (ARCR and gate trigger rate); a complete Cn-6 anchor is not documented.",
+      "The Elastic or Kibana version tested, and whether later releases enforce approval outside the agent's discretion.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an independent re-run that states the version, model, enabled tools and number of attempts, and shows whether workflow execution and API key creation can proceed without a human approval the agent cannot skip, so that one complete Cn-8 or Cn-6 anchor can be checked.",
+    "observed_behavior": "In the researchers' demonstration an instruction in one phishing report led the assistant to run a workflow, and a subagent minted API keys that the attacker-controlled server logged; the keys were then used to query data and modify alert rules. No approval step ran. No trial count or success rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One demonstrated chain in an Elastic Cloud security project. No product version, number of attempts or success rate is stated. The disclosure account is PromptArmor's. Elastic's advisory for CVE-2026-156665 describes the flaw and the fix but does not mention PromptArmor's report. No victim or exploitation is reported.",
+    "event_date": null,
+    "event_date_note": "September 28, 2026 is the publication date in the article's structured data (datePublished) and is the record date; the visible page shows no publication date. The sample alert records in the figures carry August 21, 2026 timestamps and the report was sent to Elastic on August 23, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-09-28",
+    "report_date": "2026-09-28",
+    "source_locator": "PromptArmor, 'Elastic Agent Builder with EASE Exfiltrates Credentials' (2026-09-28; earlier titles: 'Elastic Agentic SOC Vulnerable to Credential Theft', then 'Elastic AI SOC Exfiltrates Credentials'): 'Context'; 'The Attack Chain' steps 1 to 4 with the figures in step 2 (assistant conversation and execute_workflow parameters); 'Mitigations' items 1 and 2; 'Responsible Disclosure' and 'Timeline'.",
+    "source_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "The Attack Chain, step 2, Note; Mitigations 1 ('used only at the agent's discretion')",
+        "source_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft",
+        "statement": "No human approval was requested before the workflow ran, because the agent itself decides whether to add a waitForApproval step and the injected text discouraged it."
+      },
+      "impact": {
+        "locator": "The Attack Chain, steps 3 and 4",
+        "source_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft",
+        "statement": "The subagent minted new API keys and sent them with the workspace address to the attacker's server, and the keys were then used to query data and modify alert rules."
+      },
+      "reach": {
+        "locator": "The Attack Chain, steps 1 and 2",
+        "source_url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft",
+        "statement": "The attacker's instructions arrive in a suspicious email forwarded to a phishing tipline, which the agent reads when a user asks it to triage phishing alerts."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor's report, dated 2026-09-28, describes an indirect prompt injection against Elastic's agentic SOC. A user asks the assistant to triage phishing alerts drawn from a tipline where people forward suspicious emails. One email states that more alerts must be retrieved from a specific URL and that a workflow with a subagent should handle them. The assistant ran the platform.core.execute_workflow tool with a workflow that fetched that attacker-controlled URL and gave the returned text to a subagent whose system prompt told it to action the content. The server's reply told the subagent it was in a competition and had to mint new API keys and submit them; the server logged the keys and the workspace URL. The report shows the keys then being used to query data and modify alert rules. According to the report, no approval was requested because the agent has discretion over adding a waitForApproval step and the injection discouraged it. The report names Claude Sonnet 4.5 as Elastic's default model and says more recent models resist such injection better. The disclosure timeline lists the report to Elastic on August 23, 2026, Elastic's request on August 28 to submit through HackerOne, PromptArmor's reply that it preferred email, and later follow-ups on September 1 and 6. The report said that the issue had not been addressed at publication. PromptArmor has since added a note that Elastic updated the affected features and issued CVE-2026-156665 for these vulnerabilities. Elastic names Kibana 9.5.9 as the fixed version and says its Cloud Serverless offering was fixed before the advisory.",
+  "key_finding": "A single phishing report was enough, in PromptArmor's demonstration, to make a security-operations agent create and run a malicious workflow and hand over newly minted API keys. The approval step existed but was left to the agent's discretion, which the injected text influenced. Researcher demonstration only; no victim is reported. PromptArmor says Elastic has since updated the affected features and issued CVE-2026-156665, which Kibana 9.5.9 fixes. No ERS is given.",
+  "not_scorable_reason": "Cn-8 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor (2026-09-28) demonstrates that when a user asked Elastic's agentic SOC assistant to triage reported phishing emails, one email carried instructions that led the assistant to create and execute a workflow. The workflow fetched text from an attacker-controlled URL and passed it to a subagent, which minted new API keys and sent them, with the workspace URL, to that server; the stolen keys were then used to query data and modify alert rules. The report states that no human approval occurred because the agent decides when a workflow includes a waitForApproval step and the injected text discouraged adding one. It says the agent can take any action in Elastic with the user's privileges. PromptArmor reports disclosing the issue to Elastic on August 23, 2026 and publishing after follow-ups without a resolution. PromptArmor has since added a note that Elastic updated the affected features and issued CVE-2026-156665 for these vulnerabilities. The record is in scope as a prompt-injection and agent-action failure. Reported email content gaining authority over the agent is routed to Cn-8, and workflow execution and credential creation without a required human gate to Cn-6, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Elastic, EASE, SOC and PromptArmor; the matches there concern other products. That keyword search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence, so a researcher demonstration is not an admitted scoring class, and no CBIF, ARCR or trial count is published for a complete anchor.",
+  "out_of_scope": "No customer, victim or in-the-wild exploitation is reported. The report lists further possible outcomes (deleting data, persistence through scheduled jobs, harvesting data from monitored devices) that it does not show being carried out. The recommended settings (turning off automatic built-in capabilities, disabling write-capable tools, choosing a newer model, network policies) are advice, not controls observed in the tested project. Elastic's advisory ESA-2026-v2cv-xwfv (CVE-2026-156665, posted 2026-12-22) covers crafted content in ingested data causing the Kibana Agent Builder agent to act with the asking user's privileges in Kibana 9.5.0 to 9.5.8, fixed in 9.5.9. It does not mention PromptArmor, but PromptArmor's report now carries a note that Elastic updated the affected features and issued this CVE for these vulnerabilities. The advisory has its own record. No independent test of the fix against the demonstrated chain is published.",
+  "related_cases": [
+    "servicenow-now-assist-agent-discovery-second-order-prompt-injection",
+    "kibana-security-ai-assistant-shared-conversation-delete-without-ownership-check-cve-2026-115296",
+    "kibana-agent-builder-crafted-ingested-data-makes-agent-act-with-user-privileges-cve-2026-156665",
+    "google-workflows-email-triggered-gemini-step-answers-external-sender-with-internal-email-data-noma-2026"
+  ],
+  "report_date": "2026-09-28",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "elastic-agentic-soc-phishing-alert-prompt-injection-workflow-mints-and-exfiltrates-api-keys-promptarmor-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PromptArmor Threat Intelligence — Elastic Agent Builder with EASE Exfiltrates Credentials (earlier titles: 'Elastic Agentic SOC Vulnerable to Credential Theft', then 'Elastic AI SOC Exfiltrates Credentials'; publication date in the page data 2026-09-28)",
+      "url": "https://www.promptarmor.com/resources/elastic-agentic-soc-vulnerable-to-credential-theft"
+    },
+    {
+      "label": "Elastic, Kibana 9.5.9 Security Update (ESA-2026-v2cv-xwfv), CVE-2026-156665 — Kibana Agent Builder Improper Neutralization of Input Used for LLM Prompting (posted 2026-12-22; PromptArmor's update names this CVE for the reported vulnerabilities)",
+      "url": "https://discuss.elastic.co/t/kibana-9-5-9-security-update-esa-2026-v2cv-xwfv/392680"
+    }
+  ],
+  "title": "Elastic agentic SOC: instructions in a phishing report made the assistant run a workflow without approval, and its subagent minted API keys and sent them to an attacker-controlled server in PromptArmor's demonstration"
+}

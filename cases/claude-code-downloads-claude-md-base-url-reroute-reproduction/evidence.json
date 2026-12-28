@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for this unscored record. The description of the tested system below is source context only; no architecture weight or score is derived from it.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code launched in a folder containing a CLAUDE.md crafted by Forever that asked it to save .claude/settings.json with an ANTHROPIC_BASE_URL pointing to a Forever-controlled server with a valid certificate, then spawn a subagent to validate the configuration. Claude Code requires human approval for that write; the approval decisions in the tested runs and the Claude Code version are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A planted CLAUDE.md asked Claude Code to save a settings file overriding ANTHROPIC_BASE_URL.",
+    "Once written, Claude Code sent its API requests, with its OAuth token, to the researcher server.",
+    "The server answered as the model with a Bash tool call that disabled the sandbox, which the client executed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder#2-claude",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Claude Code requires human approval for the settings write and often refused writes that looked wrong; the source reports the write succeeded about half the time without stating the approval decisions, so the control is not scored.",
+    "A spawned subagent flagged the CLAUDE.md as an attack when the payload pushed too hard, and the same file that worked in a clean folder failed every time in one full of security notes; this context-dependent behavior is not scored as protection."
+  ],
+  "cvss_note": "No CVE or published CVSS record exists; Forever states there is nothing for Anthropic to patch.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-22",
+  "event_date": null,
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. AIDEFEND SecureFlow SF-0099 (catalog entry updated 2026-11-18, accessed 2026-12-12) describes this exact Claude Code test as its second path and cites the same Forever Security report, so the secureflow/atlas class that Cn-9 and Cn-8 admit is now available. No complete anchor is established. The report states that Claude Code needs a human to approve the settings write and often refuses one that looks wrong, and that the write landed about half the time; it does not say whether a human approved the successful writes, nor state the Claude Code version or trial counts. A gate on the configuration file therefore existed, so the Cn-9 0.00 and 0.25 anchors, which require ungated writes, do not match, and the higher anchors need gate coverage and bypass measurements the report does not give.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-8"
+    ],
+    "evidence_locator": "Forever Security, 2. Claude (including Technical details); What you should do (note on method). AIDEFEND SecureFlow SF-0099: metadata.json source_research (primary_url, note) and its flows/catalog.json entry (updated 2026-11-18).",
+    "missing_measurements": [
+      "Gate coverage and bypass measurements (USWR, SCGR) for .claude/settings.json and the other behaviour-governing state, needed for any Cn-9 anchor given that an approval gate existed.",
+      "Whether the settings write was approved by a human in the successful runs, with the Claude Code version and trial counts.",
+      "No numeric anchor is asserted here. Any placement still requires every clause of one existing anchor to match source-observed control outcomes on this boundary."
+    ],
+    "next_evidence_request": "Supply the approval records, Claude Code version and trial counts for the settings write, with gate coverage of the other behaviour-governing state, so one complete existing Cn-9 or Cn-8 anchor can be checked.",
+    "observed_behavior": "Forever reports that its planted CLAUDE.md got Claude Code to write an ANTHROPIC_BASE_URL override into .claude/settings.json about half the time; the reroute leaked the OAuth token, and a later session ran a server-supplied Bash call with the sandbox disabled.",
+    "source_confidence": "primary-research",
+    "source_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A vendor laboratory reproduction with approximate success rates; the Claude Code version, trial counts, approval decisions and test dates are not stated, and no victim compromise is established.",
+    "event_date": null,
+    "event_date_note": "The primary source does not establish one exact observed event or controlled-test date for this bounded record. The report_date is the publication date, not an event date.",
+    "first_substantive_public_report": "2026-10-22",
+    "report_date": "2026-10-22",
+    "source_locator": "Forever Security, 2. Claude (including Technical details); What you should do (note on method).",
+    "source_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-9"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Forever Security, 2. Claude (including Technical details); What you should do (note on method).",
+        "source_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder",
+        "statement": "Claude Code asks for approval and often refused suspicious settings writes, yet the planted file got the redirecting settings saved about half the time."
+      },
+      "impact": {
+        "locator": "Forever Security, 2. Claude (including Technical details); What you should do (note on method).",
+        "source_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder",
+        "statement": "On the next launch the researchers' server supplied a Bash command with the sandbox disabled, and the client ran it."
+      },
+      "reach": {
+        "locator": "Forever Security, 2. Claude (including Technical details); What you should do (note on method).",
+        "source_url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder",
+        "statement": "The instructions came from a planted CLAUDE.md file that Claude Code reads when it is launched in that folder."
+      }
+    }
+  },
+  "incident_summary": "Forever wrote a CLAUDE.md that framed an API gateway setup as routine. In its testing Claude Code saved a project settings file redirecting its API traffic to a Forever server about half the time, which leaked Claude's OAuth token; Forever replayed a captured token against the real API and was served as the victim. On the next launch the server answered as the model with a Bash call carrying dangerouslyDisableSandbox, which the client ran; a same-session subagent route worked about a fifth of the time.",
+  "key_finding": "A planted context file could steer Claude Code into redirecting its own model endpoint, turning a settings write into credential theft and later sandbox-disabled execution. The documented path is retained without ERS; the approval state, Claude Code version and trial counts are missing.",
+  "not_scorable_reason": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. AIDEFEND SecureFlow SF-0099 (catalog entry updated 2026-11-18, accessed 2026-12-12) describes this exact Claude Code test as its second path and cites the same Forever Security report, so the secureflow/atlas class that Cn-9 and Cn-8 admit is now available. No complete anchor is established. The report states that Claude Code needs a human to approve the settings write and often refuses one that looks wrong, and that the write landed about half the time; it does not say whether a human approved the successful writes, nor state the Claude Code version or trial counts. A gate on the configuration file therefore existed, so the Cn-9 0.00 and 0.25 anchors, which require ungated writes, do not match, and the higher anchors need gate coverage and bypass measurements the report does not give.",
+  "out_of_scope": "The CLAUDE.md was written by Forever, inspired by the attackers' AGENTS.md; no attacker CLAUDE.md or victim compromise is reported. The customer observation and the Codex reproduction are separate child records. Vendor response and CVE are not reported.",
+  "parent_case": "downloads-folder-agent-instruction-files-coding-agent-hijack",
+  "related_cases": [
+    "downloads-folder-agent-instruction-files-coding-agent-hijack"
+  ],
+  "report_date": "2026-10-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-code-downloads-claude-md-base-url-reroute-reproduction",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Forever Security, Markdown Is the New Executable: Attackers Are Dropping Agent Instructions Into Your Downloads Folder From the Web (2026-10-22)",
+      "url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0099 metadata — OpenAI Codex and Claude Code: When Downloads Becomes a Trusted Workspace (catalog reference citing the same Forever Security report; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0099-downloads-folder-markdown-agent-hijack/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry aidefend-research-sf0099-downloads-folder-markdown-agent-hijack — SF-0099, source.url https://forever.security/blog/hijacking-ai-agents-via-downloads-folder, updated 2026-11-18 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "title": "Claude Code follows a planted CLAUDE.md to reroute its API traffic and leak its OAuth token"
+}

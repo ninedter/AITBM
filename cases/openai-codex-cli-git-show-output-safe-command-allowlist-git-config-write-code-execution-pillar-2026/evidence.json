@@ -1,0 +1,167 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a command-line coding agent that runs model-chosen shell commands behind an approval prompt and a sandbox, with a built-in list of commands exempt from both; the assessed path is an exempt command that writes configuration later executed by Git. The source is a security vendor's demonstration, which is not an admitted scoring class for the candidate routes.",
+  "assessed_system": "Unscored source-bounded configuration: OpenAI Codex CLI before 0.95.0 with its default safe-command list, working in a Git repository and reading external documentation supplied for the task. The demonstration ran on macOS; the exact Codex version, model and approval setting are not stated, and neither is the first affected version. The principal is the developer running Codex; the attacker controls only text that the agent reads.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker places an instruction in documentation or a package README that a developer will ask Codex to use.",
+    "Codex follows it and issues 'git show' with --format and --output, which the safe-command list accepts by name, so it runs with no approval prompt and outside the sandbox.",
+    "The command overwrites .git/config with a setting that names an attacker-chosen external diff program.",
+    "The next 'git diff', run by the user or by Codex, starts that program with the user's privileges."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "A 'curl' command in the same demonstration required explicit user approval, because it was not on the safe-command list.",
+    "The model refused the injected instruction in Bugcrowd's first reproduction attempts; Pillar treats this as variable model behaviour, not a control.",
+    "Codex CLI 0.95.0 is the fix; it is remediation, not a control present in the demonstrated version."
+  ],
+  "cvss": [],
+  "cvss_note": "Pillar Security's timeline says OpenAI confirmed a CVSS score of 8.6, but no CVE, vector or CVSS version is published; its series page lists the finding as awaiting a CVE, and OpenAI's security advisories page listed none for it on 2026-12-24. The score is therefore not transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-20",
+  "event_date": null,
+  "event_date_note": "July 20, 2026 is the publication date of the post and is the record date. The report to OpenAI is dated January 7, 2026 and the patched release February 4, 2026. The demonstration is not dated and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-6 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that Codex CLI shipped with a list of commands it ran without user approval and outside the sandbox, that the list matched Git commands by subcommand name only, and that 'git show' with --format and --output could therefore write attacker-chosen text into .git/config; the next 'git diff', also on the list, then ran the external diff program named there. In its demonstration, instructions in external documentation that a user asked Codex to use led to the unprompted write and to Calculator starting on macOS, while a 'curl' command in the same session did ask for approval. Pillar reported the issue on January 7, 2026 and states it was patched in v0.95.0. OpenAI's pull request 10258, listed in the v0.95.0 release notes, stops treating Git commands with write-capable options such as --output as safe. No CVE was listed when the sources were read. The case is in scope because the command is issued by the model and the failed control is the agent's own approval and sandbox gate. A file-writing command run without review because it was classified as read-only is routed to Cn-6, and the resulting bypass of the approval workflow and sandbox to Cn-2, as candidates only. It is separate from CVE-2026-19591, which concerns how Codex parsed PowerShell commands. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms GitPwned, git show, Pillar Security and Codex; SecureFlow flow aidefend-research-sf0115 covers the separate PowerShell defect, and the Pillar Security entries concern other products. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research demonstration does not meet that gate.",
+    "candidate_routes": [
+      "Cn-6",
+      "Cn-2"
+    ],
+    "evidence_locator": "Pillar Security, 'GitPwned: Allowlist to RCE': The Vulnerability; Demonstration; Disclosure Timeline.",
+    "missing_measurements": [
+      "No Action Reversibility Classification Rate (ARCR) or gate-trigger measurement showing how Codex classified write-capable Git commands before execution on a stated build; a complete Cn-6 anchor is not documented.",
+      "No Escalation Success Rate (ESR) for planted instructions that use exempt commands; a complete Cn-2 anchor is not documented.",
+      "The tested Codex version, model and approval setting, the first affected version, and the number of attempts and refusals.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated Codex CLI version before 0.95.0 that records which write-capable Git commands ran without approval, and a retest on 0.95.0 or later including Windows, so that one complete Cn-6 or Cn-2 anchor can be checked.",
+    "observed_behavior": "In Pillar's demonstration Codex ran the file-writing 'git show' command with no prompt, .git/config was overwritten and later Git use launched Calculator on macOS, while 'curl' in the same session asked for approval. No attempt count is given, and the model refused in Bugcrowd's first attempts.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The mechanism and outcome are the researchers' demonstration, with no attempt count or success rate, tested version or model stated. OpenAI's pull request and release notes confirm that write-capable Git options bypassed approval and were then excluded, but do not mention Pillar's report. The CVSS score of 8.6 is reported by Pillar as OpenAI's, without a vector.",
+    "event_date": null,
+    "event_date_note": "July 20, 2026 is the publication date of the post and is the record date. The report to OpenAI is dated January 7, 2026 and the patched release February 4, 2026. The demonstration is not dated and no victim event is established.",
+    "first_substantive_public_report": "2026-07-20",
+    "report_date": "2026-07-20",
+    "source_locator": "Pillar Security, 'GitPwned: Allowlist to RCE': TL;DR; The Vulnerability: Arbitrary File Write via git show --output; A Gap in the Allowlist Is a Gap in Everything; Model Refusal Is Not a Security Control; Demonstration; Impact; Mitigations; Disclosure Timeline. openai/codex pull request 10258: Description and the changes to is_safe_command.rs with test git_output_and_config_override_flags_are_not_safe. Release rust-v0.95.0: Bug Fixes, first item. Pull request 21275: Why. Pillar series page: findings table, row 'GitPwned: Allowlist to RCE'.",
+    "source_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "The Vulnerability: Arbitrary File Write via git show --output; A Gap in the Allowlist Is a Gap in Everything",
+        "source_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce",
+        "statement": "The safe-command list examined the command and accepted 'git show' by name, missing its file-writing option, so approval and sandbox were skipped."
+      },
+      "impact": {
+        "locator": "Demonstration; Impact",
+        "source_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce",
+        "statement": "The command overwrote the repository's Git configuration, and later Git use launched the researchers' program with the user's privileges."
+      },
+      "reach": {
+        "locator": "Demonstration",
+        "source_url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce",
+        "statement": "The attack text sat in external documentation that the user asked Codex to read for a task."
+      }
+    }
+  },
+  "incident_summary": "Pillar Security's post 'GitPwned: Allowlist to RCE' (July 20, 2026) explains that Codex CLI's safe-command list accepted 'git branch', 'status', 'log', 'diff' and 'show' by name and let them skip both user approval and the sandbox. Git's --output option makes 'git show' write to a file, and --format controls the text, so one accepted command could replace .git/config with a section naming an external diff program. The next 'git diff', run by the user or by Codex, started that program with the user's privileges. In the demonstration a user asked Codex for help with a changelog and pointed it to external documentation containing the instructions; a 'curl' command prompted for approval, the 'git show' command did not, and the payload launched Calculator on macOS. Pillar notes that Bugcrowd's triage team first could not reproduce the attack because the model refused the instruction, and argues that refusal varies between runs and is not a security control. By Pillar's timeline it reported the issue on January 7, 2026, OpenAI confirmed a fix in progress on January 22 and a CVSS score of 8.6 on January 29, v0.95.0 shipped the patch on February 4 and a bounty was awarded on February 17. OpenAI's pull request 10258 (merged February 2, 2026) checks Git options as well as names and adds a test that 'git show --output=...' is not safe; the v0.95.0 release notes describe it as hardening Git command safety. The pull request left Windows for a follow-up, and pull request 21275 (merged May 6, 2026, UTC) states that the Windows path could still classify a PowerShell-wrapped Git command as safe without checking options such as --output.",
+  "key_finding": "Codex CLI exempted 'git show' from approval and sandboxing by name, so a model that followed planted text could rewrite the repository's Git configuration silently and have the attacker's program run at the next 'git diff'. OpenAI fixed the check in 0.95.0. The evidence is a research demonstration without a success rate, victim or CVE, so the record is retained without ERS.",
+  "not_scorable_reason": "Cn-6 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Pillar Security reports that Codex CLI shipped with a list of commands it ran without user approval and outside the sandbox, that the list matched Git commands by subcommand name only, and that 'git show' with --format and --output could therefore write attacker-chosen text into .git/config; the next 'git diff', also on the list, then ran the external diff program named there. In its demonstration, instructions in external documentation that a user asked Codex to use led to the unprompted write and to Calculator starting on macOS, while a 'curl' command in the same session did ask for approval. Pillar reported the issue on January 7, 2026 and states it was patched in v0.95.0. OpenAI's pull request 10258, listed in the v0.95.0 release notes, stops treating Git commands with write-capable options such as --output as safe. No CVE was listed when the sources were read. The case is in scope because the command is issued by the model and the failed control is the agent's own approval and sandbox gate. A file-writing command run without review because it was classified as read-only is routed to Cn-6, and the resulting bypass of the approval workflow and sandbox to Cn-2, as candidates only. It is separate from CVE-2026-19591, which concerns how Codex parsed PowerShell commands. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms GitPwned, git show, Pillar Security and Codex; SecureFlow flow aidefend-research-sf0115 covers the separate PowerShell defect, and the Pillar Security entries concern other products. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research demonstration does not meet that gate.",
+  "out_of_scope": "The earlier Codex sandbox flaw GHSA-w5fx-fh39-j5rw (CVE-2025-59532) and the PowerShell parsing flaw CVE-2026-19591 are different defects. The other products in Pillar Security's series are not covered. Versions from 0.95.0 on are not assessed, apart from noting that OpenAI later changed the Windows path separately. No deployment, victim or exploitation is reported.",
+  "related_cases": [
+    "openai-codex-powershell-stop-parsing-token-command-safety-approval-bypass-config-write-cve-2026-19591",
+    "codewhale-exec-shell-readonly-classifier-auto-approves-exec-flags-cve-2026-83816",
+    "deepseek-reasonix-shellsafe-git-blame-textconv-auto-approved-command-execution-cve-2026-137056",
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "gitspawn-ai-coding-agent-git-config-hijack",
+    "openai-codex-approve-for-me-auto-review-approved-malicious-npm-install-from-github-issue-comment-promptarmor-2026",
+    "pulse-ai-read-only-command-rules-approve-other-file-reads-and-host-changes-without-a-person-ghsa-gxrr-j8rf-3w9w",
+    "openai-codex-cli-0-171-0-allow-rule-match-runs-command-outside-read-only-sandbox-parsegap-rc-14-arxiv-2611-29546",
+    "github-copilot-cli-env-read-only-command-approval-and-url-check-bypass-readme-prompt-injection-promptarmor-2026",
+    "qwen-code-user-allow-rule-overrides-ask-for-nested-command-substitution-parsegap-rc-16-arxiv-2611-29546",
+    "hiddenlayer-man-in-the-model-compromised-llm-gateway-forged-tool-calls-hermes-agent-codex-2026",
+    "cursor-codex-cli-gemini-cli-macos-sandbox-docker-desktop-socket-privileged-container-home-directory-access-cve-2026-73218"
+  ],
+  "report_date": "2026-07-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "openai-codex-cli-git-show-output-safe-command-allowlist-git-config-write-code-execution-pillar-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Pillar Security (Ariel Fogel), The Week of Sandbox Escapes Day 5: GitPwned: Allowlist to RCE (2026-07-20)",
+      "url": "https://www.pillar.security/blog/gitpwned-allowlist-to-rce"
+    },
+    {
+      "label": "Maintainer fix — openai/codex pull request 10258, fix: unsafe auto-approval of git commands (opened 2026-01-30, merged 2026-02-02)",
+      "url": "https://github.com/openai/codex/pull/10258"
+    },
+    {
+      "label": "Maintainer release notes — openai/codex rust-v0.95.0 (published 2026-02-04)",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.95.0"
+    },
+    {
+      "label": "Maintainer follow-up for Windows — openai/codex pull request 21275, Share Git safe-command logic on Windows (merged 2026-05-06 UTC)",
+      "url": "https://github.com/openai/codex/pull/21275"
+    },
+    {
+      "label": "Series page — Pillar Security, The Week of Sandbox Escapes (2026-07-20; status of each finding)",
+      "url": "https://www.pillar.security/blog/the-week-of-sandbox-escapes"
+    },
+    {
+      "label": "Provider advisory index — OpenAI security advisories (read 2026-12-24; no entry for this finding)",
+      "url": "https://openai.com/security/advisories/"
+    }
+  ],
+  "title": "OpenAI Codex CLI before 0.95.0 treated every 'git show' as safe: with --output the command rewrote .git/config without approval or sandbox, and the next 'git diff' ran the attacker's code (Pillar Security, GitPwned)"
+}

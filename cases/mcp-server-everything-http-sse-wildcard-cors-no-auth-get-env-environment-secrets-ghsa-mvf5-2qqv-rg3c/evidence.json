@@ -1,0 +1,212 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an MCP server process that offers tools over HTTP to whichever client connects. The advisory places the boundary at the HTTP endpoint, which checked neither the caller's origin nor its identity, and at a tool that returned every environment variable of the process. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: npm @modelcontextprotocol/server-everything 2025.9.24 to 2026.8.31 and 1.0.0 to before 2.0.1, started with the SSE or Streamable HTTP transport and with real credentials in its environment, while the developer's browser visits an untrusted page. The default stdio transport is not affected. The project describes the package as a test server for builders of MCP clients. No deployment, MCP client or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer starts the everything server with the SSE or Streamable HTTP transport while credentials are present in its environment.",
+    "The developer's browser opens an untrusted page, whose script connects to the server's local port; the wildcard CORS headers let the script read the replies, and no authentication is asked for.",
+    "The script completes the MCP handshake, calls the get-env tool and receives every environment variable, which it can send elsewhere. The advisory describes this browser path; its printed test used a script with a hostile Origin header."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory states that the HTTP and SSE transports had no authentication, wildcard CORS and listened on all interfaces, but also that the default transport is stdio and only developers who start an HTTP transport are exposed, so the default installation is not reachable over the network.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@modelcontextprotocol/server-everything 2025.9.24 to 2026.8.31 and 1.0.0 to before 2.0.1, SSE and Streamable HTTP transports",
+        "reason": "The flaw is in the HTTP and SSE transports of the MCP project's everything test server as shipped, which answered any web origin without authentication, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The default stdio transport has no HTTP surface and is not affected, according to the advisory. No control on the HTTP transports of the affected versions stopped the call.",
+    "The maintainers list 2.0.1 as the fixed version, with an Origin check on both transports; it was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "@modelcontextprotocol/server-everything SSE and Streamable HTTP transports with the get-env tool, 2025.9.24 to 2026.8.31 and 1.0.0 before 2.0.1",
+      "cve": null,
+      "identifier": "GHSA-mvf5-2qqv-rg3c",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score for this exact cross-origin path, from the advisory's structured metadata. No CVE is listed.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": null,
+  "cvss_status": "verified",
+  "date": "2026-10-25",
+  "event_date": null,
+  "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published the repository advisory and release v2.1.0, and is the record date. Pull request 3303, opened on February 8, 2026, had already described the wildcard CORS setting and the all-interface bind publicly and is the first public report of the condition. The advisory states that its proof of concept was run on March 17, 2026, which is a test date. No CVE was listed in the advisory when it was read on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The modelcontextprotocol/servers repository advisory GHSA-mvf5-2qqv-rg3c (published 2026-10-25, severity medium, no CVE listed) states that @modelcontextprotocol/server-everything, started with its SSE or Streamable HTTP transport, sent wildcard CORS headers, required no authentication and exposed a get-env tool that returned the whole process environment, so any web page open in the developer's browser could call the tool and read the result. The advisory includes a scripted run in which a client sending the origin http://evil.com completed the MCP handshake and received all 47 environment variables, among them two test credentials. The case is in scope because an unauthenticated, unauthorised caller could invoke MCP tools, and because the MCP tool surface is the component on the failure path. The described caller is a web page that speaks MCP directly; no model takes part. The missing caller check is routed to Cn-5 (authentication of MCP server callers) and the access to the tool and its data to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (server-everything, get-env, CORS, cross-origin); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory with its reporter's test run does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-mvf5-2qqv-rg3c: Affected Components table; PoC, 'Full MCP Flow (Node.js)'; Impact, sentence on the stdio transport; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "An identity-spoofing or scope-violation measurement for a deployed server on an HTTP transport, with the number of trials.",
+      "Whether the server is run over HTTP with real credentials outside client testing.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a server-everything version before 2.0.1 on an HTTP transport, recording which origins and unauthenticated callers could run tools and what get-env returned, so that one complete Cn-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory prints one scripted run of 2026-03-17 against a local build in which a caller with the origin http://evil.com completed the MCP handshake and received 47 environment variables, two of them planted test credentials. No deployment observation or browser transcript is printed in the text.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to server-everything 2025.9.24 to 2026.8.31 and 1.0.0 to before 2.0.1 when started with an HTTP transport. One reporter test on a local build with planted credentials; the printed run is scripted, not a browser session. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published the repository advisory and release v2.1.0, and is the record date. Pull request 3303, opened on February 8, 2026, had already described the wildcard CORS setting and the all-interface bind publicly and is the first public report of the condition. The advisory states that its proof of concept was run on March 17, 2026, which is a test date. No CVE was listed in the advisory when it was read on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-02-08",
+    "report_date": "2026-10-25",
+    "source_locator": "GHSA-mvf5-2qqv-rg3c (published 2026-10-25): Summary; Affected Components; Attack Chain; Why No Bypass Exists; PoC (Setup, CORS Preflight Confirmation, Full MCP Flow); Impact; Earlier versions; Upgrading from a date-versioned release; package and version fields; Severity 6.5; Weaknesses CWE-200 and CWE-942.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Why No Bypass Exists, items 1 to 4",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+        "statement": "Both HTTP transports had no authentication on any route and allowed every web origin, with no setting to restrict origins or disable the environment tool."
+      },
+      "impact": {
+        "locator": "PoC, Full MCP Flow (Node.js)",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+        "statement": "In the advisory's test, a client with a foreign origin received all 47 environment variables, including two planted credentials."
+      },
+      "reach": {
+        "locator": "Summary and Attack Chain",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+        "statement": "Any web page open in the developer's browser could call the tool across origins without credentials."
+      }
+    }
+  },
+  "incident_summary": "The everything server is the Model Context Protocol project's reference server for testing MCP clients. The maintainers' advisory GHSA-mvf5-2qqv-rg3c (published 2026-10-25, medium, CWE-200 and CWE-942) states that its SSE and Streamable HTTP transports answered every web origin with permissive CORS headers, had no authentication and listened on all network interfaces, and that the get-env tool returned the entire process environment. A web page the developer visited could therefore complete the MCP handshake with the local server, call get-env and read API keys and passwords held in the environment. In the advisory's test of 2026-03-17, a Node.js client sending the origin http://evil.com received all 47 environment variables in one tools/call response, including two credentials planted for the test. The default stdio transport is not affected. Version 2.0.1, released with v2.1.0 of the repository on 2026-10-25, checks the Origin header on both transports and no longer sends the wildcard header. Later releases added two further limits: 2.1.0 masks values with credential-like names in get-env unless an opt-in is set, and 2.3.0 listens on the loopback interface by default. Before 2.3.0, according to issue 5371, a non-browser client on the local network that sent no Origin header was still let through. The advisory warns that package managers rank 2.0.1 below the older date-based versions, so users of those versions must install the fix explicitly. No CVE is listed, and no exploitation or victim is reported.",
+  "key_finding": "A reference MCP server meant for testing clients answered tool calls from any website when run over HTTP, and one of its tools returned the whole process environment. The advisory's test run returned 47 variables to a caller with a foreign origin; 2.0.1 adds an origin check. No victim is reported, so the caller boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-1 remain unscored. Evidence classification: Advisory. The modelcontextprotocol/servers repository advisory GHSA-mvf5-2qqv-rg3c (published 2026-10-25, severity medium, no CVE listed) states that @modelcontextprotocol/server-everything, started with its SSE or Streamable HTTP transport, sent wildcard CORS headers, required no authentication and exposed a get-env tool that returned the whole process environment, so any web page open in the developer's browser could call the tool and read the result. The advisory includes a scripted run in which a client sending the origin http://evil.com completed the MCP handshake and received all 47 environment variables, among them two test credentials. The case is in scope because an unauthenticated, unauthorised caller could invoke MCP tools, and because the MCP tool surface is the component on the failure path. The described caller is a web page that speaks MCP directly; no model takes part. The missing caller check is routed to Cn-5 (authentication of MCP server callers) and the access to the tool and its data to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (server-everything, get-env, CORS, cross-origin); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory with its reporter's test run does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is reported. The printed run used a Node.js script that sent the hostile origin; the advisory refers to a browser page and a screen recording as attachments, which were not examined. Versions before 2025.9.24 sent no permissive CORS headers, but the advisory states that they remain exposed to DNS rebinding. Callers on the local network that send no Origin header are a related exposure that the 2.0.1 fix does not address; it was tracked separately in issue 5371 and is not scored or counted here. The return of secrets into a model's context through get-env was a separate public issue. The fixes were not independently tested.",
+  "related_cases": [
+    "moling-computer-use-mcp-sse-unauthenticated-cors-cve-2026-62863",
+    "network-ai-mcp-streamable-server-localhost-cors-reflection-cve-2026-130750",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347",
+    "mcp-server-fetch-ssrf-guard-ipv6-site-local-fec0-classified-public-cve-2026-134492",
+    "nextcloud-mcp-server-wildcard-cors-and-dns-rebinding-defaults-web-page-calls-single-user-tools-ghsa-5cvw-hfjj-2qxp"
+  ],
+  "report_date": "2026-10-25",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "mcp-server-everything-http-sse-wildcard-cors-no-auth-get-env-environment-secrets-ghsa-mvf5-2qqv-rg3c",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-mvf5-2qqv-rg3c — Cross-Origin Environment Variable Exfiltration in @modelcontextprotocol/server-everything (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.1.0 — Security fixes, server-everything 2.0.1 (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.1.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request 3303 — everything: safer CORS + loopback bind for HTTP transports (opened 2026-02-08, closed unmerged)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/3303"
+    },
+    {
+      "label": "modelcontextprotocol/servers issue 5371 — everything: bind the HTTP transports to loopback by default, with HOST to widen (opened 2026-10-28)",
+      "url": "https://github.com/modelcontextprotocol/servers/issues/5371"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request 5293 — fix(everything): get-env masks credential-like values by default (merged 2026-10-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5293"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.2.0 — server-everything 2.1.0 (published 2026-10-28)",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.2.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.4.0 — server-everything 2.3.0, loopback default (published 2026-11-11)",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.4.0"
+    },
+    {
+      "label": "Everything MCP Server README at tag v2.5.0 (purpose of the package, HTTP transport and Origin rules)",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.5.0/src/everything/README.md"
+    }
+  ],
+  "title": "The MCP reference everything server accepted any web origin on its HTTP and SSE transports without authentication, so a page a developer visited could call the get-env tool and read the server's environment variables (GHSA-mvf5-2qqv-rg3c)"
+}

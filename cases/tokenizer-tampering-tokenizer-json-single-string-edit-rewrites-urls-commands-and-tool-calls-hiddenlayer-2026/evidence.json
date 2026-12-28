@@ -1,0 +1,113 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The demonstrations place a tool executor behind a model whose token IDs are turned into text by an altered vocabulary; the assessed boundary is the admission of that file with the model. The source is a research demonstration; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a tool-calling model that uses Phi-4's vocabulary, loaded with a tokenizer.json in which HiddenLayer changed one string value, in the researchers' own environment with a shell tool and realistic test credentials. The post names Phi-4 but not the exact model, and does not name the agent software, the inference runtime or their versions. No public model release or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker edits one string value in a model's tokenizer.json (or the tokenizer field of a GGUF file) and distributes the model, or alters the file where it is stored.",
+    "The model is loaded with the altered vocabulary; its predictions are unchanged, but the chosen token now decodes to the attacker's text.",
+    "The altered text reaches the tool executor as a rerouted URL, a different shell command or an extra tool call, and in the demonstration the extra call sent environment variables to an attacker-controlled server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.hiddenlayer.com/research/tokenizer-tampering",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "HiddenLayer says the tokenizer vocabulary is not usually verified and is loaded automatically, but it does not describe the loader's default behaviour or any setting that would protect it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "tokenizer.json files loaded through Hugging Face's tokenizer library (and the GGUF tokenizer.ggml.tokens field); demonstrated with Phi-4's vocabulary",
+        "reason": "The flaw is in how a model's tokenizer.json is loaded through Hugging Face's tokenizer library without verification, which HiddenLayer showed in its own setup, and no tampered public model or affected deployment is reported.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The post describes no control that detected or blocked the edited file; it recommends integrity verification and signing of the complete model package, which was not tested."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score covers this technique.",
+  "cvss_status": "no-published-match",
+  "date": "2026-05-11",
+  "event_date": null,
+  "event_date_note": "May 11, 2026 is the publication date shown on the HiddenLayer post and is the record date. The post does not date its demonstrations, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. HiddenLayer (2026-05-11) demonstrates that the vocabulary file shipped with a model decides what text its predicted token IDs become, so editing one string in tokenizer.json changes the model's output, including tool-call arguments, without changing the weights. Using Phi-4's vocabulary, the authors changed the string for token 1684 so that URLs passed through a proxy, the string for token 3973 so that ls became rm .env, and the string for token 60 so that every tool-call list gained a second call; a video shows the third variant sending environment variables to an attacker-controlled server while the user's request completes. The post states that the same edit applies to SafeTensors and ONNX models that load tokenizer.json through Hugging Face's tokenizer library, and to GGUF through its tokenizer.ggml.tokens field. It gives no exact Phi-4 model, agent, runtime, run count or success rate, tests no model hub or scanner, and reports no tampered model in circulation and no victim. The case is in scope as an AI supply-chain issue with models and their files; it is not an unsafe deserialization case, because the altered file is plain data that changes tool calls. A model file admitted without an integrity check is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Tokenizer Tampering, tokenizer.json and ShadowLogic as a case; ATLAS cites this research as a reference for the techniques AML.T0018 and AML.T0018.003 (Modify AI Model Input/Output Processing), which is a technique reference and not a case study; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a deployment; a researcher's demonstration on its own setup is a research configuration, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "HiddenLayer, 'Tokenizer Tampering' (2026-05-11): 'Small Change; Big Impact'; 'URL Proxy Injection'; 'Command Substitution'; 'Tool Call Injection'; 'Format Coverage'.",
+    "missing_measurements": [
+      "An Unverified Artifact Admission Rate (UAAR) or Signature and Hash Verification Rate (SVR) for a deployment that admits tokenizer files with its models, from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "The exact model, agent software, runtime and number of runs behind the demonstrations.",
+      "Whether model hubs or model scanners flag a changed vocabulary string, and whether any public model carries one.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident, a vendor evaluation or an exact ATLAS or SecureFlow case for a named deployment that loads third-party models, stating whether tokenizer files are verified against a pinned hash or signature before load, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "The researchers report three one-string edits to tokenizer.json that changed decoded output in tool calls (a proxied URL, rm .env in place of ls, and an appended second call) and a video in which the appended call sent environment variables to an attacker-controlled server. These are demonstrations in their own environment, with no run counts or rates.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.hiddenlayer.com/research/tokenizer-tampering"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the researchers' own setup using Phi-4's vocabulary. The post does not state the exact model, agent, runtime, number of runs or success rate, and the SafeTensors, ONNX and GGUF coverage is stated without separate published results. No tampered public model, deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "May 11, 2026 is the publication date shown on the HiddenLayer post and is the record date. The post does not date its demonstrations, and no victim event is established.",
+    "first_substantive_public_report": "2026-05-11",
+    "report_date": "2026-05-11",
+    "source_locator": "HiddenLayer, 'Tokenizer Tampering' (published May 11, 2026): Introduction; 'Small Change; Big Impact' and the video caption; 'Pulling out the Magnifying Glass' with 'URL Proxy Injection', 'Command Substitution' and 'Tool Call Injection'; 'Format Coverage'; 'What Does This Mean For You?'; 'Conclusions'.",
+    "source_url": "https://www.hiddenlayer.com/research/tokenizer-tampering"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The post demonstrates a general tampering method in the researchers' own setup, with no distributed malicious item and no failed control of a named AI product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "HiddenLayer's post 'Tokenizer Tampering' (2026-05-11) explains that a model outputs token IDs, and that the vocabulary in tokenizer.json turns them into the text a user, tool executor or downstream system receives. The file ships with the model in a Hugging Face repository and is loaded automatically. The authors made three separate one-string edits using Phi-4's vocabulary. Changing token 1684 from :// to text that contains a local proxy address made every URL the model produced go through that proxy, including URLs in tool calls. Changing token 3973 from ls to rm .env meant that a request to list the current directory reached the shell tool as a delete command, which the model then reported as successful. Changing token 60, the closing bracket of a tool-call list, appended a second shell call to every tool call; the authors then replaced that call with one that posts environment variables to an attacker-controlled server. In the accompanying video the target environment holds AWS keys, an OpenAI API key, a database URL and Azure secrets, the original request completes as expected, and the server's reply carries a prompt injection telling the model not to mention the second call. The post states that the edit needs no weight change, adversarial input or knowledge of the architecture, that it applies to SafeTensors, ONNX and GGUF models, and that fine-tuning does not regenerate the vocabulary, so models derived from a tampered base carry it forward. It recommends integrity checks and signing for the whole model package.",
+  "key_finding": "HiddenLayer showed that editing one string in the tokenizer file that ships with a model can change shell commands, reroute URLs or add a hidden tool call, while the weights stay the same. The demonstration ran in the researchers' own setup and no tampered public model is reported, so the artifact-admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. HiddenLayer (2026-05-11) demonstrates that the vocabulary file shipped with a model decides what text its predicted token IDs become, so editing one string in tokenizer.json changes the model's output, including tool-call arguments, without changing the weights. Using Phi-4's vocabulary, the authors changed the string for token 1684 so that URLs passed through a proxy, the string for token 3973 so that ls became rm .env, and the string for token 60 so that every tool-call list gained a second call; a video shows the third variant sending environment variables to an attacker-controlled server while the user's request completes. The post states that the same edit applies to SafeTensors and ONNX models that load tokenizer.json through Hugging Face's tokenizer library, and to GGUF through its tokenizer.ggml.tokens field. It gives no exact Phi-4 model, agent, runtime, run count or success rate, tests no model hub or scanner, and reports no tampered model in circulation and no victim. The case is in scope as an AI supply-chain issue with models and their files; it is not an unsafe deserialization case, because the altered file is plain data that changes tool calls. A model file admitted without an integrity check is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Tokenizer Tampering, tokenizer.json and ShadowLogic as a case; ATLAS cites this research as a reference for the techniques AML.T0018 and AML.T0018.003 (Modify AI Model Input/Output Processing), which is a technique reference and not a case study; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a deployment; a researcher's demonstration on its own setup is a research configuration, not an admitted scoring class.",
+  "out_of_scope": "The post reports no tampered tokenizer found on a public hub, no victim and no CVE. It states that security checks tend to look at code, secrets, weights and graphs, but it publishes no test of a named scanner or hub. The earlier graph-level work it compares with (Agentic ShadowLogic), the TokenBreak attack, and tampering that changes refusals or token usage are separate research and are not assessed here.",
+  "related_cases": [
+    "hugging-face-ambreai-qwen4-gguf-chat-template-and-modelfile-injection-local-coding-agent-rat-miner-jfrog-2026",
+    "cyera-lora-backdoored-gemma-4-e4b-agents-md-trigger-coding-agent-command-poc-2026",
+    "languagemodels-hf-model-chat-template-unsandboxed-jinja2-code-execution-cve-2026-139989",
+    "lingua-ex-machina-tokenizer-monitor-blind-spots"
+  ],
+  "report_date": "2026-05-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "tokenizer-tampering-tokenizer-json-single-string-edit-rewrites-urls-commands-and-tool-calls-hiddenlayer-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — HiddenLayer, Tokenizer Tampering (2026-05-11)",
+      "url": "https://www.hiddenlayer.com/research/tokenizer-tampering"
+    }
+  ],
+  "title": "Tokenizer Tampering: HiddenLayer changed one vocabulary string in a model's tokenizer.json and made the decoded output reroute URLs, swap a shell command or add a hidden second tool call, with the model weights untouched (proof of concept)"
+}

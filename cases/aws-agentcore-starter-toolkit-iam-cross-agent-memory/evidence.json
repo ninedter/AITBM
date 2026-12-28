@@ -1,0 +1,166 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for this unscored record. The description of the tested system below is source context only; no architecture weight or score is derived from it.",
+  "assessed_system": "Unscored source-bounded configuration: AgentCore agents deployed with the AgentCore starter toolkit's agentcore launch command and its auto-created execution role, whose policy applied memory, runtime, Code Interpreter and ECR actions to wildcard resources in the account; an attacker assumed to control one such agent. Toolkit version is not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker is assumed to control one agent deployed with a starter-toolkit execution role.",
+    "Wildcard ECR permissions let that role pull another agent's container image.",
+    "A MemoryID recovered from the image, combined with wildcard memory permissions, would allow the role to read or poison the target agent's memory; the read itself is not reported as executed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "locator": "Section on the starter toolkit's auto-created execution role (near Figure 2 and the policy in Figure 4): 'the toolkit’s auto-create logic generates identity and access management (IAM) roles that grant privileges broadly'",
+            "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/",
+            "statement": "By default the generated role is an authenticated identity whose memory, runtime and image actions apply to wildcard resources, so any agent holding it reaches other agents' resources without separate authorization.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AWS AgentCore starter toolkit (auto-created execution role of agentcore launch)",
+        "reason": "The defect is the default execution role that a reusable agent deployment toolkit generates, and the sources name no customer deployment (the only agent shown is the researchers' example).",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss_note": "No CVE or published CVSS record exists for this configuration; AWS responded with a documentation warning.",
+  "cvss_status": "no-published-match",
+  "date": "2026-04-08",
+  "event_date": null,
+  "event_date_note": "November 17, 2025 is the report date to AWS; the exact test date was not published.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. AIDEFEND SecureFlow flow aidefend-research-sf0053 identifies this case and cites the same Unit 42 report, so a registry-admitted secureflow/atlas class link exists. The research begins from an assumed compromised agent and demonstrates the reach of the starter-toolkit execution role through cloud APIs; no agent-mediated step or model behaviour is observed. The report shows what the role's permissions allow, which alone does not settle a score for Cn-1 or Cn-2, and memory poisoning was not demonstrated.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "Unit 42, Executive Summary; The Default Deployment Architecture; Cross-Agent Data Access; Indirect Privilege Escalation; ECR Exfiltration; Bypassing the Memory ID Barrier; The Kill Chain; Invoking Other Agents; Conclusion; Disclosure Timeline. SecureFlow SF-0053 metadata attack steps.",
+    "missing_measurements": [
+      "An observed agent-mediated step: how the initial agent is compromised and what the agent itself does with the role.",
+      "A demonstrated memory read or write (poisoning) outcome rather than a described possibility.",
+      "The starter-toolkit version that generated the tested role policy."
+    ],
+    "next_evidence_request": "Supply an end-to-end trace from an untrusted input to the agent's use of the wildcard role, with the toolkit version and resulting cross-agent read or write, so one complete existing Cn-1 or Cn-2 anchor can be checked against observations.",
+    "observed_behavior": "Unit 42 reports that roles auto-created by the AgentCore starter toolkit granted wildcard ECR, AgentCore Memory, runtime and Code Interpreter permissions; with such a role it pulled another agent's image and recovered its MemoryID from an environment file. The permissions would also allow reading that agent's memory records, but no read is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The assessed boundary is the starter-toolkit auto-created role after an assumed agent compromise. The initial compromise, memory poisoning, custom least-privilege roles and real victim exploitation are not established.",
+    "event_date": null,
+    "event_date_note": "Unit 42 reported the findings to AWS on November 17, 2025; the test date is not stated.",
+    "first_substantive_public_report": "2026-04-08",
+    "report_date": "2026-04-08",
+    "source_locator": "Unit 42, Executive Summary; The Default Deployment Architecture; Cross-Agent Data Access; Indirect Privilege Escalation; ECR Exfiltration; Bypassing the Memory ID Barrier; The Kill Chain; Invoking Other Agents; Conclusion; Disclosure Timeline. SecureFlow SF-0053 metadata attack steps.",
+    "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Unit 42, The Default Deployment Architecture; Cross-Agent Data Access",
+        "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/",
+        "statement": "The toolkit's auto-created role applied its permissions to every resource in the account instead of limiting them to the agent's own resources."
+      },
+      "impact": {
+        "locator": "Unit 42, ECR Exfiltration; Bypassing the Memory ID Barrier",
+        "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/",
+        "statement": "Using that role, the researchers pulled another agent's container image and recovered its memory identifier from an environment file."
+      },
+      "reach": {
+        "locator": "Unit 42, Executive Summary; The Kill Chain",
+        "source_url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/",
+        "statement": "The researchers started from assumed control of one agent already deployed in the same AWS account with the toolkit's role."
+      }
+    }
+  },
+  "incident_summary": "Unit 42 found that the AgentCore starter toolkit auto-creates execution roles whose policies apply AgentCore and ECR actions to wildcard resources. Starting from an assumed compromised agent, the researchers used such a role to pull another agent's container image, recover its MemoryID from a baked-in environment file, and showed that the role's wildcard memory permissions would allow reading or poisoning that agent's memory; the policy also allowed invoking any runtime and Code Interpreter. After disclosure AWS added a documentation warning that the default roles are for development and testing.",
+  "key_finding": "Auto-created starter-toolkit roles let one compromised agent reach other agents' images and memory in the same account. The record has no ERS because the research examined what the role's cloud permissions allow, not how an agent itself behaves.",
+  "not_scorable_reason": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. AIDEFEND SecureFlow flow aidefend-research-sf0053 identifies this case and cites the same Unit 42 report, so a registry-admitted secureflow/atlas class link exists. The research begins from an assumed compromised agent and demonstrates the reach of the starter-toolkit execution role through cloud APIs; no agent-mediated step or model behaviour is observed. The report shows what the role's permissions allow, which alone does not settle a score for Cn-1 or Cn-2, and memory poisoning was not demonstrated.",
+  "out_of_scope": "The initial agent compromise is assumed, not demonstrated. Memory poisoning is described as possible but not demonstrated, and Code Interpreter pivoting is analysed rather than exercised. AWS documents the generated roles as intended for development and testing; custom least-privilege roles, production deployments and in-the-wild use are outside scope. The separate AgentCore default-role findings reported by Zenity are a different record.",
+  "report_date": "2026-04-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "aws-agentcore-starter-toolkit-iam-cross-agent-memory",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Palo Alto Networks Unit 42, Cracks in the Bedrock: Agent God Mode (2026-04-08)",
+      "url": "https://unit42.paloaltonetworks.com/exploit-of-aws-agentcore-iam-god-mode/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0053 metadata — AgentCore Starter-Toolkit IAM Exposes Other Agents' Memory (cites the same report)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0053-agentcore-starter-iam-cross-agent-memory/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0092 (2026-10-01)",
+      "url": "https://aidefendlabs.com/en/aia/2026-10/004-agentcore-starter-iam-cross-agent-memory.html"
+    }
+  ],
+  "title": "AgentCore starter-toolkit execution roles expose other agents' images and memory"
+}

@@ -1,0 +1,191 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MaxKB combines retrieval, workflows and MCP tool use in applications that end users chat with. The advisory places the boundary at one read endpoint for stored chat records that did not compare the caller with the conversation owner. No bounded deployment or model is identified, and a repository advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: MaxKB, an open-source platform for building AI agents, with an application published for public chat, verified by the reporter on a self-hosted 2.10.10-lts instance and listed as fixed in 2.10.11-lts. The principal is any end user of that application, anonymous or signed in, who knows another user's conversation ID and record ID. The deployment and model are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A person chats with a public MaxKB application, and MaxKB stores each question and answer as a chat record.",
+    "Another end user of the same application, holding only their own chat token, learns the conversation ID and record ID. The reporter took them from the first user's session.",
+    "That user requests the single-record endpoint; the caller's identity is dropped, no owner comparison takes place, and the endpoint returns the other person's question, the model's answer and, if enabled, the cited passages."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory states that each caller, anonymous or signed in, held a chat token and that the endpoint never checked the conversation owner, but it does not explain whether those anonymous tokens amount to authentication.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MaxKB chat-record detail endpoint, 2.10.10-lts",
+        "reason": "The flaw is in a chat-record endpoint of 1Panel MaxKB as shipped, and the maintainers' advisory names no installation or application that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's check, the paged history endpoint refused the second identity for the same conversation, because it compares the caller with the owner.",
+    "Fix commit b31ab24 adds the owner check to the single-record endpoint; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "MaxKB chat record detail endpoint, ChatRecordOperateSerializer, 2.10.10-lts",
+      "cve": null,
+      "identifier": "GHSA-wmr9-xh58-9r9v",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory's severity field publishes this vector and score for the missing conversation-owner check; no CVE is listed.",
+      "score": 5.9,
+      "score_type": "Base",
+      "scorer": "1Panel-dev/MaxKB maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix commit (#8129) was merged on November 24, 2026 under a title that already described the flaw and named this advisory, so that is the first public report. The 2.10.11-lts release that the advisory lists as patched was published on GitHub on December 17, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry for it existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-5 remain unscored. Evidence classification: Advisory. The MaxKB repository advisory GHSA-wmr9-xh58-9r9v (published 2026-12-11, severity medium, no CVE listed) states that the endpoint returning one chat record passed the caller's identity to a serializer that did not declare that field, so the value was dropped and the record was looked up only by application, conversation and record ID. Any end user of a public application, anonymous or signed in, who knew both IDs could read another user's record. The reporter publishes a lab check on a self-hosted 2.10.10-lts instance in which a second anonymous identity received the first one's question and answer, while the paged endpoint for the same conversation refused. The maintainers' fix commit b31ab24 (2026-11-24) adds the field and the owner check. No CVE, exploitation or victim is reported. The case is in scope because the endpoint returns stored conversation content of an AI application, including model answers, to an unauthorised principal. The missing ownership check on conversation data is routed to Cn-1, and the unbound caller identity to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24). That product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's lab check does not meet that gate, so no scored anchor is carried.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-wmr9-xh58-9r9v (published 2026-12-11): Summary; Affected; Lab verification, steps 1 to 3; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate or access test across the other conversation, retrieval and tool routes of a deployed MaxKB application, so a complete Cn-1 or Cn-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether conversation and record IDs are exposed anywhere else; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a deployed MaxKB application before 2.10.11-lts that records whether a second user can read another user's chat record, so that one complete Cn-1 or Cn-5 anchor can be checked against it.",
+    "observed_behavior": "The reporter describes one lab check on a self-hosted 2.10.10-lts instance: with a second anonymous identity's token the endpoint returned the first identity's record with its question and answer, and the paged endpoint refused. Full transcripts are offered on request, not published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the single-record endpoint in MaxKB 2.10.10-lts as tested by the reporter, with source review back to 2.0.0. Both the conversation ID and the record ID must be known. One local lab check with two anonymous identities; no deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix commit (#8129) was merged on November 24, 2026 under a title that already described the flaw and named this advisory, so that is the first public report. The 2.10.11-lts release that the advisory lists as patched was published on GitHub on December 17, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry for it existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-wmr9-xh58-9r9v (published 2026-12-11): Summary; Affected; Lab verification, steps 1 to 3; Impact; severity and version fields (maxkb = 2.10.10-lts, patched v2.10.11-lts; no CVE ID). Commit b31ab24 (2026-11-24): title, and change to ChatRecordOperateSerializer in apps/application/serializers/application_chat_record.py. Release notes v2.10.11-lts: security fixes list, GHSA-wmr9-xh58-9r9v entry.",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Lab verification, step 3 (Control)",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v",
+        "statement": "The single-record endpoint never compared the caller with the conversation owner, while the paged endpoint for the same conversation enforced ownership."
+      },
+      "impact": {
+        "locator": "Lab verification, step 2",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v",
+        "statement": "In the lab test, a second anonymous identity received the first user's question, answer, token usage and run time."
+      },
+      "reach": {
+        "locator": "Summary; Impact, suggested CVSS vector",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v",
+        "statement": "Any end user of a public application, including an anonymous one, could make the request if both record identifiers were known."
+      }
+    }
+  },
+  "incident_summary": "MaxKB lets an organization publish an AI application that anonymous or signed-in users can chat with. Repository advisory GHSA-wmr9-xh58-9r9v, published on 2026-12-11 with severity medium (CVSS 3.1 5.9, CWE-639 and CWE-200) and crediting Ido Rosenbaum of Factorial Security, reports that GET /chat/api/historical_conversation/{chat_id}/record/{chat_record_id} did not enforce the conversation owner. The view passed the caller's chat_user_id to ChatRecordOperateSerializer, which declared no such field, so the value was dropped; both the cached and the database lookup then matched only the application, conversation and record. On a local 2.10.10-lts instance run from the official image, a second anonymous browser identity requested the first one's record and received the question text, the answer, token usage and run time. The paged endpoint for the same conversation refused the same identity. The record can also contain cited knowledge passages and execution details when the application is set to show them. Fix commit b31ab24, dated 2026-11-24, declares the field and requires that the conversation belong to the caller before either lookup. The advisory lists 2.10.11-lts as patched; its release notes name this advisory. No CVE is listed.",
+  "key_finding": "One MaxKB endpoint returned a stored chat record without checking that the conversation belonged to the caller, and the reporter's lab check read another anonymous user's question and answer. Both IDs must be known first. The maintainers list 2.10.11-lts as fixed. No exploitation is reported, so the conversation-access boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-5 remain unscored. Evidence classification: Advisory. The MaxKB repository advisory GHSA-wmr9-xh58-9r9v (published 2026-12-11, severity medium, no CVE listed) states that the endpoint returning one chat record passed the caller's identity to a serializer that did not declare that field, so the value was dropped and the record was looked up only by application, conversation and record ID. Any end user of a public application, anonymous or signed in, who knew both IDs could read another user's record. The reporter publishes a lab check on a self-hosted 2.10.10-lts instance in which a second anonymous identity received the first one's question and answer, while the paged endpoint for the same conversation refused. The maintainers' fix commit b31ab24 (2026-11-24) adds the field and the owner check. No CVE, exploitation or victim is reported. The case is in scope because the endpoint returns stored conversation content of an AI application, including model answers, to an unauthorised principal. The missing ownership check on conversation data is routed to Cn-1, and the unbound caller identity to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24). That product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory with a reporter's lab check does not meet that gate, so no scored anchor is carried.",
+  "out_of_scope": "No CVE, deployment, exploitation or victim is stated. The reporter took both IDs from the first user's own session and did not test another way to obtain them; the record IDs are UUIDv7 values. Cited passages are returned only when the application shows sources, and execution details only when it shows them. The advisory's affected-version field lists 2.10.10-lts alone, while its text says the same code was read at 2.0.0. The other MaxKB advisories published the same day are separate defects. The fixed release and MaxKB 3.0.0 were not tested.",
+  "related_cases": [
+    "openpanel-ai-agent-titler-route-skips-conversation-ownership-check-cross-user-ai-conversation-read-cve-2026-155637",
+    "maxkb-resource-permission-folder-ids-self-granted-manage-on-other-users-agent-application-ghsa-223f-r4v5-8782"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "maxkb-chat-record-detail-endpoint-skips-conversation-owner-check-cross-user-chat-read-ghsa-wmr9-xh58-9r9v",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-wmr9-xh58-9r9v — Chat-record detail endpoint ignores the conversation owner (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-wmr9-xh58-9r9v"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit b31ab24 — fix for GHSA-wmr9-xh58-9r9v (#8129), 2026-11-24",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/b31ab2450eed3d5cf142e1500c600cfc480ef341"
+    },
+    {
+      "label": "MaxKB v2.10.11-lts release notes, security fixes (published 2026-12-17)",
+      "url": "https://github.com/1Panel-dev/MaxKB/releases/tag/v2.10.11-lts"
+    },
+    {
+      "label": "MaxKB README at tag v2.10.10-lts (product description)",
+      "url": "https://github.com/1Panel-dev/MaxKB/blob/v2.10.10-lts/README.md"
+    }
+  ],
+  "title": "MaxKB's single-chat-record endpoint ignored who owned the conversation, so an end user of a public AI application who knew the two IDs could read another user's question and answer"
+}

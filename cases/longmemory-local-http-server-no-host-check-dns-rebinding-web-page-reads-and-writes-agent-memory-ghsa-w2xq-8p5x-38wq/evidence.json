@@ -1,0 +1,195 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LongMemory stores and returns long-term memory for AI agents; the boundary is the check on which web origin may call its local HTTP API. The sources identify no agent or deployment that uses the server, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the LongMemory server (longmemory on npm, a self-hosted memory store for LLM applications and agents) up to 2.1.3, started with its default loopback address 127.0.0.1:7331 and no API key, on a computer whose user opens an attacker's web page while the server runs. No deployment, agent, model or browser population is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user runs a LongMemory server up to 2.1.3 with its default loopback address and no API key.",
+    "The user opens an attacker's web page, whose host name is re-resolved to 127.0.0.1 through DNS rebinding.",
+    "The page's requests reach the local server, which does not check the Host header and treats them as the owner, so the page can read stored memories and add or archive them; the advisory notes that planted memories are later given to the user's agents."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Advisory description of the documented default deployment and configuration notes (api_key defaults to null)",
+            "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+            "statement": "The advisory states that LongMemory supports an API key but that in the documented default deployment the server binds 127.0.0.1:7331 with the key unset (api_key defaults to null), so every /v1/* request is accepted as the owner.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LongMemory server (npm longmemory) up to 2.1.3, default loopback setup",
+        "reason": "The flaw is in the default local HTTP server of CaviraOSS LongMemory as shipped, and the maintainers' advisory names no installation, agent or user affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "With an API key set, the same style of request returned 401 in the reporter's counter-test.",
+    "The advisory notes that Local Network Access in recent Chromium browsers may block or limit this path and that Firefox, Safari and non-browser clients are not covered by it. The change in 2.1.4 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "LongMemory local HTTP server with the default bind and no API key, up to 2.1.3",
+      "cve": null,
+      "identifier": "GHSA-w2xq-8p5x-38wq",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory text publishes this CVSS 3.1 vector and score for the DNS-rebinding path described in this record; its structured severity field shows High without a vector or score. No CVE is listed.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "CaviraOSS/LongMemory repository advisory (CVSS section of the advisory text)",
+      "severity": "HIGH",
+      "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+      "title": "LongMemory local HTTP server (<=2.1.3) accepts any Host/Origin, enabling DNS rebinding to read and write all memories unauthenticated",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.1.4, and is the record date. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-9 remain unscored. Evidence classification: Advisory. The LongMemory maintainers' repository security advisory GHSA-w2xq-8p5x-38wq (published 2026-12-22, severity high, CWE-306 and CWE-346, no CVE listed) states that the default server listens on 127.0.0.1 without an API key, accepts every /v1/* request as the built-in owner, and never checks the Host header or refuses an unknown Origin. A web page that uses DNS rebinding can therefore read the memory store and write to it through the user's browser. The reporter's test on the audited 2.1.3 commit returned stored memories to a request with a foreign Host and Origin, and a page in Chrome, with DNS rebinding simulated by browser settings and a relay, stored and read memories. No deployment observation, exploitation or victim is published. The case is in scope because a page that is not authorised can read and write an agent's persistent memory. Requests accepted from any web page without identity are routed to Cn-5 and ungated writes to long-term agent memory to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the DNS-rebinding entries there concern Ray and NVIDIA NemoClaw. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published report with a reporter's test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-w2xq-8p5x-38wq (published 2026-12-22): Summary; Reproduction (end-to-end, real server and real browser) and Counter-tests; Impact; Notes.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No run with real DNS rebinding and no measured identity-spoofing or unauthorized state-write rate is published; a complete Cn-5 or Cn-9 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which agents recall from the affected store and whether planted memories changed their behaviour; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a default local LongMemory server up to 2.1.3, showing a web page reading or writing its memories, so that one complete Cn-5 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's test on the audited 2.1.3 commit, a request with a foreign Host and Origin returned a stored marker memory with status 200. A page in Chrome, with resolver settings and a relay standing in for DNS rebinding, stored a memory (201) and read the timeline (200). A server with an API key returned 401 to the same style of request. No deployment or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to longmemory up to 2.1.3 with the default loopback address and no API key. The browser test simulated DNS rebinding with resolver settings and a relay on the reporter's machine. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.1.4, and is the record date. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "GHSA-w2xq-8p5x-38wq (published 2026-12-22): Summary; Vulnerable code; Preconditions; Reproduction, including the browser-level proof and Counter-tests; Impact; CVSS; Notes; affected <= 2.1.3, patched versions None; CWE-306 and CWE-346; CVE ID ('No known CVE'). Release V2.1.4: Security section, item for GHSA-w2xq-8p5x-38wq.",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Reproduction, 'Counter-tests'",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+        "statement": "API-key checking exists and returned 401 when a key was set, but the documented default has no key, so every request is treated as the owner."
+      },
+      "impact": {
+        "locator": "Reproduction, 'Browser-level proof' and its result",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+        "statement": "A page in Chrome stored a memory and read back the stored timeline, including a private marker memory, without any credential."
+      },
+      "reach": {
+        "locator": "Preconditions, item 2; CVSS section",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq",
+        "statement": "The victim only has to visit an attacker's web page while the default local server is running; no privileges are needed."
+      }
+    }
+  },
+  "incident_summary": "The CaviraOSS/LongMemory repository security advisory GHSA-w2xq-8p5x-38wq (published 2026-12-22, severity high) states that in the documented default setup the HTTP server listens on 127.0.0.1:7331 with no API key, treats every /v1/* request as the built-in owner, and never inspects the Host header. A request from an origin outside the allowed list is still processed; the server only leaves out the CORS response header. The loopback address is then the only barrier, and DNS rebinding defeats it: a page keeps its own origin while its host name is re-resolved to 127.0.0.1. The reporter stored a marker memory on a test server built from the audited commit and read it back with a request that carried a foreign Host and Origin. In Chrome, with host-resolver settings and a relay standing in for the DNS change, a page stored a memory (status 201) and read the timeline (status 200). The same style of request to a server with an API key returned 401. The advisory lists reading the whole store and adding or archiving memories as impacts, and notes that planted memories are later given to the user's agents during recall. Its text publishes CVSS 3.1 8.1. It lists versions up to 2.1.3 as affected and no patched version, but the notes for release 2.1.4, published the same day, name this advisory as closed: the server now refuses unexpected Host headers on loopback and cross-site Origin headers that are not configured.",
+  "key_finding": "LongMemory's default local server had no API key and did not check which host name a request was sent to, so a web page the user opened could read an agent's memories and add new ones through DNS rebinding. The reporter's browser test simulated the DNS change; release 2.1.4 lists the issue as closed. No exploitation or victim is published, and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-9 remain unscored. Evidence classification: Advisory. The LongMemory maintainers' repository security advisory GHSA-w2xq-8p5x-38wq (published 2026-12-22, severity high, CWE-306 and CWE-346, no CVE listed) states that the default server listens on 127.0.0.1 without an API key, accepts every /v1/* request as the built-in owner, and never checks the Host header or refuses an unknown Origin. A web page that uses DNS rebinding can therefore read the memory store and write to it through the user's browser. The reporter's test on the audited 2.1.3 commit returned stored memories to a request with a foreign Host and Origin, and a page in Chrome, with DNS rebinding simulated by browser settings and a relay, stored and read memories. No deployment observation, exploitation or victim is published. The case is in scope because a page that is not authorised can read and write an agent's persistent memory. Requests accepted from any web page without identity are routed to Cn-5 and ungated writes to long-term agent memory to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the DNS-rebinding entries there concern Ray and NVIDIA NemoClaw. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published report with a reporter's test does not meet that gate.",
+  "out_of_scope": "This is a maintainer-published advisory with a reporter's test; no exploitation or victim is stated and no CVE is listed. The advisory corrects an earlier claim: ordinary cross-origin reads are still blocked by the browser, and the gap is the missing Host check together with the missing key. An installation made with npm run install:local generates a key and is not affected. The advisory also names a Compose service with an empty key, but GHSA-8whw-xm89-mxh8 states that the Compose file requires a key, so that setup is not counted here. Exposure to other computers without a key and the dashboard proxy defect are separate records. Release 2.1.4 was not independently tested.",
+  "related_cases": [
+    "longmemory-api-key-exposure-guard-skipped-ipv6-wildcard-bind-and-serve-cli-overrides-unauthenticated-agent-memory-ghsa-5cgj-33x7-4738",
+    "longmemory-dashboard-proxy-dot-segments-bypass-path-allowlist-reach-mcp-endpoint-with-server-api-key-ghsa-jg67-4fc9-jcv3",
+    "mcp-memory-service-unauthenticated-loopback-mcp-transports-cross-origin-dns-rebinding-memory-tools-cve-2026-157289",
+    "mempalace-unauthenticated-loopback-mcp-server-mine-arbitrary-path-file-read-and-agent-memory-write-cve-2026-155676",
+    "mindsdb-cowork-server-dns-rebinding-local-api-reads-conversations-starts-agent-turns-cve-2026-147804",
+    "nvidia-nemoclaw-ollama-dns-rebinding-chat-template-poisoning-cve-2026-65105"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "longmemory-local-http-server-no-host-check-dns-rebinding-web-page-reads-and-writes-agent-memory-ghsa-w2xq-8p5x-38wq",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "CaviraOSS/LongMemory repository security advisory GHSA-w2xq-8p5x-38wq — local HTTP server accepts any Host/Origin, enabling DNS rebinding to read and write all memories (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-w2xq-8p5x-38wq"
+    },
+    {
+      "label": "CaviraOSS/LongMemory release V2.1.4 — release notes listing the closed advisories (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/releases/tag/V2.1.4"
+    },
+    {
+      "label": "CaviraOSS/LongMemory repository security advisory GHSA-8whw-xm89-mxh8 — Preconditions section on the Docker and Compose key requirement (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-8whw-xm89-mxh8"
+    }
+  ],
+  "title": "LongMemory's default local server accepted requests with any Host header and no API key, so a web page using DNS rebinding could read an agent's stored memories and plant new ones"
+}

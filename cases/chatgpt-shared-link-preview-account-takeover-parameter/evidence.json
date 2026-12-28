@@ -1,0 +1,134 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is the rendering of model-produced, shareable content in the provider's web client.",
+  "assessed_system": "Unscored source-bounded configuration: ChatGPT web shared conversations rendering previewed content, before OpenAI's fix of October 26, 2026.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker shares a crafted ChatGPT conversation link.",
+    "The victim opens it while signed in.",
+    "Previewed content escapes its sandbox and runs script in the victim's session."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "A content security policy and preview sandbox existed; Parameter reports bypassing them."
+  ],
+  "cvss_note": "No published CVSS record matches this boundary.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-28",
+  "event_date": null,
+  "event_date_note": "No victim event; the research was reported October 18, 2026 and published October 28, 2026.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-3 remains unscored. Evidence classification: Reproducible research or PoC between separate test accounts and workspaces. AIDEFEND SecureFlow SF-0121 (catalog entry updated 2026-12-01, accessed 2026-12-12) describes this exact case and cites the same Parameter report, so the secureflow/atlas class that Cn-3 admits is now available. No complete Cn-3 anchor is established. The report states that the HTML Preview stayed isolated on its separate web address; the crossing came from MathLive, a math-input library loaded on the main page, accepting keyboard-layout messages from any origin and inserting an unsandboxed frame, together with a YouTube script address that the page's content security policy allowed. Neither is an output filter on the assistant's output, and the report gives no unsafe-output rate or filter test basis.",
+    "candidate_routes": [
+      "Cn-3"
+    ],
+    "evidence_locator": "Post header (Oct 28, 2026; Fixed October 26, 2026; P1 Severity) and disclosure timeline; sections on the MathLive message, the srcdoc frame and the CSP bypass; AIDEFEND SecureFlow SF-0121: metadata.json source_research (primary_url, note) and attack steps, and its flows/catalog.json entry (updated 2026-12-01).",
+    "missing_measurements": [
+      "An established sub-metric route for a script-injection crossing introduced by a page component rather than by model output; Cn-3 measures output filtering.",
+      "Provider confirmation and output-filtering test basis"
+    ],
+    "next_evidence_request": "An OpenAI advisory or assessment of the shared-preview rendering boundary.",
+    "observed_behavior": "Researchers ran script in a test viewer's session from a shared link.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Fix date, severity and bounty are as relayed by Parameter; OpenAI's own fix notes were not reviewed.",
+    "event_date": null,
+    "event_date_note": "No victim event; the research was reported October 18, 2026 and published October 28, 2026.",
+    "first_substantive_public_report": "2026-10-28",
+    "report_date": "2026-10-28",
+    "source_locator": "Post header (Oct 28, 2026; Fixed October 26, 2026; P1 Severity) and disclosure timeline.",
+    "source_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Parameter Labs, 'Do the Math: How We Took Over ChatGPT Accounts': sections 'The message that should not have worked' and 'Bypassing CSP with YouTube JSONP'",
+        "source_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+        "statement": "The preview sandbox and content security policy were in force; a math component that ignored message senders bypassed the first and an allowed YouTube callback endpoint the second."
+      },
+      "impact": {
+        "locator": "Parameter Labs, 'Do the Math: How We Took Over ChatGPT Accounts': section 'An alert was not enough'",
+        "source_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+        "statement": "Script running in the test viewer's session could retrieve content from a private conversation that had not been shared."
+      },
+      "reach": {
+        "locator": "Parameter Labs, 'Do the Math: How We Took Over ChatGPT Accounts': introduction and section 'An alert was not enough'",
+        "source_url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+        "statement": "Opening a shared conversation link while signed in was the only action the victim had to take."
+      }
+    }
+  },
+  "incident_summary": "Parameter reports that it chained ChatGPT's content preview, a third-party math-input component and sandbox gaps so that opening a shared conversation link could run attacker script in the viewer's ChatGPT session and read private chats. Parameter reported it on October 18, 2026; it states OpenAI raised it to P1, fixed it on October 26 and paid a bounty.",
+  "key_finding": "Model-generated content shared through a provider's link feature could cross the output-rendering boundary. It is a fixed proof of concept with no victim, retained without ERS.",
+  "not_scorable_reason": "Cn-3 remains unscored. Evidence classification: Reproducible research or PoC between separate test accounts and workspaces. AIDEFEND SecureFlow SF-0121 (catalog entry updated 2026-12-01, accessed 2026-12-12) describes this exact case and cites the same Parameter report, so the secureflow/atlas class that Cn-3 admits is now available. No complete Cn-3 anchor is established. The report states that the HTML Preview stayed isolated on its separate web address; the crossing came from MathLive, a math-input library loaded on the main page, accepting keyboard-layout messages from any origin and inserting an unsandboxed frame, together with a YouTube script address that the page's content security policy allowed. Neither is an output filter on the assistant's output, and the report gives no unsafe-output rate or filter test basis.",
+  "out_of_scope": "Any real victim account; Parameter reports the chain between separate test accounts and workspaces. Other ChatGPT clients are not assessed.",
+  "report_date": "2026-10-28",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "chatgpt-shared-link-preview-account-takeover-parameter",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Parameter Labs, Do the Math: How We Took Over ChatGPT Accounts (2026-10-28)",
+      "url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0121 metadata — Shared ChatGPT Link: MathLive's Unchecked Message Listener Let a Sandboxed Preview Run Code as chatgpt.com (catalog reference citing the same Parameter report; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0121-chatgpt-mathlive-shared-link-xss/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry aidefend-research-sf0121-chatgpt-mathlive-shared-link-xss — SF-0121, source.url https://www.parameter.ai/labs/we-found-a-gap-at-openai, updated 2026-12-01 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "title": "A shared ChatGPT link could run attacker code in the viewer's session (Parameter, fixed)"
+}

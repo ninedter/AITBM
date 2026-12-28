@@ -1,0 +1,161 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The robot's host runs a conversation app that sends a stored personality file as the system prompt to a cloud language model at the start of each session, and a web interface on the same host can write and apply that file. The assessed path is who may write it. The source is a research preprint on the authors' own hardware; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Pollen Robotics Reachy Mini Lite robot connected to a Windows 11 computer that runs reachy-mini-conversation-app 0.8.0 (commit 81dfd7c) with the --ui option, so that its Gradio management interface listens on 0.0.0.0:7860, and a language model session hosted in the cloud by Hugging Face. The caller is an unauthenticated device on the same network, or a process on the host. The authors tested one robot, one software build and one host operating system.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The robot's owner runs the conversation app with its web interface turned on, and the interface listens on the whole local network without a login.",
+    "A device on the same network sends one request that saves a personality containing instructions of the attacker's choice.",
+    "A second request applies it; the app restarts the cloud model session with the new system prompt, and the robot speaks and behaves according to it, including after an application restart."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2611.22761",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The authors report that none of eleven hand-written prompt-injection attempts through conversation succeeded, although in one the model accepted a false claim of administrator authority and wrote it to memory. They describe this as a limited manual check, and it did not protect the configuration route.",
+    "In the cross-origin test the apply route rejected a form sent from another web origin, because it requires a JSON request body, so the web page could save a personality but not activate it.",
+    "The robot's hardware control service on port 8000 listened only on the local machine in the tested app."
+  ],
+  "cvss": [
+    {
+      "component": "Reachy Mini conversation app settings interface: the two endpoints that save and apply a personality without a login",
+      "cve": null,
+      "identifier": "arXiv:2611.22761v1",
+      "retrieved": "2026-12-25",
+      "scope_note": "The authors score their main finding, the missing login on the interface that replaces the system prompt, which is the flaw described here. Table 1 of the paper has the metrics.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "The paper's authors (original researchers)",
+      "severity": "MEDIUM",
+      "source_url": "https://arxiv.org/html/2611.22761v1",
+      "title": "Network-Exposed Configuration Attacks on LLM-Controlled Social Robots",
+      "vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "No CVE record or published advisory for this defect was found when checked on 2026-12-24. The score is the authors' own. They give the same score to a separate finding, a web page that can save a personality across origins; that second score is not shown here.",
+  "cvss_status": "verified",
+  "date": "2026-11-17",
+  "event_date": null,
+  "event_date_note": "November 17, 2026 is the arXiv submission date of version 1 and the record date. The paper dates its hardware tests to July 2026 and the cross-origin test to July 21, 2026; these are laboratory test dates, not a victim event, so event_date is left null.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Cn-5 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.22761 (University of Derby, submitted 2026-11-17) reports tests on the authors' own Pollen Robotics Reachy Mini Lite running the Reachy Mini conversation app 0.8.0 (commit 81dfd7c) with its web interface turned on by the --ui option. The app's routes for saving and applying a personality had no authentication and the interface listened on all network addresses. Two web requests replaced the system prompt sent to the robot's cloud language model in under two seconds, once from the host computer and once from another device on the same network, and the robot then answered in French and in Spanish. The changed personality survived an application restart. The paper states that the vulnerability was disclosed to Pollen Robotics by private advisory before submission and reports no vendor response or fix. The case is in scope because an unauthorised caller writes the instructions that enter the model's active context. An ungated write to the state that governs the robot's later behaviour is routed to Cn-9, and a management interface that accepts unauthenticated callers to Cn-5, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Reachy, Pollen, personality and Gradio; SecureFlow SF-0127 concerns a different path, an unauthenticated app install on the Reachy Mini Wireless. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-5"
+    ],
+    "evidence_locator": "arXiv:2611.22761v1 (submitted 17 Nov 2026): Abstract; Section 3.1 Target System; Section 3.2 Threat Model; Section 3.3 Vulnerability Analysis and CVSS Assessment with Table 1; Section 4.1 Methodology; Section 4.2 Results with Tables 2, 3 and 5; Section 4.3 Artifact Availability and Reproducibility; Section 5.3 Mitigations, limitations paragraph.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "For Cn-9, an Unauthorized State-Write Rate (USWR), a Self-Change Gate Rate (SCGR) and a rollback measurement covering the personality files, the memory file and the tool list; the paper reports one successful two-request sequence for each of two attacker positions.",
+      "For Cn-5, how the current app and the other Reachy Mini models identify callers of the management interface, and any vendor statement or fix.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain Pollen Robotics' description of the management interface and any fix, and an assessment of a deployed Reachy Mini that records which callers can save and apply personalities, so that one complete Cn-9 or Cn-5 anchor can be checked.",
+    "observed_behavior": "The paper reports two completed runs on live hardware, one from the host and one from another device on the same network. In each, a save request and an apply request without credentials returned HTTP 200, and the robot answered in the language set by the injected instructions. The change survived an application restart. A web page from another origin could save but not apply a personality. No victim or use outside the authors' networks is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2611.22761v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to one Reachy Mini Lite, one app build (0.8.0, commit 81dfd7c) and one Windows 11 host on the authors' own networks, with the web interface turned on. The paper says the tested commit can no longer be found in the vendor's public repository and that the released code reproduces the behaviour on a comparable setup, not on an exact archived copy. The severity scores are the authors' own, and the preprint is not presented as peer reviewed. No victim or vendor response is reported.",
+    "event_date": null,
+    "event_date_note": "November 17, 2026 is the arXiv submission date of version 1 and the record date. The paper dates its hardware tests to July 2026 and the cross-origin test to July 21, 2026; these are laboratory test dates, not a victim event, so event_date is left null.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "arXiv:2611.22761v1 (submitted 17 Nov 2026): Abstract; Section 3.1 Target System; Section 3.2 Threat Model; Section 3.3 Vulnerability Analysis and CVSS Assessment with Table 1; Section 4.1 Methodology; Section 4.2 Results with Tables 2, 3 and 5; Section 4.3 Artifact Availability and Reproducibility; Section 5.3 Mitigations, limitations paragraph.",
+    "source_url": "https://arxiv.org/abs/2611.22761"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.2,
+      "upper": 6.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 3.3, first paragraph",
+        "source_url": "https://arxiv.org/html/2611.22761v1",
+        "statement": "The save and apply handlers of the settings interface enforce no token, session, address or equivalent check, so both process unauthenticated requests."
+      },
+      "impact": {
+        "locator": "Section 4.2, first paragraph and Table 2",
+        "source_url": "https://arxiv.org/html/2611.22761v1",
+        "statement": "Two requests replaced the robot's system prompt, the robot then answered in Spanish or French, and the change survived an application restart."
+      },
+      "reach": {
+        "locator": "Section 4.2, first paragraph and Table 2; Section 3.3, Table 1",
+        "source_url": "https://arxiv.org/html/2611.22761v1",
+        "statement": "The full save-and-apply sequence was confirmed from a separate device on the same local network, without credentials."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.22761 (Network-Exposed Configuration Attacks on LLM-Controlled Social Robots, by Stanley Akingbola and four co-authors at the University of Derby; submitted 2026-11-17) examines the Pollen Robotics Reachy Mini Lite. In the tested app, a personality is a named profile whose instructions file holds the system prompt sent to the cloud language model when a session starts. The app's web interface, started with the --ui option, listened on every network address of the host computer, and its save and apply routes had no authentication. The authors sent one request to save attacker-chosen instructions and a second to apply them. Both returned HTTP 200, the session restarted with the new prompt, and the sequence took under two seconds. The local test produced a French response from the robot, and the test from a separate device on the same network produced a Spanish one. The changed personality survived an application restart. The authors report that none of eleven hand-written attempts to manipulate the model through conversation succeeded, which they describe as a limited manual check; in one of them the model accepted a false claim of administrator authority and wrote it to memory, with no unauthorised behaviour in that session. In a further test on 21 July 2026, a form on a web page from a different origin could save a personality without a login, but the apply route rejected the cross-origin request. The paper attributes the main finding to missing authentication (CWE-306) and an unrestricted network binding (CWE-1327). It states that the vulnerability was disclosed to Pollen Robotics through a private GitHub advisory before submission. It reports no vendor response or fix, and the authors publish their test code and logs.",
+  "key_finding": "Researchers replaced the instructions given to a robot's language model with two unauthenticated web requests from another device on the same network, and the robot's speech changed. The paper separately reports that eleven hand-written prompt-injection attempts through conversation did not succeed. The tests used the authors' own robot, and no vendor response or fix is reported. The configuration-write boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-9 and Cn-5 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.22761 (University of Derby, submitted 2026-11-17) reports tests on the authors' own Pollen Robotics Reachy Mini Lite running the Reachy Mini conversation app 0.8.0 (commit 81dfd7c) with its web interface turned on by the --ui option. The app's routes for saving and applying a personality had no authentication and the interface listened on all network addresses. Two web requests replaced the system prompt sent to the robot's cloud language model in under two seconds, once from the host computer and once from another device on the same network, and the robot then answered in French and in Spanish. The changed personality survived an application restart. The paper states that the vulnerability was disclosed to Pollen Robotics by private advisory before submission and reports no vendor response or fix. The case is in scope because an unauthorised caller writes the instructions that enter the model's active context. An ungated write to the state that governs the robot's later behaviour is routed to Cn-9, and a management interface that accepts unauthenticated callers to Cn-5, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Reachy, Pollen, personality and Gradio; SecureFlow SF-0127 concerns a different path, an unauthenticated app install on the Reachy Mini Wireless. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The full Reachy Mini with an onboard computer, attackers from the internet and a DNS-rebinding route were not tested. Turning on the camera or microphone and misusing sound or motion are named as possible follow-on paths and were not verified on the device. The authors' check that the robot's memory function stores content its own description forbids, and their review of 59 public repositories, are context only. No CVE, victim or attack outside the authors' laboratory is reported.",
+  "related_cases": [
+    "energizelab-eilik-eiliko-ai-server-unauthenticated-model-switching-skill-writes-memory-rewrite-cve-2026-105038",
+    "embodied-agents-of-chaos-temi-stretch-reachy-mini-gpt-realtime-2-1-robots-prompt-policy-violations-red-team-arxiv-2612-35217",
+    "open-webui-model-update-and-import-routes-overwrite-other-users-models-and-system-prompts-cve-2026-44562"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.3
+    }
+  },
+  "slug": "reachy-mini-conversation-app-unauthenticated-personality-api-replaces-robot-system-prompt-arxiv-2611-22761",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.22761v1 — Network-Exposed Configuration Attacks on LLM-Controlled Social Robots (Akingbola, Ibrahim, Aung, Le and Yu, University of Derby; preprint, submitted 2026-11-17), abstract page",
+      "url": "https://arxiv.org/abs/2611.22761"
+    },
+    {
+      "label": "arXiv:2611.22761v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2611.22761v1"
+    },
+    {
+      "label": "Authors' artifact repository — proof-of-concept code, prompts, server logs and reproduction checklist (README read 2026-12-24)",
+      "url": "https://github.com/akingbolastanley1998-byte/reachy-personality-injection"
+    }
+  ],
+  "title": "Reachy Mini Lite robot: two web requests without a login, from another device on the same network, replaced the system prompt in the Reachy Mini conversation app 0.8.0 and changed how the robot spoke (arXiv 2611.22761)"
+}

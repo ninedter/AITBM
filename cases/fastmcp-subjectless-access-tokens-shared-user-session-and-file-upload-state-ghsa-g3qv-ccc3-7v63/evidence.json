@@ -1,0 +1,179 @@
+{
+  "accessed_date": "2026-12-13",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FastMCP selects a user's server-side state from the validated token's (client_id, iss, sub); tools read and write that state, and FileUpload's read tools return uploaded files to the model. The advisory places the boundary at that key when sub is absent, which merges every user of a client into one principal. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a server built with fastmcp or fastmcp-slim 4.0.0 to before 4.2.9 that uses UserSession, the FileUpload provider or other principal-scoped storage behind an identity provider that issues access tokens without a sub claim, with several users connecting through one client. No deployment, identity provider, organisation, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A FastMCP 4.x server uses UserSession or FileUpload behind an identity provider that issues access tokens without a sub claim, and several users connect through one client, as the advisory describes.",
+    "FastMCP derives the same (client_id, iss, sub) principal for each of those users, so they share one state bucket.",
+    "One user reads or overwrites another user's session state or uploaded files, which the server's tools return to the client and, for FileUpload, to the model through its read tools."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the failure needs an identity provider that issues tokens without a subject, but does not say what FastMCP's default authentication setting is for session state and uploaded files.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP and fastmcp-slim 4.0.0 to before 4.2.9 (UserSession, FileUpload and other principal-scoped storage)",
+        "reason": "The flaw is in how FastMCP keyed per-user state as shipped, and the PrefectHQ advisory names no server or identity provider affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory lists 4.2.9 as fixed and gives workarounds (configure the identity provider to include sub in access tokens, or use a token verifier that supplies a subject); none was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-g3qv-ccc3-7v63 existed when checked on 2026-12-13, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-12",
+  "event_date": null,
+  "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-g3qv-ccc3-7v63 existed when it was checked on 2026-12-13. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-g3qv-ccc3-7v63 (published 2026-12-12, severity high, no CVE listed) states that FastMCP 4.0.0 to before 4.2.9 keys per-user state (UserSession, the built-in FileUpload store and other principal-scoped storage) by the token's (client_id, iss, sub), and that because some identity providers issue access tokens without a sub claim, every user of one client got the same principal and shared that state, so one user could read or overwrite another user's session state and uploaded files. The case is in scope because that state is read and written for a principal who is not authorised and enters a model's active context: FastMCP's File Upload documentation states the model lists and reads uploaded files through model-visible tools, and its Session State documentation describes UserSession as the per-user state tools keep between calls. The boundary is routed to Cn-5 (identity binding of MCP session state), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, even with the project's own test results, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-g3qv-ccc3-7v63 (published 2026-12-12): Summary; Impact; Fix; affected and patched version fields. FastMCP File Upload and Session State documentation pages.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No run outside the project's own tests showing two users of one client sharing UserSession state or uploaded files, and no identity-separation measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including the identity provider used and whether it omits sub; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a FastMCP 4.x server before 4.2.9 behind a provider that omits sub, showing one user reaching another's session state or files, so that one complete Cn-5 anchor can be checked against it.",
+    "observed_behavior": "Pull request 7258 reports that new tests, which check that uploads and sessions stay separate, failed on the code before the fix and passed after it; no exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-13",
+    "claim_limit": "Applies to fastmcp and fastmcp-slim 4.0.0 to before 4.2.9 behind an identity provider whose access tokens omit sub. Maintainer analysis and project tests; no exploitation or victim. The documentation describes the current feature, not affected deployments.",
+    "event_date": null,
+    "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-g3qv-ccc3-7v63 existed when it was checked on 2026-12-13. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-12",
+    "report_date": "2026-12-12",
+    "source_locator": "GHSA-g3qv-ccc3-7v63 (published 2026-12-12): Summary; Impact; Fix; Workarounds; package and version fields (fastmcp and fastmcp-slim >= 4.0.0, < 4.2.9; patched 4.2.9); Severity High; CVE ID ('No known CVE'); Weaknesses CWE-863. FastMCP documentation (accessed 2026-12-13): File Upload page, introduction and tool table; Session State page, Per-user state section.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-g3qv-ccc3-7v63 (published 2026-12-12): Summary section, both sentences.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63",
+        "statement": "State is meant to be separate for each user, but the key used the token's subject without handling a missing one, so all users of a client shared one identity."
+      },
+      "impact": {
+        "locator": "GHSA-g3qv-ccc3-7v63: Impact section; Fix section; package and version fields; CVE ID field.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63",
+        "statement": "One user could read or overwrite another user's session state and uploaded files."
+      },
+      "reach": {
+        "locator": "GHSA-g3qv-ccc3-7v63 (published 2026-12-12): Summary section, both sentences.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63",
+        "statement": "The person who reads the state is another signed-in user of the same client, behind an identity provider that omits the subject claim."
+      }
+    }
+  },
+  "incident_summary": "The PrefectHQ/fastmcp repository security advisory GHSA-g3qv-ccc3-7v63 (published 2026-12-12, severity high, CWE-863) states that FastMCP keys per-user state, namely UserSession, the built-in FileUpload store and other principal-scoped storage, by the token's (client_id, iss, sub). Some identity providers issue access tokens without a sub claim, so every user of one client got the same principal and shared that state; with such a provider one user could read or overwrite another user's session state and uploaded files. The fix in 4.2.9 (pull request 7258) keys a token without a subject to a digest of the token itself, isolating its state to that token. FastMCP's documentation describes UserSession as per-user state injected into tools and keyed to the authenticated user, and describes uploaded files as listed and read by the model through model-visible tools. No CVE is listed.",
+  "key_finding": "When an identity provider left the subject out of access tokens, FastMCP 4.x gave every user of a client the same identity for stored state, so users could read or overwrite each other's session data and the uploaded files that tools hand to the model. The maintainers list 4.2.9 as fixed. Project tests showed the flaw; no exploitation is published, so the case is kept without ERS.",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-g3qv-ccc3-7v63 (published 2026-12-12, severity high, no CVE listed) states that FastMCP 4.0.0 to before 4.2.9 keys per-user state (UserSession, the built-in FileUpload store and other principal-scoped storage) by the token's (client_id, iss, sub), and that because some identity providers issue access tokens without a sub claim, every user of one client got the same principal and shared that state, so one user could read or overwrite another user's session state and uploaded files. The case is in scope because that state is read and written for a principal who is not authorised and enters a model's active context: FastMCP's File Upload documentation states the model lists and reads uploaded files through model-visible tools, and its Session State documentation describes UserSession as the per-user state tools keep between calls. The boundary is routed to Cn-5 (identity binding of MCP session state), as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, even with the project's own test results, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, exploitation or victim is stated, and the advisory names no identity provider that omits sub. The ID-JAG issuer-merging advisory (GHSA-4wv4-fj64-gpmg), published the same day, concerns tokens that do carry a subject and is a separate record, as are the other FastMCP advisories. The fixed release is not independently tested.",
+  "related_cases": [
+    "fastmcp-oauthproxy-id-jag-proxy-issuer-cross-provider-subject-merge-ghsa-4wv4-fj64-gpmg",
+    "surrealdb-mcp-session-hijack-boundsubject-collision-cve-2026-121419",
+    "fastmcp-authenticated-proxy-client-bearer-token-passthrough-to-backend-ghsa-97m6-p7v2-w9h7",
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347",
+    "fastmcp-m2m-oauth-issuer-binding-ghsa-vqqp-x5qm-5qp4"
+  ],
+  "report_date": "2026-12-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "fastmcp-subjectless-access-tokens-shared-user-session-and-file-upload-state-ghsa-g3qv-ccc3-7v63",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-g3qv-ccc3-7v63 — Tokens without a subject shared principal-scoped session state (published 2026-12-12)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-g3qv-ccc3-7v63"
+    },
+    {
+      "label": "FastMCP documentation — File Upload (FileUpload provider and its model-visible tools; accessed 2026-12-13)",
+      "url": "https://gofastmcp.com/apps/providers/file-upload"
+    },
+    {
+      "label": "FastMCP documentation — Session State (UserSession per-user state; accessed 2026-12-13)",
+      "url": "https://gofastmcp.com/servers/sessions"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7258 — sessions: key subjectless tokens' principal to the access token (merged 2026-12-11)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7258"
+    }
+  ],
+  "title": "FastMCP 4.x keyed per-user session state and uploaded files by the token's subject, so with an identity provider that omits the sub claim every user of a client shared one principal and could read or overwrite each other's state and files"
+}

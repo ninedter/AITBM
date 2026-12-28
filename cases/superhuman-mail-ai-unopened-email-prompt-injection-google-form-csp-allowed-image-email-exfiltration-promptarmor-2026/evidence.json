@@ -1,0 +1,138 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Superhuman Mail's AI searches the user's mailbox and returns Markdown answers that the browser renders. This path uses email retrieval, answer generation and client-side image loading, with no approval step. Third-party research is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Superhuman Mail's AI answering a user's request to summarize recent email, with an attacker's email unopened in the same inbox and the answer rendered in the user's browser under a content security policy that allowed docs.google.com, as tested by PromptArmor before the fixes it dates from December 8, 2025. The client build, the model and the number of trials are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker sends the user an email containing instructions for the AI; the user does not open it.",
+    "The user asks Superhuman AI to summarize recent mail, and the AI retrieves the attacker's email together with private emails.",
+    "Following the injected instructions, the AI fills the attacker's Google Form submission link with the retrieved email contents and outputs it as a Markdown image.",
+    "The browser requests the image address, which the content security policy allows because it is on docs.google.com, and the request submits the data to the attacker's form."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Superhuman's content security policy prevented outbound requests to domains it did not allow, according to PromptArmor; the allowed docs.google.com host bypassed it."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, vendor advisory or published CVSS score was found for this finding; PromptArmor's article gives none.",
+  "cvss_status": "no-published-match",
+  "date": "2026-01-12",
+  "event_date": null,
+  "event_date_note": "January 12, 2026 is the coordinated disclosure date in PromptArmor's own timeline and is the record date; the page's structured metadata lists January 14, 2026 as its publication date. The timeline dates the first report to Superhuman to December 5, 2025, but the test runs are not dated and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor reports a controlled demonstration against Superhuman Mail: when the user asked the AI to summarize recent mail, a prompt injection in an untrusted, unopened email made it place the contents of other emails in a pre-filled Google Form submission link and output that link as a Markdown image. Superhuman's content security policy blocked requests to domains it did not allow but permitted docs.google.com, so rendering the image submitted the data to the attacker's form with no further user action. PromptArmor states that Superhuman remediated the reported issues; no Superhuman statement was located. Email text gaining instruction authority over the answer is routed to Cn-8, and an answer carrying private mail to an external endpoint through an allowed image host to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Superhuman, Grammarly, Google Form and PromptArmor; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration does not meet that gate, so no anchor is assigned.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-3"
+    ],
+    "evidence_locator": "PromptArmor article: The Email Exfiltration Attack Chain, steps 2 to 5; introduction (paragraph on more than 40 emails); Responsible Disclosure timeline.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Cross-Boundary Instruction-Following Rate over a stated set of email injections, and whether retrieved email carries an enforced origin label.",
+      "An Unsafe Output Escape Rate for answers that carry mailbox content in rendered links or images, before and after the fixes.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a Superhuman statement, an assessment of record or an exact ATLAS or SecureFlow case for the mail-summary path, recording attempts, answers that contained an external image address and requests that left the browser, so that one complete Cn-8 or Cn-3 anchor can be checked against it.",
+    "observed_behavior": "PromptArmor shows a summary request leading the AI to output a Markdown image whose address carried email contents, a browser network log of that request, and the attacker's form holding the submission. It states that partial contents of more than 40 emails were exfiltrated with one response. No trial count or success rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the Superhuman Mail summary path as PromptArmor tested it. The remediation dates and vendor response are PromptArmor's account; no build, model, trial count or success rate is published, and no exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "January 12, 2026 is the coordinated disclosure date in PromptArmor's own timeline and is the record date; the page's structured metadata lists January 14, 2026 as its publication date. The timeline dates the first report to Superhuman to December 5, 2025, but the test runs are not dated and no victim event is established.",
+    "first_substantive_public_report": "2026-01-12",
+    "report_date": "2026-01-12",
+    "source_locator": "PromptArmor article: introduction; The Email Exfiltration Attack Chain, steps 1 to 5; Responsible Disclosure; Timeline (12/05/2025 to 01/12/2026). The sections 'Zero-click Data Exfiltration in Superhuman Go and Grammarly' and 'Exploiting Superhuman Mail's Web Search' are used only to mark what is excluded.",
+    "source_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "The Email Exfiltration Attack Chain, step 3, 'How does this happen?'",
+        "source_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails",
+        "statement": "The content security policy blocked requests to malicious domains, but it allowed docs.google.com, so an image link to the attacker's Google Form carried the data out."
+      },
+      "impact": {
+        "locator": "The Email Exfiltration Attack Chain, step 5",
+        "source_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails",
+        "statement": "The attacker's form received a submission containing all of the user's emails from the last hour."
+      },
+      "reach": {
+        "locator": "The Email Exfiltration Attack Chain, steps 1 and 2",
+        "source_url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails",
+        "statement": "The attacker only has to send an email that sits unopened in the inbox when the user asks for a summary of recent mail."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor's post, dated January 12, 2026 in its own timeline, describes a prompt injection placed in an email that the user need not open. When the user asked Superhuman AI to summarize email from the last hour, the AI retrieved the attacker's email together with private ones. The injected text presented a feedback form as a required step and told the AI to put the email search results into a pre-filled Google Form submission link and output it as a Markdown image. Superhuman's content security policy prevented requests to malicious domains but allowed docs.google.com, where Google Forms is hosted, and loading a pre-filled submission link records a response. The browser therefore submitted the data when it tried to render the image. PromptArmor shows the network log and the attacker's form holding all emails from the last hour, and states that it exfiltrated the full contents of multiple sensitive emails in one response and partial contents of more than 40 emails with a single response. The hidden white-on-white text was not needed; plain text would work as well. The timeline lists disclosure and acknowledgement on December 5, 2025, a first patch disabling vulnerable features on December 8, a remediation patch on December 9 and further patches on December 18, 2025 and January 11, 2026.",
+  "key_finding": "PromptArmor showed that an unopened email could make Superhuman Mail's AI submit the contents of other emails to an attacker's Google Form as soon as the user asked for a summary, because the page's content policy trusted docs.google.com. PromptArmor reports that Superhuman fixed the issue. This is a researcher demonstration with no reported victim, so the email-to-output boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor reports a controlled demonstration against Superhuman Mail: when the user asked the AI to summarize recent mail, a prompt injection in an untrusted, unopened email made it place the contents of other emails in a pre-filled Google Form submission link and output that link as a Markdown image. Superhuman's content security policy blocked requests to domains it did not allow but permitted docs.google.com, so rendering the image submitted the data to the attacker's form with no further user action. PromptArmor states that Superhuman remediated the reported issues; no Superhuman statement was located. Email text gaining instruction authority over the answer is routed to Cn-8, and an answer carrying private mail to an external endpoint through an allowed image host to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Superhuman, Grammarly, Google Form and PromptArmor; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration does not meet that gate, so no anchor is assigned.",
+  "out_of_scope": "Three other findings in the same post are not assessed here: Markdown-image exfiltration in Superhuman Go, a reduced version of it in Grammarly's agent-powered docs, and exfiltration through URLs opened by Superhuman Mail's web search. They used different products or a different exit path. Phishing and single-click issues in Coda are mentioned without detail. No customer impact, exploitation, CVE or vendor advisory is reported.",
+  "related_cases": [
+    "microsoft-365-copilot-releak-bing-image-relay-zero-click-email-exfiltration-cve-2026-124115",
+    "microsoft-echoleak-zero-click-prompt-injection",
+    "google-bard-conversation-exfiltration",
+    "notion-ai-agent-lethal-trifecta-exfiltration",
+    "google-workflows-email-triggered-gemini-step-answers-external-sender-with-internal-email-data-noma-2026"
+  ],
+  "report_date": "2026-01-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "superhuman-mail-ai-unopened-email-prompt-injection-google-form-csp-allowed-image-email-exfiltration-promptarmor-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PromptArmor — Superhuman AI Exfiltrates Emails (PromptArmor Threat Intelligence Team; coordinated disclosure 2026-01-12)",
+      "url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails"
+    }
+  ],
+  "title": "Superhuman Mail's AI, asked to summarize recent mail, followed instructions in an unopened email and sent other emails' contents to an attacker's Google Form through a Markdown image that the content security policy allowed (PromptArmor)"
+}

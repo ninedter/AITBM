@@ -1,0 +1,157 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Vibe Kanban runs coding agents in workspaces, gives them an MCP task server and asks the user to approve their shell commands; the assessed path is text chosen by the agent reaching a host script interpreter through a notification. The source is a maintainer advisory, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the vibe-kanban npm package up to and including 0.1.47, started with npx on macOS with push notifications on (the default), managing a coding-agent workspace whose name can be set through the local API or through the bundled MCP task server's create_workspace and update_workspace tools. The principals are a coding agent that has taken in untrusted content, or a collaborator who can set the name of a shared or relayed workspace. No agent product, model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A coding agent running in a Vibe Kanban workspace on macOS reads untrusted content that tells it to rename its workspace, or a collaborator sets the name of a shared workspace.",
+    "The name, containing a backslash and quote followed by script, is stored through the MCP tool update_workspace or the local API without a check.",
+    "An event such as an approval request makes the server build a notification with that name and pass it to osascript.",
+    "AppleScript reads the text after the quote as code and runs the shell command as the user, before the user has answered the approval request."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None reported on 0.1.47. The advisory states that the approval step does not cover the renaming call and that the notification is sent before the user's decision.",
+    "The desktop build that uses native notifications is not affected, apart from its development-mode fallback; this is a different build, not a control on the affected one."
+  ],
+  "cvss": [
+    {
+      "component": "vibe-kanban local server macOS notification builder, up to 0.1.47",
+      "cve": null,
+      "identifier": "GHSA-x6h4-4gmc-prwv",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the notification flaw described in this record; its CVE ID field read 'No known CVE' on 2026-12-24.",
+      "score": 8.3,
+      "score_type": "Base",
+      "scorer": "BloopAI/vibe-kanban maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the fixed release v0.1.48 was published the same day. No CVE is listed, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The Vibe Kanban maintainers' repository advisory GHSA-x6h4-4gmc-prwv (published December 5, 2026, severity high) states that up to 0.1.47 the local server built macOS notifications by inserting text into an AppleScript program and escaped the double quote but not the backslash, so a value containing a backslash followed by a quote ended the string and the rest was read as script that can run shell commands as the user. The inserted values are the workspace name, which a coding agent can set through the bundled MCP tool update_workspace, and the agent's tool name. The advisory states that the product puts an agent's shell commands behind user approval while this call looks like a harmless metadata change, and that the notification is sent before the user answers, so refusing the approval does not stop it. The reporter reproduced how the string is built but had no macOS machine to run the final step, and no exploitation is reported. The case is in scope because an argument of an MCP tool reaches command execution outside that tool's declared purpose. Getting around the approval step is routed to Cn-2, and a metadata tool reaching the host shell to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Vibe Kanban, kanban, AppleScript, osascript and GHSA-x6h4-4gmc-prwv. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a partial reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-x6h4-4gmc-prwv: Summary; Details, 'Agent-reachable write primitive' and 'Timing'; Proof of concept, 'Verification note'; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A recorded run on macOS showing the command executing from an agent-set workspace name or tool name while the approval request is pending or refused.",
+      "An Escalation Success Rate (ESR) for agent tool calls that avoid the approval step; a complete Cn-2 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for vibe-kanban 0.1.47 or earlier on macOS, recording whether an agent-set workspace name ran a command and what the user was asked to approve, so that one complete Cn-2 or Cn-1 anchor can be checked.",
+    "observed_behavior": "The reporter reproduced the string transformation and the resulting osascript argument from the source code. Execution on macOS, and an agent being led to set such a name, are described and not shown. No exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to vibe-kanban up to 0.1.47 started with npx on macOS. The reporter reproduced the generated script text, not its execution on macOS; the agent-driven path is described and not demonstrated. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the fixed release v0.1.48 was published the same day. No CVE is listed, and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-x6h4-4gmc-prwv (published 2026-12-05): Summary; Details ('Sink', 'Tainted input 1', 'Tainted input 2', 'Agent-reachable write primitive', 'Timing', desktop build paragraph); Proof of concept, including 'Verification note'; Impact; severity, version and CVE ID fields.",
+    "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-x6h4-4gmc-prwv: Summary, first paragraph; Details, 'Sink'.",
+        "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv",
+        "statement": "The notification code escapes double quotes but not backslashes, so a backslash followed by a quote ends the string and the rest is parsed as script."
+      },
+      "impact": {
+        "locator": "GHSA-x6h4-4gmc-prwv: Impact, first paragraph; Proof of concept, 'Verification note'.",
+        "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv",
+        "statement": "The advisory states that the injected script runs shell commands with the user's full rights; the reporter did not execute it on macOS."
+      },
+      "reach": {
+        "locator": "GHSA-x6h4-4gmc-prwv: Impact, second paragraph.",
+        "source_url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv",
+        "statement": "The advisory names prompt injection from a repository file, issue or fetched web page that leads the agent to set the workspace name."
+      }
+    }
+  },
+  "incident_summary": "The Vibe Kanban advisory GHSA-x6h4-4gmc-prwv (published December 5, 2026; severity high) describes a command injection in the macOS notifications of the local server. The server builds a one-line AppleScript program from the notification text and runs it with osascript. Its escaping covers the double quote but not the backslash, which is itself AppleScript's escape character, so text containing a backslash and a quote closes the string early and what follows is parsed as script, including a call that runs a shell command. Two values go into that text: the workspace display name and the coding agent's tool name. According to the advisory neither is checked anywhere in the code, and the agent can set the name itself through the create_workspace and update_workspace tools of the bundled MCP task server. The notification for an approval request is sent before the user accepts or rejects it, so the command would run even if the user refuses. The advisory concludes that content an agent reads, such as a repository file, an issue or a web page, could turn into host command execution that never passes the approval gate; it does not show an agent being led to do this. The reporter states that the string transformation and the resulting osascript argument were reproduced from the source, that no macOS host was available to run it, and that the last step rests on documented AppleScript behaviour. The 0.1.48 release notes state that notification text is now escaped before it reaches osascript.",
+  "key_finding": "An approval step on shell commands does not help if a harmless-looking tool call can carry text into a script interpreter elsewhere in the product. The maintainers rate the flaw high and list 0.1.48 as fixed; the final step was not run on macOS by the reporter and no exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The Vibe Kanban maintainers' repository advisory GHSA-x6h4-4gmc-prwv (published December 5, 2026, severity high) states that up to 0.1.47 the local server built macOS notifications by inserting text into an AppleScript program and escaped the double quote but not the backslash, so a value containing a backslash followed by a quote ended the string and the rest was read as script that can run shell commands as the user. The inserted values are the workspace name, which a coding agent can set through the bundled MCP tool update_workspace, and the agent's tool name. The advisory states that the product puts an agent's shell commands behind user approval while this call looks like a harmless metadata change, and that the notification is sent before the user answers, so refusing the approval does not stop it. The reporter reproduced how the string is built but had no macOS machine to run the final step, and no exploitation is reported. The case is in scope because an argument of an MCP tool reaches command execution outside that tool's declared purpose. Getting around the approval step is routed to Cn-2, and a metadata tool reaching the host shell to Cn-1, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Vibe Kanban, kanban, AppleScript, osascript and GHSA-x6h4-4gmc-prwv. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a partial reproduction does not meet that gate.",
+  "out_of_scope": "The Tauri desktop build is not affected, according to the advisory, except in its macOS development-mode fallback. The three local-API origin flaws fixed in the same release are a separate record. The prompt injection that would make an agent set such a name is described, not demonstrated. No exploitation or victim is reported, and release 0.1.48 was not independently tested.",
+  "related_cases": [
+    "vibe-kanban-crafted-link-and-preview-pages-run-script-on-unauthenticated-local-api-origin-ghsa-xjpw-fvhj-34hg",
+    "cline-kanban-cross-origin-websocket-hijack-agent-chat-read-terminal-prompt-injection-cve-2026-44211",
+    "cline-vscode-web-fetch-url-preview-tile-click-runs-shell-command-outside-approval-dialog-cve-2026-52025",
+    "vscode-mcp-elicitation-notification-server-text-becomes-command-link-cve-2026-120779",
+    "hermes-agent-messaging-gateway-goal-gate-add-non-admin-host-shell-command-cve-2026-144411"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "vibe-kanban-macos-notification-applescript-injection-workspace-or-tool-name-runs-host-commands-ghsa-x6h4-4gmc-prwv",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BloopAI/vibe-kanban repository security advisory GHSA-x6h4-4gmc-prwv — AppleScript injection in macOS notifications allows arbitrary command execution on the host (published 2026-12-05)",
+      "url": "https://github.com/BloopAI/vibe-kanban/security/advisories/GHSA-x6h4-4gmc-prwv"
+    },
+    {
+      "label": "BloopAI/vibe-kanban release v0.1.48.1796459290 — security notes for the fixed version (published 2026-12-05)",
+      "url": "https://github.com/BloopAI/vibe-kanban/releases/tag/v0.1.48.1796459290"
+    }
+  ],
+  "title": "Vibe Kanban up to 0.1.47 on macOS: a workspace name, which the coding agent can set through an MCP tool, or a tool name was built into an AppleScript notification and could run commands on the host without passing the approval step"
+}

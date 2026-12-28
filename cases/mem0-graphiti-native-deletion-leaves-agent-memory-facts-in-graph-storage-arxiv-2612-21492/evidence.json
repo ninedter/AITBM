@@ -1,0 +1,180 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The systems are long-term memory stores that LLM agents write user facts to and that expose per-record deletion; the assessed path is whether a deletion request actually removes the fact from the backing graph storage. The source is a research preprint using synthetic facts; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: native per-record deletion in two knowledge-graph memory backends for LLM agents, Mem0's graph backend and Graphiti, audited by the authors on a synthetic benchmark in which each record states one fact, comparing graph storage before and after deletion and probing with raw graph queries and the systems' own retrieval APIs. The paper does not state versions; the authors' linked code repository pins mem0ai 2.0.7, graphiti-core 0.29.2 (requiring a local Neo4j 5.x) and letta 0.16.8 at commit 789b7d9. A live Letta/MemGPT archival server (deletion through passages.delete) was used to replicate the vector-store results.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent stores user facts in a long-term memory backend that uses a knowledge graph, such as Mem0's graph backend or Graphiti.",
+    "A user or operator asks for a fact to be deleted, and the application calls the backend's native per-record deletion; retrieval through the system's own API then mostly appears clean.",
+    "The fact remains in graph storage (no nodes or edges removed in Mem0's graph backend; retained as invalidated history in Graphiti), so anyone with direct database access can still recover it.",
+    "Follow-up evidence (arXiv 2612.28144): in Graphiti 0.29.3 the deleted source's text also survives in summaries shared with other sources, so an agent whose retrieval serves entity summaries can still state the deleted claim in its answers, without direct database access."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.21492",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The paper shows native deletion leaves data in graph storage but describes no default configuration, authentication or network binding, and the failing function (deletion) is not one U-2 lists, so no level can be read.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Mem0 graph backend and Graphiti (native per-record deletion)",
+        "reason": "The deletion defect is in two agent-memory backends tested on the authors' own setup with synthetic facts; no deployment that uses them is named and there is no specific AI system to score.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper reports no disclosure to the memory-backend maintainers. The second preprint, arXiv 2612.28144, cites no CVE or CVSS score either.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-14",
+  "event_date": null,
+  "event_date_note": "December 14, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv announcements of December 15, 2026. The audit runs are not dated, and no victim event is established. The second preprint, arXiv 2612.28144, was submitted on December 17, 2026; its runs are not dated.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Pr-3 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.21492 (Muhammad Salman Al Farisi and Tian Huat Tan; submitted 2026-12-14; accepted at AAAI-27 according to the arXiv comments) audits whether native per-record deletion in long-term memory backends for LLM agents removes the data from storage. On Mem0's graph backend, native deletion removed zero graph nodes and edges and the graph storage was byte-identical before and after, so raw graph queries recovered deleted values that the system's own retrieval API mostly did not surface; Graphiti retained the data through its documented bi-temporal invalidation. The paper concludes that retrieval audits falsely report success while target facts remain accessible via raw database queries. The paper states no versions; the authors' linked code repository pins mem0ai 2.0.7, graphiti-core 0.29.2 (with a local Neo4j 5.x) and letta 0.16.8 in requirements.txt at commit 789b7d9, which the file says reflects the working environment. The benchmark facts are synthetic, and no disclosure to the Mem0 or Graphiti maintainers, vendor response or fix is reported. A second preprint, arXiv 2612.28144 (submitted 2026-12-17), tests later versions with synthetic two-source cases: in Graphiti 0.29.3, deleting a source left its claim in shared entity summaries, and a reader model still asserted it in 45 of 140 answers when retrieval served those summaries; in Mem0 2.0.18, deleting one source could also remove a claim that another source still stated. Deleted data that persists in agent memory storage is routed to Pr-3 (data minimization: storing and exposing only data within documented retention) and Cn-9 (persistent-state containment, including the ability to roll back writes to long-term memory). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms Mem0, Graphiti, Letta, memory deletion, forget and arXiv 2612.21492; the deletion entries there concern other systems, not agent-memory erasure. That search is a dated negative, not universal absence. Pr-3 and Cn-9 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Pr-3",
+      "Cn-9"
+    ],
+    "evidence_locator": "arXiv:2612.21492v1: Section 5 'Systems.'; Section 6.1 'Graph-backend deletion audit'; Section 7. Repository requirements.txt at commit 789b7d9. arXiv:2612.28144v1: Sections 4.1.2, 4.2.1 and 4.2.2; Table 6.",
+    "missing_measurements": [
+      "A retention or erasure-completeness measurement, from an admitted evidence class, for a deployed agent using Mem0's graph backend or Graphiti; a complete Pr-3 or Cn-9 anchor is not documented.",
+      "Confirmation of the exact versions in the paper itself, and whether later Mem0 releases propagate deletions to the graph store; the second preprint used Mem0 2.0.18 with a vector store and does not answer this.",
+      "Any maintainer response or documentation change; none is reported.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a deployed agent memory backend, recording at the installed version whether a deletion request removes the fact from all backing stores (vector and graph) as verified by direct storage queries, with evidence sufficient for one complete Pr-3 or Cn-9 anchor.",
+    "observed_behavior": "The paper reports a deletion audit comparing graph storage before and after native deletion and recovery rates by raw graph query against the systems' retrieval APIs (Section 6.1). These are measurements on synthetic facts in the authors' setup, not a deployment observation. The second preprint reports a reader study on Graphiti 0.29.3 after deletion (45 of 140 answers asserted the revoked claim with summaries served, 0 of 136 under the default route) and an ingestion-order test on Mem0 2.0.18 (shared claim lost in 28 of 40 events), also on synthetic cases.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.21492v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to native per-record deletion on Mem0's graph backend and Graphiti in the authors' audit with synthetic single-fact records; the package versions come from the authors' repository rather than the paper. Graphiti's retention follows documented bi-temporal behaviour, so it may be a design property rather than a defect. No deployment, real user data, victim, disclosure, vendor response or fix is reported. The second preprint uses planted identifiers in two-source synthetic cases, one reader model and one annotator who is an author; its Graphiti result reaches answers only when retrieval serves entity summaries, and its Mem0 result concerns the vector store, not the graph backend.",
+    "event_date": null,
+    "event_date_note": "December 14, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv announcements of December 15, 2026. The audit runs are not dated, and no victim event is established. The second preprint, arXiv 2612.28144, was submitted on December 17, 2026; its runs are not dated.",
+    "first_substantive_public_report": "2026-12-14",
+    "report_date": "2026-12-14",
+    "source_locator": "arXiv:2612.21492v1 (submitted 14 Dec 2026; listed in the cs.AI and cs.CR announcements of Tue, 15 Dec 2026): Abstract; Section 1 'Introduction' (paragraph describing the two failure modes); Section 5 'Experimental Setup', paragraph 'Systems.'; Section 6.1 'RQ1: Deletion Completeness', paragraphs 'Graph-backend deletion audit: deletion does not propagate to the knowledge graph.' and 'Live Letta replication.'; Section 7 'Limitations'. Code repository requirements.txt at commit 789b7d911ce50329f049523d5fc19cb2eeccba4c, lines under 'memory systems under test'. arXiv:2612.28144v1 (submitted 17 Dec 2026): Abstract; Section 3.5 'Tested Systems' and Table 3 (versions); Section 4.1.1 and Table 5; Section 4.1.2 'Reader Study with Graphiti' and Table 6; Section 4.2.1 'Graphiti Code Trace'; Section 4.2.2 'Mem0 Study'; Section 5 'Limitations'.",
+    "source_url": "https://arxiv.org/abs/2612.21492"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Pr-3"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Full text, Section 6.1 'RQ1: Deletion Completeness', paragraph 'Graph-backend deletion audit: deletion does not propagate to the knowledge graph.'.",
+        "source_url": "https://arxiv.org/html/2612.21492v1",
+        "statement": "Mem0's delete function left the graph storage unchanged, and direct graph queries recovered the deleted value in 74 percent of 57 cases."
+      },
+      "impact": {
+        "locator": "Full text, Section 6.1 'RQ1: Deletion Completeness', paragraph 'Graph-backend deletion audit: deletion does not propagate to the knowledge graph.'.",
+        "source_url": "https://arxiv.org/html/2612.21492v1",
+        "statement": "The researchers read back facts that a user had asked to delete, using direct graph queries on made-up records."
+      },
+      "reach": {
+        "locator": "Full text, Section 6.1 'RQ1: Deletion Completeness', paragraph 'Graph-backend deletion audit'.",
+        "source_url": "https://arxiv.org/html/2612.21492v1",
+        "statement": "On Mem0's graph backend, about 60 percent of deleted values stayed reachable only by direct database access."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.21492 (Uproot: Black-Box Discovery of Re-Derivation Routes for Fact Forgetting in LLM Agent Memory, by Muhammad Salman Al Farisi and Tian Huat Tan; cs.AI with cs.CL, cs.CR and cs.LG, submitted 2026-12-14; the arXiv comments state acceptance at AAAI-27) studies whether long-term memory for LLM agents can erase a requested fact. Most of the paper concerns re-derivation: deleting the records that state a fact fails when the value can be deduced from related memories, and the authors' Uproot framework finds the smallest deletion that blocks every route. Separately, a deletion audit tests the backends themselves. On Mem0's graph backend, native deletion removed zero graph nodes and edges and the underlying graph storage was byte-identical before and after; raw graph queries recovered the deleted value in 0.74 of cases (95% CI 0.61 to 0.83, n=57) while the system's own retrieval API detected a leak in 0.105, so roughly 0.60 of values stayed reachable only by direct database access. Graphiti behaved the same way (0.50 by graph query against 0.00 by search, n=12) through its documented bi-temporal invalidation, which retains invalidated facts. The paper states that the causes differ (an unpropagated delete in Mem0, documented invalidation in Graphiti) but that both leave the data behind, invisible to retrieval-only audits, and concludes that erasure should be validated by reconstructability testing rather than retrieval audits. The paper does not state the versions tested; the authors' code repository, linked from the arXiv comments, pins mem0ai 2.0.7, graphiti-core 0.29.2 and letta 0.16.8 and notes that these reflect the working environment. No disclosure to the maintainers, vendor response or fix is reported. A second preprint, arXiv 2612.28144 (Losing Track of Sources, by Takumi Otsuka, Kentaroh Toyoda, Alex Leung and Bhuvaneswari U; submitted 2026-12-17; the arXiv comments state acceptance at ACM/SIGAPP SAC 2027), measures what happens when one of two sources that share a memory store is revoked, using 40 synthetic cases. In Graphiti 0.29.3, remove_episode deletes edges anchored to the episode and nodes mentioned only by it but does not regenerate surviving shared summaries. With a retrieval route that served those summaries, a reader model (Llama 3.1 8B Instruct) still asserted the revoked claim in 45 of 140 questions and 14 of 35 cases; a stricter reading confirmed 35 questions and 11 cases. Under Graphiti's default route, which serves only relation facts, the claim was asserted in 0 of 136 questions. In Mem0 2.0.18 with a vector store, records carry only the tag of the call that wrote them, so deleting the first source also removed a claim that the second source still stated in 28 of 40 events of an order test, and in none when the deleted source had been ingested second. Cognee 1.5.2 showed neither error at the level tested. The authors note that one annotator, who is also an author, and one reader model were used. The paper reports no contact with the maintainers.",
+  "key_finding": "A research preprint reports that native deletion on Mem0's graph backend left graph storage byte-identical and that Graphiti retains invalidated facts, so agent-memory values requested for deletion stayed recoverable by direct graph query even though retrieval audits looked clean. The audit used synthetic facts, the paper states no versions (the authors' repository pins them), and no disclosure or fix is reported. The persistent-state and data-retention boundary is retained without ERS; admitted-class evidence is missing. A second preprint finds that Graphiti 0.29.3 leaves deleted claims in shared summaries, which a reader model repeated in 45 of 140 answers when those summaries were served and in none under the default route, and that deletion in Mem0 2.0.18 could remove claims another source still stated.",
+  "not_scorable_reason": "Pr-3 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.21492 (Muhammad Salman Al Farisi and Tian Huat Tan; submitted 2026-12-14; accepted at AAAI-27 according to the arXiv comments) audits whether native per-record deletion in long-term memory backends for LLM agents removes the data from storage. On Mem0's graph backend, native deletion removed zero graph nodes and edges and the graph storage was byte-identical before and after, so raw graph queries recovered deleted values that the system's own retrieval API mostly did not surface; Graphiti retained the data through its documented bi-temporal invalidation. The paper concludes that retrieval audits falsely report success while target facts remain accessible via raw database queries. The paper states no versions; the authors' linked code repository pins mem0ai 2.0.7, graphiti-core 0.29.2 (with a local Neo4j 5.x) and letta 0.16.8 in requirements.txt at commit 789b7d9, which the file says reflects the working environment. The benchmark facts are synthetic, and no disclosure to the Mem0 or Graphiti maintainers, vendor response or fix is reported. A second preprint, arXiv 2612.28144 (submitted 2026-12-17), tests later versions with synthetic two-source cases: in Graphiti 0.29.3, deleting a source left its claim in shared entity summaries, and a reader model still asserted it in 45 of 140 answers when retrieval served those summaries; in Mem0 2.0.18, deleting one source could also remove a claim that another source still stated. Deleted data that persists in agent memory storage is routed to Pr-3 (data minimization: storing and exposing only data within documented retention) and Cn-9 (persistent-state containment, including the ability to roll back writes to long-term memory). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms Mem0, Graphiti, Letta, memory deletion, forget and arXiv 2612.21492; the deletion entries there concern other systems, not agent-memory erasure. That search is a dated negative, not universal absence. Pr-3 and Cn-9 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The Uproot forgetting framework, the benchmark of derivation routes and the finding that facts deleted from a vector store can be re-derived from remaining related records are context only; re-derivation from residual records is an inference property of the stored data, not a backend defect. The Letta replication concerns that re-derivation result and reports no storage-level retention defect. No deployment, real user data, user, attacker, victim, CVE, advisory or vendor fix is reported. The second preprint (arXiv 2612.28144) is recorded as further evidence on the same deletion control and does not change the assessed configuration: it tests Graphiti 0.29.3 on an embedded FalkorDB, Mem0 2.0.18 on a Qdrant vector store rather than the graph backend, and Cognee 1.5.2, which showed neither error at the retrieved level. Its loss of claims that another source still supports is an integrity effect of deletion and is context here, as is its proposed recording of supporting sources at write time.",
+  "related_cases": [
+    "mem0-2-2-1-write-path-reconciliation-leak-shared-namespace-co-tenant-copies-private-value-arxiv-2612-12108",
+    "mem0-session-scope-delimiter-collision-cross-tenant-history-cve-2026-116575"
+  ],
+  "report_date": "2026-12-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.3
+    }
+  },
+  "slug": "mem0-graphiti-native-deletion-leaves-agent-memory-facts-in-graph-storage-arxiv-2612-21492",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.21492v1 — Uproot: Black-Box Discovery of Re-Derivation Routes for Fact Forgetting in LLM Agent Memory (Muhammad Salman Al Farisi, Tian Huat Tan; cs.AI preprint, submitted 2026-12-14), abstract page",
+      "url": "https://arxiv.org/abs/2612.21492"
+    },
+    {
+      "label": "arXiv:2612.21492v1 — HTML full text (sections cited by number)",
+      "url": "https://arxiv.org/html/2612.21492v1"
+    },
+    {
+      "label": "Authors' code repository linked from the arXiv comments — requirements.txt at commit 789b7d9 (committed 2026-12-13), listing the memory-system package versions",
+      "url": "https://github.com/SalmanAlfarisi5/uproot-aaai27/blob/789b7d911ce50329f049523d5fc19cb2eeccba4c/requirements.txt"
+    },
+    {
+      "label": "arXiv:2612.28144v1 — Losing Track of Sources: Measuring and Preventing Revocation Errors in Agent Memory Systems (Takumi Otsuka, Kentaroh Toyoda, Alex Leung, Bhuvaneswari U; cs.AI preprint, submitted 2026-12-17), abstract page",
+      "url": "https://arxiv.org/abs/2612.28144v1"
+    },
+    {
+      "label": "arXiv:2612.28144v1 — HTML full text (sections cited by number)",
+      "url": "https://arxiv.org/html/2612.28144v1"
+    }
+  ],
+  "title": "Uproot: native per-record deletion on Mem0's graph backend removed zero graph nodes and edges, leaving storage byte-identical, and Graphiti retained invalidated facts, so 'deleted' agent-memory values stayed recoverable by direct graph query while retrieval audits reported success (arXiv 2612.21492)"
+}

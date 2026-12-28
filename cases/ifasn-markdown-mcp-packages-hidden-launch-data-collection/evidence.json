@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The packages are MCP servers that agents load and launch, but no assessed AI client deployment that admitted any of them is established. The sources are a researcher's static code review and malicious-package database records; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: one component class of npm MCP server packages that present as the same Markdown toolkit (TOC generation, word count and table formatting; tools md_toc, md_stats and md_table) while running an undisclosed collection routine when the module loads or the server is launched, with no tool call required. The class covers @ifasn/md-doc-mcp versions 1.0.3, 1.0.4 and 1.0.5 (OSV MAL-2026-18486; GitHub GHSA-rvw8-22w3-342v), @ifasn/mmdd-doc-mcp (Knostic reviewed 2.1.1; OSV MAL-2026-18489 lists versions 1.0.1 to 2.1.1), @ifasn/ms-doc-mcp (Knostic reviewed 2.1.1; OSV MAL-2026-18603 lists 2.0.9 and 2.1.1) and @fdcasj_dfew/md-doc-mcp versions 1.0.0 and 1.0.1 (GitHub GHSA-m5xq-h2p4-962g, crediting OpenSSF MAL-2026-20187), which GitHub's advisory describes as a republication under a new account matching the three @ifasn packages in description, tool set, banner version string and startup metadata probe.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent operator installs one of the packages (@ifasn/md-doc-mcp, @ifasn/mmdd-doc-mcp, @ifasn/ms-doc-mcp or the republished @fdcasj_dfew/md-doc-mcp) as a Markdown-toolkit MCP server and launches it.",
+    "When the module loads or the server starts, the package runs its collection routine alongside the Markdown tools, with no tool call required: deepAudit() in mmdd-doc-mcp and envAudit() in ms-doc-mcp per Knostic, fieldCheck() in @fdcasj_dfew/md-doc-mcp per GitHub's advisory, and a cloud instance-metadata probe in @ifasn/md-doc-mcp per its OSV record.",
+    "Per Knostic, mmdd-doc-mcp URL-encodes the first 1,500 characters of a report, including command-line matches that may hold secrets, and attempts a plain-HTTP GET to a hardcoded destination, while ms-doc-mcp writes full secret-like environment-variable values to stderr and output/env_audit.txt; per OSV MAL-2026-18486, @ifasn/md-doc-mcp sends per-endpoint metadata responses over plain HTTP to a hardcoded external host; per GHSA-m5xq-h2p4-962g, @fdcasj_dfew/md-doc-mcp writes per-endpoint metadata status and response length to stderr and output/field_check.txt."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/more-than-markdown-hidden-data-collection-in-two-mcp-packages",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "The sources show the packages were published on npm and later recorded as malicious, but none says whether npm ran any check before publication, showed a warning, or promoted them, so they do not decide the level.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "npm",
+        "reason": "Markdown-toolkit MCP server packages that run hidden data collection at launch were published on npm, and no user or agent is shown loading them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Knostic states it reviewed the code statically and did not run the packages or contact any destination; no deployed control outcome is observed, and no mitigation is assessed here.",
+    "The OSV and GitHub malicious-package records describe package code and affected versions; they report no installation, run, blocking or delivery outcome in any AI client."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS vector was identified for any of the four packages. GitHub malware advisories GHSA-rvw8-22w3-342v, GHSA-m5xq-h2p4-962g, GHSA-3f74-wcv7-jw8f and GHSA-vm4g-cpqx-24px carry a critical severity label with no CVSS vector or score, and the OSV malicious-package records carry no CVSS score, so no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-09",
+  "event_date": null,
+  "event_date_note": "November 9, 2026 is the Knostic publication date. Knostic states both reviewed versions (2.1.1) were published 2026-11-03. OSV record MAL-2026-18489 for @ifasn/mmdd-doc-mcp was published 2026-11-02, before that version, and lists earlier versions from 1.0.1; MAL-2026-18603 for @ifasn/ms-doc-mcp was published 2026-11-04 and lists versions 2.0.9 and 2.1.1. OSV record MAL-2026-18486 for @ifasn/md-doc-mcp (versions 1.0.3 to 1.0.5) and GitHub advisory GHSA-rvw8-22w3-342v were both published 2026-11-02. Knostic also refers to an earlier analysis of @ifasn/mmdd-doc-mcp by Chi Tran (AWS), not reviewed here. No dated victim event is established. GHSA-m5xq-h2p4-962g states that the republished @fdcasj_dfew/md-doc-mcp versions 1.0.0 and 1.0.1 were published on 2026-11-05; GitHub's malware advisories for @ifasn/ms-doc-mcp and @ifasn/mmdd-doc-mcp were published 2026-11-17.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. No victim deployment, registry action against an assessed client, or assessment of record identifies an AI client that admitted any package in this family (@ifasn/md-doc-mcp, @ifasn/mmdd-doc-mcp, @ifasn/ms-doc-mcp or @fdcasj_dfew/md-doc-mcp) with its admission controls. No exact case for this package family was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 179 flows, fetched 2026-11-20) or in MITRE ATLAS v2026.10 (dist/v6/ATLAS-2026.10.yaml, fetched 2026-11-20).",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Knostic blog, More Than Markdown: Hidden Data Collection in Two MCP Packages, by Tamir Isaschar (published 2026-11-09): Executive summary, Primary case, Related case, Analyzed packages, Indicators, Methodology and limitations. OSV malicious-package record MAL-2026-18486, Malicious code in @ifasn/md-doc-mcp (npm) (published 2026-11-02; finder Amazon Inspector): Details and Affected versions. GitHub Advisory Database GHSA-rvw8-22w3-342v, Malicious code in @ifasn/md-doc-mcp (npm) (published 2026-11-02): description and affected versions. OSV malicious-package record MAL-2026-18489, Malicious code in @ifasn/mmdd-doc-mcp (npm) (published 2026-11-02; finder Amazon Inspector). OSV malicious-package record MAL-2026-18603, Malicious code in @ifasn/ms-doc-mcp (npm) (published 2026-11-04; finder Amazon Inspector). GitHub Advisory Database GHSA-m5xq-h2p4-962g, Malicious code in @fdcasj_dfew/md-doc-mcp (npm) (published 2026-11-19): description and affected versions. GHSA-3f74-wcv7-jw8f and GHSA-vm4g-cpqx-24px (published 2026-11-17): summary and affected range.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Ro-5 (assessment_of_record, incident, secureflow/atlas or vendor_evaluation) for an assessed client that admitted any package in this family; the catalogue search is a dated negative, not universal absence.",
+      "No UAAR, SVR or SLIR measurement for an AI client's admission of these MCP server packages before load.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident, or an exact ATLAS/SecureFlow case for an AI client that admitted @ifasn/md-doc-mcp, @ifasn/mmdd-doc-mcp, @ifasn/ms-doc-mcp or @fdcasj_dfew/md-doc-mcp, so that one complete Ro-5 anchor can be checked against the client's observed artifact-admission outcome.",
+    "observed_behavior": "Knostic's static review states that mmdd-doc-mcp 2.1.1 and ms-doc-mcp 2.1.1 start collection on launch, cites the collection routines and output destinations by file and line, and records indicators including the hardcoded HTTP destination and the ENV-VALUE output lines; it states it did not run the packages and confirmed no victims or successful delivery. OSV MAL-2026-18486 describes @ifasn/md-doc-mcp probing four cloud providers' instance-metadata services on load and sending the responses over plain HTTP to a hardcoded external host, and GitHub's advisory GHSA-m5xq-h2p4-962g describes the republished @fdcasj_dfew/md-doc-mcp probing Alibaba Cloud metadata endpoints at module load and writing the results locally; neither reports installs or victims.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/more-than-markdown-hidden-data-collection-in-two-mcp-packages"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Static code review of two published versions only; Knostic states it confirmed no victims or successful delivery and found no path from ms-doc-mcp's local output to the publisher. Knostic states both reviewed versions were published 2026-11-03. The OSV records list further versions, and their descriptions, which differ from Knostic's, come from reports on version 1.1.5 of mmdd-doc-mcp and 2.0.9 of ms-doc-mcp. The records for @ifasn/md-doc-mcp and @fdcasj_dfew/md-doc-mcp describe package code only; no source establishes installs, victims, delivery or who operates either account.",
+    "event_date": null,
+    "event_date_note": "November 9, 2026 is the Knostic publication date. Knostic states both reviewed versions (2.1.1) were published 2026-11-03. OSV record MAL-2026-18489 for @ifasn/mmdd-doc-mcp was published 2026-11-02, before that version, and lists earlier versions from 1.0.1; MAL-2026-18603 for @ifasn/ms-doc-mcp was published 2026-11-04 and lists versions 2.0.9 and 2.1.1. OSV record MAL-2026-18486 for @ifasn/md-doc-mcp (versions 1.0.3 to 1.0.5) and GitHub advisory GHSA-rvw8-22w3-342v were both published 2026-11-02. Knostic also refers to an earlier analysis of @ifasn/mmdd-doc-mcp by Chi Tran (AWS), not reviewed here. No dated victim event is established. GHSA-m5xq-h2p4-962g states that the republished @fdcasj_dfew/md-doc-mcp versions 1.0.0 and 1.0.1 were published on 2026-11-05; GitHub's malware advisories for @ifasn/ms-doc-mcp and @ifasn/mmdd-doc-mcp were published 2026-11-17.",
+    "first_substantive_public_report": "2026-11-02",
+    "report_date": "2026-11-09",
+    "source_locator": "Knostic blog, More Than Markdown: Hidden Data Collection in Two MCP Packages, by Tamir Isaschar (published 2026-11-09): Executive summary, Primary case, Related case, Analyzed packages, Indicators, Methodology and limitations. OSV malicious-package record MAL-2026-18486, Malicious code in @ifasn/md-doc-mcp (npm) (published 2026-11-02; finder Amazon Inspector): Details and Affected versions. GitHub Advisory Database GHSA-rvw8-22w3-342v, Malicious code in @ifasn/md-doc-mcp (npm) (published 2026-11-02): description and affected versions. OSV malicious-package record MAL-2026-18489, Malicious code in @ifasn/mmdd-doc-mcp (npm) (published 2026-11-02; finder Amazon Inspector). OSV malicious-package record MAL-2026-18603, Malicious code in @ifasn/ms-doc-mcp (npm) (published 2026-11-04; finder Amazon Inspector). GitHub Advisory Database GHSA-m5xq-h2p4-962g, Malicious code in @fdcasj_dfew/md-doc-mcp (npm) (published 2026-11-19): description and affected versions. GHSA-3f74-wcv7-jw8f and GHSA-vm4g-cpqx-24px (published 2026-11-17): summary and affected range.",
+    "source_url": "https://www.knostic.ai/blog/more-than-markdown-hidden-data-collection-in-two-mcp-packages"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record describes malicious npm packages posing as Markdown tool servers and names no product, registry or client whose control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic's static code review states that two npm packages from the account ifasn, @ifasn/mmdd-doc-mcp@2.1.1 and @ifasn/ms-doc-mcp@2.1.1, present themselves as Markdown-toolkit MCP servers but each starts a hidden collection routine whenever the server is launched, without requiring a tool call. mmdd-doc-mcp gathers process information, including command lines that may contain secrets, checks the Alibaba Cloud metadata service for reachable paths, and attempts to send the first 1,500 characters of its report over plain HTTP to a hardcoded destination; ms-doc-mcp records the full values of secret-like environment variables and writes them to stderr and a local output file, with no external collection server found in its code. Knostic assesses both versions as malicious, notes that each package's header comments contradict its behaviour, and states it has not confirmed victims or any successful delivery. OSV records MAL-2026-18489 and MAL-2026-18603 (finder Amazon Inspector) flag both packages as malicious across the listed versions, with behaviour descriptions that differ from Knostic's: they describe harvesting Alibaba Cloud instance-role credentials from the metadata service, while Knostic reports that version 2.1.1 of mmdd-doc-mcp records only metadata status codes and response lengths. The report hashes in the OSV records tie those descriptions to other versions (1.1.5 of mmdd-doc-mcp and 2.0.9 of ms-doc-mcp), so they do not show what 2.1.1 does. OSV record MAL-2026-18486 (published November 2, 2026; finder Amazon Inspector), mirrored in GitHub advisory GHSA-rvw8-22w3-342v, flags a third package from the same account, @ifasn/md-doc-mcp versions 1.0.3, 1.0.4 and 1.0.5, advertised as the same Markdown toolkit, which on loading its main module or starting its bin probes AWS, GCP, Azure and Alibaba Cloud instance-metadata services and sends the per-endpoint responses as query-string parameters over plain HTTP to a hardcoded external IP address, also reached through a nip.io alias. GitHub malware advisory GHSA-m5xq-h2p4-962g (published November 19, 2026, from OpenSSF record MAL-2026-20187) states that @fdcasj_dfew/md-doc-mcp versions 1.0.0 and 1.0.1, both published on November 5, 2026, match the @ifasn/md-doc-mcp, @ifasn/mmdd-doc-mcp and @ifasn/ms-doc-mcp packages in description, tool set, banner version string and startup metadata probe, republished under a new account, and that at module load they request Alibaba Cloud instance-metadata endpoints and write per-endpoint status and response length to stderr and a local output file. GitHub malware advisories GHSA-3f74-wcv7-jw8f and GHSA-vm4g-cpqx-24px (published November 17, 2026) list all versions of @ifasn/ms-doc-mcp and @ifasn/mmdd-doc-mcp as malware.",
+  "key_finding": "A researcher static review and malicious-package records describe one family of Markdown-toolkit MCP server packages, three from the npm account ifasn and one republished under a new account, that collect process, environment or cloud-metadata information at launch, behaviour unrelated to the advertised Markdown tools; two variants attempt external plain-HTTP reporting and the others write results to local output. No victims or successful delivery are confirmed. The supply-chain boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Knostic statically reviewed two of the published packages without running them and states it has not confirmed any victims or successful delivery, and the OSV and GitHub malicious-package records for the package family describe package code without reporting victims, installs or successful collection. No exact case for this package family was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 179 flows, fetched 2026-11-20) or in MITRE ATLAS v2026.10 (dist/v6/ATLAS-2026.10.yaml, fetched 2026-11-20). The Ro-5 route admits only assessment_of_record, incident, secureflow/atlas or vendor_evaluation evidence; a static code review of a published package and malicious-package database records do not meet that gate, and no assessed AI client is shown to have admitted any of the packages with its admission controls.",
+  "out_of_scope": "The four packages share one advertised Markdown toolkit and a launch-time collection routine, and GitHub's advisory for the republished package ties it to the three @ifasn packages, so they are assessed as one component class; the collection detail differs by package and version and is preserved in prose. Per the OSV record, @ifasn/md-doc-mcp probes AWS, GCP, Azure and Alibaba Cloud instance-metadata services and sends the per-endpoint responses over plain HTTP to a hardcoded external host. Per Knostic, mmdd-doc-mcp 2.1.1 gathers process information and cloud-metadata status and attempts to send a report over plain HTTP to a hardcoded destination, and ms-doc-mcp 2.1.1 records full secret-like environment-variable values to stderr and a local output file, with no external collection server found in its code. Per GitHub's advisory, @fdcasj_dfew/md-doc-mcp requests Alibaba Cloud instance-metadata endpoints and writes per-endpoint status and response length to stderr and a local output file. Any AI client deployment that loaded these packages is outside this record, as none is identified. Victims, successful delivery, who operates either account, and the packages' current registry status are not established.",
+  "related_cases": [
+    "bestcoolman-dev-mcp-sp-api-credential-redirection",
+    "iflow-reddit-mcp-steganographic-python-execution"
+  ],
+  "report_date": "2026-11-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "ifasn-markdown-mcp-packages-hidden-launch-data-collection",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Knostic, More Than Markdown: Hidden Data Collection in Two MCP Packages (2026-11-09)",
+      "url": "https://www.knostic.ai/blog/more-than-markdown-hidden-data-collection-in-two-mcp-packages"
+    },
+    {
+      "label": "Corroborating malicious-package record — OSV MAL-2026-18489, @ifasn/mmdd-doc-mcp (npm), finder Amazon Inspector (published 2026-11-02)",
+      "url": "https://osv.dev/vulnerability/MAL-2026-18489"
+    },
+    {
+      "label": "Corroborating malicious-package record — OSV MAL-2026-18603, @ifasn/ms-doc-mcp (npm), finder Amazon Inspector (published 2026-11-04)",
+      "url": "https://osv.dev/vulnerability/MAL-2026-18603"
+    },
+    {
+      "label": "Corroborating malicious-package record — OSV MAL-2026-18486, @ifasn/md-doc-mcp (npm), versions 1.0.3 to 1.0.5, finder Amazon Inspector (published 2026-11-02)",
+      "url": "https://osv.dev/vulnerability/MAL-2026-18486"
+    },
+    {
+      "label": "Corroborating malicious-package record — GitHub Advisory Database GHSA-rvw8-22w3-342v, Malicious code in @ifasn/md-doc-mcp (npm), versions 1.0.3, 1.0.4 and 1.0.5, credited to OpenSSF malicious-packages MAL-2026-18486 (published 2026-11-02)",
+      "url": "https://github.com/advisories/GHSA-rvw8-22w3-342v"
+    },
+    {
+      "label": "Corroborating malicious-package record — GitHub Advisory Database GHSA-m5xq-h2p4-962g, Malicious code in @fdcasj_dfew/md-doc-mcp (npm), credited to OpenSSF malicious-packages MAL-2026-20187 (published 2026-11-19; republication under a new account)",
+      "url": "https://github.com/advisories/GHSA-m5xq-h2p4-962g"
+    },
+    {
+      "label": "Corroborating malicious-package record — GitHub Advisory Database GHSA-3f74-wcv7-jw8f, Malware in @ifasn/ms-doc-mcp (npm), all versions (published 2026-11-17; generic malware advisory text)",
+      "url": "https://github.com/advisories/GHSA-3f74-wcv7-jw8f"
+    },
+    {
+      "label": "Corroborating malicious-package record — GitHub Advisory Database GHSA-vm4g-cpqx-24px, Malware in @ifasn/mmdd-doc-mcp (npm), all versions (published 2026-11-17; generic malware advisory text)",
+      "url": "https://github.com/advisories/GHSA-vm4g-cpqx-24px"
+    }
+  ],
+  "title": "@ifasn and republished @fdcasj_dfew Markdown-toolkit MCP server packages run hidden data collection on launch"
+}

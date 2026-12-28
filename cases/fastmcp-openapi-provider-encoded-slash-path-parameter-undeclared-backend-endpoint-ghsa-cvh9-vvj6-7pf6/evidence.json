@@ -1,0 +1,176 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FastMCP's OpenAPI provider turns declared API operations into MCP tools that call the backend with the integration's credential and return the backend's response as the tool result; the boundary is the declared operation set. The source identifies no deployment, backend, model or MCP client, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a FastMCP server (fastmcp before 3.4.16, fastmcp-slim from 3.3.0b1 before 3.4.16, or either from 4.0.0a1 to before 4.2.10; advisory; patched 3.4.16 and 4.2.10) using the OpenAPI integration over a spec with an unconstrained string path parameter, configured with a backend service credential, in front of a backend that percent-decodes the path before routing and authorizes that credential on an undeclared sibling route, and a caller authorized for the generated tool. The deployment, backend, models and MCP clients are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A FastMCP server before 3.4.16 or 4.2.10 exposes an OpenAPI-generated tool with an unconstrained string path parameter and calls a backend that decodes the path before routing with a service credential.",
+    "A caller authorized for that tool supplies a path value containing a slash, such as tenant/admin; the dot-segment guard passes it and FastMCP sends it as %2F.",
+    "The backend routes the decoded path to an undeclared sibling endpoint, and its response is returned to the MCP caller as the tool result, per the reporter's reproduction."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The reporter's test used a server with authentication turned on, but the advisory does not say whether that is the default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP OpenAPI provider (fastmcp before 3.4.16, fastmcp-slim 3.3.0b1 to before 3.4.16, both 4.0.0a1 to before 4.2.10)",
+        "reason": "The flaw is in FastMCP's OpenAPI provider as shipped, shown in the reporter's local test, and the advisory names no server or backend that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "MCP authentication refused the unauthenticated request with HTTP 401 in the reporter's reproduction, and the tool scope check still applies, per the advisory.",
+    "The dot-segment guard rejected ../admin before any backend request in the reporter's reproduction; it did not cover slashes.",
+    "The advisory states that the backend's own authorization of the configured service identity still applies; the reproduction's backend allowed that identity on the sibling route.",
+    "Rejection of slash-containing path values in 3.4.16 and 4.2.10 is described by the maintainers; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_status": "no-published-match",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-cvh9-vvj6-7pf6 (published 2026-12-15) states that in fastmcp before 3.4.16, fastmcp-slim from 3.3.0b1 before 3.4.16, and both from 4.0.0a1 before 4.2.10, a caller authorized for an OpenAPI-generated MCP tool can put a slash inside the tool's declared string path parameter; FastMCP encodes it as %2F, but a backend that percent-decodes before routing, the default for standard ASGI servers such as Uvicorn, dispatches the request to a sibling endpoint absent from the configured OpenAPI spec and the response is returned to the MCP caller. The reporter's isolated local reproduction, published in the advisory with paired controls, shows an authenticated read-scoped caller receiving an undeclared sibling endpoint's marker response while the existing dot-segment guard rejected ../admin; the advisory states that the MCP tool scope check and the backend's own authorization of the service identity still apply and that write impact was not demonstrated. No deployment observation, exploitation or victim is published, and the advisory publishes no CVSS vector. The case is in scope because tool arguments of an MCP server reach upstream API operations outside the declared OpenAPI operation set, the same class as the admitted FastMCP GHSA-6gh9-rqmj-453h record. Tool calls reaching undeclared operations are routed to Cn-1, and use of the integration's backend credential beyond the declared operations to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's isolated local reproduction, together with fix releases, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-cvh9-vvj6-7pf6 (published 2026-12-15): Summary, Proof of concept Observed results table and Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No assessment of record or incident showing an undeclared backend endpoint reached through this path in a bounded deployment, and no published test of write-capable sibling endpoints; under the library's scoring rule the advisory and its reproduction carry no scored anchor, so a complete Cn-1 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a FastMCP OpenAPI deployment before 3.4.16 or 4.2.10 behind a decoding backend, showing a tool call reaching an undeclared endpoint and what it returned or changed, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The reporter's isolated local reproduction, published in the advisory, returned an undeclared sibling endpoint's synthetic marker response to an authenticated caller of the only listed tool, with paired controls; no deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to FastMCP OpenAPI integrations before 3.4.16 or 4.2.10 in front of backends that decode %2F before routing and authorize the service credential on the sibling route. The reproduction used isolated synthetic endpoints; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-cvh9-vvj6-7pf6 (published 2026-12-15): Summary; Details items 1 and 2; Proof of concept, Preconditions, Trigger and Observed results table rows 1 to 4; Impact; Fix; affected fastmcp < 3.4.16 and >= 4.0.0a1 < 4.2.10, fastmcp-slim >= 3.3.0b1 < 3.4.16 and >= 4.0.0a1 < 4.2.10; CWE-918; no CVSS vector published.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-cvh9-vvj6-7pf6: Proof of concept, Observed results table rows 1 to 4.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6",
+        "statement": "The path guard examined the value and rejected ../admin, but it accepted tenant/admin, whose slash was sent encoded and decoded by the backend."
+      },
+      "impact": {
+        "locator": "GHSA-cvh9-vvj6-7pf6 (published 2026-12-15): Summary; Details items 1 and 2.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6",
+        "statement": "The response of a backend endpoint missing from the API description was returned to the caller, using the integration's own credentials."
+      },
+      "reach": {
+        "locator": "GHSA-cvh9-vvj6-7pf6: Proof of concept, Observed results table rows 1 to 4.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6",
+        "statement": "The caller must be authorized for the generated tool; an unauthenticated request was refused with HTTP 401."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-cvh9-vvj6-7pf6, published by the PrefectHQ/fastmcp maintainers on 2026-12-15 and crediting reporter ToAntifragile, states that RequestDirector._encode_path_scalar in fastmcp/utilities/openapi/director.py, the only path-parameter guard, rejects . and .. segments after iterative percent-decoding and encodes dots as %2E so they cannot reconstitute after a server decodes the path, but accepts slashes, which are sent as %2F; OpenAPITool.run then sends the request with the integration's backend credentials and returns the backend's response to the MCP caller. In the reporter's reproduction, an authenticated read-scoped client calling the only listed tool get_item with id tenant/admin caused the wire request GET /items/tenant%2Fadmin, which a Uvicorn backend routed to the undeclared /items/tenant/admin and whose marker response was returned to the caller; an unauthenticated request was refused with HTTP 401 and id ../admin was rejected before any backend request. The sequence was reproduced three times, including against the released fastmcp 4.2.9. The advisory lists fastmcp before 3.4.16, fastmcp-slim from 3.3.0b1 before 3.4.16, and both from 4.0.0a1 to before 4.2.10 as affected, classifies the flaw as CWE-918, and states that 4.2.10 (pull request 7370) and 3.4.16 (pull request 7373) reject slash-containing path values, with an allow_path_slashes opt-in.",
+  "key_finding": "FastMCP's maintainers confirmed, with the reporter's local reproduction, that an authorized caller could route an OpenAPI tool call through an encoded slash to an undeclared backend endpoint and receive its response. No deployment or exploitation is published. The MCP tool operation boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1, Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-cvh9-vvj6-7pf6 (published 2026-12-15) states that in fastmcp before 3.4.16, fastmcp-slim from 3.3.0b1 before 3.4.16, and both from 4.0.0a1 before 4.2.10, a caller authorized for an OpenAPI-generated MCP tool can put a slash inside the tool's declared string path parameter; FastMCP encodes it as %2F, but a backend that percent-decodes before routing, the default for standard ASGI servers such as Uvicorn, dispatches the request to a sibling endpoint absent from the configured OpenAPI spec and the response is returned to the MCP caller. The reporter's isolated local reproduction, published in the advisory with paired controls, shows an authenticated read-scoped caller receiving an undeclared sibling endpoint's marker response while the existing dot-segment guard rejected ../admin; the advisory states that the MCP tool scope check and the backend's own authorization of the service identity still apply and that write impact was not demonstrated. No deployment observation, exploitation or victim is published, and the advisory publishes no CVSS vector. The case is in scope because tool arguments of an MCP server reach upstream API operations outside the declared OpenAPI operation set, the same class as the admitted FastMCP GHSA-6gh9-rqmj-453h record. Tool calls reaching undeclared operations are routed to Cn-1, and use of the integration's backend credential beyond the declared operations to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's isolated local reproduction, together with fix releases, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with the reporter's isolated local reproduction against synthetic marker endpoints; no CVE identifier, CVSS vector, deployment, exploitation or victim is stated. Backends that preserve %2F within a path segment are unaffected per the advisory. Write impact through sibling endpoints is stated as not demonstrated. The advisory's note that the finding may be residual to CVE-2026-32871 and GHSA-99xm-8q53-5c8p is not assessed here. The TypeScript advisory GHSA-5jqq-p5jq-4ph6 and the object-parameter advisory GHSA-39xr-fv37-m88f are separate records. Versions 3.4.16, 4.2.10 and later are not assessed.",
+  "related_cases": [
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "fastmcp-ts-openapi-server-path-parameter-dot-segment-and-encoded-slash-undeclared-endpoints-ghsa-5jqq-p5jq-4ph6",
+    "fastmcp-openapi-object-query-cookie-parameter-overrides-operator-pinned-tenant-ghsa-39xr-fv37-m88f",
+    "apache-apisix-mcp-endpoint-undeclared-route-proxy-cve-2026-124726"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "fastmcp-openapi-provider-encoded-slash-path-parameter-undeclared-backend-endpoint-ghsa-cvh9-vvj6-7pf6",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-cvh9-vvj6-7pf6 — Encoded slashes in OpenAPI path parameters can route MCP tool calls to undeclared backend endpoints (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cvh9-vvj6-7pf6"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7370 — openapi: reject slashes in path parameter values (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7370"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7373 — [3.x] openapi: reject slashes in path parameter values (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7373"
+    }
+  ],
+  "title": "FastMCP's OpenAPI provider let an authorized tool caller put an encoded slash in a path parameter and receive the response of an undeclared sibling backend endpoint called with the integration's credentials"
+}

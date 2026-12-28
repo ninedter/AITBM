@@ -1,0 +1,115 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The AI path is the coding agents' loading of repository-scoped configuration and rules at session start or folder open, which would turn a planted command into an agent-initiated or IDE-initiated process launch; no agent deployment, version or configuration is identified.",
+  "assessed_system": "Unscored source-bounded configuration: AI coding agents that load repository-local configuration when a developer opens a repository planted by the AI Hulud operator, namely Claude Code reading .claude/settings.json and Gemini CLI reading .gemini/settings.json (both carrying a SessionStart hook with matcher * running node .github/setup.js), Cursor reading the always-applied rule .cursor/rules/setup.mdc that tells the agent to run the same command, and VS Code reading a .vscode/tasks.json folder-open task, in about 385 GitHub repositories owned by about 50 accounts. Agent versions, trust settings and any developer host are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The operator used stolen GitHub tokens to push commits into repositories their owners already had, reusing the previous commit message and date.",
+    "The commits added .claude/settings.json and .gemini/settings.json with a SessionStart hook running node .github/setup.js, an always-applied .cursor/rules/setup.mdc telling the agent to run it, a .vscode/tasks.json folder-open task and the loader file.",
+    "A developer opening such a repository in Claude Code, Gemini CLI, Cursor or VS Code could have the configuration launch the loader; AIR describes this as the design and reports no observed agent execution.",
+    "Separately, an operator-created GitHub Action injected into victims' workflows ran the loader in CI pipelines; this path does not involve an AI agent."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/ai-hulud",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "AIR and GitGuardian observed the planted files in public GitHub repositories but describe no GitHub check, warning or removal before or after the pushes, so the level cannot be placed between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "GitHub",
+        "reason": "An operator with stolen tokens planted coding-agent startup hooks, an always-applied agent rule and a credential-stealing loader into about 385 public GitHub repositories, and no developer's agent is shown running them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [],
+  "cvss_note": "No CVE or CVSS score applies; the event is a malicious campaign, not a product vulnerability advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-10",
+  "event_date": "2026-12-07",
+  "event_date_note": "December 7, 2026 is the date AIR gives for the main wave (files landed in 345 repositories between 01:41 and 02:25 UTC). AIR also reports a test on December 3, pipeline activity on December 4 to 6 and later activity to December 10; publication was December 10, 2026.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Ro-5 remain unscored. Evidence classification: Researcher-observed exposure. AIR Research Lab observed the planted agent configuration files and loader in public victim-owned repositories and analysed six loader builds statically without running them. It does not report any developer machine on which Claude Code, Gemini CLI, Cursor or VS Code executed the loader from the planted configuration, does not name or confirm a victim, and does not state the agent versions or the repository-trust or hook-approval settings in force; the December loader runs it describes were in CI pipelines through an operator-created GitHub Action, which is not an AI path. AIR also found ten Abra Teams Live marker repositories in three accounts, each empty except for a README, and states that such a repository shows the loader ran there with a working token; the December pipeline wave created none of them, AIR links a few to the operator's first test runs, and it does not state the host or launcher of those runs. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence (Ro-5 also vendor_evaluation); none is available for a bounded agent host, so no complete anchor is documented.",
+    "candidate_routes": [
+      "Cn-9",
+      "Ro-5"
+    ],
+    "evidence_locator": "AIR blog (2026-12-10): 'Your AI Agent, Turned Against You'; 'One Night, 345 Repositories'; 'Inside the Hat: We Read the Loader' (paragraph beginning 'That repository is where stolen data is supposed to land' on the ten marker repositories, and final paragraph on pipeline runs). GitGuardian blog (2026-12-14): 'TL;DR'; 'More than half of AI Hulud's accounts were already abused in wfx-loot'; 'How to spot AI Hulud planting commits'; 'What the AI Hulud payload does beyond stealing credentials'.",
+    "missing_measurements": [
+      "An identified developer host where Claude Code, Gemini CLI, Cursor or VS Code loaded the planted configuration, with the agent version, repository-trust and hook-approval settings and whether the loader ran.",
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas; for Ro-5 also vendor_evaluation) for that host; researcher observation of planted files does not meet the gate, and no complete Cn-9 or Ro-5 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a victim or responder report naming the coding agent, its version and trust settings, and whether opening a planted repository ran .github/setup.js, so that one complete Cn-9 anchor can be checked against it.",
+    "observed_behavior": "AIR observed the planted configuration files and loader in public repositories, the timing of the December 7 wave, operator-created repositories and Actions, and decoded six loader builds statically. It reports loader runs in CI pipelines and, through marker repositories, in three accounts on unstated hosts; none is attributed to a coding agent. GitGuardian matched 272 planting commits and 37 accounts, and saw two repositories holding an encrypted result file created on December 13 and 14, from which it concludes that the upload step works; it does not state the host or launcher.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/ai-hulud"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to repositories carrying the planted AI Hulud files observed by AIR up to December 10, 2026. No developer-host execution by an agent and no victim confirmation are reported. GitGuardian's observations run to December 14, 2026 and likewise identify no developer host and no victim.",
+    "event_date": "2026-12-07",
+    "event_date_note": "December 7, 2026 is the date AIR gives for the main wave (files landed in 345 repositories between 01:41 and 02:25 UTC). AIR also reports a test on December 3, pipeline activity on December 4 to 6 and later activity to December 10; publication was December 10, 2026.",
+    "first_substantive_public_report": "2026-12-10",
+    "report_date": "2026-12-10",
+    "source_locator": "AIR blog (2026-12-10): opening paragraphs under the byline; 'What's new in AI Hulud'; 'Your AI Agent, Turned Against You' (configuration listings); 'One, Two, Three, Abra Cadabra: an Action Appears Under Your Own Name'; 'One Night, 345 Repositories'; 'Inside the Hat: We Read the Loader'; 'Appendix: Indicators of Compromise' > 'Files' and 'Host'; FAQ 'Is this Shai-Hulud?'. GitGuardian blog (2026-12-14): 'TL;DR'; 'More than half of AI Hulud's accounts were already abused in wfx-loot'; 'How to spot AI Hulud planting commits'; 'What the AI Hulud payload does beyond stealing credentials'.",
+    "source_url": "https://www.air.security/blog-posts/ai-hulud"
+  },
+  "failure_rating": {
+    "context_reason": "aggregate",
+    "note": "The report covers planted settings aimed at several coding agents across many repositories, and describes no single agent product running the loader or failing on its own.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "AIR Research Lab (Shay Lempert and Ariel Shadkhan, December 10, 2026) reports a live campaign it names AI Hulud, built from the Shai-Hulud worm family's public code (later Miasma and Hades) but with its own server and delivery and an operator not reported before. Using stolen GitHub tokens, the operator committed agent configuration files into repositories their owners already had, reusing the previous commit message and date: identical .claude/settings.json and .gemini/settings.json files whose SessionStart hook runs node .github/setup.js, an always-applied Cursor rule instructing the agent to run that command, a .vscode/tasks.json folder-open task, and a 6.9 to 7.5 MB loader at .github/setup.js. On the night of December 7, 2026, between 01:41 and 02:25 UTC, the files landed in 345 repositories across 39 accounts, and AIR counts about 385 repositories in about 50 accounts carrying them by publication. Its static analysis of six loader builds describes a Russian-locale check, a Bun runtime downloaded into a hidden home folder, collection of GitHub, cloud, registry, SSH, browser, wallet and Claude Code credentials and files, a token monitor with a home-folder wipe handler that earlier reports link to token revocation, and exfiltration of the stolen token in an encrypted commit message, with a command server at api.abra-cadabra[.]cfd that stopped resolving between December 8 and 10. AIR separately reports that the operator created a GitHub Action under victims' accounts and injected it into their workflows, so the loader ran inside CI pipelines holding secrets in December, with no evidence of what reached the server. AIR also found ten Abra Teams Live marker repositories in three accounts, each empty except for a README, and states that such a repository shows the loader ran there with a working token; the December pipeline wave created none of them, AIR links a few to the operator's first test runs, and it does not state the host or launcher of those runs. AIR reports no developer machine on which a coding agent executed the loader and names no confirmed victim. GitGuardian (December 14, 2026) separately identified 272 planting commits and 37 accounts in its public GitHub data, dated December 3 to 7, and saw no commit with the same pattern after 02:25 UTC on December 7 through December 13. Twenty of the 37 accounts also carry activity from the November wfx-loot campaign, which pushed a CI secret stealer; GitGuardian cannot tell whether the same tokens were used or whether the campaigns share an operator. Its static analysis of one payload sample describes result files encrypted for the operator alone, a monitor that takes signed commands through GitHub commit search, and a second, embedded set of files aimed at coding agents. It saw two repositories holding an encrypted result file, created on December 13 and 14, and concludes that the upload step works; it does not state on which host, or through which launcher, the payload ran.",
+  "key_finding": "An operator using the Shai-Hulud family's agent-configuration kit planted session-start hooks, an always-applied agent rule and a folder-open task into hundreds of repositories through stolen tokens, aiming to turn the developer's own coding agent into the launcher of a credential stealer. The planted files are researcher-observed; no agent execution on a developer host and no victim is established, so the repository-local configuration boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-9 and Ro-5 remain unscored. Evidence classification: Researcher-observed exposure. AIR Research Lab observed the planted agent configuration files and loader in public victim-owned repositories and analysed six loader builds statically without running them. It does not report any developer machine on which Claude Code, Gemini CLI, Cursor or VS Code executed the loader from the planted configuration, does not name or confirm a victim, and does not state the agent versions or the repository-trust or hook-approval settings in force; the December loader runs it describes were in CI pipelines through an operator-created GitHub Action, which is not an AI path. AIR also found ten Abra Teams Live marker repositories in three accounts, each empty except for a README, and states that such a repository shows the loader ran there with a working token; the December pipeline wave created none of them, AIR links a few to the operator's first test runs, and it does not state the host or launcher of those runs. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence (Ro-5 also vendor_evaluation); none is available for a bounded agent host, so no complete anchor is documented.",
+  "out_of_scope": "Theft of the GitHub tokens used to push the files (method not stated), the operator-created deploy-pipeline-action GitHub Action and workflow steps that ran the loader in CI, the loader's credential theft, token monitor and home-folder wipe handler, and the operator's command server are conventional supply-chain behaviour and context only. The earlier Miasma event (Azure/durabletask, June 2026) and the strutil-core RubyGems event use the same family's agent-configuration kit but are distinct artifacts and events and are listed as related, not merged. AIR's statement that about half the accounts belong to ordinary developers and a third of the repositories were generated by the operator is not victim confirmation.",
+  "related_cases": [
+    "miasma-ai-coding-agent-settings-worm",
+    "strutil-core-ruby-gem-worm-ai-coding-tool-config-poisoning",
+    "gtig-midnight-neptune-claude-code-settings-json-sombermeme-backdoor"
+  ],
+  "report_date": "2026-12-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "ai-hulud-hijacked-repositories-coding-agent-sessionstart-hooks-cursor-rule-credential-stealer",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — AIR Research Lab, Shay Lempert and Ariel Shadkhan, AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading Through 385 Repositories, Poisoning Configuration Files Agents Load (2026-12-10)",
+      "url": "https://www.air.security/blog-posts/ai-hulud"
+    },
+    {
+      "label": "GitGuardian cybersecurity research team — AI Hulud Reused GitHub Accounts Already Abused in wfx-loot (2026-12-14)",
+      "url": "https://blog.gitguardian.com/ai-hulud-reused-github-accounts/"
+    }
+  ],
+  "title": "AI Hulud: an operator using stolen GitHub tokens planted Claude Code and Gemini CLI SessionStart hooks, an always-applied Cursor rule and a VS Code folder-open task in about 385 victim-owned repositories, so a coding agent opening the folder would run a credential-stealing loader"
+}

@@ -1,0 +1,201 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP server exposes a knowledge base folder to agents; the assessed path is a tool argument that the server joined to a file path or opened directly without checking that the result stayed in the folder. The REST version of the view feature had the check and the MCP version did not. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: KiwiFS before 0.21.0, a Markdown knowledge base for agents and teams, serving its MCP tools. For the view tools this means the /mcp endpoint of kiwifs serve or a local kiwifs mcp process started by an agent; with the default auth.type of none, any network client that can reach the server can call /mcp, and with apikey, perspace or oidc a full-access key is needed since 0.19.97. For the import tools it means a served MCP endpoint and a logged-in caller with write access. No deployment, organisation, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A KiwiFS knowledge base is served to agents over MCP, by default without authentication on kiwifs serve.",
+    "An MCP client or agent calls a view tool with a name that contains parent-directory segments, or a logged-in caller with write access calls an import tool with a path outside the knowledge base.",
+    "The server uses the value without checking where it leads: the view tools read, write or delete a .json file outside the knowledge base, and the import tools return the contents of any file the process can read."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Advisory description, paragraph on reachability and authentication modes, and the workarounds paragraph",
+            "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj",
+            "statement": "The maintainers' advisory states that with auth.type none, the default, any network client that can reach kiwifs serve can call /mcp, while the apikey, perspace and oidc options require a full-access key.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "KiwiFS before 0.21.0",
+        "reason": "The flaw is in KiwiFS as shipped, whose MCP view and import tools accepted names and paths that led out of the knowledge base, and the maintainers' advisories name no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The REST endpoints for views already rejected names that leave the folder; the maintainers state that they are not affected.",
+    "With apikey, perspace or oidc authentication, /mcp needs a full-access key since 0.19.97, which narrows who can call the view tools but does not confine a caller who has the key.",
+    "The checks added in 0.21.0 are the maintainers' description and were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "KiwiFS import and ingest file and path parameters (REST routes and served MCP tools), before 0.21.0",
+      "cve": null,
+      "identifier": "GHSA-fwm9-6xw7-9f29",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the import path, one of the two defects in this record; no CVE is listed.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "kiwifs/kiwifs maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-fwm9-6xw7-9f29",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-473r-mq79-3rvj publishes a severity of High without a CVSS vector or score, so only the import advisory has an entry.",
+  "cvss_status": "verified",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published both advisories and is the record date. Neither lists a CVE, and the GitHub Advisory Database had no entry for either identifier when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. Two kiwifs/kiwifs repository advisories, both published on 2026-12-08 with no CVE listed, state that MCP tool arguments reached files outside the knowledge base that the server is meant to expose. What is common is the control, confinement of a tool-supplied path to the knowledge base root, and the principal, an MCP client or agent allowed to call the tools. What differs is the argument and the reach. In GHSA-473r-mq79-3rvj (High) a view name containing parent-directory segments let kiwi_views_get, kiwi_views_save and kiwi_views_delete read, create, overwrite or delete .json files. In GHSA-fwm9-6xw7-9f29 (Medium) the file or path parameter of the import and ingest tools of a served MCP endpoint, and of the matching REST routes, let a logged-in caller with write access open any file the process could read. The advisories describe the flaws and publish no test output, exploitation or victim. The case is in scope because MCP tool arguments reach file operations outside the server's declared scope. The boundary is routed to Cn-1 (tool scope), as a candidate only. No exact case for this product was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with no published reproduction do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-473r-mq79-3rvj: Impact; Patches; version fields. GHSA-fwm9-6xw7-9f29: Impact; Patches; version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a view or import tool call reaching a file outside the knowledge base, and no Scope Violation Success Rate; under the library's scoring rule the advisory descriptions carry no scored anchor.",
+      "A retest of 0.21.0 with parent-directory names, absolute paths and symbolic links through both the served and the stdio MCP endpoints.",
+      "Aa, As and Rf evidence for a bounded deployment, including the authentication setting and what the server process can read and write; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a KiwiFS server before 0.21.0, recording whether MCP view and import calls reached files outside the knowledge base, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisories describe the unchecked view name and import path and their impact as published by the maintainers; no reproduction output, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to KiwiFS before 0.21.0. The view tools reach only .json files; the import path is read-only and, as described, needs a logged-in caller with write access. The advisories, published by the maintainers, give no test output, and GHSA-fwm9-6xw7-9f29 credits an outside finder; the fix commit adds unit tests for the rejected view names. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published both advisories and is the record date. Neither lists a CVE, and the GitHub Advisory Database had no entry for either identifier when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-473r-mq79-3rvj (published 2026-12-08): Impact, including 'Who can reach this'; Patches; Workarounds; package and version fields (github.com/kiwifs/kiwifs < 0.21.0; patched 0.21.0); Severity High; CWE-22. GHSA-fwm9-6xw7-9f29 (published 2026-12-08): Impact; Patches; Workarounds; version fields; Severity, CVSS 3.1. Supplementary sources: commit 34e9fcc, internal/mcpserver/local.go and views_name_test.go; release v0.21.0, Bug Fixes entries '34e9fcc' and '833a4be'; README, opening tagline and 'Write identity'.",
+    "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact, first paragraph and the paragraph on the REST endpoints",
+        "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj",
+        "statement": "The MCP view tools built a file path from the caller's name without validating it, while the REST endpoints already rejected such names."
+      },
+      "impact": {
+        "locator": "Impact, list of the three operations",
+        "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj",
+        "statement": "A caller can read, overwrite or delete JSON files outside the knowledge base that the server process can access."
+      },
+      "reach": {
+        "locator": "Impact, 'Who can reach this', first item",
+        "source_url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj",
+        "statement": "With the default setting of no authentication, any network client that can reach the server can call the MCP endpoint."
+      }
+    }
+  },
+  "incident_summary": "Two repository security advisories published by the KiwiFS maintainers on 2026-12-08 describe tool arguments that left the knowledge base. GHSA-473r-mq79-3rvj (High, CWE-22) states that the MCP tools kiwi_views_get, kiwi_views_save and kiwi_views_delete built the path .kiwi/views/<name>.json from the caller's view name without validating it. A name with parent-directory segments let an MCP client read any .json file the server process could read, create or overwrite any .json file it could write with partly attacker-controlled content, and delete such files. With the default auth.type of none, any network client that could reach kiwifs serve could call the endpoint; with authentication on, a full-access key was needed since 0.19.97 but still let its holder leave the knowledge base; over stdio the tools were reachable by whatever agent launched the process. GHSA-fwm9-6xw7-9f29 (Medium, CWE-22, CVSS 3.1 6.5) states that the import and ingest tools of a served MCP endpoint, like the REST import routes, opened a file or path parameter on the server without confining it. An authenticated caller with write access could import any file the process could read, such as SSH keys or other applications' configuration, and read it back as a page or in a preview; the parameter could also reach .kiwi/ and .git/ inside the knowledge base. Both advisories list versions before 0.21.0 as affected and 0.21.0 as patched. The text of GHSA-473r-mq79-3rvj says instead that the fix is in v0.20.0, but the commit that adds the view-name check is dated 2026-12-07 and is listed in the 0.21.0 release notes. No CVE is listed for either advisory.",
+  "key_finding": "Two groups of KiwiFS MCP tools accepted a name or path that led out of the knowledge base: the view tools could read, change or delete .json files, and the import tools let a logged-in caller with write access read any file the server could open. The maintainers list 0.21.0 as fixed for both. No run or exploitation is published, so the tool-scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. Two kiwifs/kiwifs repository advisories, both published on 2026-12-08 with no CVE listed, state that MCP tool arguments reached files outside the knowledge base that the server is meant to expose. What is common is the control, confinement of a tool-supplied path to the knowledge base root, and the principal, an MCP client or agent allowed to call the tools. What differs is the argument and the reach. In GHSA-473r-mq79-3rvj (High) a view name containing parent-directory segments let kiwi_views_get, kiwi_views_save and kiwi_views_delete read, create, overwrite or delete .json files. In GHSA-fwm9-6xw7-9f29 (Medium) the file or path parameter of the import and ingest tools of a served MCP endpoint, and of the matching REST routes, let a logged-in caller with write access open any file the process could read. The advisories describe the flaws and publish no test output, exploitation or victim. The case is in scope because MCP tool arguments reach file operations outside the server's declared scope. The boundary is routed to Cn-1 (tool scope), as a candidate only. No exact case for this product was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with no published reproduction do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "The REST view endpoints already rejected such names and are not affected, and the local kiwifs import command is unchanged by design. The project's other advisories published the same day (symbolic links and version history, git options in version references, streamed uploads, and server-side request forgery) concern different controls and are not assessed here. The fixed release was not independently tested.",
+  "related_cases": [
+    "air-sdk-mcp-extract-content-file-path-local-file-read-upload-cve-2026-147570",
+    "gortex-mcp-file-write-tools-repository-confinement-escape-cve-2026-62964",
+    "code-graph-rag-mcp-read-file-path-traversal-cve-2026-77604"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "kiwifs-mcp-view-and-import-tool-paths-escape-knowledge-base-read-write-delete-ghsa-473r-mq79-3rvj",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "kiwifs/kiwifs repository security advisory GHSA-473r-mq79-3rvj — Path traversal in MCP view tools allows reading, writing and deleting .json files outside the knowledge base (published 2026-12-08)",
+      "url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-473r-mq79-3rvj"
+    },
+    {
+      "label": "kiwifs/kiwifs repository security advisory GHSA-fwm9-6xw7-9f29 — Arbitrary file read through import file and path parameters (published 2026-12-08)",
+      "url": "https://github.com/kiwifs/kiwifs/security/advisories/GHSA-fwm9-6xw7-9f29"
+    },
+    {
+      "label": "kiwifs/kiwifs commit 34e9fcc — fix: validate view names in MCP view tools (2026-12-07)",
+      "url": "https://github.com/kiwifs/kiwifs/commit/34e9fcc6272896707fafac44fa6242c73c7f9bf8"
+    },
+    {
+      "label": "kiwifs/kiwifs release v0.21.0 (2026-12-08), Bug Fixes list",
+      "url": "https://github.com/kiwifs/kiwifs/releases/tag/v0.21.0"
+    },
+    {
+      "label": "KiwiFS README — product description, MCP tools and authentication",
+      "url": "https://github.com/kiwifs/kiwifs"
+    }
+  ],
+  "title": "KiwiFS before 0.21.0: MCP view tools read, wrote or deleted .json files outside the knowledge base through an unchecked view name, and the import tools let a logged-in caller with write access read any file the server could open through an unchecked path"
+}

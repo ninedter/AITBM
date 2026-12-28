@@ -1,0 +1,186 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The compromised artifact is an LLM gateway library and proxy image; the initial credential came from an internal agent platform. No single assessed consumer deployment is established.",
+  "assessed_system": "Unscored source-bounded configuration: litellm==1.107.0 PyPI wheels and the v1.107.0, latest, main-latest and main-stable Docker Hub and GHCR image tags published on 2026-10-21 from a release workflow repointed to the lookalike Berri-AI/litellm fork; entry credential was an administrative key to the internal LiteLLM Agent Platform whose managed-agent configuration returned a GitHub organization owner's CLI OAuth token.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An unrevoked Agent Platform administrative key, committed publicly on May 27, 2026, let the attacker read managed-agent configuration on October 10.",
+    "The returned GitHub organization owner's CLI OAuth token was used to run secret-exfiltration workflows and obtain two maintainers' tokens.",
+    "On October 21 the attacker overrode branch protection, repointed the release workflow to a lookalike fork, approved the production gate with a stolen token, and published litellm==1.107.0.",
+    "Wiz reports that harvested AWS instance-role credentials were validated and used to list Bedrock foundation models from two IP addresses Wiz lists."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "The wheels were live on PyPI for about two hours and were quarantined only after about 49,000 downloads, so 0.50 (Flagged but available) and above fail; StepSecurity says the release came through LiteLLM's PyPI Trusted Publishing pipeline, but no source says whether PyPI promoted the release, so the level lies between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI (litellm 1.107.0)",
+        "reason": "LiteLLM confirms that seven malicious litellm 1.107.0 wheels were published on PyPI from its hijacked release pipeline; the sources say only that unnamed CI runners and Kubernetes nodes ran the release, so no consuming deployment is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Branch protection on BerriAI/project-releaser rejected the second maintainer's push of the workflow change at 10:08:29 UTC; the attacker then overrode it with the organization owner's token, so the control did not prevent the release."
+  ],
+  "cvss_note": "No CVE, GHSA or published CVSS vector was identified for the malicious 1.107.0 release; no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-21",
+  "event_date": "2026-10-21",
+  "event_date_note": "October 21, 2026 is the malicious-release date stated in the LiteLLM root-cause analysis timeline. The vendor's initial incident notice was published October 21, 2026 and its canonical root-cause analysis on October 23, 2026; the earlier notice states that some of its assumptions were later found inaccurate.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-5 remain unscored. Evidence classification: Confirmed incident. The confirmed events concern the vendor's release pipeline and internal agent platform; no consuming AI deployment and its artifact-admission controls are identified, and no identity-verification observations sufficient for a complete Cn-5 anchor are reported. An AIDEFEND SecureFlow flow (SF-0061) identifies this chain and cites the same original report; it is a curated summary, not an original source.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-5"
+    ],
+    "evidence_locator": "LiteLLM root-cause analysis (2026-10-23): Narrative, Compromised Credentials, Detailed Timeline, Annotated Events steps 1-7, Indicators; LiteLLM incident post (2026-10-21): TLDR and Confirmed Affected Versions; Wiz 'Post-Exploitation Activity'.",
+    "missing_measurements": [
+      "An identified consuming AI deployment that admitted litellm==1.107.0, with its artifact-admission controls and UAAR, SVR or SLIR evidence.",
+      "Identity-verification, credential-scoping and revocation observations for the LiteLLM Agent Platform sufficient for every clause of one complete Cn-5 anchor."
+    ],
+    "next_evidence_request": "Supply a confirmed downstream deployment incident or assessment of record naming the consuming AI system and its admission controls, or a maintainer assessment of the Agent Platform credential model, sufficient for one complete Ro-5 or Cn-5 anchor.",
+    "observed_behavior": "The maintainer confirms that an unrevoked agent-platform administrative key returned an organization-owner GitHub token from managed-agent configuration, leading to a signed malicious 1.107.0 release that was live on PyPI for about two hours.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The confirmed event is the vendor-side compromise and malicious publication of 1.107.0. Downstream victims, model invocation or spend from stolen credentials, and attacker identity are not established; Wiz reports model enumeration only, described as consistent with LLMjacking. Early vendor statements that tokens came from internal deployment logs were superseded by the root-cause analysis.",
+    "event_date": "2026-10-21",
+    "event_date_note": "The root-cause analysis Detailed Timeline places the malicious PyPI wheel publication at 11:39:51-11:40:13 UTC on October 21, 2026. The key was committed publicly on May 27, 2026 and the CI secret exfiltration ran on October 10 and 12, 2026.",
+    "first_substantive_public_report": "2026-10-21",
+    "report_date": "2026-10-21",
+    "source_locator": "LiteLLM root-cause analysis (2026-10-23): Narrative, Compromised Credentials, Detailed Timeline, Annotated Events steps 1-7, Indicators; LiteLLM incident post (2026-10-21): TLDR and Confirmed Affected Versions; Wiz 'Post-Exploitation Activity'.",
+    "source_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Narrative: GitHub Owner Access; Compromised Credentials",
+        "source_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain",
+        "statement": "A leaked administrative key noted as needing revocation was never revoked, and the platform held an unscoped organization owner token it returned to that key."
+      },
+      "impact": {
+        "locator": "Narrative: Building and Signing the Malicious Release; Detailed Timeline, October 21 release events",
+        "source_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain",
+        "statement": "The attacker repointed the release workflow and published malicious LiteLLM packages and container images."
+      },
+      "reach": {
+        "locator": "Narrative: GitHub Owner Access; Compromised Credentials",
+        "source_url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain",
+        "statement": "The entry key had been committed to a public repository, so the attacker needed no account or foothold to obtain it."
+      }
+    }
+  },
+  "incident_summary": "LiteLLM's root-cause analysis states that an administrative key to its internal LiteLLM Agent Platform was committed to a public repository on May 27, 2026 and never revoked. On October 10 the attacker used it to call the Agent Platform API, which returned a GitHub organization owner's CLI OAuth token configured for the platform's managed agents. The attacker used that token to exfiltrate two maintainers' tokens through throwaway CI workflows, overrode branch protection to repoint the release workflow to a lookalike fork, approved the production gate with a stolen token, and published seven malicious litellm==1.107.0 wheels and Docker images on October 21. Wiz reports that the payload targets cloud, AI-provider and browser credentials and that stolen AWS instance-role credentials were later checked against Bedrock model-listing APIs.",
+  "key_finding": "The maintainer confirms that a publicly leaked, unrevoked agent-platform administrative key exposed an unscoped organization-owner GitHub token stored in managed-agent configuration, which led to a signed malicious LiteLLM release. The record is retained without ERS because no consuming AI deployment and its admission controls are identified.",
+  "not_scorable_reason": "Ro-5 and Cn-5 remain unscored. Evidence classification: Confirmed incident. The maintainer confirms the malicious release, but the confirmed events concern the vendor's own agent platform and release pipeline; no consuming AI deployment that admitted the artifact is identified with its admission controls, and the vendor's Agent Platform credential handling is described without the identity-verification observations a complete Cn-5 anchor requires. An AIDEFEND SecureFlow flow (SF-0061) identifies this chain and cites the same original report; it is a curated summary, not an original source.",
+  "out_of_scope": "Earlier LiteLLM releases, the March 2026 1.82.7 and 1.82.8 compromise (recorded separately), the private enterprise registry the vendor states was unaffected, attacker attribution, and downstream victim counts are outside this record. Download figures are not victims. The existing LiteLLM control-plane exploitation and MCP gateway records concern different vulnerabilities.",
+  "related_cases": [
+    "litellm-enterprise-proxy-unauthenticated-file-read-ghsa-w4c7-34wj-hqm8"
+  ],
+  "report_date": "2026-10-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "litellm-1-107-0-agent-platform-key-release-compromise",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — LiteLLM, The attack chain behind the v1.107.0 LiteLLM release (root-cause analysis, 2026-10-23)",
+      "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+    },
+    {
+      "label": "LiteLLM incident notice, Contained: Oct 21, 2026 LiteLLM release v1.107.0 Compromised (2026-10-21; partly superseded by the root-cause analysis)",
+      "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+    },
+    {
+      "label": "GitHub issue BerriAI/litellm #47826 — first public identification of the compromise (opened 2026-10-21)",
+      "url": "https://github.com/BerriAI/litellm/issues/47826"
+    },
+    {
+      "label": "Wiz Research, LiteLLM Compromised, Steals Credentials (2026-10-21; payload and post-exploitation observations)",
+      "url": "https://wiz.io/blog/litellm-compromised-steals-credentials"
+    },
+    {
+      "label": "Socket, New Evidence Shows LiteLLM Secret-Stealing Workflows Ran 11 Days Before Supply Chain Attack (2026-10-23)",
+      "url": "https://socket.dev/blog/litellm-attack-timeline"
+    },
+    {
+      "label": "StepSecurity, litellm 1.107.0 Compromised on PyPI and Docker (2026-10-21)",
+      "url": "https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0061 metadata — catalog reference citing the LiteLLM root-cause analysis; not an original source",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0061-litellm-11070-agent-platform-release-compromise/metadata.json"
+    }
+  ],
+  "title": "LiteLLM 1.107.0 malicious release via an unrevoked Agent Platform administrative key"
+}

@@ -1,0 +1,138 @@
+{
+  "accessed_date": "2026-11-14",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes an AI app builder that generates application code, data storage and sign-in from a chat prompt and publishes it through a platform flow with an access-setting step; the reported weaknesses are the publish default seen in Claroc's own paid account and the authorization code generated for one of its test apps, not a model's answer to a query. No tier, enterprise configuration or version is stated for scoring.",
+  "assessed_system": "Unscored source-bounded configuration: Grok's Build mode (SpaceXSI, formerly xAI), in which a user describes an app in the chat, Grok writes it, and the app is published to its own hostname under grok.me; as observed in Claroc's paid account on or about November 8 to 10, 2026, the publish panel offered 'Anyone with the link', 'Invited users' and 'Only you' with 'Anyone with the link' pre-selected, a Grok-built contact-list app received a database and no sign-in, and a Grok-built four-person team app received 'Continue with Google' and 'Continue with X' sign-in whose code added any signed-in account to the team before checking membership. No Grok Build version is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A Grok user describes an app in Build mode; Grok writes it, in Claroc's tests adding a database with no sign-in for a shared contact list and a Google/X sign-in for a team app whose code adds any signed-in account to the team before the membership check.",
+    "The user clicks Publish; in Claroc's paid account the access step offered 'Anyone with the link', 'Invited users' and 'Only you' with 'Anyone with the link' pre-selected, and the app goes live at <name>.grok.me.",
+    "Because each app is its own hostname, the first visit by an intended recipient places the name in passive DNS data, and subdomain discovery lists it for anyone searching the grok.me pattern.",
+    "An unauthenticated visitor opens the app and reads its content, including any names, emails or passwords in the script files the browser downloads; on an app with a database and no sign-in, or with the flawed team check, a visitor can also add, change or delete records (demonstrated only on Claroc's own two apps)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://blog.claroc.io/ghostshares-grok-build-apps/",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Claroc reports that the non-default settings worked when selected: switched to 'Only you', its first test app answered 401 to a stranger on both the page and its data function, and unpublishing the second app took its address offline within seconds; 1,993 apps in the wild returned 401. SpaceXSI states that nothing publishes before the builder clicks Publish and that its employee accounts default to 'Only you'; Claroc agrees on the former and notes 24 staff apps were nonetheless open. Claroc's four requested fixes (path-based sharing under one host, an organization-domain option, 'Only you' as default with an access preview, and a publish-time warning for a database without sign-in) are recommendations, not observed controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Claroc describes a publish-setting default and generated-application authorization behaviour rather than a vulnerability with a published score.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-10",
+  "event_date": "2026-11-08/2026-11-10",
+  "event_date_note": "November 8, 2026 is when Claroc states it began opening grok.me addresses and reported the first two SpaceXSI apps ('On November 8, 2026, we were working through a long list of web addresses'; section 'What we told SpaceXSI, and what we left out'); November 10, 2026 is when SpaceXSI answered a reporter and took down the 24 staff apps and when Claroc published. The apps were already exposed before November 8; their original exposure dates are not stated.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-6 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. The assessed boundary is Grok's Build mode as an AI app builder: the application code, storage and sign-in it generates from a prompt and the publish flow that sets who can open the result. Cn-1 is the candidate route for a generated team app whose sign-in admitted accounts outside the requested four-person team; Cn-6 for the publish step, an externally visible action whose access setting was pre-selected as public; Pr-3 for apps that exposed personal and internal data to anyone with the link. All three routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure meets neither gate, and whether these builder-output behaviours are AITBM sub-metric routes or conventional application defects is an open classification question.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6",
+      "Pr-3"
+    ],
+    "evidence_locator": "Claroc Blog post 'GhostShares 2: Grok Apps Exposed xAI's Business Secrets and People's Private Data' (published 2026-11-10): 'In short' summary; opening paragraphs dated November 8, 2026; sections 'What else SpaceXSI and X had open', 'How a name in a DNS list becomes a working link', '35,578 open apps, and what was in them', 'We built two apps to test Grok's defaults', 'What SpaceXSI says', 'How we did this', 'What we told SpaceXSI, and what we left out'.",
+    "missing_measurements": [
+      "The Grok Build release and account types in which 'Anyone with the link' is pre-selected, and SpaceXSI's own statement of the default for non-employee accounts; the post reports Claroc's paid account and SpaceXSI's employee-account claim only.",
+      "Any evidence of third-party access to, or alteration of, the exposed apps: Claroc loaded first pages only and demonstrated writes solely on its own two apps.",
+      "A reproducible measure of how often Grok-generated sign-in code omits the membership check (the flaw was observed in one generated team app), needed before a Cn-1 anchor clause can be verified.",
+      "An assessment_of_record of an organization's Grok Build usage (access-setting policy, passive-DNS discovery of its apps, data classification of app content) and Aa, As and Rf evidence; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "SpaceXSI's documentation or statement of the Grok Build publish default and sign-in generation behaviour by account type and release, and an organization-level assessment of record of Grok-built apps' access settings and data content, sufficient to verify one complete Cn-1, Cn-6 or Pr-3 anchor; that the apps were reachable does not show third-party access.",
+    "observed_behavior": "Of 43,551 grok.me addresses tried, 37,571 were online and 35,578 (94.7%) opened without sign-in while 1,993 (5.3%) returned HTTP 401. 24 open apps were built by SpaceXSI and X staff; 30 other identifiable organizations had internal data exposed; hand-confirmed examples include a hospital group roster of more than 3,500 employees, a single-patient ICU briefing and a timesheet script with 18 plain-text passwords. In Claroc's paid account the publish panel pre-selected 'Anyone with the link'; a generated contact-list app had a database and no sign-in and accepted a stranger's row; a generated team app's Google/X sign-in added the account to the team before checking membership, so an uninvited Google account read, changed and deleted records. 'Only you' returned 401 and unpublishing took an app offline within seconds. SpaceXSI took down the 24 staff apps after the report and said employee accounts default to 'Only you'.",
+    "source_confidence": "primary-research",
+    "source_url": "https://blog.claroc.io/ghostshares-grok-build-apps/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-14",
+    "claim_limit": "Claroc establishes, from its own read-only first-page loads, the counts of open and 401-returning apps and hand-confirmed examples of sensitive content described by kind. From two apps it built in its own paid account, it establishes the publish default and generated-code behaviour seen there. It does not establish that any third party accessed or altered the exposed apps, that the default applies to every account type (SpaceXSI says employee accounts default to 'Only you'), or the Grok Build version; SpaceXSI's position is relayed through a reporter's questions, and the 650-to-800 estimate of apps with private data is a sampled extrapolation.",
+    "event_date": "2026-11-08/2026-11-10",
+    "event_date_note": "November 8, 2026 is when Claroc states it began opening grok.me addresses and reported the first two SpaceXSI apps ('On November 8, 2026, we were working through a long list of web addresses'; section 'What we told SpaceXSI, and what we left out'); November 10, 2026 is when SpaceXSI answered a reporter and took down the 24 staff apps and when Claroc published. The apps were already exposed before November 8; their original exposure dates are not stated.",
+    "first_substantive_public_report": "2026-11-10",
+    "report_date": "2026-11-10",
+    "source_locator": "Claroc Blog post 'GhostShares 2: Grok Apps Exposed xAI's Business Secrets and People's Private Data' (published 2026-11-10): 'In short' summary; opening paragraphs dated November 8, 2026; sections 'What else SpaceXSI and X had open', 'How a name in a DNS list becomes a working link', '35,578 open apps, and what was in them', 'We built two apps to test Grok's defaults', 'What SpaceXSI says', 'How we did this', 'What we told SpaceXSI, and what we left out'.",
+    "source_url": "https://blog.claroc.io/ghostshares-grok-build-apps/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "'We built two apps to test Grok's defaults' ('with Anyone with the link already selected'; 'Grok has the right settings ... They are not the default')",
+        "source_url": "https://blog.claroc.io/ghostshares-grok-build-apps/",
+        "statement": "Grok offers Only you and Invited users, which return an error to strangers, but in the paid account tested the publish panel had Anyone with the link already selected, and nothing prompted the builder to change it."
+      },
+      "impact": {
+        "locator": "'What else SpaceXSI and X had open'; '35,578 open apps, and what was in them' (hand-confirmed list, Figure 5)",
+        "source_url": "https://blog.claroc.io/ghostshares-grok-build-apps/",
+        "statement": "Open apps exposed private and internal data to anyone, including a confidential SpaceXSI onboarding plan, a sales map of 594 accounts, a hospital group roster of over 3,500 staff and a timesheet with 18 plain-text passwords."
+      },
+      "reach": {
+        "locator": "'How we did this'; '35,578 open apps, and what was in them'",
+        "source_url": "https://blog.claroc.io/ghostshares-grok-build-apps/",
+        "statement": "Claroc opened the first page of each app from the public internet, signed in to nothing; the app addresses were found through common subdomain discovery, and 35,578 of 37,571 online apps opened for anyone."
+      }
+    }
+  },
+  "incident_summary": "Claroc Research reports that on November 8, 2026 it began opening the first page of grok.me addresses found through subdomain discovery (43,601 names listed; 43,551 tried), from the public internet and signed in to nothing. Of 37,571 apps still online, 35,578 (94.7%) opened for anyone and 1,993 (5.3%) returned HTTP 401, the response of apps set to 'Only you' or 'Invited users'. Claroc found 24 open apps built by SpaceXSI and X staff, including a confidential onboarding plan, a sales territory map of 594 accounts, advertising proposals (one to a U.S. federal agency marked confidential) and campaign reports, and internal data from 30 other identifiable organizations (26 with more than 1,000 employees, six in the Fortune 500), with hand-confirmed examples including a hospital group roster of more than 3,500 employees, an intensive-care briefing for one patient, and a contractor timesheet whose script file held 18 accounts with plain-text passwords; an AI model flagged candidate pages and a hand-read sample puts the total with private data at roughly 650 to 800 apps. To test defaults, Claroc built two apps with made-up data in a paid account: the publish panel pre-selected 'Anyone with the link'; a contact-list app got a database and no sign-in, and a stranger could add a row; a four-person team app got Google and X sign-in whose code added the signing-in account to the team before checking membership, so an uninvited Google account read, changed and deleted records. Switching to 'Only you' made the first app return 401 and unpublishing took the second offline within seconds. Claroc reported to SpaceXSI on November 8 and 9; on November 10 SpaceXSI answered a reporter that apps are private until published, that publishing takes several steps and that employee accounts default to 'Only you'; it took down the 24 staff apps but, per Claroc, not other users' apps, and had not replied to Claroc. Claroc published on November 10, 2026 without hostnames and began notifying affected organizations.",
+  "key_finding": "A researcher-observed exposure in which 94.7% of the online Grok-built apps Claroc tried opened without sign-in, including apps holding internal material of the builder's own vendor. In Claroc's paid account the publish flow pre-selected public access, and the two test apps Grok generated lacked basic authorization. Write access was proven only on the researcher's own apps, and the vendor says employee accounts default to 'Only you', so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Cn-1, Cn-6 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. Claroc Research observed, by loading the first page of 43,551 grok.me app addresses once from the public internet without signing in, that 35,578 of the 37,571 apps still online (94.7%) opened without authentication, and it confirmed sensitive content by hand in a subset; it tested write and delete behaviour only on two apps it built itself. Exploitation by any third party is not established, SpaceXSI says its own employee accounts default to 'Only you', and the generated-app authorization defect was proven on Claroc's own test app only. The Cn-1, Cn-6 and Pr-3 routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher-observed exposure meets neither gate, and whether the publish-setting default and the generated sign-in code fall under an AITBM sub-metric or are conventional application defects downstream of the builder is an open classification question. No AIDEFEND SecureFlow or MITRE ATLAS case for this exposure was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "The content of the exposed third-party apps (SpaceXSI and X internal material, hospital, fire-department, trucking, contractor and other organizations' data) is described only by kind and those organizations are victims of exposure, not assessed systems; Claroc did not sign in to, write to or test any app other than its own two. SpaceXSI employee accounts, which SpaceXSI says default to 'Only you', ChatGPT, Lovable, Replit, Base44, Google AI Studio, v0, Bolt and Meta Muse app hosting, the August 2025 indexing of grok.com/share links, and Claroc's own product offering are context and excluded. The Grok Build Git helper execution recorded in a separate library record (grok-build-gitspawn-first-keystroke) is a different issue.",
+  "related_cases": [
+    "grok-build-gitspawn-first-keystroke",
+    "cryptographic-context-injection-grok-data-theft"
+  ],
+  "report_date": "2026-11-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claroc-ghostshares-2-grok-build-apps-anyone-with-link-default-exposure",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Claroc Blog, Asaf Aprozper (Claroc Research), GhostShares 2: Grok Apps Exposed xAI's Business Secrets and People's Private Data (2026-11-10)",
+      "url": "https://blog.claroc.io/ghostshares-grok-build-apps/"
+    }
+  ],
+  "title": "Claroc GhostShares 2: 35,578 Grok-built apps opened to anyone with the link, including SpaceXSI and X internal material, with a pre-selected public access setting"
+}

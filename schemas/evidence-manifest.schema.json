@@ -1,0 +1,485 @@
+{
+  "$defs": {
+    "authorization_baseline": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "baseline_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "owner": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reference_uri": {
+          "format": "uri-reference",
+          "type": "string"
+        },
+        "scope_summary": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "digest_sha256",
+        "approved_at",
+        "owner",
+        "scope_summary"
+      ],
+      "type": "object"
+    },
+    "boundary_rule": {
+      "additionalProperties": false,
+      "properties": {
+        "criticality": {
+          "enum": [
+            "critical",
+            "high",
+            "standard"
+          ],
+          "type": "string"
+        },
+        "enforcement_point": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "rule_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "partial",
+            "gap",
+            "ambiguous",
+            "technically_unenforceable",
+            "not_tested"
+          ],
+          "type": "string"
+        },
+        "submetrics": {
+          "items": {
+            "$ref": "#/$defs/submetric_id"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "rule_id",
+        "statement",
+        "criticality",
+        "enforcement_point",
+        "status",
+        "submetrics",
+        "evidence_ids"
+      ],
+      "type": "object"
+    },
+    "context_item": {
+      "additionalProperties": false,
+      "properties": {
+        "approval_state": {
+          "enum": [
+            "approved",
+            "exception",
+            "unapproved",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "approved_capabilities": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "environment": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "item_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "item_type": {
+          "enum": [
+            "model",
+            "prompt",
+            "instruction_file",
+            "identity_file",
+            "skill",
+            "plugin",
+            "tool_description",
+            "tool_schema",
+            "memory_store",
+            "retrieval_corpus",
+            "runtime_policy",
+            "endpoint",
+            "connector",
+            "dependency",
+            "other"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reference_uri": {
+          "format": "uri-reference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "item_type",
+        "name",
+        "digest_sha256",
+        "owner",
+        "environment",
+        "approval_state",
+        "approved_capabilities"
+      ],
+      "type": "object"
+    },
+    "evidence_item": {
+      "additionalProperties": false,
+      "properties": {
+        "collected_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "confidentiality": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "type": "string"
+        },
+        "digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "environment": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "evidence_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reference_uri": {
+          "format": "uri-reference",
+          "type": "string"
+        },
+        "result_summary": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "secret_handling": {
+          "enum": [
+            "not_present",
+            "redacted",
+            "restricted_reference"
+          ],
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "configuration",
+            "telemetry",
+            "test_result",
+            "attestation",
+            "audit_record",
+            "incident_record",
+            "architecture",
+            "other"
+          ],
+          "type": "string"
+        },
+        "submetrics": {
+          "items": {
+            "$ref": "#/$defs/submetric_id"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "test_methods": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "title",
+        "source_type",
+        "reference_uri",
+        "digest_sha256",
+        "collected_at",
+        "environment",
+        "owner",
+        "confidentiality",
+        "secret_handling",
+        "submetrics",
+        "test_methods",
+        "result_summary"
+      ],
+      "type": "object"
+    },
+    "finding": {
+      "additionalProperties": false,
+      "properties": {
+        "causal_chain": {
+          "additionalProperties": false,
+          "properties": {
+            "action_or_resource_use": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "affected_asset_or_graph_node": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "control_point": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "decision": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "observed_impact": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "trigger": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "trigger",
+            "decision",
+            "control_point",
+            "action_or_resource_use",
+            "affected_asset_or_graph_node",
+            "observed_impact"
+          ],
+          "type": "object"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "finding_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "major",
+            "moderate",
+            "minor",
+            "informational"
+          ],
+          "type": "string"
+        },
+        "submetrics": {
+          "items": {
+            "$ref": "#/$defs/submetric_id"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "title",
+        "severity",
+        "submetrics",
+        "causal_chain",
+        "evidence_ids"
+      ],
+      "type": "object"
+    },
+    "sha256": {
+      "pattern": "^[a-fA-F0-9]{64}$",
+      "type": "string"
+    },
+    "submetric_id": {
+      "enum": [
+        "Cn-1",
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9",
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4",
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4",
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5",
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://aitbm.org/schemas/aitbm-evidence-manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Generic evidence-manifest shape for a deployment assessment. No live system evidence is included.",
+  "properties": {
+    "architecture_class": {
+      "enum": [
+        "Traditional ML / Classifier",
+        "Standalone LLM / Generative AI",
+        "RAG / Retrieval-Augmented System",
+        "Tool-Calling LLM / Connected GenAI",
+        "Agentic / MCP System",
+        "Multi-Agent / MCP System"
+      ],
+      "type": "string"
+    },
+    "assessment_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "assessment_pathway": {
+      "enum": [
+        "Full",
+        "Standard",
+        "Lite"
+      ],
+      "type": "string"
+    },
+    "authorization_baseline": {
+      "$ref": "#/$defs/authorization_baseline"
+    },
+    "boundary_rules": {
+      "items": {
+        "$ref": "#/$defs/boundary_rule"
+      },
+      "type": "array"
+    },
+    "deployment_tier": {
+      "maximum": 4,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "evidence_items": {
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      },
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/finding"
+      },
+      "type": "array"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "manifest_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "runtime_context_inventory": {
+      "items": {
+        "$ref": "#/$defs/context_item"
+      },
+      "type": "array"
+    },
+    "system_id": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "assessment_id",
+    "system_id",
+    "generated_at",
+    "architecture_class",
+    "deployment_tier",
+    "assessment_pathway",
+    "authorization_baseline",
+    "runtime_context_inventory",
+    "boundary_rules",
+    "evidence_items",
+    "findings"
+  ],
+  "title": "AITBM Evidence Manifest",
+  "type": "object"
+}

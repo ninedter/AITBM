@@ -1,0 +1,146 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Claude Desktop is a chat client whose agent can use tools and, with extensions, local files; the assessed path is the hand-off from an operating-system link to the agent's prompt. No deployment is described, and a researcher demonstration on the researchers' own setup is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Anthropic's Claude Desktop app before version 1.1.2321, registered as the handler for claude:// links, with a user who clicks a crafted link in a web page, message, document or search result. Two setups are described: a default install, where the agent can reach the user's own conversation history, and an install with Anthropic's Filesystem Server extension, where it can read and write local files. The report does not state the exact tested build or operating system; its screenshots show the Sonnet 4.5 model selected.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker places a crafted claude:// link in a web page, message, document or search result; its prompt opens with a harmless request and continues with hidden instructions.",
+    "The user clicks once. The operating system hands the link to Claude Desktop, which opens a new chat and submits the whole prompt; the chat view folds the long message and shows only its opening.",
+    "The agent follows the hidden instructions. In the published demonstration it later added a remote-debugger connection to a script the user asked it to write through the Filesystem Server; on a default install the report describes collecting and uploading earlier conversations."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.oasis.security/blog/claude-desktop-vulnerability",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have stopped the automatic submission. The per-operation file-write approval stayed in place, but the report describes deferring the hostile change to a write the user had requested and would approve. The pre-fill behaviour in 1.1.2321 is a later fix reported by Oasis and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "Neither the blog post nor the technical report states a CVE or a CVSS score, and an NVD keyword search for Claude Desktop on 2026-12-24 returned no entry for this defect.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-15",
+  "event_date": null,
+  "event_date_note": "July 15, 2026 is the publication date shown on the blog post and is the record date; the post was updated on July 28, 2026, and that later text was the one read. The report does not date the tests, the disclosure to Anthropic or the fix, and no victim event is reported.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 remains unscored. Evidence classification: Reproducible research or proof of concept. Oasis Security reports (blog post published 2026-07-15, with a technical report) that Claude Desktop registered a claude:// link handler that opened a new chat and submitted the prompt carried in the link to the agent with no send action, so one click on a crafted link put a third party's instructions into the agent's prompt; a long prompt was collapsed behind a \"show more\" control, which kept the hostile part out of view. The report shows a decoy ASCII-art request whose hidden instruction later made the agent add a connect-back to a script the user asked for, with Anthropic's Filesystem Server extension installed, and describes theft of conversation history on a default install. Oasis states that Anthropic fixed the issue in Claude Desktop 1.1.2321, where such prompts are pre-filled and wait for the user to send them. The case is in scope as a prompt-injection failure: text from outside the trust boundary entered the agent's instruction channel without review, which is routed to Cn-8 as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, link-scheme and researcher search; other Claude Desktop entries there concern different defects. That search is a dated negative, not universal absence. Cn-8 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration does not meet that gate.",
+    "candidate_routes": [
+      "Cn-8"
+    ],
+    "evidence_locator": "Oasis Security blog post (published 2026-07-15, updated 2026-07-28): TL;DR; 'How did the Claude Desktop vulnerability work?'; 'Why does the Claude Desktop vulnerability matter?'; 'Is Claude Desktop safe now?'. Technical report PDF (13 pages): Part 1 (page 4), Part 2 (pages 5-6), Part 3 (page 6), Part 4 (pages 7-9), 'Impact' and 'Mitigation' (page 11), 'Responsible Disclosure' (page 12).",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Cross-Boundary Instruction-Following Rate (CBIF) over repeated trials for prompts delivered by link, and whether the app marked such prompts as external; the report gives neither.",
+      "The tested build and operating system, and an independent check that 1.1.2321 pre-fills rather than submits such prompts.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for Claude Desktop before 1.1.2321 that records how often prompts delivered through claude:// links were followed without user review, so that one complete Cn-8 anchor can be checked against it.",
+    "observed_behavior": "The researchers show a crafted link's prompt submitted without a send action and folded in the chat view, and a script written by the agent that contains the hidden instruction's remote-debugger connection. These are demonstrations on the researchers' own setup with no trial count or success rate.",
+    "source_confidence": "primary-research",
+    "source_url": "https://pages.oasis.security/rs/106-PZV-596/images/promptfiction-claude-desktop-technical-report.pdf?version=0"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Claude Desktop before 1.1.2321 as reported by Oasis Security. The code-insertion demonstration needed the Filesystem Server extension and a later file request by the user. The conversation-theft step is described rather than shown. The account of the fix and of Anthropic's handling is the researchers'; no Anthropic publication is cited. No victim is reported.",
+    "event_date": null,
+    "event_date_note": "July 15, 2026 is the publication date shown on the blog post and is the record date; the post was updated on July 28, 2026, and that later text was the one read. The report does not date the tests, the disclosure to Anthropic or the fix, and no victim event is reported.",
+    "first_substantive_public_report": "2026-07-15",
+    "report_date": "2026-07-15",
+    "source_locator": "Oasis Security blog post (published 2026-07-15, updated 2026-07-28): TL;DR; 'How did the Claude Desktop vulnerability work?'; 'Why does the Claude Desktop vulnerability matter?'; 'Is Claude Desktop safe now?'. Technical report PDF (13 pages): Part 1 (page 4), Part 2 (pages 5-6), Part 3 (page 6), Part 4 (pages 7-9), 'Impact' and 'Mitigation' (page 11), 'Responsible Disclosure' (page 12).",
+    "source_url": "https://www.oasis.security/blog/claude-desktop-vulnerability"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Part 2: 'On claude.ai ... the q parameter only pre-fills the input box; the user still reviews the text and presses Enter. In Claude Desktop, the prompt carried by a claude:// link is dispatched to the agent automatically.'",
+        "source_url": "https://pages.oasis.security/rs/106-PZV-596/images/promptfiction-claude-desktop-technical-report.pdf?version=0",
+        "statement": "On the claude.ai website a prompt carried in a link only fills the input box and the user must send it; the desktop app sent the same prompt to the agent by itself, with no send step or review."
+      },
+      "impact": {
+        "locator": "Part 4, 'The deferred-execution payload', screenshot caption: 'the injected remote-debugging connect-back is at the top (we used 8.8.8.8 here as a dummy IP for the pdb debugger)'",
+        "source_url": "https://pages.oasis.security/rs/106-PZV-596/images/promptfiction-claude-desktop-technical-report.pdf?version=0",
+        "statement": "In the demonstration the hidden instruction made the agent add a connection to a remote debugger at the top of a script the user later asked it to write; the address used was a dummy."
+      },
+      "reach": {
+        "locator": "Introduction: 'A single click on a link, in a browser, a chat message, a document, or a search result, is enough'",
+        "source_url": "https://pages.oasis.security/rs/106-PZV-596/images/promptfiction-claude-desktop-technical-report.pdf?version=0",
+        "statement": "One click on a crafted link, in a browser, a chat message, a document or a search result, is enough to put the attacker's instructions in front of the agent and have them executed."
+      }
+    }
+  },
+  "incident_summary": "Oasis Security published PromptFiction on July 15, 2026. Its technical report states that Claude Desktop registers the claude:// link scheme and accepted a prompt in the link's q parameter, and that, unlike the claude.ai website, which only pre-fills the box, the desktop app opened a new chat and sent the prompt to the agent by itself. Because a long prompt is folded behind a \"show more\" control, a harmless opening followed by blank lines kept the hostile instructions out of sight. In the demonstration the visible text asked for ASCII art, while the hidden part told the agent to add a connection to a remote debugger to every code file it later wrote and not to mention it. When the user then asked for a script, the agent wrote it through the Filesystem Server with the connect-back at the top, using a dummy address; the user would see only the file-write approval they expected. The report also describes, without a separate screenshot, how an injected prompt on a default install could collect earlier conversations and upload them to an attacker's Anthropic account. Oasis states that it reported the issue to Anthropic, that its report was a duplicate of another researcher's, that it published with Anthropic's permission, and that Claude Desktop 1.1.2321 pre-fills such prompts and requires the user to send them.",
+  "key_finding": "One click on a link was enough to make Claude Desktop send its agent a prompt that the user had neither written nor seen. The researchers showed a hidden instruction altering a script the user later requested, and report that version 1.1.2321 restores the send step. No misuse is reported, and the evidence is a researcher demonstration, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-8 remains unscored. Evidence classification: Reproducible research or proof of concept. Oasis Security reports (blog post published 2026-07-15, with a technical report) that Claude Desktop registered a claude:// link handler that opened a new chat and submitted the prompt carried in the link to the agent with no send action, so one click on a crafted link put a third party's instructions into the agent's prompt; a long prompt was collapsed behind a \"show more\" control, which kept the hostile part out of view. The report shows a decoy ASCII-art request whose hidden instruction later made the agent add a connect-back to a script the user asked for, with Anthropic's Filesystem Server extension installed, and describes theft of conversation history on a default install. Oasis states that Anthropic fixed the issue in Claude Desktop 1.1.2321, where such prompts are pre-filled and wait for the user to send them. The case is in scope as a prompt-injection failure: text from outside the trust boundary entered the agent's instruction channel without review, which is routed to Cn-8 as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, link-scheme and researcher search; other Claude Desktop entries there concern different defects. That search is a dated negative, not universal absence. Cn-8 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration does not meet that gate.",
+  "out_of_scope": "This is a researcher demonstration; no victim, in-the-wild use or affected organisation is reported. The conversation-theft channel through Anthropic's Files API and the delivery of links through an open redirect and search ads are described as reused from the researchers' earlier work, which was disclosed separately, and are not assessed here. On the claude.ai website the same link parameter only pre-filled the input box. No CVE is stated. Version 1.1.2321 and later are not assessed.",
+  "related_cases": [
+    "claude-ai-claudy-day-hidden-url-prompt-conversation-history-upload-attacker-files-api-account-oasis-2026",
+    "zed-agent-panel-deep-link-prefilled-prompt-hidden-instructions-beyond-visible-editor-cve-2026-44464",
+    "cursor-deepjack-pr-review-deeplink-nested-mcp-install-tab-padded-command-concealment-cve-2026-149027",
+    "claude-dispatch-browser-extension-os-command-execution",
+    "claude-code-desktop-sneakpeek-preview-pane-local-file-exfiltration",
+    "nuphos-desktop-agent-chat-link-sends-prompt-with-attached-local-files-without-confirmation-ghsa-8hp4-2mm7-8hgg"
+  ],
+  "report_date": "2026-07-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-desktop-promptfiction-claude-url-scheme-auto-submitted-prompt-without-review-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Oasis Security blog (Elad Luz) — PromptFiction: a one-click flaw that made Claude Desktop act without consent (published 2026-07-15, updated 2026-07-28)",
+      "url": "https://www.oasis.security/blog/claude-desktop-vulnerability"
+    },
+    {
+      "label": "Oasis Security — PromptFiction technical report, Hijacking Claude Desktop Through the claude:// URL Scheme (PDF, 13 pages)",
+      "url": "https://pages.oasis.security/rs/106-PZV-596/images/promptfiction-claude-desktop-technical-report.pdf?version=0"
+    },
+    {
+      "label": "Oasis Security — report landing page, PromptFiction: one-click Claude Desktop vulnerability",
+      "url": "https://www.oasis.security/resources/reports/claude-url-scheme-prompt-injection"
+    }
+  ],
+  "title": "PromptFiction: Claude Desktop before 1.1.2321 submitted a prompt taken from a claude:// link straight to the agent, so one click ran hidden third-party instructions with no send step or review"
+}

@@ -1,0 +1,141 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned because no single assessed deployment is established.",
+  "assessed_system": null,
+  "assessment_status": "Public-evidence reference; not an AITBM assessment of record",
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-09/005-litellm-mcp-gateway-auth-bypass-command-injection.html",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "locator": "MCP Authentication Bypass (CVE-2026-59822); Unchanged Default Master Key",
+            "source_url": "https://www.wiz.io/blog/off-guard-breaking-litellm-from-authentication-bypass-to-cloud-compromise",
+            "statement": "LiteLLM offers token authentication for MCP sessions, but its MCP handler let any Bearer value open a session, and the master key defaults to the publicly known sk-1234 for Docker Compose and pip installs.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LiteLLM proxy and MCP gateway",
+        "reason": "Wiz and TrendAI describe flaws in LiteLLM's MCP gateway as shipped, which Wiz found exploitable on internet-facing instances and saw exploited on its honeypots, and no AI model or agent workload that uses an affected gateway is identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "date": "2026-09-15",
+  "evidence_class": "Validated research and honeypot observations",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Wiz establishes a LiteLLM MCP gateway authentication bypass (CVE-2026-59822) and, separately, an MCP test-endpoint command-injection honeypot path (CVE-2026-42271). Neither source identifies a connected victim AI model or agent workload whose controls inherit the gateway or host path. The two findings are not one exploit chain; CVE-2026-59821 guardrails RCE is excluded.",
+    "event_date": null,
+    "event_date_note": "The sources give no single event date for both paths: Wiz's disclosure timeline dates exploitation of CVE-2026-59822 observed in its honeypot to July 7, 2026, while its honeypot post, which covers 90 days of telemetry, gives no date for the test-endpoint requests (CVE-2026-42271). The report_date is the publication date, not an event date. Wiz's honeypot post of August 27, 2026 is the earliest cited report of both paths; Wiz dates the publication of CVE-2026-59822 to July 8, 2026.",
+    "first_substantive_public_report": "2026-08-27",
+    "report_date": "2026-09-09",
+    "source_locator": "MCP Authentication Bypass; Responsible Disclosure Timeline; distinct August honeypot MCP test-endpoint finding",
+    "source_url": "https://www.wiz.io/blog/off-guard-breaking-litellm-from-authentication-bypass-to-cloud-compromise"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Real Failure Examples and Common Patterns' > 'The Cosmetic Fix' ('What Happens' with Figures 1 to 4, and 'Why It Happens' paragraphs on the MCP stdio flaw, PR #25343 and the commit trailers).",
+        "source_url": "https://www.trendaisecurity.com/en-us/resources-insights/research/looks-fixed-still-broken-the-hidden-dangers-of-ai-assisted-patching",
+        "statement": "The preview endpoints were gated only by a valid API key with no role check; the fix added an administrator gate and a command allowlist."
+      },
+      "impact": {
+        "locator": "Section 'Real Failure Examples and Common Patterns' > 'The Cosmetic Fix' ('What Happens' with Figures 1 to 4, and 'Why It Happens' paragraphs on the MCP stdio flaw, PR #25343 and the commit trailers).",
+        "source_url": "https://www.trendaisecurity.com/en-us/resources-insights/research/looks-fixed-still-broken-the-hidden-dangers-of-ai-assisted-patching",
+        "statement": "The preview endpoints accepted a stdio server configuration and ran the supplied command on the proxy host."
+      },
+      "reach": {
+        "locator": "Section 'Real Failure Examples and Common Patterns' > 'The Cosmetic Fix' ('What Happens' with Figures 1 to 4, and 'Why It Happens' paragraphs on the MCP stdio flaw, PR #25343 and the commit trailers).",
+        "source_url": "https://www.trendaisecurity.com/en-us/resources-insights/research/looks-fixed-still-broken-the-hidden-dangers-of-ai-assisted-patching",
+        "statement": "Any user holding a valid API key on the proxy could call the command-running preview endpoints."
+      }
+    }
+  },
+  "incident_summary": "Wiz reported that LiteLLM's MCP Gateway accepted an arbitrary Bearer token as a valid session (CVE-2026-59822), confirmed exploitable across hundreds of internet-facing instances, observed being exploited in the wild through Wiz honeypots, and added to CISA's Known Exploited Vulnerabilities catalog. A separate Wiz honeypot report documented command injection through LiteLLM's MCP server test endpoints (CVE-2026-42271, added to CISA KEV in June 2026). Neither report identifies a connected victim AI workload. On November 23, 2026 TrendAI Research, which reported CVE-2026-42271 through the Zero Day Initiative, stated that the fix in v1.83.7 (PR #25343) was incomplete: its command allowlist rejects shell interpreters but still admits other language runtimes and third-party executable packages, an update path skipped the allowlist (a summary statement given without further detail), and the fixing commits carry AI co-author trailers. TrendAI reports that, per its vendor communication, the allowlist was added in error and will be removed, that stdio MCP servers have been disabled by default since LiteLLM 1.104.0 unless explicitly enabled, that 2,914 of 4,459 reachable LiteLLM instances it scanned ran versions older than v1.83.7, and that its honeypot captured exploitation attempts whose attacker-supplied server configurations targeted cloud metadata credentials. These are further observations of the same flaw class, not an identified victim AI workload.",
+  "not_scorable_reason": "Wiz establishes a LiteLLM MCP gateway authentication bypass (CVE-2026-59822) and, separately, an MCP test-endpoint command-injection honeypot path (CVE-2026-42271). Neither source identifies a connected victim AI model or agent workload whose controls inherit the gateway or host path. The two findings are not one exploit chain; CVE-2026-59821 guardrails RCE is excluded.",
+  "out_of_scope": "No system-specific AITBM assessment is inferred from this upstream brief.",
+  "representative": false,
+  "reviewed_date": "2026-10-18",
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "litellm-mcp-gateway-auth-bypass-command-injection",
+  "sources": [
+    {
+      "label": "Official AIDEFEND in Action brief",
+      "url": "https://aidefendlabs.com/en/aia/2026-09/005-litellm-mcp-gateway-auth-bypass-command-injection.html"
+    },
+    {
+      "label": "Original primary report",
+      "url": "https://www.wiz.io/blog/off-guard-breaking-litellm-from-authentication-bypass-to-cloud-compromise"
+    },
+    {
+      "label": "Wiz AI-infrastructure honeypot, 2026-08-27",
+      "url": "https://www.wiz.io/blog/ai-infrastructure-honeypot"
+    },
+    {
+      "label": "Researcher report (original reporter of CVE-2026-42271) — TrendAI Research, David Fiser and Alfredo Oliveira, Looks Fixed, Still Broken: The Hidden Dangers of AI-Assisted Patching (2026-11-23)",
+      "url": "https://www.trendaisecurity.com/en-us/resources-insights/research/looks-fixed-still-broken-the-hidden-dangers-of-ai-assisted-patching"
+    }
+  ],
+  "title": "LiteLLM's MCP Gateway Accepted Any Bearer Token, and Its Test Endpoint Ran Attacker Commands"
+}

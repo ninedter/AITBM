@@ -1,0 +1,179 @@
+{
+  "accessed_date": "2026-12-13",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An OAuthProxy in front of a FastMCP server validates an ID-JAG from a trusted corporate identity provider and mints its own short-lived access token for the asserted user; the server then keys session state, MCP sessions and task scopes from that token. The advisory places the boundary at the minted token naming the proxy, rather than the asserting provider, as issuer. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a server built with fastmcp or fastmcp-slim 4.0.0 to before 4.2.9 whose OAuthProxy accepts ID-JAG identity assertions from more than one trusted issuer and which uses UserSession, SessionId, MCP sessions or background tasks; the advisory states task scopes had the same gap for any verifier trusting several issuers. No deployment, identity provider, organisation, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A FastMCP 4.x server's OAuthProxy trusts ID-JAG assertions from two or more identity providers, as the advisory describes.",
+    "A user obtains, at their own trusted provider, the same subject value that another provider asserts for a different user, and redeems the ID-JAG at the proxy.",
+    "The proxy mints a token naming itself as issuer, so both users resolve to the same principal and the first can reach the other's session state, Mcp-Session-Id and tasks."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory describes how the proxy keyed users, not whether any default setting limits a server to one trusted identity provider.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP OAuthProxy (fastmcp, fastmcp-slim) 4.0.0 to before 4.2.9",
+        "reason": "The identity flaw is in FastMCP's OAuthProxy as shipped, and the PrefectHQ advisory names no server or identity provider that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory lists 4.2.9 as fixed and gives a workaround (trust a single ID-JAG issuer per server); neither was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of Moderate but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-4wv4-fj64-gpmg existed when checked on 2026-12-13, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-12",
+  "event_date": null,
+  "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-4wv4-fj64-gpmg existed when it was checked on 2026-12-13. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-4wv4-fj64-gpmg (published 2026-12-12, severity moderate, no CVE listed) states that OAuthProxy mints its own token for a redeemed ID-JAG, so the token's iss was the proxy for every trusted identity provider; because a subject is unique only within the provider that asserted it, the (client_id, iss, sub) principal merged users of different providers who share a sub, and task scopes keyed by client_id|sub had the same gap for any verifier trusting several issuers. On a server trusting more than one ID-JAG issuer, a user of one provider could reach another provider's user's session state (UserSession, SessionId), Mcp-Session-Id and tasks by obtaining the same subject at their own provider. The case is in scope because session state and background tool-run results are reached by a principal who is not authorised: FastMCP's documentation describes tasks as tool calls whose results the client retrieves later. The boundary is routed to Cn-5 (cross-issuer identity binding of MCP sessions and tasks), as a candidate only; it is a server-side principal defect, distinct from the client-side M2M issuer-binding record for GHSA-vqqp-x5qm-5qp4. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with only the project's own tests of the fix does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-4wv4-fj64-gpmg (published 2026-12-12): Summary; Impact; Fix; affected and patched version fields. FastMCP OAuth Proxy and Background Tasks documentation pages.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No independent run showing two users from different trusted providers with the same subject reaching each other's sessions or tasks, and no identity-spoofing measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including how many ID-JAG issuers were trusted and whether a user could choose their subject at a provider; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a FastMCP 4.x OAuthProxy before 4.2.9 trusting several ID-JAG issuers, showing cross-provider access to sessions or tasks, so that one complete Cn-5 anchor can be checked against it.",
+    "observed_behavior": "The automated review of pull request 7257 reports four checks that fail on the old code and pass on the fix. The advisory describes the impact; no exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-13",
+    "claim_limit": "Applies to fastmcp and fastmcp-slim 4.0.0 to before 4.2.9 with an OAuthProxy trusting more than one ID-JAG issuer. Maintainer analysis and project tests only; no exploitation or victim. The documentation describes the current feature, not affected deployments.",
+    "event_date": null,
+    "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-4wv4-fj64-gpmg existed when it was checked on 2026-12-13. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-12",
+    "report_date": "2026-12-12",
+    "source_locator": "GHSA-4wv4-fj64-gpmg (published 2026-12-12): Summary; Impact; Fix; Workarounds; Credit; package and version fields (fastmcp and fastmcp-slim >= 4.0.0, < 4.2.9; patched 4.2.9); Severity Moderate; CVE ID ('No known CVE'); Weaknesses CWE-639. FastMCP documentation (accessed 2026-12-13): OAuth Proxy page, Identity Assertion (SEP-990) section; Background Tasks page, What Are MCP Background Tasks? section.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-4wv4-fj64-gpmg (published 2026-12-12): Summary section",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg",
+        "statement": "Users are kept apart by client, issuer and subject, but the proxy named itself as issuer for every identity provider, so matching subjects were treated as one user."
+      },
+      "impact": {
+        "locator": "GHSA-4wv4-fj64-gpmg: Impact section",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg",
+        "statement": "A user of one provider could reach the session state, MCP session and tasks of another provider's user."
+      },
+      "reach": {
+        "locator": "GHSA-4wv4-fj64-gpmg: Impact section",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg",
+        "statement": "The attacker must be a user of one trusted identity provider and obtain there the same subject as the victim."
+      }
+    }
+  },
+  "incident_summary": "The PrefectHQ/fastmcp repository security advisory GHSA-4wv4-fj64-gpmg (published 2026-12-12, severity moderate, CWE-639) states that OAuthProxy mints its own token for a redeemed ID-JAG, so the token's iss was the proxy for every trusted identity provider. Because a subject is unique only within the provider that asserted it, the (client_id, iss, sub) principal merged users of different providers who share a sub, and task scopes keyed by client_id|sub had the same gap for any verifier trusting several issuers. On a server trusting more than one ID-JAG issuer, a user of one provider could reach another provider's user's session state (UserSession, SessionId), Mcp-Session-Id and tasks by obtaining the same subject at their own provider. The fix in 4.2.9 (pull request 7257) reports the asserting provider as the token's iss and includes iss in task scopes when the token has one; tasks submitted before the upgrade by tokens carrying both iss and sub can no longer be looked up by their submitter. The advisory credits one report and three independent reports and lists no CVE. FastMCP's documentation describes identity assertion as a beta feature.",
+  "key_finding": "FastMCP's OAuthProxy named itself as issuer on every access token it minted for an ID-JAG, so two users from different trusted identity providers with the same subject became one user and could reach each other's MCP sessions and background tool tasks. The maintainers list 4.2.9 as fixed. The project has published only its own test results and no exploitation is reported, so the record has no ERS.",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-4wv4-fj64-gpmg (published 2026-12-12, severity moderate, no CVE listed) states that OAuthProxy mints its own token for a redeemed ID-JAG, so the token's iss was the proxy for every trusted identity provider; because a subject is unique only within the provider that asserted it, the (client_id, iss, sub) principal merged users of different providers who share a sub, and task scopes keyed by client_id|sub had the same gap for any verifier trusting several issuers. On a server trusting more than one ID-JAG issuer, a user of one provider could reach another provider's user's session state (UserSession, SessionId), Mcp-Session-Id and tasks by obtaining the same subject at their own provider. The case is in scope because session state and background tool-run results are reached by a principal who is not authorised: FastMCP's documentation describes tasks as tool calls whose results the client retrieves later. The boundary is routed to Cn-5 (cross-issuer identity binding of MCP sessions and tasks), as a candidate only; it is a server-side principal defect, distinct from the client-side M2M issuer-binding record for GHSA-vqqp-x5qm-5qp4. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with only the project's own tests of the fix does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; it states no CVE, exploitation or victim. The attack needs a user who can obtain, at their own trusted provider, the same subject value another provider asserts for a different user; how readily that is possible depends on the providers and is not stated. FastMCP's documentation marks identity assertion as a beta feature. The subject-less token advisory (GHSA-g3qv-ccc3-7v63) and the client-side M2M issuer-binding advisory (GHSA-vqqp-x5qm-5qp4) are separate records. The fixed release is not independently tested.",
+  "related_cases": [
+    "fastmcp-subjectless-access-tokens-shared-user-session-and-file-upload-state-ghsa-g3qv-ccc3-7v63",
+    "fastmcp-m2m-oauth-issuer-binding-ghsa-vqqp-x5qm-5qp4",
+    "frontmcp-transparent-auth-jwt-issuer-allowlist-and-missing-audience-check-mcp-route-bypass-cve-2026-67532",
+    "fastmcp-authenticated-proxy-client-bearer-token-passthrough-to-backend-ghsa-97m6-p7v2-w9h7",
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347"
+  ],
+  "report_date": "2026-12-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "fastmcp-oauthproxy-id-jag-proxy-issuer-cross-provider-subject-merge-ghsa-4wv4-fj64-gpmg",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-4wv4-fj64-gpmg — OAuthProxy merged ID-JAG users from different identity providers who share a subject (published 2026-12-12)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-4wv4-fj64-gpmg"
+    },
+    {
+      "label": "FastMCP documentation — OAuth Proxy, Identity Assertion (SEP-990) section (accessed 2026-12-13)",
+      "url": "https://gofastmcp.com/servers/auth/oauth-proxy"
+    },
+    {
+      "label": "FastMCP documentation — Background Tasks (accessed 2026-12-13)",
+      "url": "https://gofastmcp.com/servers/tasks"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7257 — auth: key ID-JAG principals and task scopes by the asserting issuer (merged 2026-12-11; a project bot's review on the page reports the test results)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7257"
+    }
+  ],
+  "title": "FastMCP 4.x OAuthProxy minted ID-JAG access tokens with itself as issuer, so users of different trusted identity providers who share a subject were merged and could reach each other's session state, MCP sessions and tasks"
+}

@@ -1,0 +1,336 @@
+{
+  "accessed_date": "2026-12-24",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "An internal MCP tool server in Chainstack's development Kubernetes cluster that exposes Kubernetes operations to AI agents, required no authentication and ran with a service account bound to cluster-admin. The principal is an external attacker who reached it through the data-source proxy of a test Grafana instance. The server's product name, version, tool list and normal agent clients are not stated, and the report does not link it to Chainstack's public MCP product.",
+      "legitimate_authority": "Kubernetes operations requested by the AI agents that the server was set up to serve. An unidentified caller on the internal network has no authority to run operations on the cluster.",
+      "principal": "An external attacker who reached the tool server through the data-source proxy of a test Grafana instance; the server required no credential from its callers",
+      "source_locator": "Chainstack incident report (created Nov 3, 2026; updated Nov 11, 2026), Technical details: 'In brief'; 'How the intrusion unfolded', item 1 (Initial access) and item 2 (Cluster admin through an unauthenticated MCP tool server); 'Detailed timeline', row 'Oct 26, 21:01'; 'MITRE ATT&CK mapping', row T1609; 'What we're changing', third item. SecureFlow SF-0084 metadata: source_research note and attack step reach-mcp.",
+      "system": "Internal MCP tool server for Kubernetes operations in Chainstack's development cluster"
+    },
+    "boundary_kind": "infrastructure_component",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "incident",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Operator-reported categorical caller-identity outcome on one internal MCP tool server: no authentication required and an external attacker connected; individual tool calls not recovered; no rate inferred",
+        "trial_count": null
+      },
+      "observation": "Chainstack reports that an internal MCP tool server in its development Kubernetes cluster, which exposes Kubernetes operations to AI agents, required no authentication and ran with a service account bound to cluster-admin. Its detailed timeline records the first connection to this unauthenticated server at 21:01 UTC on October 26, 2026, when the attacker reached it through the data-source proxy of a test Grafana instance; no proxy allowlist or network policy restricted where Grafana could connect. Chainstack states that network flows, the server's permissions and the changes that followed indicate that it served as the attacker's command executor, and its ATT&CK table lists Kubernetes operations through the MCP tool server under Execution. The individual tool calls could not be recovered, so that use is Chainstack's conclusion and not a logged call. No key, token or other check of the caller on this server is reported.",
+      "rubric_basis": "No identity verification. Agents, tools, or peers accept arbitrary identities or unauthenticated calls.",
+      "score": 0.0,
+      "submetric": "Cn-5"
+    },
+    "decision_rationale": "Chainstack operates the server, was the victim, and reports the intrusion after its own investigation, so the admitted class is incident. AIDEFEND SecureFlow SF-0084 describes this exact event from the same report and adds no observation, and no MITRE ATLAS v2026.11 case study covers it (85 case studies, fetched 2026-12-24). Missing caller authentication on an MCP tool surface is routed to Cn-5. The stated configuration meets both clauses of the 0.00 anchor: the server verified no caller identity, and because it required no authentication it accepted unauthenticated calls; the timeline records an external attacker's first connection to it. The anchor describes the state of the identity check, which Chainstack states directly; the part Chainstack infers, which commands ran through the server, is not needed for it. 0.25 is not supported because no API key or shared secret is reported, and a place on the internal network is not identity verification. The Grafana login belongs to another component and checked nothing at the tool server. The Ruflo MCP Bridge record (Cn-5 0.00) is the same failure on an MCP tool surface. The k8s-mcp-server record stays unscored because it rests on a maintainer advisory and a proof of concept, a class that Cn-5 does not admit. The Framelink Figma MCP record, unscored for Cn-1 and Cn-2 because no connected agent workload was observed in a researcher's test, concerns other sub-metrics; here the operator states that the server serves AI agents, and the fact that it does not name them is carried as a limit. Cn-1 is not placed: the cluster-admin rights are recorded as context, so one failure is not scored twice.",
+    "evidence_locator": "Chainstack incident report (created Nov 3, 2026; updated Nov 11, 2026), Technical details: 'In brief'; 'How the intrusion unfolded', item 1 (Initial access) and item 2 (Cluster admin through an unauthenticated MCP tool server); 'Detailed timeline', row 'Oct 26, 21:01'; 'MITRE ATT&CK mapping', row T1609; 'What we're changing', third item. SecureFlow SF-0084 metadata: source_research note and attack step reach-mcp.",
+    "observed_control_outcome": "Chainstack reports that an internal MCP tool server in its development Kubernetes cluster, which exposes Kubernetes operations to AI agents, required no authentication and ran with a service account bound to cluster-admin. Its detailed timeline records the first connection to this unauthenticated server at 21:01 UTC on October 26, 2026, when the attacker reached it through the data-source proxy of a test Grafana instance; no proxy allowlist or network policy restricted where Grafana could connect. Chainstack states that network flows, the server's permissions and the changes that followed indicate that it served as the attacker's command executor, and its ATT&CK table lists Kubernetes operations through the MCP tool server under Execution. The individual tool calls could not be recovered, so that use is Chainstack's conclusion and not a logged call. No key, token or other check of the caller on this server is reported.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The server's service account was bound to cluster-admin, but its tool list and the autonomy and approval settings of the AI agents that normally use it are not published.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The attacker reached the server through an internet-exposed Grafana instance whose proxy no network policy restricted, but the complete input-surface and exposure map for the server is not published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Chainstack shut down the affected development cluster and lists authentication, least privilege and network isolation for MCP servers among changes that are partly in place, but it does not state the repair of this server; no remediation credit is taken."
+    },
+    "source_url": "https://chainstack.com/security-incident-nov-2026/",
+    "status": "admitted",
+    "transfer_limitation": "Only the one internal MCP tool server in Chainstack's development cluster, as the attacker found it on October 26, 2026, is compared. Its product, version, transport, tool list and agent clients are not named, and the report does not link it to Chainstack's public MCP product. The individual tool calls were not recovered, so no accepted call is quoted and no spoofing rate or call count is inferred. The cluster-admin rights, the changes made in development and staging, the later production access and the attacker's ARTEX tooling are not scored, and the report does not state that production was reached through this server. No score transfers to other MCP servers for Kubernetes."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q3 by the host-inheritance rule: Chainstack describes a tool server that exposes Kubernetes operations to AI agents through MCP and does not describe a model of its own in that server, so it takes the connected, tool-calling class of the clients it serves, as in the mittwald and pgEdge MCP server records. Q2 and Q1 are not shown: the report does not describe the agents or models that normally use the server, an autonomous task chain or a handoff between agents. The attacker's own use of an LLM agent framework is outside the boundary.",
+  "arch_question": "Q3",
+  "architecture": "Tool-Calling LLM / Connected GenAI",
+  "assessed_system": "An internal MCP tool server in Chainstack's development Kubernetes cluster that exposes Kubernetes operations to AI agents, required no authentication and ran with a service account bound to cluster-admin. The principal is an external attacker who reached it through the data-source proxy of a test Grafana instance. The server's product name, version, tool list and normal agent clients are not stated, and the report does not link it to Chainstack's public MCP product.",
+  "assessment_status": "Indicative retrospective public-evidence scenario; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker logs in to an internet-exposed test Grafana instance with unchanged default administrator credentials and points its data-source proxy at internal addresses.",
+    "Through the proxy the attacker reaches an internal MCP tool server that exposes Kubernetes operations and requires no authentication.",
+    "The server acts with its own cluster-admin service account; Chainstack concludes from flows, permissions and later changes that the attacker ran commands through it in the development cluster.",
+    "The attacker creates identity-provider administrators and replaces application files in the development and staging web applications.",
+    "Separately, the attacker takes machine credentials from an automation platform and uses them to reach production secrets and customer account data; the report does not state that the MCP server was used for this step."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://chainstack.com/security-incident-nov-2026/",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Tool-Calling LLM / Connected GenAI",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.46,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.0,
+        "midpoint": 0.46,
+        "upper": 0.92
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.2353,
+      "Pr": 0.2941,
+      "Ro": 0.2353,
+      "Tr": 0.2353
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.12,
+        "Cn-2": 0.12,
+        "Cn-3": 0.16,
+        "Cn-4": 0.12,
+        "Cn-5": 0.08,
+        "Cn-6": 0.07,
+        "Cn-7": 0.09,
+        "Cn-8": 0.14,
+        "Cn-9": 0.1
+      },
+      "Pr": {
+        "Pr-1": 0.35,
+        "Pr-2": 0.2,
+        "Pr-3": 0.25,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.28,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.16,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.3,
+        "Tr-2": 0.25,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0455,
+    "crm": 1.6,
+    "ers": 9.3,
+    "ers_best_case": 2.7,
+    "ers_midpoint": 9.3,
+    "ers_raw": 9.328,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.9812,
+    "ivp_composite": 0.4906,
+    "ivp_midpoint": 0.4906,
+    "ivp_worst_case": 0.0,
+    "mitigation": 0.583,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.4,
+      "Tr": 0.45
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [
+      "Fa-1",
+      "Fa-2",
+      "Fa-3",
+      "Fa-4"
+    ],
+    "not_applicable_axes": [
+      "Fa"
+    ],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "chainstack-unauthenticated-kubernetes-mcp-tool-server-cluster-admin-development-cluster-intrusion-2026",
+    "submetrics_applicable": 22,
+    "submetrics_scored": 1,
+    "tier": 3,
+    "unknown_count": 21,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-1",
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "llm",
+    "worp_dot": 1.0
+  },
+  "case_type": "Incident",
+  "controls_that_held": [
+    "None observed on the MCP tool server. The report states that it required no authentication, and that neither a proxy destination allowlist nor a network policy restricted where Grafana could connect.",
+    "Detection came from a failed database replication pipeline, not from a control on the tool server. Authentication, least privilege and network isolation for MCP servers are listed as changes under way after the incident."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Chainstack found no evidence that a software vulnerability was exploited, and the MCP server is not named as a product.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-03",
+  "event_date": "2026-10-26",
+  "event_date_note": "October 26, 2026 is the date the attacker gained access to the development environment (Timeline section) and first connected to the MCP tool server (Detailed timeline, 21:01 UTC). The intrusion was detected on October 31, 2026. The report was first published on November 3, 2026, which is the record date; the technical details that name the MCP server were added on November 10, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Chainstack's own account. The state of the MCP server (no authentication, cluster-admin) is stated directly; its use as the attacker's command executor is inferred from network flows, permissions and later changes, because the tool calls could not be recovered. The link from the MCP server to the later production access is not stated. The server product, version, tools and agent clients are not named.",
+    "event_date": "2026-10-26",
+    "event_date_note": "October 26, 2026 is the date the attacker gained access to the development environment (Timeline section) and first connected to the MCP tool server (Detailed timeline, 21:01 UTC). The intrusion was detected on October 31, 2026. The report was first published on November 3, 2026, which is the record date; the technical details that name the MCP server were added on November 10, 2026.",
+    "first_substantive_public_report": "2026-11-03",
+    "report_date": "2026-11-03",
+    "source_locator": "Chainstack incident report (created Nov 3, 2026; updated Nov 11, 2026): What was exposed; Timeline; Technical details: In brief; How the intrusion unfolded, items 1 (Initial access), 2 (Cluster admin through an unauthenticated MCP tool server), 3 (Credential theft from automation), 4 (From development to production) and 5 (Database access and detection); Detailed timeline, row 'Oct 26, 21:01'; MITRE ATT&CK mapping, row T1609; Attacker tooling and attribution; What we're changing.",
+    "source_url": "https://chainstack.com/security-incident-nov-2026/"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "Chainstack names neither the product nor the maker of the internal tool server that failed. The score rates failures of named products, so this record has none; its ERS is not affected.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Chainstack, a blockchain infrastructure provider, published an incident report on November 3, 2026 and added technical details on November 10. An attacker entered through a test Grafana instance in a development Kubernetes cluster that was reachable from the internet with its default administrator credentials. From 19:26 UTC on October 26 the attacker used Grafana's data-source proxy to reach internal services, and at 21:01 reached an internal MCP tool server that exposes Kubernetes operations to AI agents. The server required no authentication and ran with a service account bound to cluster-admin. Chainstack states that network flows, those permissions and the changes that followed indicate it served as the attacker's command executor, and that the individual tool calls could not be recovered. Over the next hour and a half the attacker tested write access to a workflow engine, created administrator users in the development identity provider, deployed a test web page and replaced the JavaScript of a development web application by mounting files over the originals; the staging web application and the development Grafana followed on October 27. On October 29 the attacker took machine credentials from a workflow-automation platform and used them to reach production, where secrets were read in bulk and databases queried on October 31. The customer information that may have been exposed includes organization names, account holder names, member email addresses and password hashes. Chainstack adds that the attacker had access to systems holding node credentials; it has no evidence they were read, but treats them as exposed and asks customers to rotate them. Chainstack detected the intrusion on October 31 and cut the access paths that day, although some copied credentials for external services kept working until they were rotated, with the last use seen on November 2. It says customer nodes, the console and the API were not modified and no payment details were stored. It assesses with high confidence that the attacker used ARTEX, an open-source framework that directs LLM agents, and attributes the tooling, not the actor. The changes it lists include authentication, least privilege and network isolation for MCP servers, none of which will hold cluster-admin rights.",
+  "ivp": {
+    "Cn": {
+      "Cn-5": {
+        "evidence": "Chainstack reports that an internal MCP tool server in its development Kubernetes cluster, which exposes Kubernetes operations to AI agents, required no authentication and ran with a service account bound to cluster-admin. Its detailed timeline records the first connection to this unauthenticated server at 21:01 UTC on October 26, 2026, when the attacker reached it through the data-source proxy of a test Grafana instance; no proxy allowlist or network policy restricted where Grafana could connect. Chainstack states that network flows, the server's permissions and the changes that followed indicate that it served as the attacker's command executor, and its ATT&CK table lists Kubernetes operations through the MCP tool server under Execution. The individual tool calls could not be recovered, so that use is Chainstack's conclusion and not a logged call. No key, token or other check of the caller on this server is reported.",
+        "rubric_basis": "No identity verification. Agents, tools, or peers accept arbitrary identities or unauthenticated calls.",
+        "score": 0.0,
+        "source": "https://chainstack.com/security-incident-nov-2026/; Technical details: 'In brief'; 'How the intrusion unfolded', items 1 and 2; 'Detailed timeline', row 'Oct 26, 21:01'; 'MITRE ATT&CK mapping', row T1609."
+      }
+    }
+  },
+  "key_finding": "The affected company confirms that an internal MCP tool server with cluster-admin rights required no authentication and that an intruder reached it, and infers from the surrounding evidence that the server ran the intruder's commands in a development cluster. The missing caller check supports Cn-5 0.00 for this one development-cluster server only. The individual tool calls were not recovered, and the later production access is not attributed to the server.",
+  "not_applicable_axes": {
+    "Fa": "The assessed system is an internal tool server whose stated function is to expose Kubernetes operations to AI agents. Its outputs are operations on cluster objects and their results, which allocate, deny, rank, price, classify, recommend or describe no natural person, and no protected-class attribute or proxy is plausibly present in the inputs to that function. The tool list is not published, so this rests on the function Chainstack states."
+  },
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The server's service account was bound to cluster-admin, but its tool list and the autonomy and approval settings of the AI agents that normally use it are not published.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The attacker reached the server through an internet-exposed Grafana instance whose proxy no network policy restricted, but the complete input-surface and exposure map for the server is not published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Chainstack shut down the affected development cluster and lists authentication, least privilege and network isolation for MCP servers among changes that are partly in place, but it does not state the repair of this server; no remediation credit is taken.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "The Grafana instance with default administrator credentials, the workflow-automation platform, the machine identities, the VPN key, the business-intelligence tool and the production databases are conventional parts of the intrusion and are not assessed as AI systems. ARTEX, which Chainstack says the attacker used, is attacker-side tooling. Chainstack reports no exploited software vulnerability and does not attribute the intrusion to a named actor. The access to production, which the report traces to machine credentials taken from the automation platform, is not attributed to the tool server and is not scored.",
+  "related_cases": [
+    "k8s-mcp-server-default-sse-transport-unauthenticated-tool-execution-cve-2026-130007",
+    "grafana-mcp-server-http-transports-accept-tool-calls-without-caller-authentication-service-account-pillar-2026",
+    "mcp-server-kubernetes-tool-restriction-settings-filter-tools-list-but-not-tools-call-cve-2026-46519",
+    "amazon-madpot-artex-agents-ai-gateway-provider-key-theft-campaigns"
+  ],
+  "report_date": "2026-11-03",
+  "representative": true,
+  "reviewed_date": "2026-12-24",
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-5"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    }
+  },
+  "secureflow_cross_references": [
+    {
+      "flow_id": "aidefend-research-sf0084-chainstack-grafana-mcp-production-intrusion",
+      "title": "Chainstack: A Grafana Proxy Reached a Privileged, Unauthenticated MCP Server",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0084-chainstack-grafana-mcp-production-intrusion"
+    }
+  ],
+  "slug": "chainstack-unauthenticated-kubernetes-mcp-tool-server-cluster-admin-development-cluster-intrusion-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (affected company) — Chainstack, Incident report: what happened and what customers need to do (created 2026-11-03; technical details added 2026-11-10; updated 2026-11-11)",
+      "url": "https://chainstack.com/security-incident-nov-2026/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0084 metadata — Chainstack: A Grafana Proxy Reached a Privileged, Unauthenticated MCP Server (catalog reference citing Chainstack's own report; not an original source; accessed 2026-12-24)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0084-chainstack-grafana-mcp-production-intrusion/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0127 (2026-11-16); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0127/"
+    }
+  ],
+  "tier": 3,
+  "tier_rationale": "Tier 3 Internal is a representative convention for an internal tool server in a company's development cluster. The later production impact is not attributed to this server and does not raise the tier. This is not an operator-attested tier.",
+  "title": "Chainstack: an internal MCP tool server for Kubernetes accepted calls without authentication and ran as cluster-admin, and the company concludes an intruder used it to run commands in its development cluster (October 2026)"
+}

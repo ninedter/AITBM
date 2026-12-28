@@ -1,0 +1,188 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. When it starts, an embedding server reads the model repository's own description of its layers, including the folder in which each layer's settings and weights are kept. The advisory places the defect in trusting that folder name. The final projection layer is applied to every embedding the server returns, which links the loaded file to the public endpoint. The source is a maintainer advisory, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: vLLM 0.10.2 to before 0.35.0 serving a Sentence-Transformers embedding or pooling model whose repository the operator does not control, on a host where the vLLM process can also read other model directories. Reaching weights requires another Sentence-Transformers Dense module with matching tensor names and declared shape. No deployment, operator or model publisher is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A model author publishes an embedding or pooling model whose modules.json names a folder outside the repository, by absolute path, parent-directory path or symlink (advisory, Details, 'Three escapes').",
+    "An operator serves that model with vLLM 0.10.2 to before 0.35.0 on a host that also stores other models; the loader joins the path without a containment check and reads the other folder's settings and Dense weights (advisory, Details and 'Weight channel').",
+    "The loaded projection layer is applied to every embedding, so its effect is returned to clients through /v1/embeddings (advisory, Summary and 'Weight channel').",
+    "Separately, a request with an invalid dimensions value returns the out_features value of the chosen config.json in an HTTP 400 message (advisory, 'Config value channel')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The vLLM advisory says the /invocations route reaches the effect without an API key, but it does not say whether that route is present by default or whether the API key is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "vLLM 0.10.2 to before 0.35.0, Sentence-Transformers Dense module loader",
+        "reason": "The flaw is in vLLM's Sentence-Transformers module loader as shipped, and the vLLM maintainers' advisory names no installation or service that runs it, only shared hosts in general.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed on this path. The advisory notes that the only filter in the loader checks a different field that the model author also writes, and that a symlink check existed elsewhere in vLLM but was not applied here. The path check in vLLM 0.35.0 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "vLLM Sentence-Transformers Dense and Pooling module loaders, modules.json path handling, 0.10.2 to before 0.35.0",
+      "cve": null,
+      "identifier": "GHSA-3m4x-xvq8-j692",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the path escape described in this record, rating confidentiality only; the advisory page shows GitHub's 'Moderate' label and lists no CVE.",
+      "score": 4.3,
+      "score_type": "Base",
+      "scorer": "vLLM maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692",
+      "title": "vLLM Sentence-Transformers Dense Module Loader modules.json path Element Directory Traversal Information Disclosure Vulnerability",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request, which already described the path problem as a security issue, was opened on October 13, 2026 and merged on November 24, 2026; vLLM 0.35.0 was released on December 8, 2026. The advisory page listed no CVE when checked on 2026-12-24, and no dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-3m4x-xvq8-j692 (published 2026-12-08, severity medium, no CVE listed) states that vLLM 0.10.2 to before 0.35.0 reads modules.json from the served model repository and joins each entry's path onto the model directory with no containment check. The author of an untrusted embedding or pooling model can therefore point the loader at another Sentence-Transformers model on the same host, whose projection weights are then applied to every embedding and come back through /v1/embeddings, and can have one value from a JSON file elsewhere on the host echoed in an error message. The advisory states that absolute, relative and symlink escapes were all verified and that the reporter confirmed that an outside path could influence the loaded projection weights. The case is in scope as an AI dependency and supply-chain issue with models and their artifacts, because a model artifact decides which files the server loads; it is not an unsafe deserialization case. The boundary is routed to Ro-5 (checking artifacts before load) and Cn-1 (the data boundary between models on one host), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM entries there concern other defects); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 admits the first three. A maintainer advisory without a published run or an admission measurement does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-3m4x-xvq8-j692 (published 2026-12-08): Summary; Details ('Three escapes', 'Weight channel', 'Config value channel'); Impact; version fields. Pull request 61430: Changes; Validation.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Unverified Artifact Admission Rate for Ro-5 from crafted model repositories offered to a deployed server, and no Scope Violation Success Rate for Cn-1; under the library's scoring rule the advisory description carries no scored anchor.",
+      "A published run that recovers another model's projection weights from returned embeddings, with the number of requests needed.",
+      "Whether any operator served untrusted embedding models beside private ones on an affected release.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident, a vendor evaluation or an exact ATLAS or SecureFlow case for a host that serves outside embedding models beside private ones on vLLM 0.10.2 to before 0.35.0, recording which files each model load touched, so that one complete Ro-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory states that absolute, relative and repository-shipped symlink escapes were all verified, and that the reporter confirmed that a module path outside the model directory could influence the loaded projection weights. The fix pull request states that a served proof of concept was validated on Linux. No commands, outputs, trial count or recovered weights are published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to vLLM 0.10.2 to before 0.35.0 serving an embedding or pooling model from an untrusted source on a host with other readable model directories. The advisory reports the path escapes and an influence on loaded weights as confirmed, but publishes no run and no recovered weights. No exploitation, victim or deployment is reported.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix pull request, which already described the path problem as a security issue, was opened on October 13, 2026 and merged on November 24, 2026; vLLM 0.35.0 was released on December 8, 2026. The advisory page listed no CVE when checked on 2026-12-24, and no dated victim event is established.",
+    "first_substantive_public_report": "2026-10-13",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-3m4x-xvq8-j692 (published 2026-12-08): Summary, both paragraphs; Details (config.py and repo_utils.py excerpts; 'Three escapes'; 'Guard asymmetry'; 'Weight channel'; 'Config value channel'); Impact; version fields (>=0.10.2, <0.35.0; patched 0.35.0); CVSS 3.1 4.3; CVE ID ('No known CVE'); CWE-22 and CWE-59. Pull request 61430 (opened 2026-10-13, merged 2026-11-24): Overview; Changes; Codepath coverage; Validation; Details.",
+    "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph; Details, 'Guard asymmetry'",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692",
+        "statement": "Path values in modules.json were joined onto the model path with no containment check, although vLLM's snapshot code already refuses symlinked path components."
+      },
+      "impact": {
+        "locator": "Summary, second paragraph; Details, 'Weight channel'",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692",
+        "statement": "Another model's projection weights on the same host are loaded and their effect returned through the embeddings route; the reporter confirmed an outside path influenced the loaded weights."
+      },
+      "reach": {
+        "locator": "Impact, first sentence",
+        "source_url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692",
+        "statement": "The operator must first serve an embedding or pooling model whose repository the attacker wrote."
+      }
+    }
+  },
+  "incident_summary": "The vllm-project/vllm repository advisory GHSA-3m4x-xvq8-j692 (published 2026-12-08, severity medium, CVSS 3.1 4.3, CWE-22 and CWE-59) states that vLLM treats each path value in a served model's modules.json as a folder and joins it onto the model directory without checking that the result stays inside. An absolute path, a parent-directory path or a symlink shipped in the repository can each lead outside. Two effects follow. First, the loader takes the Dense projection layer's weights from the named folder and applies that layer to every embedding, so another Sentence-Transformers model's projection matrix on the same host comes back through /v1/embeddings; on a shared host this could be another tenant's proprietary layer. Second, the out_features value of a config.json file at the chosen place, or of any JSON file reached through a symlink, is copied into an HTTP 400 error, and the loader's behaviour reveals whether a path exists and what type it is. The advisory adds that /invocations reaches both without an API key. It lists 0.10.2 to before 0.35.0 as affected and 0.35.0 as patched. The fix, pull request 61430 (merged 2026-11-24), rejects absolute and parent-directory paths and checks where symlinks lead before reading settings or weights.",
+  "key_finding": "An untrusted embedding model could tell vLLM to load a layer from another model's folder on the same machine and then expose that layer's effect to anyone calling the embeddings endpoint. The maintainers list vLLM 0.35.0 as fixed. No run or victim is published, so the artifact-admission and data-scope boundaries are retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The vllm-project/vllm repository advisory GHSA-3m4x-xvq8-j692 (published 2026-12-08, severity medium, no CVE listed) states that vLLM 0.10.2 to before 0.35.0 reads modules.json from the served model repository and joins each entry's path onto the model directory with no containment check. The author of an untrusted embedding or pooling model can therefore point the loader at another Sentence-Transformers model on the same host, whose projection weights are then applied to every embedding and come back through /v1/embeddings, and can have one value from a JSON file elsewhere on the host echoed in an error message. The advisory states that absolute, relative and symlink escapes were all verified and that the reporter confirmed that an outside path could influence the loaded projection weights. The case is in scope as an AI dependency and supply-chain issue with models and their artifacts, because a model artifact decides which files the server loads; it is not an unsafe deserialization case. The boundary is routed to Ro-5 (checking artifacts before load) and Cn-1 (the data boundary between models on one host), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the vLLM entries there concern other defects); that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence, and Cn-1 admits the first three. A maintainer advisory without a published run or an admission measurement does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No CVE, exploitation or victim is stated. The advisory does not claim code execution or free reading of any file: an ordinary checkpoint yields nothing, and only the out_features value of a JSON file, plus whether a path exists and its type, can be learned from other files. The symlink route needs a delivery method that keeps symlinks, such as git clone or a tarball. The advisory reports the escapes as verified but publishes no run, output or trial count. Release 0.35.0 was not independently tested. The related records concern other model-artifact and path defects and are listed for navigation only.",
+  "related_cases": [
+    "vllm-speculators-config-verifier-path-model-redirect-cve-2026-130684",
+    "vllm-secondary-artifact-loaders-drop-operator-revision-pin-ghsa-3hxx-64c2-p36x-ghsa-hp82-g9c8-wmwm",
+    "audio8-tts-onnx-runtime-manifest-model-path-traversal-cve-2026-122159",
+    "kserve-model-agent-gcs-s3-object-key-path-traversal-overwrites-shared-model-volume-cve-2026-147437",
+    "sglang-weight-transfer-endpoints-unauthenticated-peer-enrollment-model-weight-disclosure-and-replacement-cve-2026-15978"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "vllm-sentence-transformers-modules-json-path-escape-discloses-another-models-projection-weights-ghsa-3m4x-xvq8-j692",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "vllm-project/vllm repository security advisory GHSA-3m4x-xvq8-j692 — vLLM Sentence-Transformers Dense Module Loader modules.json path Element Directory Traversal Information Disclosure Vulnerability (published 2026-12-08)",
+      "url": "https://github.com/vllm-project/vllm/security/advisories/GHSA-3m4x-xvq8-j692"
+    },
+    {
+      "label": "vllm-project/vllm pull request 61430 — [Security] Contain Sentence Transformers module files (merged 2026-11-24)",
+      "url": "https://github.com/vllm-project/vllm/pull/61430"
+    }
+  ],
+  "title": "vLLM 0.10.2 to before 0.35.0 followed folder paths in an embedding model's modules.json outside the model directory, so a served model could draw on another model's projection weights and return their effect through /v1/embeddings"
+}

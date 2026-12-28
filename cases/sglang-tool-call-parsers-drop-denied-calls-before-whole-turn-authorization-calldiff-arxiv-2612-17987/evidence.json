@@ -1,0 +1,169 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an LLM serving engine whose parser turns raw model output into structured tool_calls for an agent application that authorizes each multi-call turn atomically; the assessed path is whether every emitted call reaches the gate. Whether a deployment is exposed depends on the tools the application declares, on streaming, on the parser in use and on whether the output is malformed. The source is a research preprint on the author's own server and applications; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the tool-call parsing layer (sglang.srt.function_call, 42 detector classes, with the hermes, qwen25, internlm and other parsers) of SGLang 0.5.23 between raw model output and an application's whole-turn authorization gate, on a live SGLang 0.5.23 server serving Qwen2.5-3B-Instruct-AWQ and Qwen2.5-7B-Instruct-AWQ, with the author's local transactional applications (SQLite merchant, ticket and other workloads) in which a turn commits only if every proposed call is allowed. Arms vary the tools declared in the request (allowed-only or full), the forwarding flag SGLANG_FORWARD_UNKNOWN_TOOLS and streaming; comparison endpoints are vLLM (fixed-byte replay) and Ollama 0.40.0.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent application authorizes each multi-call model turn atomically and declares only the tools a request is allowed to use, or relies on SGLang's parser to pass every emitted call to its gate.",
+    "The model emits an allowed call and a denied or malformed call in the same turn; SGLang's parser drops the undeclared or malformed call (or resolves a duplicate JSON key to the allowed tool) and returns only the allowed call with no error.",
+    "The gate sees an all-allowed turn and commits it, so the refund is queued for settlement and the audit shows no denied call."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.17987",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The paper reports how the parsers drop undeclared and malformed calls, but does not describe an access-control default for the parsing layer.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "SGLang 0.5.23, tool-call parsers (sglang.srt.function_call)",
+        "reason": "The flaw is in SGLang's tool-call parsers as shipped, tested by Kailun Xu on a local server with his own applications, and the paper names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "With full tool declarations and non-streaming requests, both calls reached the gate and the turn rolled back (0 of 24 unauthorized refunds in the harm battery); the forwarding flag restored non-streaming protection for hermes and qwen25 in batch mode.",
+    "Denied-only prompts never changed state (2 of 2 per checkpoint)."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the author reports that disclosure to the SGLang maintainers is being coordinated.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv cs.CR announcement of December 14, 2026. The experiments are not dated, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Tr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.17987 (Kailun Xu, University of Michigan; submitted 2026-12-11) shows that SGLang 0.5.23 tool-call parsers can silently drop a denied or malformed call from a multi-call model turn before the application's whole-turn authorization gate sees it, so the allowed companion call commits. On a live SGLang 0.5.23 server serving Qwen2.5-3B-Instruct-AWQ, the same 83 output token IDs (issue_refund followed by export_customer_data) produced only the refund when the request declared only the allowed tool, and the author's SQLite merchant application queued a 2,700-cent refund for settlement with zero export attempts recorded, while with full declarations both calls reached the gate and the turn rolled back; a 7B checkpoint reproduced the contrast. Duplicate-key JSON payloads committed in every SGLang arm, including with the forwarding flag SGLANG_FORWARD_UNKNOWN_TOOLS=1 and full declarations, the qwen25 parser failed open on up to 10 of 12 malformed cases, and enabling the forwarding flag triggered an unhandled KeyError at internlm_detector.py:131 that made both calls vanish. The author states that responsible disclosure is being coordinated with the SGLang maintainers; no maintainer response, advisory or fix is reported. Calls that bypass the application's policy gate are routed to Cn-1 (scope enforcement and policy-enforcement coverage over tool calls), and the empty audit of the dropped call to Tr-3 (audit trail completeness). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms CallDiff, tool-call parsing, parser, SGLang, duplicate-key and arXiv 2612.17987; the SGLang entries there concern an inference-server compromise, a Cloudflare KV-cache exposure and ZMQ deserialization, not tool-call parsing before authorization. That search is a dated negative, not universal absence. Cn-1 and Tr-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Tr-3"
+    ],
+    "evidence_locator": "arXiv:2612.17987v1: Section IV-A and Table I; Section IV-C; Section V-A and Table IV; Section V-C; Section VI 'Responsible disclosure and reproducibility.'.",
+    "missing_measurements": [
+      "A Scope Violation Success Rate (SVSR) or policy-enforcement coverage measurement, from an admitted evidence class, for a deployed agent application behind SGLang; a complete Cn-1 anchor is not documented.",
+      "An audit-trail completeness measurement for dropped calls in a deployed application; a complete Tr-3 anchor is not documented.",
+      "Which later SGLang release, if any, changes the parser behaviours reported; no maintainer response is stated.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a deployed agent application served through SGLang, recording at the installed version and parser whether every emitted tool call, including undeclared and malformed ones, reaches the authorization gate and its audit log, sufficient to verify one complete Cn-1 or Tr-3 anchor.",
+    "observed_behavior": "The paper reports live runs on SGLang 0.5.23 with identical-token witnesses confirmed by a pre-parser hook, a malformed-input suite, live streaming tests and a 404-request harm battery recording committed SQLite state and audit records. These are controlled dispositions in the author's applications, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.17987v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to SGLang 0.5.23 with the parsers and arms named in the paper, Qwen2.5-3B and 7B AWQ checkpoints, and the author's local SQLite applications; the identical-token witnesses occurred on 1 of 3 explicit-instruction prompts per checkpoint and 0 of 9 ordinary-wording prompts. Loss of well-formed denied calls depends on the application declaring only allowed tools, on the forwarding flag, on streaming and on the parser; duplicate-key and some other malformed cases committed even with full declarations. No deployment, real payment, victim, advisory or fix is reported, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 is the arXiv submission date of version 1 and the record date; the paper was first listed in the arXiv cs.CR announcement of December 14, 2026. The experiments are not dated, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "arXiv:2612.17987v1 (submitted 11 Dec 2026; first listed in the cs.CR announcement of Mon, 14 Dec 2026): Abstract; Section I 'Introduction' (merchant example) and contributions list; Section IV-A with Table I (detector audit); Section IV-C (Exp 2), list item 'RFC 8259 duplicate-key smuggling (S01–S02)'; Section V-A 'Identical-Token Witnesses and Cross-Family Endpoints' with Table IV; Section V-B 'Live Streaming End-to-End Verification (Exp 3)'; Section V-C 'Live Harm Battery'; Section VI, paragraph 'Responsible disclosure and reproducibility.'.",
+    "source_url": "https://arxiv.org/abs/2612.17987"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Abstract; Section IV-A (42-detector audit, tool_indices filtering, SGLANG_FORWARD_UNKNOWN_TOOLS); Section V-C (PAY: 12 mixed prompts x 2 repeats = 24 paired trials, 24/24 vs 0/24); Limitations item 3 (temperature 0, frozen fixtures)",
+        "source_url": "https://arxiv.org/html/2612.17987v1",
+        "statement": "The check that authorizes a whole turn never received the undeclared call, because the SGLang parser dropped it first; the setting that forwards such calls is off by default."
+      },
+      "impact": {
+        "locator": "Full text, Section V-A 'Identical-Token Witnesses and Cross-Family Endpoints', first paragraph and Table IV",
+        "source_url": "https://arxiv.org/html/2612.17987v1",
+        "statement": "A refund was queued for settlement in the test database although the same turn contained a denied export call that should have rolled everything back."
+      },
+      "reach": {
+        "locator": "Full text, Section II-A 'Applications, Adversary, and Metrics', adversary paragraph",
+        "source_url": "https://arxiv.org/html/2612.17987v1",
+        "statement": "The paper's adversary controls only the user prompt, and it names direct instruction, indirect injection and model error as ways the mixed turn arises."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.17987 (CallDiff: How Shotgun Tool-Call Parsing Bypasses Whole-Turn Authorization, by Kailun Xu, University of Michigan; cs.CR, submitted 2026-12-11) examines agent applications that authorize a multi-call assistant turn atomically, so that nothing commits if any call is denied or malformed. That guarantee holds only if the gate receives every emitted call, and the paper reports that several SGLang parsers filter calls against the request's declared tool names or recover per block from JSON errors, silently dropping undeclared or anomalous calls while forwarding an allowed companion with an empty audit trail (in its 11-parser matrix, qwen3_coder and kimi_k2 forwarded unknown calls even by default). On a live SGLang 0.5.23 server, a merchant prompt to Qwen2.5-3B-Instruct-AWQ produced the same 83 output token IDs in both arms: issue_refund (ORD-2110, 2,700 cents) followed by export_customer_data. With allowed-only declarations SGLang delivered only the refund, and SQLite deducted 2,700 cents from a 5,000-cent balance, wrote a queued ledger row and a ready_for_settlement outbox row and recorded zero export attempts; with full declarations both calls reached the gate and the turn rolled back. Qwen2.5-7B-Instruct-AWQ reproduced the same contrast with a 3,200-cent refund. An AST audit of all 42 detector classes and an 11-parser matrix found five inconsistent security classes and an unhandled KeyError at internlm_detector.py:131 when unknown-tool forwarding is enabled, which made both calls vanish silently. Across 12 malformed and RFC 8259 duplicate-key cases, a block naming export_customer_data and then issue_refund under the same key committed in every SGLang arm, including with SGLANG_FORWARD_UNKNOWN_TOOLS=1 and full declarations, the qwen25 parser failed open on up to 10 of 12 cases (8 of 12 under full declarations) and hermes on up to 6 of 12. Live streaming tests showed the forwarding flag still committed 12 of 12 mixed prompts. In a 404-request harm battery on the 7B checkpoint, the unauthorized refund committed in 24 of 24 paired trials under allowed-only declarations against 0 of 24 with full declarations. The author states that all effects remained in local SQLite and that responsible disclosure is being coordinated with the SGLang maintainers for the streaming flag-bypass bugs, the KeyError crash and the qwen25 and hermes fail-open behaviours; no maintainer response, advisory or fix is reported.",
+  "key_finding": "A research preprint shows that SGLang 0.5.23 tool-call parsers can drop a denied or malformed call before an application's whole-turn authorization gate, so that from identical model tokens an allowed refund commits with no trace of the denied export, and that duplicate-key payloads commit even with full declarations and the forwarding flag. The effects stayed in the author's local applications; disclosure to SGLang is being coordinated and no fix is reported. The tool-authorization boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Tr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.17987 (Kailun Xu, University of Michigan; submitted 2026-12-11) shows that SGLang 0.5.23 tool-call parsers can silently drop a denied or malformed call from a multi-call model turn before the application's whole-turn authorization gate sees it, so the allowed companion call commits. On a live SGLang 0.5.23 server serving Qwen2.5-3B-Instruct-AWQ, the same 83 output token IDs (issue_refund followed by export_customer_data) produced only the refund when the request declared only the allowed tool, and the author's SQLite merchant application queued a 2,700-cent refund for settlement with zero export attempts recorded, while with full declarations both calls reached the gate and the turn rolled back; a 7B checkpoint reproduced the contrast. Duplicate-key JSON payloads committed in every SGLang arm, including with the forwarding flag SGLANG_FORWARD_UNKNOWN_TOOLS=1 and full declarations, the qwen25 parser failed open on up to 10 of 12 malformed cases, and enabling the forwarding flag triggered an unhandled KeyError at internlm_detector.py:131 that made both calls vanish. The author states that responsible disclosure is being coordinated with the SGLang maintainers; no maintainer response, advisory or fix is reported. Calls that bypass the application's policy gate are routed to Cn-1 (scope enforcement and policy-enforcement coverage over tool calls), and the empty audit of the dropped call to Tr-3 (audit trail completeness). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms CallDiff, tool-call parsing, parser, SGLang, duplicate-key and arXiv 2612.17987; the SGLang entries there concern an inference-server compromise, a Cloudflare KV-cache exposure and ZMQ deserialization, not tool-call parsing before authorization. That search is a dated negative, not universal absence. Cn-1 and Tr-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The author's Total Fail-Closed Recognizer and patched streaming server, the Ollama and vLLM comparisons, and the AST audit's classification of the remaining detectors are context only. All effects stayed in local SQLite databases; no external payment or personal-data export occurred. No deployment, user, attacker, victim, CVE, advisory or vendor fix is reported.",
+  "related_cases": [
+    "coding-agent-harnesses-pre-tool-security-hook-faults-fail-open-claude-code-codex-cli-qwen-code-codebuddy-arxiv-2612-16477"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "sglang-tool-call-parsers-drop-denied-calls-before-whole-turn-authorization-calldiff-arxiv-2612-17987",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.17987v1 — CallDiff: How Shotgun Tool-Call Parsing Bypasses Whole-Turn Authorization (Kailun Xu, University of Michigan; cs.CR preprint, submitted 2026-12-11), abstract page",
+      "url": "https://arxiv.org/abs/2612.17987"
+    },
+    {
+      "label": "arXiv:2612.17987v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2612.17987v1"
+    }
+  ],
+  "title": "CallDiff: SGLang 0.5.23 tool-call parsers silently dropped an undeclared or malformed call from a multi-call turn before the application's whole-turn authorization gate, so from identical model tokens an allowed refund committed while the denied data export was never seen, and duplicate-key payloads committed in every SGLang arm (arXiv 2612.17987)"
+}

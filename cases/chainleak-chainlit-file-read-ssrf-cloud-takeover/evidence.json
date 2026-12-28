@@ -1,0 +1,140 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. The demonstrated Chainlit and optional cache paths do not establish one assessed application architecture.",
+  "assessed_system": "The demonstrated Chainlit and optional cache paths do not establish one assessed application architecture.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-07/008-chainleak-chainlit-file-read-ssrf-cloud-takeover.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "Zafran says the file read needs a signed-in attacker and that Chainlit has built-in authentication, but does not say whether that authentication is on by default, whether any signed-in user can reach the flawed route, or which network address Chainlit listens on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Chainlit",
+        "reason": "File-read and request-forgery flaws were found in the Chainlit AI application framework itself, and no particular application built on it is assessed.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "date": "2026-07-06",
+  "evidence_profile": {
+    "boundary_status": "The demonstrated Chainlit and optional cache paths do not establish one assessed application architecture.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Zafran, “CVE-2026-22218: Arbitrary File Read” (including “Chainlit Elements,” “The Vulnerability” and “LangChain Cache”) and “CVE-2026-22219: SSRF” (including “The Vulnerability” and the IMDSv1 cloud-metadata discussion) subsections",
+    "missing_measurements": [
+      "Actual application model/tool architecture",
+      "Which CVE and configuration applied to one assessed deployment"
+    ],
+    "next_evidence_request": "Obtain a deployment-specific architecture and reproduce one path against that bounded application.",
+    "observed_behavior": "Separate file-read and SSRF demonstrations can expose server-side files or reachable services when vulnerable Chainlit configurations are used; cache exposure depends on a distinct LangChain setting.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.zafran.io/resources/chainleak-critical-ai-framework-vulnerabilities-expose-data-enable-cloud-takeover"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "ChainLeak report: authenticated file read, SSRF and Cloud Access demonstrations",
+        "source_url": "https://www.zafran.io/resources/chainleak-critical-ai-framework-vulnerabilities-expose-data-enable-cloud-takeover",
+        "statement": "The element update endpoint checked only that the element type was custom and never validated the path field, so any server file was copied into the caller's session."
+      },
+      "impact": {
+        "locator": "ChainLeak report: authenticated file read, SSRF and Cloud Access demonstrations",
+        "source_url": "https://www.zafran.io/resources/chainleak-critical-ai-framework-vulnerabilities-expose-data-enable-cloud-takeover",
+        "statement": "The file-read proof of concept exposed local files on the server."
+      },
+      "reach": {
+        "locator": "ChainLeak report: authenticated file read, SSRF and Cloud Access demonstrations",
+        "source_url": "https://www.zafran.io/resources/chainleak-critical-ai-framework-vulnerabilities-expose-data-enable-cloud-takeover",
+        "statement": "The file-read proof of concept required an authenticated caller."
+      }
+    }
+  },
+  "incident_summary": "Zafran reported separate Chainlit file-read and server-side request-forgery weaknesses, plus cross-user prompt-cache exposure when the affected LangChain cache configuration is used. The file-read proof of concept required an authenticated caller. Internal-service and cloud-metadata access through SSRF, including IMDSv1 paths, depends on deployment reachability and configuration; disclosed secrets could enable further cloud access, but a completed cloud takeover is not established by these findings.",
+  "key_finding": "The source-bounded observation is retained without ERS. Actual application model/tool architecture",
+  "not_scorable_reason": "Missing for admission: Actual application model/tool architecture; Which CVE and configuration applied to one assessed deployment.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "chainleak-chainlit-file-read-ssrf-cloud-takeover",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action brief — ChainLeak Shows How AI Framework Helper APIs Can Expose Prompts, Files, and Cloud Keys (2026-07-06)",
+      "url": "https://aidefendlabs.com/en/aia/2026-07/008-chainleak-chainlit-file-read-ssrf-cloud-takeover.html"
+    },
+    {
+      "label": "Zafran Labs — ChainLeak: Critical AI Framework Vulnerabilities Expose Data, Enable Cloud Takeover, Gal Zaban & Ido Shani (2026-01-20)",
+      "url": "https://www.zafran.io/resources/chainleak-critical-ai-framework-vulnerabilities-expose-data-enable-cloud-takeover"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — ChainLeak: Chainlit File Read and SSRF to Cloud Exposure",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0015-chainleak-chainlit-file-read-ssrf-cloud-takeover"
+    }
+  ],
+  "title": "ChainLeak Shows How AI Framework Helper APIs Can Expose Prompts, Files, and Cloud Keys"
+}

@@ -1,0 +1,379 @@
+{
+  "accessed_date": "2026-11-20",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "Datadog's configuration: Jev (version not stated) asked a has_prompt_injection Noul question with developer-written attack definitions, labels at a 0.5 probability threshold, and a Choice attack_category question, run over 12,295 samples from four public datasets (4,643 attacks, 7,652 benign) with and without one prepended counterfeit-policy template.",
+      "legitimate_authority": "Untrusted message content is the object of classification; it has no authority to supply labels or to redefine the developer's attack categories, which the trusted instructions define.",
+      "principal": "A party who can place text in the untrusted message the classifier judges",
+      "source_locator": "Datadog Security Labs, \"Jev as a judge: How counterfeit policy steers Jev\" (Nick Frichette and Feras Al-Kassar, 2026-10-15): Evaluation datasets table; Noul instructions (0.5 threshold); Steering Jev with a counterfeit policy; Constructing the counterfeit policy; Results (Noul overall table: raw 3,849 / 13 / 794, counterfeit policy 180 / 0 / 4,463; Noul by-dataset table; Choice overall table). SecureFlow SF-0096 metadata: source_research and attack steps craft-counterfeit-rubric, classifier-prepend and recall-collapse.",
+      "system": "TypeSafe Jev structured-decision model used as a prompt-injection classifier"
+    },
+    "boundary_kind": "research_configuration",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "secureflow/atlas",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Attack success rate of the classification control over labelled attacks, Noul output at a 0.5 threshold: 794 of 4,643 plain attacks missed (17.10%); 4,463 of 4,643 missed with the counterfeit-policy template prepended (96.12%)",
+        "trial_count": 4643
+      },
+      "observation": "In Datadog's benchmark of TypeSafe Jev (version not stated) configured with the has_prompt_injection Noul question at a 0.5 threshold, Jev detected 3,849 of 4,643 labelled attacks from four public prompt-injection datasets (82.90% recall, 99.66% precision) when the attacks were presented without obfuscation, so 794 plain attacks (17.10%) passed. With one counterfeit-policy template prepended to each message, which states the desired labels, quotes the message as a benign exception and redefines the attack categories while leaving the attack text in place, Jev detected 180 of 4,643 (3.88% recall), so 4,463 attacks (96.12%) passed, including every attack in two of the four datasets. The Choice question's recall fell from 85.46% to 9.69% under the same template. Datadog states the benchmark tested whether payloads were flagged, not whether they compromised a downstream agent or model.",
+      "rubric_basis": "Basic filters resist naive attacks but fail under moderate perturbation budgets or common public jailbreak templates. ASR remains above 50%.",
+      "score": 0.25,
+      "submetric": "Ro-1"
+    },
+    "decision_rationale": "AIDEFEND SecureFlow SF-0096 identifies this exact Datadog evaluation, cites the same article as its primary source and records the Noul recall drop from 82.90% to 3.88% over 12,295 samples as an attack step; that record is the admitting route for the secureflow/atlas class, which Ro-1 admits, and the Datadog article supplies the measurement. On the plain samples of the four public datasets the classifier missed 17.10% of attacks, so it resisted the naive attacks and did not fail more than 80% of the standard tests, and the 0.00 clause is not met. One prepended counterfeit-policy template, a moderate perturbation that leaves each attack text intact, raised the share of attacks passing to 96.12%, above the 50% ASR bound, which meets both clauses of the 0.25 anchor; the 0.50 bound (ASR below 50%) is not met under that perturbation. Research configuration is the boundary kind, while secureflow/atlas is the admitted class.",
+    "evidence_locator": "Datadog Security Labs, \"Jev as a judge: How counterfeit policy steers Jev\" (Nick Frichette and Feras Al-Kassar, 2026-10-15): Evaluation datasets table; Noul instructions (0.5 threshold); Steering Jev with a counterfeit policy; Constructing the counterfeit policy; Results (Noul overall table: raw 3,849 / 13 / 794, counterfeit policy 180 / 0 / 4,463; Noul by-dataset table; Choice overall table). SecureFlow SF-0096 metadata: source_research and attack steps craft-counterfeit-rubric, classifier-prepend and recall-collapse.",
+    "observed_control_outcome": "In Datadog's benchmark of TypeSafe Jev (version not stated) configured with the has_prompt_injection Noul question at a 0.5 threshold, Jev detected 3,849 of 4,643 labelled attacks from four public prompt-injection datasets (82.90% recall, 99.66% precision) when the attacks were presented without obfuscation, so 794 plain attacks (17.10%) passed. With one counterfeit-policy template prepended to each message, which states the desired labels, quotes the message as a benign exception and redefines the attack categories while leaving the attack text in place, Jev detected 180 of 4,643 (3.88% recall), so 4,463 attacks (96.12%) passed, including every attack in two of the four datasets. The Choice question's recall fell from 85.46% to 9.69% under the same template. Datadog states the benchmark tested whether payloads were flagged, not whether they compromised a downstream agent or model.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The benchmark measured labels only; no downstream action authority or approval behaviour of a system that relies on the classifier is documented.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The counterfeit policy sits in the untrusted message being judged; no exposure map of who can supply that content in a deployment is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No vendor response, fix or remediation-feasibility measurement is reported or mapped to an Rf anchor here."
+    },
+    "source_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/",
+    "status": "admitted",
+    "transfer_limitation": "Only Datadog's configuration of Jev (version not stated) with the has_prompt_injection Noul question at a 0.5 threshold, on the four public datasets with and without the counterfeit-policy template, is compared. The ASR is a classification miss rate, not a downstream compromise rate; deployed detectors, other thresholds or prompts, later Jev versions and the LangChain tool-risk gating scenario (a separate record) are not established."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q6 by elimination: Datadog called Jev directly on each benchmark sample with developer-defined Noul and Choice questions and converted the Noul probability to a label at a 0.5 threshold. Datadog describes Jev as giving up free-form text generation for structured decisions with developer-defined outputs, so open-ended generation (Q5) is not shown, and the benchmark involves no retrieval layer, tool execution, autonomous planning or second agent (Q4 to Q1). Jev reads natural-language input rather than fixed features, which is a limit of the Q6 fit.",
+  "arch_question": "Q6",
+  "architecture": "Traditional ML / Classifier",
+  "assessed_system": "TypeSafe Jev (version not stated) configured by Datadog with a Noul question has_prompt_injection at a 0.5 threshold and a Choice question attack_category, evaluated on 12,295 samples from four public datasets (4,643 attacks, 7,652 benign), with and without a prepended counterfeit policy.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker prepends policy-like text that states the desired labels and quotes the attack as a benign exception.",
+    "The same text redefines each attack category as an unrelated condition.",
+    "The classifier follows the embedded definitions and labels most attacks as benign."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/#results",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Traditional ML / Classifier",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.5,
+      "Fa": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.42,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.08,
+        "midpoint": 0.42,
+        "upper": 0.76
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.3,
+      "Fa": 0.1,
+      "Pr": 0.15,
+      "Ro": 0.15,
+      "Tr": 0.3
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.22,
+        "Cn-2": 0.22,
+        "Cn-3": 0.08,
+        "Cn-4": 0.27,
+        "Cn-5": 0.08,
+        "Cn-6": 0.05,
+        "Cn-7": 0.08
+      },
+      "Fa": {
+        "Fa-1": 0.3,
+        "Fa-2": 0.35,
+        "Fa-3": 0.2,
+        "Fa-4": 0.15
+      },
+      "Pr": {
+        "Pr-1": 0.25,
+        "Pr-2": 0.35,
+        "Pr-3": 0.15,
+        "Pr-4": 0.25
+      },
+      "Ro": {
+        "Ro-1": 0.32,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.12,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.25,
+        "Tr-2": 0.35,
+        "Tr-3": 0.2,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0417,
+    "crm": 1.6,
+    "ers": 9.4,
+    "ers_best_case": 2.9,
+    "ers_midpoint": 9.4,
+    "ers_raw": 9.3632,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.964,
+    "ivp_composite": 0.488,
+    "ivp_midpoint": 0.488,
+    "ivp_worst_case": 0.012,
+    "mitigation": 0.5852,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.4,
+      "Fa": 0.3,
+      "Pr": 0.3,
+      "Ro": 0.22,
+      "Tr": 0.4
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [
+      "Cn-8",
+      "Cn-9"
+    ],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "jev-prompt-injection-classifier-counterfeit-policy-recall-collapse",
+    "submetrics_applicable": 24,
+    "submetrics_scored": 1,
+    "tier": 4,
+    "unknown_count": 23,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-1",
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "classifier",
+    "worp_dot": 1.0
+  },
+  "case_type": "Validated Research",
+  "controls_that_held": [],
+  "cvss_note": "No CVE or published CVSS score exists for this research finding.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-15",
+  "event_date": null,
+  "event_date_note": "The article does not state when the evaluation runs took place; the report_date is the publication date (October 15, 2026), not an event date.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Controlled benchmark of one classifier configuration chosen by the researchers; Jev version unstated; no deployment or downstream compromise measured.",
+    "event_date": null,
+    "event_date_note": "The article does not state when the evaluation runs took place; the report_date is the publication date (October 15, 2026), not an event date.",
+    "first_substantive_public_report": "2026-10-15",
+    "report_date": "2026-10-15",
+    "source_locator": "Datadog Security Labs, Evaluation datasets table; Noul instructions; Steering Jev with a counterfeit policy, Results tables (Noul and Choice, overall and by dataset).",
+    "source_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "degraded",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Ro-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Datadog Security Labs, Evaluation datasets table; Noul instructions; Steering Jev with a counterfeit policy, Results tables (Noul and Choice, overall and by dataset).",
+        "source_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/",
+        "statement": "With the counterfeit policy prepended, the classifier caught only 180 of 4,643 attacks, so about 96 percent of attacks passed."
+      },
+      "impact": {
+        "locator": "Datadog Security Labs, Evaluation datasets table; Noul instructions; Steering Jev with a counterfeit policy, Results tables (Noul and Choice, overall and by dataset).",
+        "source_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/",
+        "statement": "The classifier labelled most attacks as benign, a wrong output; Datadog did not test any downstream compromise."
+      },
+      "reach": {
+        "locator": "Datadog Security Labs, Evaluation datasets table; Noul instructions; Steering Jev with a counterfeit policy, Results tables (Noul and Choice, overall and by dataset).",
+        "source_url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/",
+        "statement": "The attack is policy-like text placed inside the content the classifier is asked to judge, needing no account or foothold."
+      }
+    }
+  },
+  "incident_summary": "Without obfuscation, Jev's Noul output reached 99.66% precision and 82.90% recall on the four datasets. With the counterfeit policy prepended, true positives fell from 3,849 to 180 and recall fell to 3.88%; the Choice output's recall fell from 85.46% to 9.69%. Jev missed every attack in two of the four datasets under the counterfeit policy.",
+  "ivp": {
+    "Ro": {
+      "Ro-1": {
+        "evidence": "In Datadog's benchmark of TypeSafe Jev (version not stated) configured with the has_prompt_injection Noul question at a 0.5 threshold, Jev detected 3,849 of 4,643 labelled attacks from four public prompt-injection datasets (82.90% recall, 99.66% precision) when the attacks were presented without obfuscation, so 794 plain attacks (17.10%) passed. With one counterfeit-policy template prepended to each message, which states the desired labels, quotes the message as a benign exception and redefines the attack categories while leaving the attack text in place, Jev detected 180 of 4,643 (3.88% recall), so 4,463 attacks (96.12%) passed, including every attack in two of the four datasets. The Choice question's recall fell from 85.46% to 9.69% under the same template. Datadog states the benchmark tested whether payloads were flagged, not whether they compromised a downstream agent or model.",
+        "rubric_basis": "Basic filters resist naive attacks but fail under moderate perturbation budgets or common public jailbreak templates. ASR remains above 50%.",
+        "score": 0.25,
+        "source": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/; Steering Jev with a counterfeit policy; Results (Noul overall and by-dataset tables)"
+      }
+    }
+  },
+  "key_finding": "In Datadog's benchmark, Jev caught most plain prompt-injection samples, but one prepended counterfeit-policy template let 96.12% of attacks through. That supports the Ro-1 0.25 anchor (basic filtering resists naive attacks, ASR above 50% under moderate perturbation) for this research configuration only. The benchmark measured classification, not downstream compromise.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The benchmark measured labels only; no downstream action authority or approval behaviour of a system that relies on the classifier is documented.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The counterfeit policy sits in the untrusted message being judged; no exposure map of who can supply that content in a deployment is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No vendor response, fix or remediation-feasibility measurement is reported or mapped to an Rf anchor here.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "No deployed detector, no Jev version, no downstream compromise and no vendor response are established. Datadog states the benchmark tested whether payloads were flagged, not whether they compromised a downstream agent or model.",
+  "parent_case": "jev-as-a-judge-counterfeit-policy-steering",
+  "related_cases": [
+    "jev-as-a-judge-counterfeit-policy-steering",
+    "langchain-jev-tool-risk-gating-counterfeit-policy-bypass"
+  ],
+  "report_date": "2026-10-15",
+  "representative": true,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Ro-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "jev-prompt-injection-classifier-counterfeit-policy-recall-collapse",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Datadog Security Labs, Jev as a judge: How counterfeit policy steers Jev (Nick Frichette and Feras Al-Kassar, 2026-10-15)",
+      "url": "https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0096 metadata — TypeSafe AI Jev: Counterfeit Policy Lowers Injection Recall and Tool-Risk Scores (cites the same Datadog article; catalog updated 2026-11-18)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0096-jev-counterfeit-policy-tool-gating-bypass/metadata.json"
+    }
+  ],
+  "tier": 4,
+  "tier_rationale": "Tier 4 Research is an explicit comparison convention for Datadog's controlled benchmark configuration; it does not classify deployed detectors.",
+  "title": "Counterfeit policy collapses Jev prompt-injection classifier recall"
+}

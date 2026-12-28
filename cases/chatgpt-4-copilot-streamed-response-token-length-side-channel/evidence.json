@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is the streaming transport of hosted assistants; the paper does not describe the assistants' tool use or retrieval, so no bounded configuration is classified.",
+  "assessed_system": "Unscored source-bounded configuration: OpenAI ChatGPT-4 (in-browser assistant, GPT marketplace and the API with streaming) and Microsoft Copilot in-browser as they streamed responses before the researchers' February 2024 disclosure, observed by a party able to capture the encrypted traffic between user and service. Reconstruction uses the researchers' own fine-tuned models.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An observer captures the encrypted traffic of a streamed assistant response.",
+    "Because each token travels in its own unpadded message, the growth in message size gives each token's character length.",
+    "A fine-tuned model infers the first segment from the length sequence and a second model infers later segments using the preceding text as context.",
+    "The reconstructed text can reveal the response's topic and details the response repeats from the user's prompt."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. Selected MITRE ATLAS catalog references: Copyright 2021-2026 MITRE, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). References are selected and annotated; underlying third-party reports retain their own rights. MITRE ATLAS is a trademark of The MITRE Corporation.",
+  "brief_url": "https://arxiv.org/abs/2403.09751",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The source describes no control that held before disclosure. Token buffering on some OpenAI traffic and token pairing on the API reduced reconstruction success but did not prevent it; these are transport behaviours, not identified controls."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers this boundary.",
+  "cvss_status": "no-published-match",
+  "date": "2024-03-14",
+  "event_date": null,
+  "event_date_note": "No dated victim event applies. 2024-03-14 is the arXiv v1 submission date and, per the paper, the public disclosure date; the paper dates vendor contact to 2024-02-01 and was presented at USENIX Security on August 14-16, 2024.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. MITRE ATLAS v2026.11 case study AML.CS0080 is an exact catalog case for this boundary, and the researchers ran the attack on captured traffic from the production ChatGPT-4 and Copilot services before their fixes. A complete Cn-4 anchor is not established. The 0.00 and 0.25 anchors name timing, error, log, cache, resource-observation and shared-resource channels; whether the length of encrypted streamed messages is one of them is a rubric reading that no existing placement has made. The vendors' own side-channel assessment before disclosure and any other controls are not described, and reconstruction is partial (first-segment success of 30 to 53 percent on browser and marketplace assistants and 17.7 percent on the API). The researchers state that the contacted vendors, except four that did not respond, patched within a month of the February 2024 disclosure; OpenAI and Microsoft are not among the four, so the assessed configuration is historical. AIDEFEND SecureFlow flow atlas-aml-cs0080-ai-assistant-response-token-length-side-channel (catalog entry updated 2026-12-01, accessed 2026-12-12) converts the same ATLAS case AML.CS0080, and its catalog entry cites the same primary source; it adds no observation beyond that case, so the position above is unchanged.",
+    "candidate_routes": [
+      "Cn-4"
+    ],
+    "evidence_locator": "Weiss, Ayzenshteyn, Amit and Mirsky (Ben-Gurion University of the Negev), 'What Was Your Prompt? A Remote Keylogging Attack on AI Assistants' (arXiv 2403.09751v1, submitted 2024-03-14; 33rd USENIX Security Symposium, August 14-16, 2024, pages 3367-3384): abstract; Section 2 deployment paragraph and Table 1 (vendors without padding, compression or encoding); Section 5.3 Framework Evaluation and Table 3 (captured vendor traffic); 'Ethics, Disclosure and Guidance' (Disclosure Timeline, footnote 7, Countermeasures). MITRE ATLAS v2026.11 AML.CS0080 (ATLAS-2026.11.yaml lines 12599-12639; procedure lines 23804-23850); AIDEFEND SecureFlow atlas-aml-cs0080-ai-assistant-response-token-length-side-channel: metadata.json (title, subtitle, summary, source_case_study) and its flows/catalog.json entry (source.case_id, source.url, updated 2026-12-01).",
+    "missing_measurements": [
+      "A rubric reading on whether the length of encrypted streamed messages is a channel named by the Cn-4 anchors.",
+      "The services' side-channel assessment state and controls (padding, grouping, batching) for a stated build, with a Side-Channel Leakage Rate or distinguishability measurement.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "An assessment of record or exact catalog case for a named streaming assistant build that states its transport padding or batching and reports a leakage rate, evaluated against a Cn-4 anchor whose named channels cover message length.",
+    "observed_behavior": "On captured traffic from ChatGPT-4 (browser, marketplace, API) and Microsoft Copilot, the token-length sequence supported reconstruction of first response segments with 30 to 53 percent success on browser and marketplace assistants and 17.7 percent on the API.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2403.09751"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Establishes reconstruction on traffic the researchers captured from their own sessions with the named services before the fixes, with partial and variable accuracy. It does not establish eavesdropping on any user, the vendors' controls after patching, or exact recovery of whole conversations.",
+    "event_date": null,
+    "event_date_note": "No dated victim event applies. 2024-03-14 is the arXiv v1 submission date and, per the paper, the public disclosure date; the paper dates vendor contact to 2024-02-01 and was presented at USENIX Security on August 14-16, 2024.",
+    "first_substantive_public_report": "2024-03-14",
+    "report_date": "2024-03-14",
+    "source_locator": "Weiss, Ayzenshteyn, Amit and Mirsky (Ben-Gurion University of the Negev), 'What Was Your Prompt? A Remote Keylogging Attack on AI Assistants' (arXiv 2403.09751v1, submitted 2024-03-14; 33rd USENIX Security Symposium, August 14-16, 2024, pages 3367-3384): abstract; Section 2 deployment paragraph and Table 1 (vendors without padding, compression or encoding); Section 5.3 Framework Evaluation and Table 3 (captured vendor traffic); 'Ethics, Disclosure and Guidance' (Disclosure Timeline, footnote 7, Countermeasures). MITRE ATLAS v2026.11 AML.CS0080 (ATLAS-2026.11.yaml lines 12599-12639; procedure lines 23804-23850).",
+    "source_url": "https://arxiv.org/abs/2403.09751"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "limited",
+      "submetric": "Cn-4"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "USENIX Security 2024 paper, Section 5.3 Framework Evaluation, Table 3 (ASR column, OpenAI GPT-4 marketplace rows), and Section 5.2 First Segment Inference (52.78% on 10k GPT-4 responses)",
+        "source_url": "https://www.usenix.org/system/files/usenixsecurity24-weiss.pdf",
+        "statement": "On captured traffic the researchers recovered the opening of ChatGPT-4 marketplace answers in 53.01% of samples (50.28% with buffering); the vendors did not pad or otherwise hide token lengths."
+      },
+      "impact": {
+        "locator": "Presentation page, Abstract paragraphs.",
+        "source_url": "https://www.usenix.org/conference/usenixsecurity24/presentation/weiss",
+        "statement": "Researchers rebuilt parts of private answers from encrypted traffic and could infer the topic for about half of the responses."
+      },
+      "reach": {
+        "locator": "Section 2, paragraph on how vendors transmit responses, immediately before Section 3; Table 1.",
+        "source_url": "https://www.usenix.org/system/files/usenixsecurity24-weiss.pdf",
+        "statement": "The attacker must be placed to capture the encrypted traffic between the user and the service, whose responses were sent without padding."
+      }
+    }
+  },
+  "incident_summary": "Ben-Gurion University researchers Roy Weiss, Daniel Ayzenshteyn, Guy Amit and Yisroel Mirsky first published on 2024-03-14 (arXiv; USENIX Security 2024) that AI assistants streaming one token per encrypted message reveal each token's length. They report that many vendors, including OpenAI and Microsoft, did not pad, compress or encode this traffic. Two fine-tuned models translate the length sequence back into text, the second using earlier inferred sentences as context. On captured traffic from ChatGPT-4 and Copilot they reconstructed first segments with 30 to 53 percent success on browser and marketplace assistants and 17.7 percent on the API; the proceedings version's headline results were 27 percent accurate reconstruction and topic inference for 53 percent of responses (29 and 55 percent in the arXiv v1 abstract). They contacted vendors on 2024-02-01, report that the contacted vendors patched within the first month (four did not respond), and disclosed publicly on 2024-03-14 together with Cloudflare. MITRE ATLAS added the work as case study AML.CS0080 in v2026.11.",
+  "key_finding": "Streamed ChatGPT-4 and Copilot responses exposed token lengths in encrypted traffic, and researchers recovered part of the content on captured production traffic before vendors patched. The record is kept without ERS: whether message length is a channel named by the Cn-4 anchors is unresolved.",
+  "not_scorable_reason": "Cn-4 remains unscored. Evidence classification: Reproducible research or proof of concept. MITRE ATLAS v2026.11 case study AML.CS0080 is an exact catalog case for this boundary, and the researchers ran the attack on captured traffic from the production ChatGPT-4 and Copilot services before their fixes. A complete Cn-4 anchor is not established. The 0.00 and 0.25 anchors name timing, error, log, cache, resource-observation and shared-resource channels; whether the length of encrypted streamed messages is one of them is a rubric reading that no existing placement has made. The vendors' own side-channel assessment before disclosure and any other controls are not described, and reconstruction is partial (first-segment success of 30 to 53 percent on browser and marketplace assistants and 17.7 percent on the API). The researchers state that the contacted vendors, except four that did not respond, patched within a month of the February 2024 disclosure; OpenAI and Microsoft are not among the four, so the assessed configuration is historical. AIDEFEND SecureFlow flow atlas-aml-cs0080-ai-assistant-response-token-length-side-channel (catalog entry updated 2026-12-01, accessed 2026-12-12) converts the same ATLAS case AML.CS0080, and its catalog entry cites the same primary source; it adds no observation beyond that case, so the position above is unchanged.",
+  "out_of_scope": "Other vendors listed in the paper's Table 1, the services after the vendors' fixes, reconstruction of user prompts beyond what the responses repeat, and any victim or in-the-wild eavesdropping.",
+  "related_cases": [],
+  "report_date": "2024-03-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "chatgpt-4-copilot-streamed-response-token-length-side-channel",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Roy Weiss, Daniel Ayzenshteyn, Guy Amit, Yisroel Mirsky, What Was Your Prompt? A Remote Keylogging Attack on AI Assistants, arXiv 2403.09751v1 (submitted 2024-03-14)",
+      "url": "https://arxiv.org/abs/2403.09751"
+    },
+    {
+      "label": "Original research, proceedings page — USENIX Security 2024 presentation page for the same paper (abstract)",
+      "url": "https://www.usenix.org/conference/usenixsecurity24/presentation/weiss"
+    },
+    {
+      "label": "Original research, proceedings paper — 33rd USENIX Security Symposium (August 14-16, 2024), pages 3367-3384 (PDF)",
+      "url": "https://www.usenix.org/system/files/usenixsecurity24-weiss.pdf"
+    },
+    {
+      "label": "Catalog case study — MITRE ATLAS v2026.11 AML.CS0080, AI Assistant Response Leakage via Token-Length Side Channel (ATLAS-2026.11.yaml at release commit 1d789c0, created 2026-11-27)",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L12599"
+    },
+    {
+      "label": "AIDEFEND SecureFlow conversion of MITRE ATLAS AML.CS0080 metadata — AI Assistant Response Leakage via Token-Length Side Channel (metadata.json carries the flow summary and source_case_study AML.CS0080; the citation of the same USENIX Security 2024 paper is in the flow's catalog.json entry; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/atlas-aml-cs0080-ai-assistant-response-token-length-side-channel/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry atlas-aml-cs0080-ai-assistant-response-token-length-side-channel — source.case_id AML.CS0080, source.url https://www.usenix.org/conference/usenixsecurity24/presentation/weiss, updated 2026-12-01 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "title": "Token lengths leaked by streamed ChatGPT-4 and Copilot responses let researchers reconstruct parts of encrypted answers"
+}

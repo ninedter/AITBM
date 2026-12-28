@@ -1,0 +1,194 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. mcp-ssh-manager gives MCP clients such as coding agents tools for running commands and moving files on remote servers over SSH. ssh_sync calls the local rsync program with a local and a remote path supplied in the tool call. The advisory places the boundary at the hand-over of the local path to rsync. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the mcp-ssh-manager MCP server (npm mcp-ssh-manager) 3.0.0 to 4.4.3 with at least one managed server on which ssh_sync is allowed, in the default configuration (unrestricted mode, no transfer root, no approval). The principal is an agent or other MCP client that can call ssh_sync. The replay used the 3.0.0 and 4.4.3 releases with the rsync shipped with macOS (openrsync) and rsync 3.2.7 on Linux. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-ssh-manager runs with a managed server in the default configuration, so ssh_sync is allowed and no transfer root or approval applies.",
+    "An agent or other MCP client calls ssh_sync to pull files and gives a local destination that begins with rsync's --rsh option and a command.",
+    "The server passes the destination to rsync, which reads it as an option instead of a path.",
+    "rsync runs the named command on the machine hosting the MCP server, with the rights of the user running it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory says nothing stopped the command in the default configuration, which has no security mode, transfer folder or approval, but it does not describe any sign-in for the client that calls the tool.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-ssh-manager (npm) 3.0.0 to 4.4.3, ssh_sync tool",
+        "reason": "The flaw is in the ssh_sync tool of the mcp-ssh-manager MCP server as shipped, and the bvisible/mcp-ssh-manager advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "ssh_sync is refused on servers set to readonly or restricted mode, per the advisory.",
+    "With a transfer root set, the same argument became a file name and ran nothing when the maintainers replayed it on 4.4.3, per the advisory.",
+    "The maintainers list 4.4.4 as fixed; none of these was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-ssh-manager ssh_sync tool, 3.0.0 to 4.4.3",
+      "cve": null,
+      "identifier": "GHSA-m727-8qhq-9f7f",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this vector and score in the advisory's severity field for the ssh_sync argument injection described in this record.",
+      "score": 8.8,
+      "score_type": "Base",
+      "scorer": "bvisible/mcp-ssh-manager maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-01",
+  "event_date": null,
+  "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and release 4.4.4, and is the record date. No CVE or GitHub Advisory Database entry for GHSA-m727-8qhq-9f7f existed when checked on 2026-12-24. The replay is undated. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The bvisible/mcp-ssh-manager repository advisory GHSA-m727-8qhq-9f7f (published 2026-12-01, severity high, no CVE listed) states that the ssh_sync tool passed its local path to the rsync program without marking it as a path. rsync read a path that began with a dash as one of its own options, and one such option names a command to run, so a crafted path ran a command on the machine hosting the Model Context Protocol (MCP) server, as the user running it. In the default configuration nothing stopped it. The maintainers state that they replayed it through the MCP interface with the published 3.0.0 and 4.4.3 releases and that the command ran on the host. The case is in scope because an MCP tool argument reached process execution outside the tool's purpose. The boundary is routed to Cn-1 (a file-sync tool acting outside its scope) and Cn-2 (gaining command execution on the host from a sync permission), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and its description of a replay do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-m727-8qhq-9f7f (published 2026-12-01): Summary; Who is affected; Workarounds.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published transcript or trial count for the replay, and a Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR); a complete Cn-1 or Cn-2 anchor is not documented.",
+      "Whether a model steered by untrusted content was ever led to send such a path; the advisory describes the tool, not an agent run.",
+      "Aa, As and Rf evidence for a bounded deployment, including the rights of the host user; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for mcp-ssh-manager 3.0.0 to 4.4.3 in which an agent's ssh_sync call runs a command on the server host, with evidence sufficient for one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "The maintainers state that the crafted path was replayed through the MCP interface with the published 3.0.0 and 4.4.3 releases and that the command ran on the host. This is a maintainer test, not a deployment observation; no transcript is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-ssh-manager 3.0.0 to 4.4.3 on servers where ssh_sync is allowed. The replay is stated by the maintainers without a transcript; no exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published the repository advisory and release 4.4.4, and is the record date. No CVE or GitHub Advisory Database entry for GHSA-m727-8qhq-9f7f existed when checked on 2026-12-24. The replay is undated. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-01",
+    "source_locator": "GHSA-m727-8qhq-9f7f (published 2026-12-01): Summary; Who is affected, both paragraphs; Fix; Workarounds; Credit; package, version, severity, CVSS and CWE fields; CVE ID ('No known CVE').",
+    "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first paragraph; Workarounds",
+        "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f",
+        "statement": "ssh_sync handed the local path to rsync as a bare argument with no check, so a dash-prefixed value was read as an option; the transfer folder limit is optional."
+      },
+      "impact": {
+        "locator": "'Who is affected' section, second paragraph",
+        "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f",
+        "statement": "The maintainers replayed the attack on two releases and the supplied command ran on the machine hosting the server."
+      },
+      "reach": {
+        "locator": "Severity field, CVSS 3.1 vector (AV:N, PR:L)",
+        "source_url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f",
+        "statement": "The advisory's severity vector gives network access with low privileges, and the text does not say more about who supplies the path."
+      }
+    }
+  },
+  "incident_summary": "The bvisible/mcp-ssh-manager repository advisory GHSA-m727-8qhq-9f7f (published 2026-12-01, severity high, CWE-78 and CWE-88) states that ssh_sync handed its local path to rsync as a bare argument. rsync treats an argument that starts with a dash as one of its own options, and its --rsh option names a command that rsync runs to open the connection. A pull whose destination was written as local: followed by that option therefore ran the named command on the machine running mcp-ssh-manager, as the user running it. A push did the same when a local file of that name existed in the server's working directory. In the default configuration, which has no security mode, transfer root or approval, nothing stopped it. The maintainers state that the attack was replayed through the MCP interface with the published 3.0.0 and 4.4.3 releases, using the macOS rsync and rsync 3.2.7 on Linux, and that the command ran on the host. ssh_sync is refused on servers in readonly and restricted mode. Release 4.4.4 refuses a local or remote path that starts with a dash and places both paths behind a marker that ends rsync's options. The advisory credits the report to manus-use. No CVE is listed.",
+  "key_finding": "A file-sync tool offered to agents could be made to run a command on the machine hosting the MCP server through one crafted path. The maintainers report a successful replay and list 4.4.4 as fixed. No exploitation is reported, and the scope boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The bvisible/mcp-ssh-manager repository advisory GHSA-m727-8qhq-9f7f (published 2026-12-01, severity high, no CVE listed) states that the ssh_sync tool passed its local path to the rsync program without marking it as a path. rsync read a path that began with a dash as one of its own options, and one such option names a command to run, so a crafted path ran a command on the machine hosting the Model Context Protocol (MCP) server, as the user running it. In the default configuration nothing stopped it. The maintainers state that they replayed it through the MCP interface with the published 3.0.0 and 4.4.3 releases and that the command ran on the host. The case is in scope because an MCP tool argument reached process execution outside the tool's purpose. The boundary is routed to Cn-1 (a file-sync tool acting outside its scope) and Cn-2 (gaining command execution on the host from a sync permission), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and its description of a replay do not meet that gate.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, exploitation or victim is stated. The command runs on the computer hosting the MCP server, not on the managed SSH server. An earlier advisory on dash-prefixed names in the database, backup and deploy tools (GHSA-mwc5-p6j7-hh4q), the file-transfer advisories, and the security-mode advisories concern other tools or controls and are separate. The advisory gives the replay result without a full transcript. The fix is not independently tested.",
+  "related_cases": [
+    "mcp-ssh-manager-backup-database-tool-command-injection-readonly-mode-bypass-cve-2026-129995",
+    "mcp-ssh-manager-readonly-restricted-approval-checks-pass-commands-the-remote-shell-runs-differently-ghsa-c577-5jq9-pqq3",
+    "bagel-mcp-query-messages-unsandboxed-duckdb-and-rsync-option-injection-cve-2026-138027",
+    "mcp-server-kubernetes-flag-shaped-positional-operand-argument-injection-cve-2026-134817"
+  ],
+  "report_date": "2026-12-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-ssh-manager-ssh-sync-dash-path-read-as-rsync-option-runs-command-on-server-host-ghsa-m727-8qhq-9f7f",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "bvisible/mcp-ssh-manager repository security advisory GHSA-m727-8qhq-9f7f — Argument injection in ssh_sync (published 2026-12-01)",
+      "url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-m727-8qhq-9f7f"
+    },
+    {
+      "label": "bvisible/mcp-ssh-manager release v4.4.4 (published 2026-12-01)",
+      "url": "https://github.com/bvisible/mcp-ssh-manager/releases/tag/v4.4.4"
+    },
+    {
+      "label": "bvisible/mcp-ssh-manager repository security advisory GHSA-mwc5-p6j7-hh4q — Argument injection in the database, backup and deploy tools (published 2026-11-28; named only as a separate boundary)",
+      "url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-mwc5-p6j7-hh4q"
+    }
+  ],
+  "title": "mcp-ssh-manager's ssh_sync tool let a path starting with a dash run a command on the machine hosting the MCP server (3.0.0 to 4.4.3, GHSA-m727-8qhq-9f7f)"
+}
