@@ -47,7 +47,7 @@ ACI uses a fixed component weight profile across deployment tiers. This is inten
 ACI weighted geometric mean:
 
 ```
-ACI_(composite) = Pc^(w_(pc)) × Ec^(w_(ec)) × Tf^(w_(tf)),wherew_(pc)+w_(ec)+w_(tf) = 1.00
+ACI_(composite) = Pc^(w_(pc)) × Ec^(w_(ec)) × Tf^(w_(tf)), where w_(pc)+w_(ec)+w_(tf) = 1.00
 ```
 
 Basis. This is the general form of the ACI composite, allowing component weights while keeping the geometric-mean structure. In this release every weight is fixed at one-third, so it reduces to the cube-root form in Section 3.3.4.

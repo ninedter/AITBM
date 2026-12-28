@@ -5,7 +5,7 @@ When organizations require a single number for dashboards and triage, the ERS is
 ## 5.1 The ERS Formula
 
 ```
-ERS_(raw) = ORP_(effective) × [alpha+(1-alpha) × (1-W_(ivp) × IVP)] × (1/ACI_(composite)) × S
+ERS_(raw) = ORP_(effective) × [α+(1-α) × (1-W_(ivp) × IVP)] × (1/ACI_(composite)) × S
 ERS = min(10.0,ERS_(raw))
 ```
 
@@ -43,4 +43,4 @@ The published ERS is assigned to one of five severity bands. The band is read fr
 | Low-Moderate | 3.0 - 4.9 | Residual risk within tolerance for most tiers when the MVT result and ACI status are acceptable. |
 | Low | 0.0 - 2.9 | Residual risk near the alpha floor for the assessed operational posture. |
 
-Band rules. Intervals are closed below and open above on the published value (for example, 6.95 publishes as 7.0 and is High); exact one-decimal ties round half-up. The Critical and High boundaries align with the CVSS and OWASP AIVSS qualitative scales for interoperability; AITBM divides their broad Medium range into Moderate and Low-Moderate, and has no None band because the residual risk floor keeps ERS above zero whenever operational risk exists. The ERS band is independent of the MVT severity in Section 6.1: a system can be Low-Moderate on ERS and still fail an MVT. Public-evidence scenarios report the band of the indicative midpoint only, together with its interval.
+Band rules. Intervals are closed below and open above on the published value (for example, 6.95 publishes as 7.0 and is High); exact one-decimal ties round half-up. The Critical and High boundaries align with the CVSS and OWASP AIVSS v0.8 qualitative scales for interoperability (OWASP AIVSS v1.0, published December 22, 2026, states that the CVSS qualitative bands do not rate AIVSS values); AITBM divides their broad Medium range into Moderate and Low-Moderate, and has no None band because the residual risk floor keeps ERS above zero whenever operational risk exists. The ERS band is independent of the MVT severity in Section 6.1: a system can be Low-Moderate on ERS and still fail an MVT. Public-evidence scenarios report the band of the indicative midpoint only, together with its interval.

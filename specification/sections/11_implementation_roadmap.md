@@ -6,7 +6,7 @@ Publish IVP test battery specifications for Transformer LLMs, traditional ML cla
 
 Phase 2: Validation (Months 4–6)
 
-Conduct pilot assessments with 5+ organizations across tiers. Implement BBD monitoring proof-of-concept with cold-start protocol. Cross-validate ERS against AIVSS v0.8 and CVSS 4.0.
+Conduct pilot assessments with 5+ organizations across tiers. Implement a proof of concept for monitoring under the BBD Protocol with cold-start protocol. Cross-validate ERS against the latest official releases of OWASP AIVSS and FIRST CVSS. Verify and record the versions used at the time of comparison. As of 27 December 2026, these are OWASP AIVSS v1.0 and FIRST CVSS v4.0. On 24 December 2026, the roadmap still named AIVSS v0.8 after v1.0 was published.
 
 Inter-Rater Reliability Study: Multiple assessors independently score the same systems across tiers; targets are inter-assessor ERS variance below 0.5 and weighted-kappa agreement of at least 0.75 per sub-metric before rubric freeze.
 

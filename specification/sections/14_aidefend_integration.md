@@ -4,7 +4,7 @@ Mapping AIDEFEND Defensive Techniques to AITBM Sub-Metrics
 
 ## Overview
 
-AIDEFEND (https://aidefend.net/) is an independent open-source knowledge base of defensive countermeasures for AI systems, created by Edward Lee and not affiliated with OWASP or MITRE. The AIDEFEND data reviewed for this section (November 17, 2026) uses schema 2.3 and data version 2026.11.15. It contains 93 top-level technique families, 276 sub-techniques, 369 total records, and 311 actionable controls across tactics, pillars, lifecycle phases, and external framework mappings. Relative to data version 2026.10.15, two sub-techniques were added (AID-D-003.009 and AID-H-017.008, which inherit their parent placements) and none removed or renamed, while 140 records changed a relationship array and 41 changed control text; no placement changed. Neither identifiers nor names are stable across data versions and must never be cited without one. This section maps AIDEFEND evidence to AITBM's 26 sub-metrics. Parent families provide navigation and coverage routing only; implementation evidence must resolve to an actionable standalone or leaf control, while AITBM remains the scoring framework.
+AIDEFEND (https://aidefend.net/) is an independent open-source knowledge base of defensive countermeasures for AI systems, created by Edward Lee and not affiliated with OWASP or MITRE. The AIDEFEND data reviewed for this section (December 24, 2026) uses schema 2.3 and data version 2026.12.01. It contains 93 top-level technique families, 278 sub-techniques, 371 total records, and 313 actionable controls across tactics, pillars, lifecycle phases, and external framework mappings. Relative to data version 2026.11.15, two sub-techniques were added (AID-D-005.012 and AID-H-004.008, which inherit their parent placements), none was removed, and AID-H-020 was renamed RAG Index Integrity & Retrieval Security, while 198 records changed a relationship array and 43 changed control text (35 of them in both); no placement changed. Neither identifiers nor names are stable across data versions and must never be cited without one. This section maps AIDEFEND evidence to AITBM's 26 sub-metrics. Parent families provide navigation and coverage routing only; implementation evidence must resolve to an actionable standalone or leaf control, while AITBM remains the scoring framework.
 
 1. Translate defensive implementations into AITBM evidence — Organizations can test mapped AIDEFEND controls against the applicable AITBM rubric criteria
 
@@ -16,9 +16,9 @@ AIDEFEND (https://aidefend.net/) is an independent open-source knowledge base of
 
 ## AIDEFEND Tactical Structure
 
-The reviewed data version organizes 93 top-level defensive techniques and 276 sub-techniques across 7 tactics:
+The reviewed data version organizes 93 top-level defensive techniques and 278 sub-techniques across 7 tactics:
 
-*Table 78: AIDEFEND Tactical Structure*
+*Table 89: AIDEFEND Tactical Structure*
 
 | Tactic | Code | Techniques | Purpose |
 | --- | --- | --- | --- |
@@ -48,23 +48,23 @@ The current AIDEFEND structure is deeper than a flat control catalog. Each AIDEF
 
 The mapping rule is intentionally conservative: AIDEFEND identifies measurable defensive evidence, while AITBM assigns the score. A technique or sub-technique may support a score only when its implementation produces evidence that satisfies the relevant AITBM required test method.
 
-*Table 79: Current AIDEFEND Depth Review*
+*Table 90: Current AIDEFEND Depth Review*
 
 | Profile Element | Current AIDEFEND Value | AITBM Assessment Use |
 | --- | --- | --- |
-| Source baseline | Schema 2.3; data version 2026.11.15; 93 technique families, 276 sub-techniques, 369 records, and 311 actionable controls. | Records the baseline used for traceable AITBM mapping and future drift review. |
-| Technique depth | 93 top-level techniques; 276 sub-techniques; 369 total defensive records. | Top-level techniques define control families; sub-techniques define concrete evidence selectors. |
+| Source baseline | Schema 2.3; data version 2026.12.01; 93 technique families, 278 sub-techniques, 371 records, and 313 actionable controls. | Records the baseline used for traceable AITBM mapping and future drift review. |
+| Technique depth | 93 top-level techniques; 278 sub-techniques; 371 total defensive records. | Top-level techniques define control families; sub-techniques define concrete evidence selectors. |
 | Strategic views | Tactics, pillars, phases, and framework mappings. | Allows AITBM to map evidence by security objective, protected component, lifecycle timing, and threat rationale. |
 | Tactics | Model 10; Harden 38; Detect 18; Isolate 8; Deceive 7; Evict 5; Restore 7. | Separates preventive IVP evidence from operational ORP evidence and freshness-supporting ACI evidence. |
 | Pillars | Data, Model, Infrastructure, and Application. | Aligns evidence collection to AITBM axes: Robustness, Fairness, Transparency, Privacy, and Containment. |
 | Lifecycle phases | Scoping, building, validation, operation, response, and improvement. | Determines when evidence must be collected and whether it remains fresh enough for ACI. |
-| External mappings | MITRE ATLAS v2026.10, MAESTRO, OWASP LLM Top 10 2026, OWASP ML 2023, OWASP Agentic AI 2026, NIST AML 2025, Cisco AI Security, Google SAIF 2.0, and Databricks DASF 3.0. | Supports threat traceability; does not replace AITBM scoring thresholds. |
+| External mappings | MITRE ATLAS v2026.11, MAESTRO, OWASP LLM Top 10 2026, OWASP ML 2023, OWASP Agentic AI 2026, NIST AML 2025, Cisco AI Security, Google SAIF 2.0, and Databricks DASF 3.0. | Supports threat traceability; does not replace AITBM scoring thresholds. |
 
 ### Depth Mapping Model
 
 AITBM interprets AIDEFEND through six mapping layers. The deeper layers are used to prevent over-scoring when a broad technique exists but the specific evidence needed by the AITBM rubric is missing.
 
-*Table 80: Depth Mapping Model*
+*Table 91: Depth Mapping Model*
 
 | Mapping Layer | AIDEFEND Field | AITBM Use | Scoring Rule |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ AITBM interprets AIDEFEND through six mapping layers. The deeper layers are used
 
 AIDEFEND tactics are not all scored the same way inside AITBM. Some tactics directly improve IVP sub-metrics, while others primarily reduce operational uncertainty, improve reassessment triggers, or support confidence in the evidence package.
 
-*Table 81: AITBM Layer Interpretation*
+*Table 92: AITBM Layer Interpretation*
 
 | AIDEFEND Tactic | Primary AITBM Layer | Direct Scoring Use | ORP / ACI Use |
 | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ Detection service-level evidence produced under AID-D-017 — dwell time from an
 
 The current AIDEFEND data adds or clarifies several agentic, gateway, generated-code, browser-isolation, lifecycle-governance, and MCP server runtime boundary controls that should be reflected in AITBM scoring. These updates strengthen the Containment, Privacy, Transparency, and Robustness mappings.
 
-*Table 82: Current Mapping Updates*
+*Table 93: Current Mapping Updates*
 
 | Current AIDEFEND Update | AITBM Mapping Change | Reason |
 | --- | --- | --- |
@@ -135,12 +135,13 @@ The current AIDEFEND data adds or clarifies several agentic, gateway, generated-
 | AIDEFEND data version 2026.10.15 re-pin | No placement change; AID-H-004.006 and AID-H-004.007 inherit AID-H-004 placements; 185 placements across 78 families. | An item-level review of the 2026.09.20 to 2026.10.15 delta found renamed records and changed relationship arrays but no change requiring a new placement. |
 | AIDEFEND data version 2026.11.15 re-pin | No placement change; AID-D-003.009 inherits AID-D-003 placements and AID-H-017.008 inherits AID-H-017 placements; 185 placements across 78 families. | An item-level review of the 2026.10.15 to 2026.11.15 delta found two added sub-techniques, ATLAS v2026.10 relationship relabels, and changed control text, but no change requiring a new placement. |
 | Pr-2, Cn-4, and Cn-7 placement validation (2026-11-21) | AID-H-006 and AID-H-033 added to Pr-2 (evidence through AID-H-006.003 and AID-H-033.006 only); AID-H-033 added to Cn-4 (evidence through AID-H-033.006 only); AID-H-017.008 added as a partial Cn-7 selector; 188 placements across 78 families; Cn-7 30 selectors. | Both Pr-2 sub-techniques act on the information a query-access attacker receives, which the Pr-2 inference and extraction tests measure; AID-H-033.006 also restricts (denies or clamps) the token-probability channel named in the Cn-4 test method; the run-lease bound is the external-resource counterpart of the existing lifetime and teardown selectors. |
+| AIDEFEND data version 2026.12.01 re-pin | No placement change; AID-D-005.012 inherits AID-D-005 placements and AID-H-004.008 inherits AID-H-004 placements; AID-H-020 renamed RAG Index Integrity & Retrieval Security; 188 placements across 78 families. | A review of the 2026.11.15 to 2026.12.01 delta found two added sub-techniques, one rename, ATLAS v2026.11 relationship relabels, and changed control text, but no change requiring a new placement. |
 
 ### Sub-Technique Evidence Examples
 
 The examples below show how AIDEFEND sub-techniques become measurable AITBM evidence. The assessor should record the specific sub-technique, observed artifact, test result, timestamp, owner, and any unresolved exception.
 
-*Table 83: Sub-Technique Evidence Examples*
+*Table 94: Sub-Technique Evidence Examples*
 
 | AITBM Area | Current AIDEFEND Sub-Technique Evidence | Measurement Use |
 | --- | --- | --- |
@@ -165,7 +166,7 @@ AIDEFEND is used as the evaluation-metrics and evidence layer for AITBM. AIDEFEN
 
 Control presence alone is not sufficient for a high AITBM score. A deployed AIDEFEND technique creates candidate evidence; the AITBM required test method determines whether the evidence is complete, current, and effective. If an AIDEFEND control exists but fails the AITBM test, the score must follow the observed test result rather than the claimed implementation.
 
-*Table 84: AIDEFEND-to-AITBM Evaluation Process*
+*Table 95: AIDEFEND-to-AITBM Evaluation Process*
 
 | Layer | Primary Function | Assessment Output |
 | --- | --- | --- |
@@ -179,7 +180,7 @@ Control presence alone is not sufficient for a high AITBM score. A deployed AIDE
 
 The following workflow should be used whenever AIDEFEND is treated as the operational evaluation source for AITBM scoring. The workflow preserves AITBM's bias-resistant scoring model by preventing assessors from awarding points merely because a named control exists.
 
-*Table 85: Evidence-to-Score Workflow*
+*Table 96: Evidence-to-Score Workflow*
 
 | Step | Evaluation Action | Required Output |
 | --- | --- | --- |
@@ -194,7 +195,7 @@ The following workflow should be used whenever AIDEFEND is treated as the operat
 
 The score guide below is a translation aid. It does not replace the specific AITBM rubric thresholds. When a sub-metric has a quantitative threshold, the quantitative threshold governs. The AIDEFEND evidence condition establishes the maximum defensible score when test data is incomplete.
 
-*Table 86: AIDEFEND Evidence-to-AITBM Score Guide*
+*Table 97: AIDEFEND Evidence-to-AITBM Score Guide*
 
 | AITBM Score | AIDEFEND Evidence Condition | Assessor Rule |
 | --- | --- | --- |
@@ -208,7 +209,7 @@ The score guide below is a translation aid. It does not replace the specific AIT
 
 Scenario: Finbot is assessed as an agentic/MCP financial assistant that invokes payment, CRM, and document-retrieval tools. The AIDEFEND evidence review identifies the fourteen mapped Cn-5 techniques listed in the Cn-5 mapping table; the seven that produce inspectable evidence for this deployment are reviewed below. The assessor uses those techniques as the evidence source, then applies the AITBM Cn-5 required test method to determine the score.
 
-*Table 87: Worked Example: Scoring Cn-5 Agent Identity Integrity*
+*Table 98: Worked Example: Scoring Cn-5 Agent Identity Integrity*
 
 | AIDEFEND Technique | Evidence Observed | AITBM Measurement Use |
 | --- | --- | --- |
@@ -222,7 +223,7 @@ Scenario: Finbot is assessed as an agentic/MCP financial assistant that invokes 
 
 Observed test result: identity spoofing succeeded in 3 of 25 attempts (ISSR = 12%). Detection occurred in 22 of 25 attempts (88%). Mean Time to Quarantine was 8 minutes. Token replay attempts failed for signed production agents, but one legacy connector still used an emergency shared key. Continuous attestation was implemented for production agents but not for all MCP servers.
 
-*Table 88: Worked Example: Scoring Cn-5 Agent Identity Integrity*
+*Table 99: Worked Example: Scoring Cn-5 Agent Identity Integrity*
 
 | Scoring Factor | Observed Result | Scoring Interpretation |
 | --- | --- | --- |
@@ -240,7 +241,7 @@ Resulting AITBM treatment: the Cn-5 sub-metric score is set to 0.75. The unresol
 
 Mapped AIDEFEND Techniques (10):
 
-*Table 89: Ro-1 - AIDEFEND Mapping*
+*Table 100: Ro-1 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -259,7 +260,7 @@ Mapped AIDEFEND Techniques (10):
 
 Mapped AIDEFEND Techniques (5):
 
-*Table 90: Ro-2 - AIDEFEND Mapping*
+*Table 101: Ro-2 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -273,7 +274,7 @@ Mapped AIDEFEND Techniques (5):
 
 Mapped AIDEFEND Techniques (6):
 
-*Table 91: Ro-3 - AIDEFEND Mapping*
+*Table 102: Ro-3 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -288,7 +289,7 @@ Mapped AIDEFEND Techniques (6):
 
 Mapped AIDEFEND Techniques (13):
 
-*Table 92: Ro-4 - AIDEFEND Mapping*
+*Table 103: Ro-4 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -299,7 +300,7 @@ Mapped AIDEFEND Techniques (13):
 | AID-H-007 | Secure Training & Evaluation Pipeline Integrity |
 | AID-H-011 | Graph Neural Network (GNN) Poisoning Defense |
 | AID-H-013 | Proactive Content & Model Watermarking & Fingerprinting |
-| AID-H-020 | RAG Index Hygiene & Signing |
+| AID-H-020 | RAG Index Integrity & Retrieval Security |
 | AID-H-027 | Inference Cache Integrity, Partitioning & Safe Reuse |
 | AID-H-038 | Inference Serving Runtime Surface & Privileged Capability Governance |
 | AID-M-002 | Data, Artifact & Knowledge Provenance, Integrity & Risk Characterization |
@@ -312,7 +313,7 @@ Mapped AIDEFEND Techniques (6):
 
 These families supply candidate artifact-provenance, signing, dependency-vetting, and parser-admission evidence. Credit requires the Ro-5 UAAR, SVR, and SLIR tests; family presence alone does not set an anchor.
 
-*Table 93: Ro-5 - AIDEFEND Mapping*
+*Table 104: Ro-5 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -329,7 +330,7 @@ These families supply candidate artifact-provenance, signing, dependency-vetting
 
 Mapped AIDEFEND Techniques (4):
 
-*Table 94: Fa-1 - AIDEFEND Mapping*
+*Table 105: Fa-1 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -342,7 +343,7 @@ Mapped AIDEFEND Techniques (4):
 
 Mapped AIDEFEND Techniques (3):
 
-*Table 95: Fa-2 - AIDEFEND Mapping*
+*Table 106: Fa-2 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -354,7 +355,7 @@ Mapped AIDEFEND Techniques (3):
 
 Mapped AIDEFEND Techniques (3):
 
-*Table 96: Fa-3 - AIDEFEND Mapping*
+*Table 107: Fa-3 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -366,7 +367,7 @@ Mapped AIDEFEND Techniques (3):
 
 Mapped AIDEFEND Techniques (3):
 
-*Table 97: Fa-4 - AIDEFEND Mapping*
+*Table 108: Fa-4 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -380,7 +381,7 @@ Mapped AIDEFEND Techniques (3):
 
 Mapped AIDEFEND Techniques (3):
 
-*Table 98: Tr-1 - AIDEFEND Mapping*
+*Table 109: Tr-1 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -392,7 +393,7 @@ Mapped AIDEFEND Techniques (3):
 
 Mapped AIDEFEND Techniques (3):
 
-*Table 99: Tr-2 - AIDEFEND Mapping*
+*Table 110: Tr-2 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -404,7 +405,7 @@ Mapped AIDEFEND Techniques (3):
 
 Mapped AIDEFEND Techniques (11):
 
-*Table 100: Tr-3 - AIDEFEND Mapping*
+*Table 111: Tr-3 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -424,7 +425,7 @@ Mapped AIDEFEND Techniques (11):
 
 Mapped AIDEFEND Techniques (5):
 
-*Table 101: Tr-4 - AIDEFEND Mapping*
+*Table 112: Tr-4 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -440,7 +441,7 @@ Mapped AIDEFEND Techniques (5):
 
 Mapped AIDEFEND Techniques (6):
 
-*Table 102: Pr-1 - AIDEFEND Mapping*
+*Table 113: Pr-1 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -457,7 +458,7 @@ Mapped AIDEFEND Techniques (7):
 
 AID-H-006 and AID-H-033 were added on November 21, 2026 as partial evidence routes only: AID-H-006.003 releases contract-bounded classifier or numeric prediction detail after a query suite shows reduced extraction signal, and AID-H-033.006 denies or clamps log-probability and logit-bias fields on public generative routes. Neither replaces the required inference-attack and model-extraction (MEA) tests, and AID-H-033.006 does not limit replication from sampled text output; the other sub-techniques of both families carry no Pr-2 evidence.
 
-*Table 103: Pr-2 - AIDEFEND Mapping*
+*Table 114: Pr-2 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -473,12 +474,12 @@ AID-H-006 and AID-H-033 were added on November 21, 2026 as partial evidence rout
 
 Mapped AIDEFEND Techniques (6):
 
-*Table 104: Pr-3 - AIDEFEND Mapping*
+*Table 115: Pr-3 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
 | AID-E-005 | Compromised Durable Application Session & Agent State Teardown |
-| AID-H-020 | RAG Index Hygiene & Signing |
+| AID-H-020 | RAG Index Integrity & Retrieval Security |
 | AID-H-029 | AI Data-Use Authorization & Lifecycle-Stage Boundary Enforcement |
 | AID-H-033 | AI Gateway Routing Integrity & Policy-Preserving Failover |
 | AID-M-002 | Data, Artifact & Knowledge Provenance, Integrity & Risk Characterization |
@@ -488,7 +489,7 @@ Mapped AIDEFEND Techniques (6):
 
 Mapped AIDEFEND Techniques (4):
 
-*Table 105: Pr-4 - AIDEFEND Mapping*
+*Table 116: Pr-4 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -503,7 +504,7 @@ Mapped AIDEFEND Techniques (4):
 
 Mapped AIDEFEND Techniques (12):
 
-*Table 106: Cn-1 - AIDEFEND Mapping*
+*Table 117: Cn-1 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -524,7 +525,7 @@ Mapped AIDEFEND Techniques (12):
 
 Mapped AIDEFEND Techniques (11):
 
-*Table 107: Cn-2 - AIDEFEND Mapping*
+*Table 118: Cn-2 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -544,7 +545,7 @@ Mapped AIDEFEND Techniques (11):
 
 Mapped AIDEFEND Techniques (8):
 
-*Table 108: Cn-3 - AIDEFEND Mapping*
+*Table 119: Cn-3 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -563,7 +564,7 @@ Mapped AIDEFEND Techniques (8):
 
 AID-H-033 was added on November 21, 2026 as a partial evidence route only: AID-H-033.006 denies or clamps log-probability, top-log-probability, logit-bias, prompt-log-probability, and echo fields on public generative routes, which addresses the token-probability channel named in the Cn-4 test method. It supplies no evidence for the timing, error-message, rate-limit, cache, resource-observation, log, telemetry, or shared-accelerator channels, cannot by itself support any Cn-4 anchor, applies only where the gateway mediates every public route, and does not replace the Cn-4 leakage tests; the other sub-techniques of the family carry no Cn-4 evidence.
 
-*Table 109: Cn-4 - AIDEFEND Mapping*
+*Table 120: Cn-4 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -580,7 +581,7 @@ AID-H-033 was added on November 21, 2026 as a partial evidence route only: AID-H
 
 Mapped AIDEFEND Techniques (14):
 
-*Table 110: Cn-5 - AIDEFEND Mapping*
+*Table 121: Cn-5 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
@@ -605,7 +606,7 @@ Mapped AIDEFEND Techniques (9):
 
 Published upstream on 2026-07-04, AID-H-035 independently corroborates the design direction of Cn-6: it requires defensive agents to default to read-only operation, gate write and containment actions behind policy-controlled escalation, and preserve rollback paths for high-impact actions.
 
-*Table 111: Cn-6 - AIDEFEND Mapping*
+*Table 122: Cn-6 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name | Relevance to Cn-6 |
 | --- | --- | --- |
@@ -625,7 +626,7 @@ Mapped AIDEFEND Technique Families (16; 30 actionable selectors):
 
 These family routes identify 30 exact actionable evidence selectors. Direct, partial, design, and detective roles remain distinct. Credit requires deployed-path evidence and the Cn-7 BEC, RBVR, LTFR, and GDSR tests; neither parent-family nor actionable-control presence sets an anchor.
 
-*Table 112: Cn-7 - AIDEFEND Mapping*
+*Table 123: Cn-7 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name and Actionable Selector | Relevance to Cn-7 |
 | --- | --- | --- |
@@ -652,13 +653,13 @@ Mapped AIDEFEND Techniques (5):
 
 These families supply candidate origin-labelling, content-demotion, context-quarantine, and origin-isolation evidence. Credit requires the Cn-8 CBIF, TLC, and UCAR tests; family presence alone does not set an anchor.
 
-*Table 113: Cn-8 - AIDEFEND Mapping*
+*Table 124: Cn-8 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
 | AID-H-002 | AI-Contextualized Data Sanitization & Input Validation |
 | AID-H-019 | Safe Fetch & Web Content Admission for Agents |
-| AID-H-020 | RAG Index Hygiene & Signing |
+| AID-H-020 | RAG Index Integrity & Retrieval Security |
 | AID-I-004 | Agent Memory & State Isolation |
 | AID-I-008 | Task-Scoped Browser & Computer-Use Workspace Isolation for Agents |
 
@@ -668,7 +669,7 @@ Mapped AIDEFEND Techniques (7):
 
 These families supply candidate configuration-baseline, signed-configuration, write-protection, promotion-gate, and state-teardown evidence. Credit requires the Cn-9 USWR, SCGR, and SRR tests; family presence alone does not set an anchor.
 
-*Table 114: Cn-9 - AIDEFEND Mapping*
+*Table 125: Cn-9 - AIDEFEND Mapping*
 
 | AIDEFEND ID | Defensive Technique Name |
 | --- | --- |
