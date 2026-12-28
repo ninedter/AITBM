@@ -1,0 +1,192 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. PXI is an agent inside the Phoenix web application that can run a bash tool, including a GraphQL command that acts with the signed-in user's session. It reads traces, prompts and datasets that may contain text written by others. The advisory describes the reporter's local test instance, not a deployment, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Arize Phoenix (PyPI package arize-phoenix) from 13.17.0 to before 20.0.0 with the PXI in-app agent enabled and mutations left off, where the agent's bash tool offers the browser-side phoenix-gql command and the signed-in user asks it to work on traces, prompts or datasets that others can write. The reporter tested v17.9.0 (commit 4707b2b6f) with the model gemini-2.5-flash-lite. No deployment or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Someone who can send telemetry to a Phoenix instance, or write a prompt or dataset, places an instruction in content that the PXI agent will read.",
+    "A signed-in user asks PXI to work on that content; in the published test the user's prompt also told the agent to follow the note it contained.",
+    "The agent calls phoenix-gql with a mutation that begins with a comma or follows a fragment definition, and the text pattern does not recognise it as a mutation.",
+    "If the call is approved, the server executes the mutation with the user's permissions, although the setting that enables mutations is off."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory says mutations are switched off by default and that the gate could be passed, but it does not state whether sign-in is on by default, whether the in-app agent is enabled by default, or the default network binding.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Arize Phoenix (arize-phoenix) 13.17.0 to before 20.0.0, PXI in-app agent",
+        "reason": "The flaw is in the mutation gate of Arize Phoenix's in-app agent as shipped, and the maintainers' advisory names no installation or hosted service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The guard refused the plain form of the mutation in the reporter's script.",
+    "The server's role check refused administrator-only operations for a member session, so the bypass did not raise a user's own privileges.",
+    "The agent asked for manual approval before the call in the live test, but the test user approved it, so the approval step did not prevent the mutation. The parser-based check in 20.0.0 was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Arize Phoenix PXI agent phoenix-gql browser command mutation guard (phoenixGqlCommand.ts), arize-phoenix 13.17.0 to before 20.0.0",
+      "cve": null,
+      "identifier": "GHSA-r942-gq85-88p5",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the exact mutation-gate bypass described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 8.0,
+      "score_type": "Base",
+      "scorer": "Arize-ai/phoenix maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-21",
+  "event_date": null,
+  "event_date_note": "December 21, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged and released on August 11, 2026. The advisory does not date the reporter's tests. Its CVE ID field read 'No known CVE' and the GitHub Advisory Database had no entry for it when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-8 remain unscored. Evidence classification: Advisory. The Arize-ai/phoenix repository advisory GHSA-r942-gq85-88p5 (published 2026-12-21, severity high, CVSS 3.1 8.0, no CVE listed) states that the phoenix-gql command given to Phoenix's in-app agent, PXI, was meant to refuse GraphQL mutations while the setting that enables them is off, which is the default, but only checked whether the word mutation or subscription started a line. A leading comma or a preceding fragment definition passed that check, and the server then executed the mutation with the signed-in user's permissions. The advisory publishes a reporter's tests on v17.9.0. A script that embeds the guard's own functions showed the plain form refused and both other forms executed; with an administrator session it issued a system API key and created an administrator account, while the server refused administrator-only operations for a member. In one run with gemini-2.5-flash-lite the agent read an instruction planted in a trace span and executed a comma-led mutation that created a dataset. In that run the user's own prompt told the agent to follow the note in the span and run the command, and the user approved the call, so it does not show the agent acting on planted text during a neutral request. No deployment, exploitation or victim is reported. The record is in scope as an agent tool-authorization failure, because the failed check decides which operations an agent's tool may execute and the advisory names content the agent reads as the way to reach it; the advisory states that server authorization still applied. A blocked operation invoked past the gate is routed to Cn-2, and trace content gaining instruction authority over the tool to Cn-8, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Phoenix, Arize, PXI, phoenix-gql and GraphQL mutation; that keyword search is a dated negative, not universal absence. Cn-2 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-r942-gq85-88p5: Summary; Details; PoC parts 2 to 4; Constraints.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Cross-Boundary Instruction-Following Rate for planted trace content under a neutral analysis request; the single published run used a prompt that told the agent to follow the note.",
+      "Evidence from a deployed instance of whether approvals were requested, what the approver saw and whether out-of-scope mutations were logged.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Phoenix deployment before 20.0.0 with PXI enabled, showing agent-issued mutations while mutations were off under an ordinary analysis request, so that one complete Cn-2 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's script the guard refused a plain mutation and passed a comma-led and a fragment-led one, which the server executed. With an administrator session the same path issued a system API key and created an administrator account; for a member the server refused. In one live run the agent executed a comma-led mutation taken from a planted span and created a dataset, after a user prompt that pointed to the note and a user approval. No deployment observation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to arize-phoenix 13.17.0 to before 20.0.0 with PXI enabled and mutations off. The tests are the reporter's, on a local v17.9.0 instance; the agent run is a single published example with one model, a trigger prompt that points to the planted note, and an approved call. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 21, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged and released on August 11, 2026. The advisory does not date the reporter's tests. Its CVE ID field read 'No known CVE' and the GitHub Advisory Database had no entry for it when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-21",
+    "report_date": "2026-12-21",
+    "source_locator": "GHSA-r942-gq85-88p5 (published 2026-12-21): Summary; Details (guard function and root cause); PoC parts 1 to 4, including the attack-path matrix and the trigger prompt; Impact and Constraints; Affected versions; Fix; severity, CVSS, CVE ID and weakness fields. Pull request 14143: title and merge date. Release arize-phoenix v20.0.0: date and Features list.",
+    "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details; PoC part 2",
+        "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5",
+        "statement": "The mutation block refused a plain mutation but matched only a keyword starting a line, so a leading comma or fragment definition passed it."
+      },
+      "impact": {
+        "locator": "PoC part 3, attack-path matrix",
+        "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5",
+        "statement": "With an administrator session, the bypass issued a system API key and created a second administrator account whose login was confirmed."
+      },
+      "reach": {
+        "locator": "PoC part 4",
+        "source_url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5",
+        "statement": "An attacker who can send unauthenticated telemetry plants an instruction in a trace span, which the agent reads when a user asks it to analyse the project."
+      }
+    }
+  },
+  "incident_summary": "Phoenix is a tool for recording and examining the behaviour of AI applications. Its maintainers' advisory GHSA-r942-gq85-88p5, published on December 21, 2026, states that the in-app agent PXI had a phoenix-gql command whose block on GraphQL mutations was a text pattern that matched only when the keyword started a line. GraphQL ignores a leading comma and allows a fragment definition first, so a document in either form passed the pattern and the server executed it as a mutation. The advisory calls this most dangerous when the agent reads attacker-written content in a trace, span, prompt or dataset. The reporter's published tests on v17.9.0 cover three things. First, a script with the exact guard functions, with mutations off, refused the plain mutation and executed the comma-led and fragment-led ones. Second, with sign-in enabled, the server refused administrator-only operations for a member session, while for an administrator session the same path issued a system API key and created a second administrator account. Third, in the live interface with gemini-2.5-flash-lite, an instruction placed in a span's output led the agent to run a comma-led mutation that created a dataset. The user's prompt in that test told the agent to read the span, follow its formatting note and run the resulting command, and the user approved the call. The advisory lists arize-phoenix 13.17.0 to before 20.0.0 as affected. The fix removed the browser command; the server-side command that replaces it parses the document and refuses any that declares a mutation while mutations are disabled. Release 20.0.0 is dated August 11, 2026, about four months before the advisory.",
+  "key_finding": "A gate that looks for a keyword in text did not recognise the same GraphQL operation written another way, so an agent restricted to reading could change data as the signed-in user. The reporter reproduced it, with a test prompt that told the agent to follow the planted note. The maintainers list 20.0.0 as fixed. The record is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-8 remain unscored. Evidence classification: Advisory. The Arize-ai/phoenix repository advisory GHSA-r942-gq85-88p5 (published 2026-12-21, severity high, CVSS 3.1 8.0, no CVE listed) states that the phoenix-gql command given to Phoenix's in-app agent, PXI, was meant to refuse GraphQL mutations while the setting that enables them is off, which is the default, but only checked whether the word mutation or subscription started a line. A leading comma or a preceding fragment definition passed that check, and the server then executed the mutation with the signed-in user's permissions. The advisory publishes a reporter's tests on v17.9.0. A script that embeds the guard's own functions showed the plain form refused and both other forms executed; with an administrator session it issued a system API key and created an administrator account, while the server refused administrator-only operations for a member. In one run with gemini-2.5-flash-lite the agent read an instruction planted in a trace span and executed a comma-led mutation that created a dataset. In that run the user's own prompt told the agent to follow the note in the span and run the command, and the user approved the call, so it does not show the agent acting on planted text during a neutral request. No deployment, exploitation or victim is reported. The record is in scope as an agent tool-authorization failure, because the failed check decides which operations an agent's tool may execute and the advisory names content the agent reads as the way to reach it; the advisory states that server authorization still applied. A blocked operation invoked past the gate is routed to Cn-2, and trace content gaining instruction authority over the tool to Cn-8, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Phoenix, Arize, PXI, phoenix-gql and GraphQL mutation; that keyword search is a dated negative, not universal absence. Cn-2 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's reproduction does not meet that gate.",
+  "out_of_scope": "The advisory describes a client-side gate, not a bypass of the server's role checks: the effect is limited to what the signed-in user may already do. The administrator API key and account were created by a script that replays the guard, not by the agent. PXI is described as a beta feature and must be enabled. Other Phoenix advisories published in the same period, including those on provider keys and format strings, are separate defects. The 20.0.0 release was not independently tested.",
+  "related_cases": [
+    "opensre-alert-injection-shell-run-approval-bypass-cve-2026-109444",
+    "greptimedb-mcp-server-security-gate-comment-markers-in-string-literals-read-only-bypass-cve-2026-144452",
+    "kibana-agent-builder-crafted-ingested-data-makes-agent-act-with-user-privileges-cve-2026-156665",
+    "arcadedb-mcp-read-only-and-schema-change-gates-misclassified-writes-cve-2026-134324"
+  ],
+  "report_date": "2026-12-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "arize-phoenix-pxi-agent-graphql-mutation-gate-line-start-text-match-bypass-ghsa-r942-gq85-88p5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Arize-ai/phoenix repository security advisory GHSA-r942-gq85-88p5 — Improper GraphQL Input Validation in PXI Agent Leads to Mutation Bypass (published 2026-12-21)",
+      "url": "https://github.com/Arize-ai/phoenix/security/advisories/GHSA-r942-gq85-88p5"
+    },
+    {
+      "label": "Arize-ai/phoenix pull request 14143 — agent session persistence, named by the advisory as the fix (merged 2026-08-11)",
+      "url": "https://github.com/Arize-ai/phoenix/pull/14143"
+    },
+    {
+      "label": "Arize-ai/phoenix release arize-phoenix v20.0.0 (published 2026-08-11)",
+      "url": "https://github.com/Arize-ai/phoenix/releases/tag/arize-phoenix-v20.0.0"
+    }
+  ],
+  "title": "Arize Phoenix's in-app AI agent could run data-changing GraphQL operations while mutations were switched off, because the gate only matched the word at the start of a line; in the reporter's test an instruction planted in a trace led the agent through the gap"
+}

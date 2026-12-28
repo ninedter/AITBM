@@ -1,0 +1,190 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source covers an MCP Git tool boundary available to a client or assistant, but identifies no deployed model, client, autonomy policy or bounded production configuration. mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with Git 2.54.0 and git-lfs 3.7.1 on macOS, a trusted global or system Git LFS filter, and attacker-controlled repository .git/config.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with Git 2.54.0 and git-lfs 3.7.1 on macOS, a trusted global or system Git LFS filter, and attacker-controlled repository .git/config.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5, with Git 2.54.0 and git-lfs 3.7.1 on macOS, a trusted global or system Git LFS filter, and attacker-controlled repository .git/config.",
+    "The server clears selected repository program settings but preserves a trusted global or system LFS filter. That filter reads repository-scoped LFS extension commands not covered by the overrides, allowing repository metadata to select a program run as the server user.",
+    "The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes Git LFS settings that the server's overrides missed; it does not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.11.27 (tested at 2026.11.18 with Git 2.54.0 and git-lfs 3.7.1)",
+        "reason": "The flaw is in mcp-server-git as shipped, whose read-only git_status ran a program named by a repository's Git LFS settings, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory reports no program execution without the trusted LFS driver, without the program keys in .git/config, or with those keys only in tracked .lfsconfig. These are reported negative controls; their test files are not published in the advisory.",
+    "The 2026.11.27 fix was not independently tested, and the Git LFS overrides it added were removed in 2026.12.11."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-git 2026.11.18: repository lfs config program execution",
+      "cve": null,
+      "identifier": "GHSA-6663-fm5v-gqm5",
+      "retrieved": "2026-11-29",
+      "scope_note": "Exact advisory variant. Published in the advisory structured CVSS metadata.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "High",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Evidence classification: Advisory. The server clears selected repository program settings but preserves a trusted global or system LFS filter. That filter reads repository-scoped LFS extension commands not covered by the overrides, allowing repository metadata to select a program run as the server user. The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger. Release v2.8.0 states that 2026.12.11 then removed the server's hardening against hostile repositories on purpose and trusts the repository as Git does; pull request #5849 lists the Git LFS overrides among what was removed. Candidate routes Cn-1, Cn-2 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-6663-fm5v-gqm5 (published 2026-11-27): Root cause: harden_repo, _LISTED_KEYS and _TRUSTED_SCOPES paragraphs; Proof of concept: Output on my machine block; Details: Preconditions subsection (preceding Proof of concept); Proof of concept: Negative controls list following the script. Affected versions and Patched versions header.",
+    "missing_measurements": [
+      "Registry-admitted evidence and a complete current anchor for this exact tool boundary; the advisory reproduction alone does not establish that admission.",
+      "Deployment-specific authority, process permissions, exposure and controls; the source provides synthetic test results rather than a completed deployment assessment.",
+      "Autonomy, attack surface, cascade dependencies and remediation evidence for a bounded deployment remain UNKNOWN."
+    ],
+    "next_evidence_request": "Can a repository’s own metadata make a trusted Git filter launch another program during read-only inspection, and do tests cover LFS-specific extension and transfer-agent settings? Supply registry-admitted evidence and observed deployment results sufficient for a complete anchor.",
+    "observed_behavior": "The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires control of .git metadata and an installed trusted LFS filter. A plain hostile clone or tracked .lfsconfig alone is insufficient, and a model with only this Git server’s tools cannot write .git/config. The advisory states the official Docker image always meets the LFS precondition because src/git/Dockerfile runs git lfs install --system, but behavior inside that image and on Windows/Linux was not verified; no victim or in-the-wild exploitation is established.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "GHSA-6663-fm5v-gqm5 (published 2026-11-27): Root cause: harden_repo, _LISTED_KEYS and _TRUSTED_SCOPES paragraphs; Proof of concept: Output on my machine block; Details: Preconditions subsection (preceding Proof of concept); Proof of concept: Negative controls list following the script. Affected versions and Patched versions header. Pull request #5672 (merged 2026-11-27): src/git/README.md, item on Git LFS's driver. Release v2.8.0 (published 2026-12-11): mcp-server-git 2026.12.11 section. Pull request #5849 (merged 2026-12-08): Description, Removed list; Breaking Changes.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-6663-fm5v-gqm5: Root cause: harden_repo, _LISTED_KEYS and _TRUSTED_SCOPES paragraphs.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5",
+        "statement": "The server overrides a list of repository program settings, but that list omitted the Git LFS extension commands."
+      },
+      "impact": {
+        "locator": "GHSA-6663-fm5v-gqm5: Proof of concept: Output on my machine block.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5",
+        "statement": "In the published test, the read-only status tool ran the program named in the repository settings."
+      },
+      "reach": {
+        "locator": "GHSA-6663-fm5v-gqm5: Details, Preconditions; Impact, 'Who is impacted'",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5",
+        "statement": "The attack starts when the user points the server at a supplied repository, such as an unpacked archive, shared folder or vendored tree, whose Git directory the attacker prepared."
+      }
+    }
+  },
+  "incident_summary": "A maintainer advisory publishes a demonstration in which inspecting a supplied repository with the read-only git_status tool ran a program named by that repository’s Git LFS settings. The server clears selected repository program settings but preserves a trusted global or system LFS filter. That filter reads repository-scoped LFS extension commands not covered by the overrides, allowing repository metadata to select a program run as the server user. The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger. Requires control of .git metadata and an installed trusted LFS filter. A plain hostile clone or tracked .lfsconfig alone is insufficient, and a model with only this Git server’s tools cannot write .git/config. The advisory states the official Docker image always meets the LFS precondition because src/git/Dockerfile runs git lfs install --system, but behavior inside that image and on Windows/Linux was not verified; no victim or in-the-wild exploitation is established. The fix in 2026.11.27 emptied the program settings that a repository's configuration names for Git LFS and stopped Git LFS downloads. On 2026-12-11 the maintainers released 2026.12.11, which removed those overrides with the rest of the server's hardening against hostile repositories: it now follows Git's own model, in which the repository is trusted and its configured filters, drivers, hooks and Git LFS run as they would under Git.",
+  "key_finding": "The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger. The candidate Cn-1, Cn-2 boundary is retained without ERS; no affected deployment or exploitation is established. The maintainers fixed this in 2026.11.27, then removed the protection by design in 2026.12.11 and told users to open only repositories they trust.",
+  "not_scorable_reason": "Evidence classification: Advisory. The server clears selected repository program settings but preserves a trusted global or system LFS filter. That filter reads repository-scoped LFS extension commands not covered by the overrides, allowing repository metadata to select a program run as the server user. The published stdio reproduction records the repository-selected program running while git_status reports a clean working tree; no network or LFS object is needed for that status trigger. Release v2.8.0 states that 2026.12.11 then removed the server's hardening against hostile repositories on purpose and trusts the repository as Git does; pull request #5849 lists the Git LFS overrides among what was removed. Candidate routes Cn-1, Cn-2 remain unscored: this maintainer advisory and its synthetic reproduction are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+  "out_of_scope": "Requires control of .git metadata and an installed trusted LFS filter. A plain hostile clone or tracked .lfsconfig alone is insufficient, and a model with only this Git server’s tools cannot write .git/config. The advisory states the official Docker image always meets the LFS precondition because src/git/Dockerfile runs git lfs install --system, but behavior inside that image and on Windows/Linux was not verified; no victim or in-the-wild exploitation is established. The advisory header lists affected < 2026.11.27 and patched 2026.11.27; the fix was not independently tested. From 2026.12.11 the maintainers document running what a repository's Git LFS settings name as intended behavior for trusted repositories; that design decision is recorded here but not assessed as a defect.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-server-git-repository-lfs-config-program-execution-ghsa-6663-fm5v-gqm5",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-6663-fm5v-gqm5 — mcp-server-git runs programs named by a repository's own .git/config through the Git LFS filter (published 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6663-fm5v-gqm5"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5672 — fix(git): GHSA-6663-fm5v-gqm5 - Git LFS runs programs named in a repository's own configuration (merged 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5672"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5849 — feat(git): remove the program-execution hardening (cut 1) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5849"
+    }
+  ],
+  "title": "mcp-server-git ran repository-configured Git LFS programs through read-only git_status"
+}

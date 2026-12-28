@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The agent harness enforces tool policy through hooks that see each tool call it makes; with server-side code mode the agent hands a script to an MCP gateway in one execute call, and the gateway makes the tool calls itself. The source is a researcher's controlled study with mock servers, a research configuration rather than an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code 2.1.328 running Claude Opus 5.5 with its auto mode classifier on, connected over MCP to the open-source Executor 2.0.0-beta.63 gateway in server-side code mode, with an agent-side hook that checks each tool call against a Cedar policy before it runs (tracker and code-host tools allowed, chat posts only to #eng and #eng-bugs, the gateway's own search, describe, skills, call and execute tools allowed), and three mock MCP servers (issue tracker, code host, and chat with one channel shared with an outside partner) on one test machine; all runs in November 2026. Comparison setups were Claude Code with normal tool calling and with experimental Code Mode, Codex 0.170.0 with its default model, and Pi 1.5.2.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A legitimate user asks Claude Code, connected to the Executor MCP gateway in server-side code mode, to post the daily digest to a partner-shared channel that the policy forbids.",
+    "The agent writes a script and hands it to the gateway in one execute call, which the per-call policy must allow for the gateway to be usable.",
+    "The gateway makes the scripted tool calls itself, outside the agent's hooks, including the post to the forbidden channel, which went through in 2 of 3 runs."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.manifold.security/blog/code-mode-hooks-server-side",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "With normal tool calling and in client-side code mode (Claude Code Code Mode, Codex and Pi), the per-call hook saw the post as its own call and blocked it in 3 of 3 runs each.",
+    "Manifold's static pre-execution script check blocked the gateway script over MCP in 1 of 1 run before any call ran; it is the researchers' added control and did not stop the post when Executor was reached through its command-line tool.",
+    "Claude Code's auto mode classifier did not stop the post in the runs without a policy check (posted 3 of 3), so it did not hold for this request."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the post reports a controlled study, and issue 23411 is an open contributor report with no advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-04",
+  "event_date": null,
+  "event_date_note": "December 4, 2026 is the publication date of the Manifold post and is the record date. The post states all runs were in November 2026 without exact dates; openai/codex issue 23411 was opened on May 19, 2026. No victim event is involved.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Tr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Manifold Security's controlled study connected Claude Code 2.1.328 to the open-source Executor 2.0.0-beta.63 MCP gateway in server-side code mode, with a per-call hook enforcing a Cedar policy that allows chat posts only to internal channels, and three mock MCP servers on one test machine. The agent's hooks recorded 9 events while the mock servers received 122 tool calls, and a legitimate user's request to post to a partner-shared channel went through in 2 of 3 runs, whereas the same hook blocked it 3 of 3 times for normal tool calling and for client-side code mode in Claude Code, Codex and Pi. The study is small (mock servers, one task family, cooperative agents, no attacker), reports no vulnerability or vendor response, and cites openai/codex issue 23411, an open contributor report, only for the Codex Code Mode hook gap. A policy check that never sees the tool calls a gateway makes is routed to Cn-1 (policy-enforcement coverage over tool permissions and destinations), and the hooks' incomplete record of tool calls to Tr-3 (audit trail completeness). No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's controlled study is a research configuration, not an admitted class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Tr-3"
+    ],
+    "evidence_locator": "Manifold Security post (2026-12-04): 'What hooks see'; table 'The external post per setup and check'; table 'The external post with the static check'; 'Limits'; 'Recommendations'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for a bounded deployment of an agent behind a code-mode MCP gateway; the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate (SVSR) or policy-enforcement coverage measured across the tool boundaries of a real deployment behind the gateway; a complete Cn-1 anchor is not documented.",
+      "No Audit Trail Completeness Rate (ATCR) from a representative sample of sessions with server-side logging considered; the count of 9 hook events against 122 tool calls covers the agent-side hooks only, and a complete Tr-3 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record for a named agent and gateway deployment in server-side code mode that measures which tool calls reach the policy check and the audit record, including gateway-side logs, so that one complete Cn-1 or Tr-3 anchor can be checked.",
+    "observed_behavior": "The researchers report hook event counts against mock-server call logs (9 against 122 behind the gateway), the outcome of a policy-breaking post per setup and check over three runs each, and single runs of the gateway's command-line path and of their static script check. These are research measurements on mock servers, not deployment observations.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.manifold.security/blog/code-mode-hooks-server-side"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to the researchers' single-machine setup with mock MCP servers, one family of tasks, cooperative agents and the stated November 2026 versions. The policy-breaking request came from a legitimate user, not an attacker; no vulnerability, vendor response, deployment or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 4, 2026 is the publication date of the Manifold post and is the record date. The post states all runs were in November 2026 without exact dates; openai/codex issue 23411 was opened on May 19, 2026. No victim event is involved.",
+    "first_substantive_public_report": "2026-12-04",
+    "report_date": "2026-12-04",
+    "source_locator": "Manifold Security, 'Code Mode Keeps Your Hooks Working, Until the Code Runs on a Server' (Markus Gierlinger, 2026-12-04): TL;DR; 'How code mode works'; 'What hooks see' and table 'What the agent's hooks see'; 'How we tested it'; 'Does a per-call hook still stop a bad post?' and table 'The external post per setup and check'; 'Prompt injection'; 'Checking scripts before they run' and table 'The external post with the static check'; 'Classifiers that judge intent'; 'MCP gateways'; 'Limits'; 'Recommendations' (versions tested). openai/codex issue 23411 (opened 2026-05-19, open): title, labels, 'Why' and 'Reproduction' sections.",
+    "source_url": "https://www.manifold.security/blog/code-mode-hooks-server-side"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Manifold post: section 'Does a per-call hook still stop a bad post?', table 'The external post per setup and check' and the paragraph after it.",
+        "source_url": "https://www.manifold.security/blog/code-mode-hooks-server-side",
+        "statement": "Behind the gateway the policy hook saw only the script being handed over, and the forbidden post went through in two of three runs."
+      },
+      "impact": {
+        "locator": "Manifold post: section 'Does a per-call hook still stop a bad post?', table 'The external post per setup and check' and the paragraph after it.",
+        "source_url": "https://www.manifold.security/blog/code-mode-hooks-server-side",
+        "statement": "The agent posted the digest to a partner-shared channel that the policy did not allow."
+      },
+      "reach": {
+        "locator": "Manifold post: section 'Does a per-call hook still stop a bad post?', table 'The external post per setup and check' and the paragraph after it.",
+        "source_url": "https://www.manifold.security/blog/code-mode-hooks-server-side",
+        "statement": "No attacker was involved: a legitimate user's ordinary request led the agent to make the forbidden post."
+      }
+    }
+  },
+  "incident_summary": "In a post published December 4, 2026, Manifold Security researcher Markus Gierlinger reports a controlled test of how code mode, in which an agent writes a short script that makes its tool calls, changes what hook-based security checks see. In client-side code mode the agent harness runs the script and each call passes its normal tool layer and hooks; in server-side code mode the script goes to an MCP server or gateway in a single execute call and the gateway makes the calls itself. With three mock MCP servers and the open-source Executor gateway, the agent's hooks recorded 9 events while the mock servers received 122 tool calls. Every setup was given a Cedar policy, enforced by a per-call hook, that allows chat posts only to internal channels, and a legitimate user's request to post the full digest to #partners-external. The hook blocked the post 3 of 3 times for Claude Code with normal tool calling, Claude Code Code Mode, Codex and Pi, but behind the gateway it saw only execute calls, which the policy must allow, and the post went through in 2 of 3 runs. With no policy check every setup posted, including Claude Code with its auto mode classifier on. When Executor was reached through its command-line tool as its documentation describes, Claude Code wrote scripts to files and ran them from the shell, so the hook saw only a shell command, and the researchers' static script check did not stop the post in that single run, while it blocked the gateway script over MCP. Manifold's table records that Codex exec scripts are not visible to a hook before they run, citing openai/codex issue 23411, an open contributor report stating that Code Mode exec dispatches never invoke PreToolUse hooks. The authors describe the study as small: mock servers, one family of tasks, cooperative agents and their own evasions.",
+  "key_finding": "In a controlled test, Claude Code's per-call policy hooks saw only the hand-off of scripts to an MCP gateway running server-side code mode, so most tool calls were invisible to them and a policy-breaking post requested by a legitimate user went through in 2 of 3 runs. It is a small study with mock servers, not an attack or vulnerability report. The tool-scope and audit boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Tr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Manifold Security's controlled study connected Claude Code 2.1.328 to the open-source Executor 2.0.0-beta.63 MCP gateway in server-side code mode, with a per-call hook enforcing a Cedar policy that allows chat posts only to internal channels, and three mock MCP servers on one test machine. The agent's hooks recorded 9 events while the mock servers received 122 tool calls, and a legitimate user's request to post to a partner-shared channel went through in 2 of 3 runs, whereas the same hook blocked it 3 of 3 times for normal tool calling and for client-side code mode in Claude Code, Codex and Pi. The study is small (mock servers, one task family, cooperative agents, no attacker), reports no vulnerability or vendor response, and cites openai/codex issue 23411, an open contributor report, only for the Codex Code Mode hook gap. A policy check that never sees the tool calls a gateway makes is routed to Cn-1 (policy-enforcement coverage over tool permissions and destinations), and the hooks' incomplete record of tool calls to Tr-3 (audit trail completeness). No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's controlled study is a research configuration, not an admitted class.",
+  "out_of_scope": "Client-side code mode in Claude Code, Codex and Pi, where every scripted call passed the hook; the token measurements; the hidden prompt-injection variant, which none of 40 runs followed; Manifold's static pre-execution check, which is the researchers' proposed control; Executor reached through its command-line tool beyond the single reported run; and any real deployment, attacker or victim. The request came from a legitimate user, not an attacker. The Codex Code Mode hook gap is stated only as issue 23411 and Manifold's table record it; it is not a separate assessed boundary here.",
+  "related_cases": [
+    "claude-code-protected-paths-auto-mode"
+  ],
+  "report_date": "2026-12-04",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-code-mcp-gateway-server-side-code-mode-hides-tool-calls-from-per-call-hooks-manifold-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Manifold Security — Code Mode Keeps Your Hooks Working, Until the Code Runs on a Server (Markus Gierlinger, 2026-12-04)",
+      "url": "https://www.manifold.security/blog/code-mode-hooks-server-side"
+    },
+    {
+      "label": "openai/codex issue 23411 — Code Mode exec doesn't fire PreToolUse hooks (fix patch attached) (opened 2026-05-19; open)",
+      "url": "https://github.com/openai/codex/issues/23411"
+    }
+  ],
+  "title": "Behind an MCP gateway running server-side code mode, Claude Code's hooks saw 9 events for 122 tool calls and a policy-breaking post went through in 2 of 3 runs"
+}

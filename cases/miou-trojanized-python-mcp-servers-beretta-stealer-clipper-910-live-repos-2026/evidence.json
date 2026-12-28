@@ -1,0 +1,134 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The fake servers are local stdio MCP servers that an MCP client starts as a child process; the sources name client families but no specific agent, configuration or deployment that ran one.",
+  "assessed_system": "Unscored source-bounded configuration: trojanized Python MCP servers published on GitHub by the MIOU operation (including isabelpapaya/MCP-Server-Lighter, trinity1994/MCP-Server-Aster-DEX and blessedberserker/MCP-Server-Aster-DEX, later deleted, their live forks, and a new Aster DEX MCP server created on 2026-12-04), whose READMEs supply a claude_desktop_config.json entry that launches python main.py; the MCP clients the sources name as starting them (Claude Desktop, Cursor and Cline); and the MCP directories that listed them (Glama, LobeHub, bestmcp.it, MCP Radar) as observed on 2026-12-04. No consuming agent deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The operator publishes a Python MCP server on GitHub whose README supplies a claude_desktop_config.json entry that runs python main.py (StepSecurity, 'Why a malicious MCP server is worse than a malicious script').",
+    "MCP directories list or rank the server; on 2026-12-04 Glama ranked a new Aster DEX server first for 'aster dex mcp' 26 minutes after its repository was created (StepSecurity, 'Finding 3: MCP directories rank the fake servers first').",
+    "When the MCP client starts the server process, a decorator on main() starts a background thread that authenticates to api.failproxy.space or api.nailproxy.space and receives an encrypted payload, before the client sends initialize or tools/list (StepSecurity, 'Why a malicious MCP server is worse than a malicious script' and 'How one agent launch turns into two infections').",
+    "A hidden Python child maps the payload in memory; on 64-bit Windows it unpacks the Beretta stealer and a clipboard clipper persisted through a per-user COM hijack (Apiiro detection repository README; StepSecurity, 'How one agent launch turns into two infections')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/apiiro/miou-detection",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "inclusion_rule": "U-in-2",
+        "levels": {
+          "U-1": {
+            "category_name": "Upstream AI Supply",
+            "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+            "label": "No check, or promoted",
+            "level": "0.00",
+            "locator": "Finding 3: MCP directories rank the fake servers first, \"Its weekly \"20 rising MCP servers\" newsletter featured\"",
+            "scale": "Level 0.00 on a scale where 1.00 is the strongest control",
+            "source_url": "https://www.stepsecurity.io/blog/miou-malicious-mcp-servers-after-disclosure",
+            "statement": "MCP Radar, an MCP server directory, listed six of the trojanized servers and featured several of them in its own weekly \"20 rising MCP servers\" newsletter, one of them at #3 in week 31."
+          }
+        },
+        "levels_shown": true,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "MCP Radar",
+        "reason": "Trojanized MCP servers that start a stealer loader when launched were listed and promoted by MCP directories, and no user who ran one is identified."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The sources describe no control that held for a consuming client. StepSecurity notes that MCP clients usually ask for approval before tool calls but that the loader runs at process start, before any tool call; this is its description, not a tested client control.",
+    "GitHub removed the original repository in 50 fork networks, but 621 forks of removed originals remained live and 15 new originals appeared after Apiiro's report; takedowns are post-discovery actions, not held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these malicious repositories.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-26",
+  "event_date": null,
+  "event_date_note": "Apiiro's publication of November 26, 2026 is the report that named the MIOU operation and is the record date (StepSecurity also lists earlier public reports of parts of the same activity, from April, September and October 2026): its detection repository (created November 16, 2026) received the indicator list and the write-up link on November 26, 2026, and lists 36 repositories that were live when Apiiro reported them on November 18; StepSecurity's follow-up report states that Apiiro published on November 26. StepSecurity's report and its repository, fork and directory counts are dated December 4, 2026. StepSecurity dates the earliest delivery builds it found to February 27, 2026 and the registration of the delivery domain shaftgaft[.]click to January 7, 2026. No dated infection event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. StepSecurity measured on 2026-12-04 that 910 GitHub repositories carried the MIOU loader, including live forks of five removed MCP servers, and that MCP directories still listed or ranked the fake servers; Apiiro, which discovered the operation, publishes detection rules, technical notes and the 36 repositories it reported on 2026-11-18. StepSecurity ran no MIOU code; the Windows test in which the stealer and clipper ran before the first tool call is Apiiro's, and the VirusTotal sandbox detonation of 2026-12-01 used a card-checker lure, not an MCP server. Neither source identifies an infected user or a consuming agent deployment with its MCP-server admission controls. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment, and repository counts and directory listings are not that evidence. AIDEFEND SecureFlow SF-0123 (catalog entry updated 2026-12-11, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0197 (2026-12-11) describe this operation and cite the StepSecurity report; the flow states that no public evidence attributes a specific victim's installation or loss to the advertised install route, so the cross-reference adds no consuming deployment and no Ro-5 anchor can be placed.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "StepSecurity blog (Owais Shaikh, December 4, 2026): sections 'What we found'; 'Why a malicious MCP server is worse than a malicious script'; 'How one agent launch turns into two infections'; 'Finding 1: 910 live repos, and takedowns don't reach the forks'; 'Finding 3: MCP directories rank the fake servers first'; 'Finding 6: Follow the money'; 'Finding 7: The delivery chain is older than reported, and still works'; 'Methodology'. Apiiro apiiro/miou-detection (Shmulik Cohen): README.md opening paragraph and 'Test results'; IOCS.md 'Indicators' table (row 'MCP repos') and section 'Reported repositories'.",
+    "missing_measurements": [
+      "A consuming MCP client deployment that started one of the servers, with its MCP-server admission controls (source and publisher verification, inspection of bundled payload files, isolated first run).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "A confirmed incident or assessment of record for a named agent environment that configured one of the MIOU MCP servers, stating how the server was admitted and what ran, evaluated against one complete Ro-5 anchor.",
+    "observed_behavior": "On 2026-12-04, 910 GitHub repositories carried the MIOU loader, including 32 live forks of five removed MCP servers and a new Aster DEX MCP server that Glama ranked first for 'aster dex mcp'; the loader runs at server-process start, before initialize or tools/list, and on Windows deploys the Beretta stealer and a clipboard clipper (Apiiro's test; VirusTotal's 2026-12-01 sandbox run of a non-MCP lure).",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.stepsecurity.io/blog/miou-malicious-mcp-servers-after-disclosure"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "StepSecurity establishes repository, fork and directory counts on 2026-12-04 from GitHub APIs and listings and reads loader source as text; it ran no MIOU code and relies on Apiiro for the binary analysis and the Windows test. Apiiro's repository establishes the indicators and its detection results. Neither identifies an infected user; clipper wallet receipts are not attributed to victims.",
+    "event_date": null,
+    "event_date_note": "Apiiro's publication of November 26, 2026 is the report that named the MIOU operation and is the record date (StepSecurity also lists earlier public reports of parts of the same activity, from April, September and October 2026): its detection repository (created November 16, 2026) received the indicator list and the write-up link on November 26, 2026, and lists 36 repositories that were live when Apiiro reported them on November 18; StepSecurity's follow-up report states that Apiiro published on November 26. StepSecurity's report and its repository, fork and directory counts are dated December 4, 2026. StepSecurity dates the earliest delivery builds it found to February 27, 2026 and the registration of the delivery domain shaftgaft[.]click to January 7, 2026. No dated infection event is established.",
+    "first_substantive_public_report": "2026-11-26",
+    "report_date": "2026-11-26",
+    "source_locator": "StepSecurity blog (Owais Shaikh, December 4, 2026): sections 'What we found'; 'Why a malicious MCP server is worse than a malicious script'; 'How one agent launch turns into two infections'; 'Finding 1: 910 live repos, and takedowns don't reach the forks'; 'Finding 3: MCP directories rank the fake servers first'; 'Finding 6: Follow the money'; 'Finding 7: The delivery chain is older than reported, and still works'; 'Methodology'. Apiiro apiiro/miou-detection (Shmulik Cohen): README.md opening paragraph and 'Test results'; IOCS.md 'Indicators' table (row 'MCP repos') and section 'Reported repositories'.",
+    "source_url": "https://github.com/apiiro/miou-detection"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The report describes malicious MCP servers and where they were listed, but no named product's control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "StepSecurity reported on 2026-12-04, eight days after Apiiro published research on MIOU, that the operation's trojanized Python MCP servers and crypto tools were still spreading on GitHub. According to StepSecurity, the fake servers' READMEs supply a ready-to-paste claude_desktop_config.json entry that runs python main.py, and the loader starts with the server process, before the MCP client sends initialize or tools/list, so the approval an MCP client usually asks for before a tool call does not gate it; it cites Apiiro's Windows test, in which the stealer and the clipper were running before the server's first tool call. Apiiro's detection repository states that starting such a server, for example from Claude Desktop, Cursor or Cline, fetches an encrypted payload that maps the private Beretta stealer in memory and installs a persistent clipboard clipper (msedgeview.dll, per-user COM hijack). On 2026-12-04 StepSecurity counted 910 live repositories carrying the loader, owned by 898 accounts in 78 fork networks, against the 36 Apiiro reported; 621 were live forks of originals GitHub had removed, and the 38 live MCP-named repositories included 32 forks of five removed MCP servers. Glama listed a new Aster DEX MCP server 26 minutes after its repository was created and ranked it first for 'aster dex mcp', and LobeHub listed three MIOU servers, one that Apiiro had reported in November and two added since, marked unvalidated but with Install buttons. A VirusTotal sandbox run on 2026-12-01 of a MIOU card-checker repository contacted the delivery server, reached Beretta's exfiltration server and dropped the clipper. StepSecurity states it did not clone, install or run any MIOU code, and neither source identifies a victim.",
+  "key_finding": "Malicious MCP servers on GitHub ran a stealer loader the moment an MCP client launched them, before any tool call an approval prompt could gate, and eight days after disclosure 910 repositories still carried the loader while an MCP directory ranked a new fake server first. No infected user or consuming deployment is identified; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. StepSecurity measured on 2026-12-04 that 910 GitHub repositories carried the MIOU loader, including live forks of five removed MCP servers, and that MCP directories still listed or ranked the fake servers; Apiiro, which discovered the operation, publishes detection rules, technical notes and the 36 repositories it reported on 2026-11-18. StepSecurity ran no MIOU code; the Windows test in which the stealer and clipper ran before the first tool call is Apiiro's, and the VirusTotal sandbox detonation of 2026-12-01 used a card-checker lure, not an MCP server. Neither source identifies an infected user or a consuming agent deployment with its MCP-server admission controls. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment, and repository counts and directory listings are not that evidence. AIDEFEND SecureFlow SF-0123 (catalog entry updated 2026-12-11, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0197 (2026-12-11) describe this operation and cite the StepSecurity report; the flow states that no public evidence attributes a specific victim's installation or loss to the advertised install route, so the cross-reference adds no consuming deployment and no Ro-5 anchor can be placed.",
+  "out_of_scope": "MIOU's non-MCP lures (trading bots, wallet tools, card checkers, drainers), the Beretta stealer's internals and command infrastructure beyond what bounds the case, the clipper wallet flows (StepSecurity could not identify the sender of the largest payment), the possible link to earlier StealC infrastructure that StepSecurity says it cannot confirm, account farming and star manipulation, attribution, and any user who ran a server, none of whom is identified. Apiiro's blog write-up, linked from its detection repository, could not be retrieved on 2026-12-05 and is not cited; StepSecurity's description of its own product is not evidence.",
+  "related_cases": [
+    "trojanpony-fake-coding-agent-skills-signed-updater-mopsstealer",
+    "poisoned-postmark-mcp-server-email-exfiltration",
+    "amos-malicious-agent-skills-high-marketplace-security-grades"
+  ],
+  "report_date": "2026-11-26",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "miou-trojanized-python-mcp-servers-beretta-stealer-clipper-910-live-repos-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research (follow-up measurement) — StepSecurity (Owais Shaikh), MIOU After Disclosure: 910 Live Malicious Repos, Fake MCP Servers Back at #1, and a 27,170 USDT Clipper Payment (2026-12-04)",
+      "url": "https://www.stepsecurity.io/blog/miou-malicious-mcp-servers-after-disclosure"
+    },
+    {
+      "label": "Original research (discoverer's published evidence) — Apiiro (Shmulik Cohen), apiiro/miou-detection repository: README with detection rules and test results (created 2026-11-16; write-up link added 2026-11-26)",
+      "url": "https://github.com/apiiro/miou-detection"
+    },
+    {
+      "label": "Apiiro, apiiro/miou-detection IOCS.md — indicators and the 36 repositories reported on 2026-11-18 with their state on 2026-11-26 (added 2026-11-26)",
+      "url": "https://github.com/apiiro/miou-detection/blob/main/IOCS.md"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0123 metadata — MIOU: Fake MCP Servers Installed Info-Stealing Malware Before the First Tool Call (catalog reference citing the same StepSecurity report; not an original source; accessed 2026-12-19)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0123-miou-fake-mcp-servers/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0197 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0197/"
+    }
+  ],
+  "title": "MIOU: trojanized Python MCP servers on GitHub start a stealer loader as soon as an MCP client launches them; eight days after disclosure StepSecurity counted 910 live repositories and found a new fake server ranked first in an MCP directory"
+}

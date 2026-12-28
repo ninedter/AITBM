@@ -1,0 +1,195 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LongMemory stores and returns long-term memory for AI agents over REST and, when enabled, an MCP endpoint; the boundary is the startup check that should refuse an exposed server without an API key. The sources identify no agent or deployment that uses the server, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the LongMemory server (longmemory on npm, a self-hosted memory store for LLM applications and agents) up to 2.1.3, without an API key and without control mode, started either (a) with LONGMEMORY_HOST or its older alias set to '::', or (b) through longmemory serve with a non-loopback --host or with --mcp-http. The caller is any host that can reach the port. Neither configuration is the default. No deployment, agent or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator exposes a LongMemory server up to 2.1.3 without an API key, either with LONGMEMORY_HOST='::' or with longmemory serve and a non-loopback --host.",
+    "The startup check that should refuse this configuration passes, because it counts '::' as loopback or because it ran before the command-line options were applied.",
+    "Any host that can reach the port calls the REST API, and in the second case the MCP endpoint when --mcp-http is set, and is treated as the owner, so it can read stored memories and write new ones."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "locator": "Vulnerable code and Preconditions",
+            "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+            "statement": "The LongMemory advisory states that the default host is 127.0.0.1, that an API key is demanded only for an exposed bind, and that with no key configured the server returns the built-in owner identity without checking anything; the '::' address got past the check that demands the key.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LongMemory server (longmemory on npm) up to 2.1.3",
+        "reason": "The flaw is in the LongMemory server as shipped, shown on the reporter's own test server, and the advisories name no deployment that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The check did refuse 0.0.0.0 set through the environment, and MCP over HTTP enabled through the environment, when no key was configured, per the reporter's control runs.",
+    "With an API key set, the unauthenticated request to the '::' server returned 401 in the reporter's control run. The changes in 2.1.4 were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "LongMemory server bound to '::' without an API key, up to 2.1.3",
+      "cve": null,
+      "identifier": "GHSA-5cgj-33x7-4738",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory text publishes this CVSS 3.1 vector and score for the '::' path only; its structured severity field shows High without a vector or score. No CVE is listed.",
+      "score": 7.4,
+      "score_type": "Base",
+      "scorer": "CaviraOSS/LongMemory repository advisory (CVSS section of the advisory text)",
+      "severity": "HIGH",
+      "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+      "title": "LongMemory: LONGMEMORY_HOST='::' misclassified as loopback bypasses mandatory API key and exposes all memory unauthenticated",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Only the score for GHSA-5cgj-33x7-4738 is transcribed. The text of GHSA-8whw-xm89-mxh8 prints 6.9 (Medium) beside CVSS:3.1/AV:N/AC:H/PR:H/UI:R/S:U/C:H/I:H/A:N; the CVSS 3.1 equations do not reproduce 6.9 for that vector, and the advisory's structured severity field shows Moderate without a vector or score, so no entry is recorded for it.",
+  "cvss_status": "verified",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published both repository advisories and release 2.1.4, and is the record date. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-9 remain unscored. Evidence classification: Advisory. Two LongMemory maintainer advisories, both published on 2026-12-22 for versions up to 2.1.3 with no CVE listed, describe two ways past the same startup check, which is meant to refuse an exposed server that has no API key. GHSA-5cgj-33x7-4738 (severity high) states that the check treated the IPv6 wildcard address '::' as a loopback address, so a server bound to every network interface started without a key. GHSA-8whw-xm89-mxh8 (severity medium) states that longmemory serve ran the check before it applied the --host and --mcp-http command-line options and did not repeat it. In both cases a server without a key treats every caller as the built-in owner. The failed check, the missing key, the unauthenticated caller and the owner access to the memory store are common to both; the trigger differs, and only the second advisory shows the MCP endpoint answering without a key. Each advisory publishes requests against a running test server. No deployment observation, exploitation or victim is published. The case is in scope because the missing authentication opens an agent's persistent memory and, in the second advisory, MCP tool calls. Unauthenticated callers accepted as the owner are routed to Cn-5 and ungated writes to long-term agent memory to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer-published reports with test-server requests do not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-5cgj-33x7-4738 (published 2026-12-22): Summary; Reproduction and Control experiments. GHSA-8whw-xm89-mxh8 (published 2026-12-22): Summary; Reproduction. Release V2.1.4: Security section.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No identity-spoofing or unauthorized state-write rate measured on a deployed memory server is published; a complete Cn-5 or Cn-9 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which agents read the exposed memory store and which networks could reach the port; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LongMemory server up to 2.1.3 exposed without an API key, showing who could read or write its memories, so that one complete Cn-5 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's tests on 2.1.3 without an API key, a server bound to '::' accepted requests over a non-loopback address, reported the owner role, and stored and returned a marker memory. A server started with serve --mcp-http on loopback stored and returned a memory over REST and answered MCP initialize and tools/call requests as the owner. Control runs with 0.0.0.0 in the environment refused to start. No deployment or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to longmemory up to 2.1.3 without an API key in the two stated, non-default configurations. The results are the reporter's test-server requests; the second advisory did not perform a public bind. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 (UTC) is the date the maintainers published both repository advisories and release 2.1.4, and is the record date. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "GHSA-5cgj-33x7-4738 (published 2026-12-22): Summary; Vulnerable code; Preconditions; Reproduction, including Control experiments; Impact; CVSS; affected <= 2.1.3, patched versions None; CWE-20 and CWE-306. GHSA-8whw-xm89-mxh8 (published 2026-12-22): Summary; Root cause; Preconditions; Reproduction; Impact; CVSS; affected <= 2.1.3, patched versions None; CWE-306 and CWE-696. Release V2.1.4: Security section.",
+    "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Vulnerable code (config.ts:64, auth.ts:47); Control experiments",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+        "statement": "With the host set to '::' and no API key, the startup check that requires a key for exposed servers did not fire, and requests were then served as the built-in owner with no credential check."
+      },
+      "impact": {
+        "locator": "Reproduction outputs (whoami 200, ingest 201, recall 200); Impact",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+        "statement": "An unauthenticated client received the owner role, stored a marker memory and read it back; the advisory states such callers can read, write, recall and archive the whole memory store."
+      },
+      "reach": {
+        "locator": "Reproduction: 'Unauthenticated request from the host's non-loopback LAN address'; CVSS AV:N/PR:N",
+        "source_url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738",
+        "statement": "Any host that can reach the port can send requests without credentials; the test sent them from the computer's non-loopback network address with no authorization header."
+      }
+    }
+  },
+  "incident_summary": "GHSA-5cgj-33x7-4738 (published 2026-12-22, severity high, CWE-20 and CWE-306) states that src/server/config.ts lists '::' among the loopback hosts, so with LONGMEMORY_HOST='::' and no LONGMEMORY_API_KEY the server starts and listens on every interface, and the authentication step returns the built-in owner identity when no key is configured. The reporter's test on 2.1.3 sent requests without credentials over the computer's non-loopback address: GET /v1/whoami returned the owner role, POST /v1/ingest stored a marker memory and POST /v1/recall returned it. With 0.0.0.0 the server refused to start, and with a key set the same request drew 401. GHSA-8whw-xm89-mxh8 (published 2026-12-22, severity medium, CWE-306 and CWE-696) states that longmemory serve checks the settings from the environment and then merges the --host and --mcp-http options without checking again. The reporter's test started a server with --mcp-http and no key on loopback; it stored and returned a memory over REST and answered an MCP initialize request and a tools/call for longmemory_who_am_i with the owner role, although the environment-variable route refused to start. A dry run with --host 0.0.0.0 was accepted with authentication off. Both advisories list affected versions up to 2.1.3 and no patched version, but the notes for release 2.1.4, published the same day, name both advisories as closed: wildcard and routable binds now require a key, and serve repeats the check after the overrides.",
+  "key_finding": "LongMemory had a check meant to stop an exposed server from starting without an API key, but one address spelling and one order of operations got past it, leaving stored agent memory open to anyone who could reach the port. Test requests in the advisories show it; release 2.1.4 lists both as closed. No exploitation or victim is published, and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-9 remain unscored. Evidence classification: Advisory. Two LongMemory maintainer advisories, both published on 2026-12-22 for versions up to 2.1.3 with no CVE listed, describe two ways past the same startup check, which is meant to refuse an exposed server that has no API key. GHSA-5cgj-33x7-4738 (severity high) states that the check treated the IPv6 wildcard address '::' as a loopback address, so a server bound to every network interface started without a key. GHSA-8whw-xm89-mxh8 (severity medium) states that longmemory serve ran the check before it applied the --host and --mcp-http command-line options and did not repeat it. In both cases a server without a key treats every caller as the built-in owner. The failed check, the missing key, the unauthenticated caller and the owner access to the memory store are common to both; the trigger differs, and only the second advisory shows the MCP endpoint answering without a key. Each advisory publishes requests against a running test server. No deployment observation, exploitation or victim is published. The case is in scope because the missing authentication opens an agent's persistent memory and, in the second advisory, MCP tool calls. Unauthenticated callers accepted as the owner are routed to Cn-5 and ungated writes to long-term agent memory to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer-published reports with test-server requests do not meet that gate.",
+  "out_of_scope": "These are maintainer-published advisories with test-server requests; no exploitation or victim is stated and no CVE is listed. The default bind is 127.0.0.1, control mode uses per-user tokens and is not affected by the '::' defect, and the second advisory states that the official Dockerfile and Compose file refuse to start without a key. In the second advisory the reporter did not perform a public bind and used a loopback address and a dry run instead. The missing Host check on the default local server and the dashboard proxy defect are separate records, and the team-space read advisories are different controls. Release 2.1.4 was not independently tested.",
+  "related_cases": [
+    "longmemory-local-http-server-no-host-check-dns-rebinding-web-page-reads-and-writes-agent-memory-ghsa-w2xq-8p5x-38wq",
+    "longmemory-dashboard-proxy-dot-segments-bypass-path-allowlist-reach-mcp-endpoint-with-server-api-key-ghsa-jg67-4fc9-jcv3",
+    "mcp-memory-service-sse-and-streamable-http-entry-point-unauthenticated-agent-memory-tools-cve-2026-157276",
+    "mempalace-unauthenticated-loopback-mcp-server-mine-arbitrary-path-file-read-and-agent-memory-write-cve-2026-155676",
+    "prism-coder-http-bridge-unauthenticated-mcp-gateway-project-memory-read-write-cve-2026-97392"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "longmemory-api-key-exposure-guard-skipped-ipv6-wildcard-bind-and-serve-cli-overrides-unauthenticated-agent-memory-ghsa-5cgj-33x7-4738",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "CaviraOSS/LongMemory repository security advisory GHSA-5cgj-33x7-4738 — LONGMEMORY_HOST='::' misclassified as loopback bypasses mandatory API key (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-5cgj-33x7-4738"
+    },
+    {
+      "label": "CaviraOSS/LongMemory repository security advisory GHSA-8whw-xm89-mxh8 — serve --host/--mcp-http overrides bypass API-key exposure guard (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/security/advisories/GHSA-8whw-xm89-mxh8"
+    },
+    {
+      "label": "CaviraOSS/LongMemory release V2.1.4 — release notes listing the closed advisories (published 2026-12-22)",
+      "url": "https://github.com/CaviraOSS/LongMemory/releases/tag/V2.1.4"
+    }
+  ],
+  "title": "LongMemory's startup check for an API key was skipped for the IPv6 wildcard address and for serve command-line overrides, so an exposed server gave unauthenticated callers owner access to stored agent memory"
+}

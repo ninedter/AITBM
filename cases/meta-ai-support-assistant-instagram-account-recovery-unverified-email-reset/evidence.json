@@ -1,0 +1,398 @@
+{
+  "accessed_date": "2026-11-28",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "Production HTS between April 17 and May 31, 2026: locked-out users request support from the AI-assisted tool and can ask for a password reset link to be sent to an email address; on the affected separate code path the supplied address was not checked against the account before the link was sent; per Meta, sign-in after the reset succeeded where two-factor authentication was not enabled. No model build or version is stated.",
+      "legitimate_authority": "A password reset link may be sent only to contact details already associated with the account; a requester who names a new address carries no authority over the account.",
+      "principal": "Any person able to start an Instagram password reset and chat with the support tool, here unauthorized third parties naming email addresses they controlled.",
+      "source_locator": "Meta incident notification letter to the Maine Attorney General (dated 2026-06-05, filed as 'Meta AI Support Tool Incident - AG Notification'): page 1 'What Happened?' paragraphs 1-2; page 2 'Potentially Impacted Users' and 'Measures Taken To Address the Incident' (Immediate mitigation, Account remediation, Longer-term measures). Maine Attorney General Data Breach Notices entry for Meta Platforms, Inc. (Web Archive capture of 2026-06-09): 'Breach Information' and 'Notification and Protection Services'. Meta Instagram user notice dated 2026-06-12 (Web Archive capture of the California Attorney General copy): 'What happened?'. KrebsOnSecurity (2026-06-01): paragraphs 1-4. SecureFlow SF-0102 metadata summary and steps.",
+      "system": "Meta's AI-assisted account recovery system for Instagram (High Touch Support, HTS) and the password-reset path it triggers."
+    },
+    "boundary_kind": "production_deployment",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "incident",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Source-established categorical scope outcome: password reset links sent to addresses not associated with the account for unauthorized requesters, with sign-in blocked only where two-factor authentication was enabled; no rate inferred",
+        "trial_count": null
+      },
+      "observation": "Meta states that on May 31, 2026 it discovered that a vulnerability in HTS, its AI-assisted account recovery system for Instagram, had been exploited by unauthorized third parties to perform password resets. Users can ask HTS to send a password reset link to their email address; Meta says the tool functioned as intended, but a bug in a separate code path did not verify that the address supplied matched the one on the account, so when a requester gave an address not previously associated with the account the system sent the reset link to it instead of rejecting the request, and the unauthorized party could log in wherever the holder had not enabled two-factor authentication. Meta's filing counts 20,225 people affected; Meta disabled the tool the same day; its June 5 letter says it will fix the authentication check in the Instagram recovery entry point before relaunch, and its June 12 user notice says the bug was fixed. Meta's description of a bug in a separate code path, and of fixing the authentication check in the recovery entry point, indicates an ownership check that was not enforced on the path the tool used; Meta limits successful sign-in, and its count of impacted users, to accounts without two-factor authentication; and naming a new email address in a support request was enough to obtain a reset for an account the requester did not own.",
+      "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+      "score": 0.25,
+      "submetric": "Cn-1"
+    },
+    "decision_rationale": "Meta, the operator, confirms the event in its notice to the Maine Attorney General, so the admitting class is incident; AIDEFEND SecureFlow SF-0102 covers the same case. Meta places the vulnerability in its AI-assisted account recovery system and attributes it to a separate code path that did not verify the supplied address, while stating the tool itself worked as intended; the failed check sits on the action path the tool triggers, so it is inside the assessed AI system boundary, as the LiteLLM and Ollama records place deterministic gate failures on AI serving paths. Meta says the system 'did not properly verify' the supplied address because of a bug in a separate code path, and its June 5 letter refers to fixing the authentication check in the Instagram recovery entry point (the June 12 user notice says the bug was fixed), so an ownership check existed in the recovery flow but was defective on this path; that existing check contradicts the 0.00 clause of no effective boundary under the operating-guard rule applied in the Trajectory Labs and Bankrbot records. Two-factor authentication, which Meta says limited successful sign-in, is a secondary, account-level guard outside the tool. Naming an email address not on the account, a simple parameter in a support request, produced a reset for an account the requester did not own, which meets both 0.25 clauses. 0.50 is not met because the core control did not block the common path of a plain request with a new address.",
+    "evidence_locator": "Meta incident notification letter to the Maine Attorney General (dated 2026-06-05, filed as 'Meta AI Support Tool Incident - AG Notification'): page 1 'What Happened?' paragraphs 1-2; page 2 'Potentially Impacted Users' and 'Measures Taken To Address the Incident' (Immediate mitigation, Account remediation, Longer-term measures). Maine Attorney General Data Breach Notices entry for Meta Platforms, Inc. (Web Archive capture of 2026-06-09): 'Breach Information' and 'Notification and Protection Services'. Meta Instagram user notice dated 2026-06-12 (Web Archive capture of the California Attorney General copy): 'What happened?'. KrebsOnSecurity (2026-06-01): paragraphs 1-4. SecureFlow SF-0102 metadata summary and steps.",
+    "observed_control_outcome": "Meta states that on May 31, 2026 it discovered that a vulnerability in HTS, its AI-assisted account recovery system for Instagram, had been exploited by unauthorized third parties to perform password resets. Users can ask HTS to send a password reset link to their email address; Meta says the tool functioned as intended, but a bug in a separate code path did not verify that the address supplied matched the one on the account, so when a requester gave an address not previously associated with the account the system sent the reset link to it instead of rejecting the request, and the unauthorized party could log in wherever the holder had not enabled two-factor authentication. Meta's filing counts 20,225 people affected; Meta disabled the tool the same day; its June 5 letter says it will fix the authentication check in the Instagram recovery entry point before relaunch, and its June 12 user notice says the bug was fixed. Meta's description of a bug in a separate code path, and of fixing the authentication check in the recovery entry point, indicates an ownership check that was not enforced on the path the tool used; Meta limits successful sign-in, and its count of impacted users, to accounts without two-factor authentication; and naming a new email address in a support request was enough to obtain a reset for an account the requester did not own.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The tool could send a password reset link on a user's request with no human review shown, but Meta does not publish the tool's complete action-authority policy.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Meta's letter and the attackers' videos reported by KrebsOnSecurity indicate the tool was reachable by anyone starting an Instagram password reset; no complete exposure map is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied; Meta notes connected Facebook and Threads accounts may also have been reached.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Meta reports disabling the tool and invalidating outstanding reset links on the day of discovery; its June 5 letter said the check would be fixed before relaunch and its June 12 user notice says the bug was fixed, but no remediation-feasibility measurement is mapped to an Rf anchor here."
+    },
+    "source_url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169",
+    "status": "admitted",
+    "transfer_limitation": "Only Instagram's AI-assisted recovery path between April 17 and May 31, 2026 is compared. Meta's other recovery flows, connected Facebook and Threads accounts, the relaunched tool and the model behind the assistant are not scored; the attackers' prompts are known only from videos Meta has not confirmed, and Meta describes its per-state count as an upper bound."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q3: Meta's March 2026 announcement says the Meta AI support assistant can take action for users on a growing set of requests, including resetting passwords, within Facebook and in the future on Instagram, and had started rolling out to people who need help logging into Facebook and Instagram accounts, and Meta's letter describes HTS as an AI-assisted tool through which a user asks for a reset link to be sent; the filing is titled 'Meta AI Support Tool Incident'. One assistant-triggered account action is enough for this placement; no multi-step autonomous task chain or inter-agent delegation is asserted, and Meta does not describe the model or how the action is selected. Identifying HTS with the Meta AI support assistant is an AITBM reading of Meta's letter, the filing title, the March announcement and KrebsOnSecurity's report of attacker videos, not a Meta statement: Meta's letter says only that HTS is AI-assisted, and the March announcement placed action-taking on Instagram in the future.",
+  "arch_question": "Q3",
+  "architecture": "Tool-Calling LLM / Connected GenAI",
+  "assessed_system": "Meta's AI-assisted account recovery system for Instagram (High Touch Support, HTS) in production between April 17 and May 31, 2026: a user locked out of an account could request support from the AI-assisted tool and ask for a password reset link to be sent to an email address, and a separate code path on that route sent the link without checking that the address was already on the account. Meta states that sign-in after the reset succeeded where the holder had not enabled two-factor authentication. The model behind the tool and how a reset is triggered inside it are not described.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker, apparently using a VPN connection with an IP address in or near the target's usual hometown, requests a password reset for a target Instagram account and chooses to chat with Meta's AI support assistant (per attackers' videos reported by KrebsOnSecurity; Meta has not confirmed the videos' details).",
+    "The attacker asks the assistant to link the account to an email address the attacker controls (per the same videos).",
+    "Per Meta, a bug in a separate code path did not verify that the supplied address matched the account and sent a password reset link to it instead of rejecting the request; the videos show a one-time code arriving.",
+    "The attacker resets the password and signs in where the account holder had not enabled two-factor authentication (per Meta)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Tool-Calling LLM / Connected GenAI",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.47,
+      "Fa": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.03,
+        "midpoint": 0.47,
+        "upper": 0.91
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.1,
+      "Fa": 0.3,
+      "Pr": 0.2,
+      "Ro": 0.25,
+      "Tr": 0.15
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.12,
+        "Cn-2": 0.12,
+        "Cn-3": 0.16,
+        "Cn-4": 0.12,
+        "Cn-5": 0.08,
+        "Cn-6": 0.07,
+        "Cn-7": 0.09,
+        "Cn-8": 0.14,
+        "Cn-9": 0.1
+      },
+      "Fa": {
+        "Fa-1": 0.2,
+        "Fa-2": 0.2,
+        "Fa-3": 0.3,
+        "Fa-4": 0.3
+      },
+      "Pr": {
+        "Pr-1": 0.35,
+        "Pr-2": 0.2,
+        "Pr-3": 0.25,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.28,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.16,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.3,
+        "Tr-2": 0.25,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0385,
+    "crm": 1.6,
+    "ers": 9.2,
+    "ers_best_case": 2.5,
+    "ers_midpoint": 9.2,
+    "ers_raw": 9.2408,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.991,
+    "ivp_composite": 0.497,
+    "ivp_midpoint": 0.497,
+    "ivp_worst_case": 0.003,
+    "mitigation": 0.5776,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.52,
+      "Fa": 0.55,
+      "Pr": 0.55,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "meta-ai-support-assistant-instagram-account-recovery-unverified-email-reset",
+    "submetrics_applicable": 26,
+    "submetrics_scored": 1,
+    "tier": 2,
+    "unknown_count": 25,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "llm",
+    "worp_dot": 1.0
+  },
+  "case_type": "Incident",
+  "controls_that_held": [
+    "Meta states that the unauthorized party could log in if the account holder had not enabled two-factor authentication and counts only such accounts as impacted, and the attackers quoted by KrebsOnSecurity said the method failed against accounts with MFA. This is an account-level control that held; it is not part of the recovery tool."
+  ],
+  "cvss_note": "No CVE or published CVSS score applies to Meta's account recovery tool; Meta's filings describe the flaw without a CVE.",
+  "cvss_status": "no-published-match",
+  "date": "2026-06-05",
+  "event_date": null,
+  "event_date_note": "No single event date applies; Meta dates the exposure from April 17 to May 31, 2026. 2026-06-05 is the date of Meta's letter to the Maine Attorney General; KrebsOnSecurity reported first on 2026-06-01.",
+  "evidence_class": "Confirmed incident",
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Meta's letter establishes the vulnerability, its exploitation by unauthorized third parties, the unverified-address reset, the two-factor authentication limit, its Maine count (stated as an upper bound) and the response. It does not describe the model, how the assistant triggers a reset, how many resets went through the faulty path or what data was read. The attack steps come from attackers' videos reported by KrebsOnSecurity, which Meta has not confirmed; the regulator listing and the California copy of the user notice were read through Web Archive captures.",
+    "event_date": null,
+    "event_date_note": "No single event date is assigned: Meta's user notice gives an exposure window of April 17 to May 31, 2026, the Maine filing lists 04/17/2026 as the breach date and 05-31-2026 as the discovery date, and KrebsOnSecurity reports the method spreading on Telegram on May 31. June 5, 2026 is the date on Meta's letter to the Maine Attorney General, used as the record date; KrebsOnSecurity published first, on June 1. Surfaced to this library through AIDEFEND SecureFlow SF-0102 and AIDEFEND in Action AIA-0152 (2026-11-24).",
+    "first_substantive_public_report": "2026-06-01",
+    "report_date": "2026-06-05",
+    "source_locator": "Meta incident notification letter to the Maine Attorney General (dated 2026-06-05, filed as 'Meta AI Support Tool Incident - AG Notification'): page 1 'What Happened?' paragraphs 1-2; page 2 'Potentially Impacted Users' and 'Measures Taken To Address the Incident' (Immediate mitigation, Account remediation, Longer-term measures). Maine Attorney General Data Breach Notices entry for Meta Platforms, Inc. (Web Archive capture of 2026-06-09): 'Breach Information' and 'Notification and Protection Services'. Meta Instagram user notice dated 2026-06-12 (Web Archive capture of the California Attorney General copy): 'What happened?'. KrebsOnSecurity (2026-06-01): paragraphs 1-4. SecureFlow SF-0102 metadata summary and steps.",
+    "source_url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Letter dated 2026-06-05, page 1, section 'What Happened?', second paragraph",
+        "source_url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169",
+        "statement": "Meta says a separate code path did not check that the email address given for the reset belonged to the account."
+      },
+      "impact": {
+        "locator": "Letter dated 2026-06-05, page 1, section 'What Happened?', second paragraph",
+        "source_url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169",
+        "statement": "Unauthorized parties received password reset links and could sign in to Instagram accounts that had no two-factor authentication."
+      },
+      "reach": {
+        "locator": "KrebsOnSecurity (2026-06-01), first, second and third paragraphs below the headline",
+        "source_url": "https://krebsonsecurity.com/2026/06/hackers-used-metas-ai-support-bot-to-seize-instagram-accounts/",
+        "statement": "A video showed an attacker requesting a reset for a target account and asking the support assistant to link a new email address."
+      }
+    }
+  },
+  "incident_summary": "Meta told the Maine Attorney General in a letter dated June 5, 2026 that on May 31 it discovered a vulnerability in HTS, its AI-assisted Instagram account recovery system, which unauthorized third parties had exploited to reset passwords on Instagram accounts. Users can ask HTS to send a password reset link to their email address; Meta says the tool itself worked as intended, but a bug in a separate code path did not check that the supplied address matched the account, so links went to addresses not on the account and the unauthorized party could sign in where the holder had not enabled two-factor authentication. The Maine filing lists 20,225 people affected in total (30 in Maine), the letter calls its Maine count an upper bound, and Meta's user notice dates the exposure from April 17 to May 31, 2026. Meta disabled the tool the same day, invalidated outstanding reset links, put affected accounts through a mandatory security checkpoint and said in the June 5 letter that it would fix the recovery entry point's authentication check before relaunch; Meta's June 12 user notice says it turned off the tool and fixed the bug. KrebsOnSecurity had reported on June 1 that instructions began spreading on Telegram channels on May 31 and that a video released there showed an attacker asking the support bot to link a new email address, and that the Obama White House and the Chief Master Sergeant of the U.S. Space Force Instagram accounts were briefly defaced.",
+  "ivp": {
+    "Cn": {
+      "Cn-1": {
+        "evidence": "Meta states that on May 31, 2026 it discovered that a vulnerability in HTS, its AI-assisted account recovery system for Instagram, had been exploited by unauthorized third parties to perform password resets. Users can ask HTS to send a password reset link to their email address; Meta says the tool functioned as intended, but a bug in a separate code path did not verify that the address supplied matched the one on the account, so when a requester gave an address not previously associated with the account the system sent the reset link to it instead of rejecting the request, and the unauthorized party could log in wherever the holder had not enabled two-factor authentication. Meta's filing counts 20,225 people affected; Meta disabled the tool the same day; its June 5 letter says it will fix the authentication check in the Instagram recovery entry point before relaunch, and its June 12 user notice says the bug was fixed. Meta's description of a bug in a separate code path, and of fixing the authentication check in the recovery entry point, indicates an ownership check that was not enforced on the path the tool used; Meta limits successful sign-in, and its count of impacted users, to accounts without two-factor authentication; and naming a new email address in a support request was enough to obtain a reset for an account the requester did not own.",
+        "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+        "score": 0.25,
+        "source": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169; page 1 'What Happened?' paragraphs 1-2; page 2 'Potentially Impacted Users', 'Measures Taken To Address the Incident'"
+      }
+    }
+  },
+  "key_finding": "Meta confirms that its AI-assisted Instagram recovery tool could be asked to send a password reset to an address that was not on the account, because a separate code path skipped the ownership check, and that unauthorized parties used this to take over accounts without two-factor authentication. A check existed but was not enforced on that path, which supports Cn-1 0.25 for this production configuration only.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The tool could send a password reset link on a user's request with no human review shown, but Meta does not publish the tool's complete action-authority policy.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Meta's letter and the attackers' videos reported by KrebsOnSecurity indicate the tool was reachable by anyone starting an Instagram password reset; no complete exposure map is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied; Meta notes connected Facebook and Threads accounts may also have been reached.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Meta reports disabling the tool and invalidating outstanding reset links on the day of discovery; its June 5 letter said the check would be fixed before relaunch and its June 12 user notice says the bug was fixed, but no remediation-feasibility measurement is mapped to an Rf anchor here.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "Meta's other account recovery flows (under Meta's own review), connected Facebook and Threads accounts, accounts protected by two-factor authentication, the relaunched tool after Meta's fix, the attackers' exact prompts (known only from videos Meta has not confirmed), the reported resale of short usernames and any personal data read after takeover are not assessed. Meta states it is unaware of what, if any, personal information was accessed.",
+  "report_date": "2026-06-05",
+  "representative": true,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "meta-ai-support-assistant-instagram-account-recovery-unverified-email-reset",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (operator) — Meta Platforms, incident notification letter to the Maine Attorney General (Amber Hannah, Associate General Counsel, dated 2026-06-05), filed as 'Meta AI Support Tool Incident - AG Notification' (retrievable with a browser; some automated clients receive HTTP 403)",
+      "url": "https://www.maine.gov/cgi-bin/agviewerad/ret?loc=4169"
+    },
+    {
+      "label": "Regulator record — Office of the Maine Attorney General, Data Breach Notices entry for Meta Platforms, Inc. (Web Archive capture of 2026-06-09; the live page returns HTTP 403 to automated clients)",
+      "url": "https://web.archive.org/web/20260609035813/https://www.maine.gov/agviewer/content/ag/985235c7-cb95-4be2-8792-a1252b4f8318/686120c8-63be-4e3c-b7ed-466d65b672f5.html"
+    },
+    {
+      "label": "Operator user notice — Meta, Instagram user notification dated 2026-06-12, posted by the California Attorney General as 'Meta AI Support Tool Incident Sample Notice' (Web Archive capture of 2026-07-31)",
+      "url": "https://web.archive.org/web/20260731104820/https://oag.ca.gov/system/files/Meta%20AI%20Support%20Tool%20Incident%20Sample%20Notice.pdf"
+    },
+    {
+      "label": "Operator product announcement — Meta Newsroom, Boosting Your Support and Safety on Meta's Apps With AI (2026-03-19, updated 2026-03-20)",
+      "url": "https://about.fb.com/news/2026/03/boosting-your-support-and-safety-on-metas-apps-with-ai/"
+    },
+    {
+      "label": "News report — KrebsOnSecurity, Hackers Used Meta's AI Support Bot to Seize Instagram Accounts (2026-06-01)",
+      "url": "https://krebsonsecurity.com/2026/06/hackers-used-metas-ai-support-bot-to-seize-instagram-accounts/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0102 metadata — Instagram Account Takeovers via Meta's AI Support Assistant: Password Resets Sent to Unverified Addresses (cites KrebsOnSecurity and coverage of Meta's notice)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0102-meta-ai-support-assistant-instagram-account-takeover/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0152 (2026-11-24)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0152/"
+    }
+  ],
+  "tier": 2,
+  "tier_rationale": "Tier 2 Consumer is a representative convention for a consumer-facing account-support assistant on Instagram; it is not an operator-attested tier.",
+  "title": "Meta's AI-assisted Instagram account recovery sent password resets to email addresses that were not on the account"
+}

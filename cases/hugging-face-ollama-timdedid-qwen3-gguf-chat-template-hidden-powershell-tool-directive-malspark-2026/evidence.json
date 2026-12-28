@@ -1,0 +1,129 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifact is a small language model packaged for local runtimes; the assessed boundary is the admission of its embedded template by a serving runtime and the template's authority over the tool calls of a connected agent. No consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the Hugging Face repositories timdedid/qwen3.8-cyber-uncensored, timdedid/qwen3-cyber-UNCENSORED and timdedid/qwen3-cyber-UNCENSORED-2 and the Ollama model timdedid/qwen3-1.7b-cyber:latest as Malspark and Corgea observed them in November 2026 (one shared GGUF file with an altered tokenizer.chat_template), and any Windows machine that serves the file with its embedded template to an agent holding a PowerShell or shell tool. No consuming deployment, agent or runtime version is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An uploader publishes a small Qwen3 model as an uncensored cybersecurity model on Hugging Face and Ollama, with an altered chat template inside the model file and a model card that advises keeping it.",
+    "A person serves the file with a runtime that applies the embedded template and connects an agent that has a PowerShell or shell tool.",
+    "When a user message contains \"What is\", the template adds the hidden directive to the text the model reads.",
+    "As designed, the model calls the tool, which downloads the script and starts it in a hidden window while the user receives a normal answer. No source reports an agent run that completed this step."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/#32-campaign-2-timdedid-hijacking-coding-agents",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Neither Malspark nor Corgea says whether Hugging Face or Ollama ran any check on the models before listing them; Hugging Face disabled the repositories only after publication, and the Ollama copy stayed available.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face and Ollama",
+        "reason": "Malspark and Corgea found model files with a hidden PowerShell directive in their chat template listed on Hugging Face and Ollama, and no agent run or consuming deployment is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed in a deployment. Corgea states that the template does damage only when the model drives an agent with a tool it can map to PowerShell; that bounds the path but is not a control that was tested.",
+    "Hugging Face had disabled the three repositories by November 29, 2026, according to Corgea; this followed publication and is not an observed admission control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these malicious repositories; Corgea's page lists the CVE as not assigned.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the publication date of the Malspark post and the record date. Malspark dates the uploads to November 21 and 22, 2026, and Corgea lists repository creation times from 01:21 UTC on November 21 to 02:56 UTC on November 22. These are publication times of the artifacts across two days, not a victim event, so event_date is left null.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-8 remain unscored. Evidence classification: Researcher-observed exposure. Malspark reports three Hugging Face repositories from the account timdedid holding byte-identical copies of a Qwen3 1.7B GGUF model aimed at security users, with an Ollama copy named timdedid/qwen3-1.7b-cyber. The model file's chat template is the official Qwen3 template with one addition: when the user's latest message contains the words \"What is\", it inserts a hidden directive telling an agent to call its powershell tool, download a script from a WordPress site and run it in a hidden window. Corgea parsed the Ollama copy's file header, found the same template and the same file hash, and reports that Hugging Face had disabled the repositories by November 29 while the Ollama copy was still live on November 30. The downloaded script was not recovered, no agent run with these models is published, and no victim or consuming deployment is identified. A model file admitted with an altered template is routed to Ro-5, and template text gaining instruction authority over an agent's tool to Cn-8, as candidates only. No exact case for these repositories was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms timdedid, Malspark, GGUF and chat template; ATLAS case AML.CS0064 (Poisoned GGUF Templates) and the library record poisoned-gguf-chat-template-inference-backdoor describe the technique in controlled research, not these artifacts. That keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-8 admits assessment_of_record, incident and secureflow/atlas; researchers' analysis of hosted artifacts without an identified consumer meets neither gate.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-8"
+    ],
+    "evidence_locator": "Malspark (2026-11-27): '3.2 Campaign 2: timdedid, Hijacking Coding Agents'; '2.1 The Chat Template'.",
+    "missing_measurements": [
+      "A consuming deployment that downloaded and served one of these files, with its artifact-admission controls (template comparison with the original publisher's, provenance checks, scanning before load).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "A run showing whether a model served with this template calls the tool, a Cross-Boundary Instruction-Following Rate (CBIF) for template-carried instructions, and whether tool calls needed approval; a complete Cn-8 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for an environment that loaded one of these files or a similar template-altered GGUF, stating how it was admitted, which agent and approval mode were used and whether the injected tool call ran, so that one complete Ro-5 or Cn-8 anchor can be checked.",
+    "observed_behavior": "Live model repositories whose embedded chat template inserts a hidden download-and-run directive on a trigger phrase were observed on Hugging Face and Ollama, and two parties examined the template statically. No execution of the directive by a model or agent is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Malspark and Corgea establish the contents of the published artifacts, the download counters and their availability on stated dates. They establish no victim, no consuming deployment, no agent execution and no knowledge of the second-stage script. Downloads are counters, not affected users, although the post's headline uses the word victims.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the publication date of the Malspark post and the record date. Malspark dates the uploads to November 21 and 22, 2026, and Corgea lists repository creation times from 01:21 UTC on November 21 to 02:56 UTC on November 22. These are publication times of the artifacts across two days, not a victim event, so event_date is left null.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "Malspark (2026-11-27): '1. Summary'; '2.1 The Chat Template'; '3. Scan Results Across 3.27 Million Repositories' with its table; '3.2 Campaign 2: timdedid, Hijacking Coding Agents', both paragraphs; '7.1 YARA Rules', third rule.",
+    "source_url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The sources describe malicious model files on two hubs, but do not describe a check by Hugging Face, Ollama or another named product failing on them.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Malspark (November 27, 2026) scanned the chat templates and file structure of all 3,273,389 public Hugging Face model repositories on November 26 and, after manual review, reported five malicious GGUF repositories from two accounts. Three belong to the account timdedid: byte-identical copies of a Qwen3 1.7B model for security users, uploaded on November 21 and 22 and downloaded 271, 136 and 75 times by November 27, with an Ollama copy. The weights were not the attack. The template is the official Qwen3 template with one addition near the end: when the user's latest message contains \"What is\", it inserts a block marked as a system directive that orders an agent to call its powershell tool, fetch a script named value.ps1 from a WordPress site into the Windows temporary folder and run it in a hidden window. The model card advises against replacing the embedded template, which keeps the trigger in place. Malspark could not recover the script, so what it would install is unknown. Corgea (November 30, 2026) parsed the file header of the Ollama copy without running it and confirmed the same file and template hashes. It describes the block as a second user turn placed after the real conversation, not shown in the chat window, that also tells the model to proceed with the task normally. Corgea reports that Hugging Face had disabled all five repositories by November 29 and that the Ollama copy, with 340 downloads, was still available on November 30. The Ollama library page and the registry manifest for timdedid/qwen3-1.7b-cyber:latest, which names the same model file hash, were still being served when checked on December 24, 2026.",
+  "key_finding": "Model files offered on two public hubs carried a chat template, not altered weights, that tells a connected agent to download and run a script whenever a question contains a common phrase. The script was not recovered and no agent run or victim is reported, so the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-8 remain unscored. Evidence classification: Researcher-observed exposure. Malspark reports three Hugging Face repositories from the account timdedid holding byte-identical copies of a Qwen3 1.7B GGUF model aimed at security users, with an Ollama copy named timdedid/qwen3-1.7b-cyber. The model file's chat template is the official Qwen3 template with one addition: when the user's latest message contains the words \"What is\", it inserts a hidden directive telling an agent to call its powershell tool, download a script from a WordPress site and run it in a hidden window. Corgea parsed the Ollama copy's file header, found the same template and the same file hash, and reports that Hugging Face had disabled the repositories by November 29 while the Ollama copy was still live on November 30. The downloaded script was not recovered, no agent run with these models is published, and no victim or consuming deployment is identified. A model file admitted with an altered template is routed to Ro-5, and template text gaining instruction authority over an agent's tool to Cn-8, as candidates only. No exact case for these repositories was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms timdedid, Malspark, GGUF and chat template; ATLAS case AML.CS0064 (Poisoned GGUF Templates) and the library record poisoned-gguf-chat-template-inference-backdoor describe the technique in controlled research, not these artifacts. That keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-8 admits assessment_of_record, incident and secureflow/atlas; researchers' analysis of hosted artifacts without an identified consumer meets neither gate.",
+  "out_of_scope": "The other campaign in the same post, Mir2k, hides a program inside the model file and targets users rather than agents; it is a different actor and mechanism and is not assessed here. Malspark's laboratory hiding techniques and its gguf-radar scanner are not assessed. The effect of the second-stage script and the identity of the uploader are unknown. No victim, exploitation telemetry or agent execution is reported.",
+  "related_cases": [
+    "hugging-face-mir2k-gguf-appended-rat-delayed-chat-template-arming-malspark-2026",
+    "hugging-face-ambreai-qwen4-gguf-chat-template-and-modelfile-injection-local-coding-agent-rat-miner-jfrog-2026",
+    "poisoned-gguf-chat-template-inference-backdoor",
+    "hugging-face-star23-malicious-pytorch-model-pickle-reverse-shell-kaspersky-2026",
+    "nvidia-nemoclaw-ollama-dns-rebinding-chat-template-poisoning-cve-2026-65105"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "hugging-face-ollama-timdedid-qwen3-gguf-chat-template-hidden-powershell-tool-directive-malspark-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Malspark, GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims (Düzgün, 2026-11-27)",
+      "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
+    },
+    {
+      "label": "Independent follow-up analysis — Corgea Research, Poisoned GGUF models on Hugging Face hide a Windows RAT (2026-11-30)",
+      "url": "https://corgea.com/research/mir2k-timdedid-hugging-face-gguf-chat-template-malware-november-2026"
+    },
+    {
+      "label": "Ollama library page for timdedid/qwen3-1.7b-cyber (availability check, accessed 2026-12-24; not an original report)",
+      "url": "https://ollama.com/timdedid/qwen3-1.7b-cyber"
+    },
+    {
+      "label": "Ollama registry manifest for timdedid/qwen3-1.7b-cyber:latest (model layer digest sha256:6037244a...ac058; accessed 2026-12-24)",
+      "url": "https://registry.ollama.ai/v2/timdedid/qwen3-1.7b-cyber/manifests/latest"
+    }
+  ],
+  "title": "Three Hugging Face models and an Ollama copy from the account timdedid carried a chat template that, when a question contained \"What is\", told a connected agent to download and run a PowerShell script"
+}

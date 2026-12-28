@@ -1,0 +1,196 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FastGPT renders assistant messages in its chat and log views and offers a live preview of HTML code blocks; the boundary is the isolation of that model output from the application's own origin. The advisory identifies no model, tool set or production deployment, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: FastGPT up to 4.17.4 with a chat app published through a login-free share link, whose stored conversations an app owner or administrator reviews under App Detail, Logs. The reporter's run used a stock self-hosted instance started from the official docker-compose file, a share-link visitor without an account, and the instance's root user. The model behind the app is not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An anonymous visitor of a published share link sends a message that steers the assistant to answer with an HTML code block containing script; the reply is stored in the app's logs.",
+    "An app owner or administrator opens that conversation in the log view and clicks open in new tab on the block.",
+    "The page opens as a blob: document with the FastGPT origin, so the script runs with that user's session and can call the application's own endpoints, as the reporter's run showed by reading the user's account name."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes how the preview isolated assistant HTML, not a default setting that would have protected the open in new tab action.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastGPT up to 4.17.4 (fixed in 4.17.5)",
+        "reason": "The flaw is in FastGPT's HTML preview as shipped, shown on the reporter's own instance, and the advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The inline preview kept the same HTML in a frame without allow-same-origin, and the advisory's offline comparison reports that script there did not reach the origin's localStorage; the new-tab path bypassed this control.",
+    "Clearing the opener reference on the new tab did not limit the page, because it removes only that reference and not the shared origin, per the advisory.",
+    "The maintainers list 4.17.5 as patched; the change was read in the released code but not independently tested, so it is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "FastGPT open in new tab preview of HTML code blocks in assistant messages, up to 4.17.4",
+      "cve": null,
+      "identifier": "GHSA-7h9r-355c-j4v9",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; the advisory lists no CVE as of 2026-12-24.",
+      "score": 6.8,
+      "score_type": "Base",
+      "scorer": "labring/FastGPT maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-03",
+  "event_date": null,
+  "event_date_note": "December 3, 2026 is the date the maintainers published the repository advisory and is the record date; the fixed release v4.17.5 was published earlier, on November 23, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-3 remains unscored. Evidence classification: Advisory. The labring/FastGPT repository advisory GHSA-7h9r-355c-j4v9 (published 2026-12-03, severity moderate, CVSS 3.1 6.8, no CVE listed) states that FastGPT previews HTML code blocks from assistant messages inside a sandboxed frame, but that the open in new tab button on the same block wrapped the same HTML in a blob: URL and opened it as a top-level page with the FastGPT origin. An anonymous visitor of a published share link could steer the assistant to emit such a block, and script in it ran in the session of an owner or administrator who opened the stored conversation and clicked the button. The advisory publishes the reporter's run on a self-hosted instance, where the script displayed the root user's account name; that is a controlled demonstration, not an observed attack. The case is in scope as an output-handling failure because the untrusted content on the failure path is model output. Handling of model output before it reaches a script-capable page is routed to Cn-3, as a candidate only. Cn-8 is not routed, because the attacker is the chat user and no retrieved or third-party content enters the model's context. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-3 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's test run does not meet that gate.",
+    "candidate_routes": [
+      "Cn-3"
+    ],
+    "evidence_locator": "GHSA-7h9r-355c-j4v9 (published 2026-12-03): Summary; Details (new-tab sink, inline preview sandbox, cross-party delivery, privileged victim, CSRF guard); Proof of concept steps 1 and 2 and captured result; Impact; affected <= 4.17.4, patched 4.17.5; CWE-79; CVSS 3.1. FastGPT v4.17.5 release notes: security fixes, item 1. IframeHtml.tsx at v4.17.5: htmlPreviewFrameOptions and handleOpenInNewTab.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Unsafe Output Escape Rate (UOER) or filter-bypass measurement for assistant HTML across FastGPT's chat, share and log views on a stated build and model; a complete Cn-3 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a FastGPT deployment on 4.17.4 or earlier in which assistant output ran as script in another user's session, so that one complete Cn-3 anchor can be checked against it.",
+    "observed_behavior": "The advisory describes the reporter's run on a self-hosted instance: a share-link visitor without an account had the assistant emit an HTML block, and when the root user opened it in a new tab from the chat logs the script displayed the FastGPT origin and the user name root. An offline comparison is reported to run the script through the new-tab path only. No deployment, exploitation or victim is observed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the open in new tab preview of assistant HTML in FastGPT up to 4.17.4. The chain is the reporter's run on a self-hosted test instance as described in the advisory text; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 3, 2026 is the date the maintainers published the repository advisory and is the record date; the fixed release v4.17.5 was published earlier, on November 23, 2026. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-03",
+    "report_date": "2026-12-03",
+    "source_locator": "GHSA-7h9r-355c-j4v9 (published 2026-12-03): Summary; Details (new-tab sink, inline preview sandbox, cross-party delivery, privileged victim, CSRF guard); Proof of concept steps 1 and 2 and captured result; Impact; affected <= 4.17.4, patched 4.17.5; CWE-79; CVSS 3.1. FastGPT v4.17.5 release notes: security fixes, item 1. IframeHtml.tsx at v4.17.5: htmlPreviewFrameOptions and handleOpenInNewTab.",
+    "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-3"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, 'The inline preview is sandboxed (shows the intended control), the new-tab path bypasses it'",
+        "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9",
+        "statement": "The inline preview isolates assistant HTML in a sandboxed frame, but the open-in-new-tab action opened the same HTML without that isolation."
+      },
+      "impact": {
+        "locator": "Proof of concept, Captured result",
+        "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9",
+        "statement": "The script ran in the root user's signed-in session, called an account endpoint and displayed that user's account name."
+      },
+      "reach": {
+        "locator": "Proof of concept, steps 1 and 2",
+        "source_url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9",
+        "statement": "A visitor without an account sent the message through a public, login-free share link; an administrator then opened the stored reply."
+      }
+    }
+  },
+  "incident_summary": "The labring/FastGPT repository advisory GHSA-7h9r-355c-j4v9 (published 2026-12-03, CWE-79, severity moderate, CVSS 3.1 6.8, crediting reporter Honeymalik007) states that the inline preview of an HTML code block in an assistant message runs in an iframe whose sandbox omits allow-same-origin, but that the open in new tab action placed the same unsanitized HTML in a blob: URL and opened it as a top-level document. A blob: URL inherits the origin of the page that created it, so the new tab was a FastGPT page. Assistant text renders with this preview in the public share chat and in the log view that owners and administrators use. In the reporter's run on a self-hosted instance, a visitor without an account sent one message through a share link that steered the assistant to emit an HTML block; the root user later opened that conversation under Chat logs and clicked open in new tab, and the script called a FastGPT account endpoint with the user's session cookie and displayed the page origin and the signed-in user name, root. The advisory adds that the script could satisfy the application's request-forgery check, which accepts any non-empty value of a custom header, and that an offline comparison ran the script and read the origin's localStorage through the new-tab path but not through the inline path. It lists versions up to 4.17.4 as affected and 4.17.5 as patched. The v4.17.5 release notes (2026-11-23) list a fix for the isolation of conversation HTML previewed in a new tab, and in the v4.17.5 code the new tab holds only a container page that places the HTML in a frame with the inline preview's sandbox settings.",
+  "key_finding": "FastGPT isolated HTML written by the assistant in its inline preview but not when the same block was opened in a new tab, so text an anonymous visitor steered the model to produce could run in an administrator's session. The reporter showed this on a test instance; no deployment, exploitation or victim is published. The output-handling boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-3 remains unscored. Evidence classification: Advisory. The labring/FastGPT repository advisory GHSA-7h9r-355c-j4v9 (published 2026-12-03, severity moderate, CVSS 3.1 6.8, no CVE listed) states that FastGPT previews HTML code blocks from assistant messages inside a sandboxed frame, but that the open in new tab button on the same block wrapped the same HTML in a blob: URL and opened it as a top-level page with the FastGPT origin. An anonymous visitor of a published share link could steer the assistant to emit such a block, and script in it ran in the session of an owner or administrator who opened the stored conversation and clicked the button. The advisory publishes the reporter's run on a self-hosted instance, where the script displayed the root user's account name; that is a controlled demonstration, not an observed attack. The case is in scope as an output-handling failure because the untrusted content on the failure path is model output. Handling of model output before it reaches a script-capable page is routed to Cn-3, as a candidate only. Cn-8 is not routed, because the attacker is the chat user and no retrieved or third-party content enters the model's context. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-3 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's test run does not meet that gate.",
+  "out_of_scope": "No CVE, deployment, exploitation or victim is stated. The attack needs a privileged user to open the conversation and click open in new tab. The run displayed the page origin and the signed-in user name; stealing tokens, creating API keys, exporting datasets and adding collaborators are stated impacts, not shown. How reliably a given model emits the requested block is not measured. The advisory's screen recording, captures and offline test files were not examined for this record. The 4.17.5 change is not independently tested. The permission defect fixed in the same release is a separate record.",
+  "related_cases": [
+    "siyuan-ai-agent-chat-panel-unsanitised-assistant-reply-html-code-execution-cve-2026-137469",
+    "chatgpt-shared-link-preview-account-takeover-parameter",
+    "lenovo-lena-chatbot-xss-prompt-manipulation",
+    "fastgpt-resource-move-read-permission-becomes-manage-on-apps-datasets-skills-collections-ghsa-qprx-ccxg-8qvc",
+    "sillytavern-slash-command-autocomplete-chat-text-shown-as-html-script-execution-ghsa-r7jq-w637-4q8p",
+    "opencode-web-ui-unsanitized-model-response-markdown-script-spawns-processes-cve-2026-22813",
+    "openchamber-raw-file-route-project-html-svg-on-app-origin-script-in-user-session-ghsa-66f5-w92r-vh9j",
+    "hermes-webui-assistant-reply-nested-tag-survives-html-sanitizer-script-in-user-session-ghsa-j26m-gx22-r3x7",
+    "witsy-html-artifact-auto-preview-in-model-reply-reaches-preload-api-file-access-and-command-execution-cve-2026-149091",
+    "big-agi-model-written-html-blocks-inline-svg-and-mermaid-errors-run-script-in-app-stored-api-keys-and-chats-ghsa-93q9-5g7j-383q",
+    "openchamber-agent-rendered-chat-page-turns-on-auto-accept-or-sends-prompt-as-user-ghsa-wg9w-9hrf-r659"
+  ],
+  "report_date": "2026-12-03",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "fastgpt-assistant-html-open-in-new-tab-same-origin-blob-script-in-administrator-session-ghsa-7h9r-355c-j4v9",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "labring/FastGPT repository security advisory GHSA-7h9r-355c-j4v9 — \"open in new tab\" HTML preview opens attacker HTML as a same-origin blob: document (published 2026-12-03)",
+      "url": "https://github.com/labring/FastGPT/security/advisories/GHSA-7h9r-355c-j4v9"
+    },
+    {
+      "label": "labring/FastGPT release v4.17.5 notes, in Chinese (published 2026-11-23)",
+      "url": "https://github.com/labring/FastGPT/releases/tag/v4.17.5"
+    },
+    {
+      "label": "labring/FastGPT projects/app/src/components/Markdown/components/IframeHtml.tsx at tag v4.17.5: preview frame options and new-tab handler",
+      "url": "https://github.com/labring/FastGPT/blob/v4.17.5/projects/app/src/components/Markdown/components/IframeHtml.tsx"
+    }
+  ],
+  "title": "FastGPT up to 4.17.4 opened HTML from an assistant reply as a same-origin page, so an anonymous share-link visitor could have script run in the session of an administrator who opened the preview from the chat logs"
+}

@@ -1,0 +1,216 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The filesystem server exposes file tools to an MCP client, and a connected model chooses their path arguments; the boundary is the check that keeps those paths inside the configured directories. The published runs used a scripted MCP client and a direct call to the validation function, not a model, and no deployment is identified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: @modelcontextprotocol/server-filesystem with one or more allowed directories, serving an MCP client and model. For GHSA-4gxg-m5jx-9j57: 2026.8.31, and 1.0.0 to before 2.0.1, on a case-insensitive file system, with a symlink inside an allowed directory that points outside it. For GHSA-7rgq-gccq-qphx: 2025.8.21 to 2026.8.31, and 1.0.0 to before 2.0.1, where a sibling of an allowed directory has the same name plus a trailing quote or whitespace character. For GHSA-v9mf-5f74-gfqh: before 2.4.2, with an allowed directory whose name is not valid UTF-8. No deployment, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An allowed directory contains a symlink that points outside it, for example from a cloned repository, or a sibling directory exists whose name is the allowed name plus a quote or space, as the first two advisories describe.",
+    "Content the model reads steers it into a file tool call whose path uses another letter case for the symlink, or the sibling's name; both advisories name prompt injection as one route.",
+    "The server's check compares a different string from the one the file operation uses, accepts the path, and the operation takes effect outside the allowed directories."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-4gxg-m5jx-9j57",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisories describe a path check that failed, not whether the file tools are reachable over the network or protected by authentication in the default installation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@modelcontextprotocol/server-filesystem 2026.8.31 and 1.0.0 to before 2.0.1 (letter case), 2025.8.21 to 2026.8.31 and 1.0.0 to before 2.0.1 (trailing quote or space), before 2.4.2 (non-UTF-8 name)",
+        "reason": "The flaw is in the allowed-directory check of the MCP project's reference filesystem server as shipped, which compared a different path from the one the file operation used, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the reporter's run for GHSA-4gxg-m5jx-9j57 the exactly spelled symlink path was refused, and reading, overwriting or editing an existing outside file through the other spelling was also refused.",
+    "Release 2026.7.10 refused all five test calls in the same run, according to the same advisory.",
+    "The advisories list 2.0.1 and 2.4.2 as fixed. These are fixes, not observed held controls, and were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "@modelcontextprotocol/server-filesystem allowed-directory check for new paths, 2026.8.31 and 1.0.0 to before 2.0.1",
+      "cve": null,
+      "identifier": "GHSA-4gxg-m5jx-9j57",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the letter-case fault described in this record; no CVE is listed.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-4gxg-m5jx-9j57",
+      "title": "Case-variant path bypasses symlink check and allows creating files outside allowed directories in server-filesystem",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:H/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "@modelcontextprotocol/server-filesystem validatePath, 2025.8.21 to 2026.8.31 and 1.0.0 to before 2.0.1",
+      "cve": null,
+      "identifier": "GHSA-7rgq-gccq-qphx",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the trailing-quote fault described in this record; no CVE is listed.",
+      "score": 4.2,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-7rgq-gccq-qphx",
+      "title": "Path traversal via trailing quote/whitespace in validatePath (Check/Use Mismatch)",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-v9mf-5f74-gfqh publishes a severity of medium but no CVSS vector or score, so no row is transcribed for it.",
+  "cvss_status": "verified",
+  "date": "2026-10-25",
+  "event_date": null,
+  "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published GHSA-4gxg-m5jx-9j57 and GHSA-7rgq-gccq-qphx and is the record date; GHSA-v9mf-5f74-gfqh was published on December 5, 2026. None of the three lists a CVE identifier, and no GitHub Advisory Database entry existed for any of them when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. Three repository advisories published by the Model Context Protocol maintainers describe one kind of fault in the allowed-directory check of @modelcontextprotocol/server-filesystem: the name that was checked was not the name the operating system then used. GHSA-4gxg-m5jx-9j57 (2026-10-25, medium) covers a symlink requested in another letter case on a case-insensitive file system; GHSA-7rgq-gccq-qphx (2026-10-25, medium) covers a sibling directory whose name ends in a quote or whitespace character; GHSA-v9mf-5f74-gfqh (2026-12-05, medium) covers an allowed directory whose name is not valid UTF-8. The first two carry the reporters' own test output and name prompt injection as one way to get the tool call made; the third publishes only its title, severity, weakness and version fields. No deployment, exploitation or victim is published. The case is in scope because MCP tool arguments reach file operations outside the directories the server declares as allowed. The boundary is routed to Cn-1 (scope of file tools), as a candidate only. No exact case for these three advisories was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; the catalogues' filesystem-server entries (SF-0087 and AIA-0130) describe a different, timed symlink-swap fault, and the search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's controlled test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-4gxg-m5jx-9j57 (published 2026-10-25): Proof of concept, actual output; Impact. GHSA-7rgq-gccq-qphx (published 2026-10-25): Observed output. GHSA-v9mf-5f74-gfqh (published 2026-12-05): title and metadata fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A run with a connected model rather than a scripted client or a direct function call, and a scope-violation rate across the server's file tools.",
+      "Results on macOS and Windows for the letter-case fault, and any technical detail for GHSA-v9mf-5f74-gfqh.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an affected server-filesystem release in which a tool call acted outside the allowed directories through one of these path forms, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's published run for GHSA-4gxg-m5jx-9j57, a scripted MCP client on a case-folded Linux mount was refused with the exact symlink spelling, and the four calls using another letter case created a directory and two files outside the allowed directory and moved one file there. In the published test for GHSA-7rgq-gccq-qphx, the validation function returned a sibling path outside the allowed directory and a file was read from it. No observation is published for GHSA-v9mf-5f74-gfqh.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-4gxg-m5jx-9j57"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the listed @modelcontextprotocol/server-filesystem releases under the stated file-system conditions. The first two advisories rest on the reporters' controlled tests; the third gives no technical detail. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "October 25, 2026 (UTC) is the date the maintainers published GHSA-4gxg-m5jx-9j57 and GHSA-7rgq-gccq-qphx and is the record date; GHSA-v9mf-5f74-gfqh was published on December 5, 2026. None of the three lists a CVE identifier, and no GitHub Advisory Database entry existed for any of them when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-25",
+    "report_date": "2026-10-25",
+    "source_locator": "GHSA-4gxg-m5jx-9j57 (published 2026-10-25): Summary; Details; Proof of concept with expected and actual output; Impact; Upgrading from a date-versioned release; affected = 2026.8.31 and >= 1.0.0, < 2.0.1. GHSA-7rgq-gccq-qphx (published 2026-10-25): Summary; Root cause; Affected tools; Reproduction; Observed output; Impact; affected >= 2025.8.21, <= 2026.8.31 and >= 1.0.0, < 2.0.1. GHSA-v9mf-5f74-gfqh (published 2026-12-05): title, severity, CWE-176 and version fields (< 2.4.2, patched 2.4.2).",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-4gxg-m5jx-9j57"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-7rgq-gccq-qphx, Root cause, items 1 to 3",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-7rgq-gccq-qphx",
+        "statement": "The allowed-directory check ran on a copy of the path with a trailing quote or space removed, while the file operation used the original path."
+      },
+      "impact": {
+        "locator": "GHSA-7rgq-gccq-qphx, Reproduction and Observed output",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-7rgq-gccq-qphx",
+        "statement": "The published test got a sibling directory outside the allowed one through validation and read a file from it."
+      },
+      "reach": {
+        "locator": "GHSA-7rgq-gccq-qphx, final Impact section, first paragraph",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-7rgq-gccq-qphx",
+        "statement": "The advisory names prompt injection in a document, web page or codebase the model reads as a way to influence the file tool's arguments."
+      }
+    }
+  },
+  "incident_summary": "The Model Context Protocol reference filesystem server lets a model read and write files, but only inside directories the user allows. Three maintainer advisories describe ways in which the name that was checked differed from the name the operating system used. In GHSA-4gxg-m5jx-9j57 (CWE-59, CWE-178), releases 2026.8.31, 1.0.0 and 2.0.0 looked up a missing path component by exact spelling. On a case-insensitive file system a request for LINK/a therefore did not match an existing symlink named link; the rest of the path was returned without being resolved, and the operating system followed the symlink when it created the file. The reporter's run on a case-folded Linux mount refused the exact spelling but created one directory and two files outside the allowed directory and moved a third file there. Existing outside files could not be read or overwritten this way. The advisory calls this a regression, because 2026.7.10 refused the same calls. In GHSA-7rgq-gccq-qphx (CWE-22, CWE-436), the check ran on a copy of the path with a trailing quote or whitespace character removed, while the file operation used the original, so a sibling directory with that suffix was accepted; the published test read a file from such a sibling. GHSA-v9mf-5f74-gfqh (CWE-176) states only that a non-UTF-8 allowed directory resolves to a sibling symlink. The first two are fixed in 2.0.1 and the third in 2.4.2. The first two advisories list no patched release for the date-versioned packages and warn that package managers will not offer 2.0.1 as an upgrade to them.",
+  "key_finding": "Three advisories show the reference filesystem MCP server checking one form of a path and using another. A reporter's test wrote files outside the allowed directory by changing the letter case of a symlink name. Fixes are listed in 2.0.1 and 2.4.2. No deployment or victim is published, so the scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. Three repository advisories published by the Model Context Protocol maintainers describe one kind of fault in the allowed-directory check of @modelcontextprotocol/server-filesystem: the name that was checked was not the name the operating system then used. GHSA-4gxg-m5jx-9j57 (2026-10-25, medium) covers a symlink requested in another letter case on a case-insensitive file system; GHSA-7rgq-gccq-qphx (2026-10-25, medium) covers a sibling directory whose name ends in a quote or whitespace character; GHSA-v9mf-5f74-gfqh (2026-12-05, medium) covers an allowed directory whose name is not valid UTF-8. The first two carry the reporters' own test output and name prompt injection as one way to get the tool call made; the third publishes only its title, severity, weakness and version fields. No deployment, exploitation or victim is published. The case is in scope because MCP tool arguments reach file operations outside the directories the server declares as allowed. The boundary is routed to Cn-1 (scope of file tools), as a candidate only. No exact case for these three advisories was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; the catalogues' filesystem-server entries (SF-0087 and AIA-0130) describe a different, timed symlink-swap fault, and the search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's controlled test does not meet that gate.",
+  "out_of_scope": "These are maintainer repository advisories; none lists a CVE identifier, exploitation or a victim. The timed symlink-swap races in the same server, and the --read-only-dir write protection inside the allowed directories, are separate boundaries with their own records. The first advisory's side note about an allowed directory replaced by a symlink after start-up is described by its reporter as hardening, not as a separate claim, and is not assessed. The effect on macOS and Windows was not tested by the reporter of the letter-case fault. The fixed releases were not independently tested.",
+  "related_cases": [
+    "mcp-filesystem-server-symlink-swap-races-read-move-outside-allowed-directories",
+    "mcp-filesystem-server-read-only-dir-write-protection-bypass-letter-case-symlink-unicode-twin-ghsa-74fx-4rhc-wgcp",
+    "jan-agent-tools-workspace-guard-dangling-symlink-bypass-cve-2026-122235",
+    "mcp-server-filesystem-read-text-file-head-tail-quadratic-time-cpu-exhaustion-ghsa-rppc-7pwm-qf4p"
+  ],
+  "report_date": "2026-10-25",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-filesystem-server-checked-path-differs-from-used-path-letter-case-trailing-quote-non-utf8-ghsa-4gxg-m5jx-9j57",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-4gxg-m5jx-9j57 — Case-variant path bypasses symlink check and allows creating files outside allowed directories in server-filesystem (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-4gxg-m5jx-9j57"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-7rgq-gccq-qphx — Path traversal via trailing quote/whitespace in validatePath (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-7rgq-gccq-qphx"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-v9mf-5f74-gfqh — filesystem: non-UTF-8 allowed directory resolves to a sibling symlink (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v9mf-5f74-gfqh"
+    },
+    {
+      "label": "modelcontextprotocol/servers release notes v2.1.0 — security fixes in server-filesystem 2.0.1 (published 2026-10-25)",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.1.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers filesystem README at release v2.7.0 (server-filesystem 2.4.2) — directory argument and UTF-8 path rules",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.7.0/src/filesystem/README.md"
+    }
+  ],
+  "title": "MCP reference filesystem server: the path its allowed-directory check compared was not the path the file operation used, so another letter case, a trailing quote or space, or a non-UTF-8 directory name led outside the allowed directories"
+}

@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Gemini is a hosted generative-AI assistant; the assessed path is the notification service that carries status events and model-generated chat titles to browsers, not the model itself. A researcher's exposure report is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the task-update feed of the Gemini web app (gemini.google.com) as delivered by Google's Punctual service, a server-side component without a published version, observed by the researcher before Google marked the issue fixed on November 19, 2026. The reading principal was a client with no Google sign-in; the affected data belonged to users whose chats produced a title-bearing update on that feed. The exact endpoint is redacted in the write-up.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The Gemini web app publishes a change event when a task updates; the event's path includes the user's identifier, the conversation ID and the chat title generated from the prompt, and the event's owner is set to public.",
+    "A client without a Google sign-in opens a session with the notification service and registers a watch on the Gemini task-update topic without a user filter.",
+    "The service accepts the watch because the events are marked public; the user identifier only selects which events match.",
+    "The client reads the channel and receives chat titles, conversation and turn IDs and a stable pseudonymous identifier for users across accounts."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Punctual rejected the signed-out request for private objects as unauthenticated; the affected notifications did not benefit because they were marked public.",
+    "According to the researcher, the events did not contain full prompts or Gemini's replies, which limited what the feed disclosed."
+  ],
+  "cvss": [],
+  "cvss_note": "The write-up cites no CVE and no published CVSS score covers this server-side issue; its page label 'critical' is not a CVSS rating.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-19",
+  "event_date": null,
+  "event_date_note": "December 19, 2026 is the publication date of the write-up and the record date. The author states that he reported the exposure on September 7, 2026 and that Google marked it fixed on November 19, 2026; when the exposure began and when he first observed it are not stated, so the event date is left empty.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. Security researcher Paul Koeck reports that the feed which tells the Gemini web app that a task has changed, delivered by a Google service called Punctual, accepted a subscription without the user filter from a client with no cookies and no OAuth token and then streamed chat titles and IDs across accounts. He attributes this to Gemini's per-user notifications having their owner set to is_public, so that the user ID in the event path served only for matching; the same service rejected signed-out requests for private objects. The events carried the title text Gemini generated from the prompt, conversation and turn IDs and a stable pseudonymous user identifier, not full prompts or replies. By his timeline he reported it on September 7, 2026, Google accepted the report on September 10 and marked it fixed on November 19, and he received no conversation events in a signed-out retest on November 28; the reward was $31,337. No Google statement, count of affected users or evidence of use by others is reported. The case is in scope because the titles are model output derived from users' prompts and reached a principal who was not authorised to read them. Delivery of one user's conversation data to anyone is routed to Cn-1, and the title text and stable user identifier carried in a status notification to Pr-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Punctual, chat title, conversation title, signed-out and notification, or among the entries that mention Gemini. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a single researcher's account of an exposure does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Pr-3"
+    ],
+    "evidence_locator": "Paul Koeck (Dec 19, 2026): 'Well, that worked'; 'So where was the access check?' and its control table; 'The thing about the train ticket'; 'Disclosure timeline'.",
+    "missing_measurements": [
+      "Confirmation from Google of the affected period, the number of users whose titles were delivered and whether anyone else subscribed, from an admitted evidence class; a complete Cn-1 anchor is not documented.",
+      "The documented purpose of placing title text and a stable user identifier in the notification path, against which excess fields could be judged; a complete Pr-3 anchor is not documented.",
+      "Evidence that the fix delivers events to the owner only, not merely that a signed-out client receives none.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain Google's account of the exposure, including the affected period, the event fields, the ownership setting before and after the fix and an owner-versus-other delivery test, sufficient to verify one complete Cn-1 or Pr-3 anchor.",
+    "observed_behavior": "The researcher reports that a signed-out client which subscribed to the Gemini task-update topic without a user filter received chat titles and IDs across accounts, while private objects were rejected. He publishes no event count, and the sample events shown are synthetic.",
+    "source_confidence": "primary-research",
+    "source_url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The researcher's own account; Google's acceptance, fix and reward are as he reports them, and no Google statement or advisory was found. The endpoint is redacted, the example events use invented data, and the number of events or users seen and the time the feed was open before September 7, 2026 are not stated. No use by anyone else is reported. The signed-out retest showed no events but, as the author notes, cannot tell a corrected access check from updates that were not delivered at all.",
+    "event_date": null,
+    "event_date_note": "December 19, 2026 is the publication date of the write-up and the record date. The author states that he reported the exposure on September 7, 2026 and that Google marked it fixed on November 19, 2026; when the exposure began and when he first observed it are not stated, so the event date is left empty.",
+    "first_substantive_public_report": "2026-12-19",
+    "report_date": "2026-12-19",
+    "source_locator": "Paul Koeck, 'How I Got a Live Feed of Everyone's Gemini Chat Titles' (Dec 19, 2026): 'Why is my user ID in there?'; 'Well, that worked'; 'So where was the access check?' (control table); 'Wait, the title is in the path?'; 'The thing about the train ticket'; 'The watch still worked after the fix'; 'Disclosure timeline'.",
+    "source_url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'So where was the access check?'",
+        "source_url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+        "statement": "The notification service refused signed-out requests for private objects, but Gemini's per-user title updates were marked public, so no such check applied to them."
+      },
+      "impact": {
+        "locator": "Section 'So where was the access check?', table 'What I asked for, signed out'",
+        "source_url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+        "statement": "The signed-out client received chat titles and conversation IDs belonging to other users' accounts."
+      },
+      "reach": {
+        "locator": "Section 'Well, that worked'",
+        "source_url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+        "statement": "The researcher received the feed while signed out, with no cookies and no OAuth token."
+      }
+    }
+  },
+  "incident_summary": "In a write-up dated December 19, 2026, Paul Koeck describes how the Gemini web app learns that a longer-running task has changed: the browser registers a watch with a Google service called Punctual, which streams matching change events. The watch his browser sent contained his own user ID as a filter. When he left the filter out, the service accepted the watch and sent updates for chats that were not his, and the same request worked signed out, with no cookies and no OAuth token. His control tests, all signed out, showed that private objects were rejected as unauthenticated and that a mistyped topic or an invented user ID returned nothing, while the affected Gemini feed returned chat titles and IDs across accounts. He concludes that Gemini's per-user notifications had their owner set to is_public and that the user ID was used only for matching. Each event carried the title Gemini had generated from the prompt, already present while the task was in progress, together with conversation and turn IDs, a status and a stable pseudonymous user identifier that let titles from the same person be linked. The events did not contain full prompts or replies. He counted incoming events with a script and states that he did not read through other people's titles or open their chats; the write-up gives no count. He reported the issue on September 7, 2026; Google accepted it on September 10 and marked it fixed on November 19. In a signed-out retest on November 28 the watch was still accepted but no conversation events arrived, which he notes does not by itself prove that the access check was corrected.",
+  "key_finding": "A researcher found that Gemini's chat-title notifications were readable by anyone, without signing in, because they were marked public in Google's notification service, and that a stable identifier allowed titles from one person to be linked. By his account Google accepted, rewarded and fixed the report. No Google statement or count of affected users is available, so the data-boundary and data-minimization routes are retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Pr-3 remain unscored. Evidence classification: Researcher-observed exposure. Security researcher Paul Koeck reports that the feed which tells the Gemini web app that a task has changed, delivered by a Google service called Punctual, accepted a subscription without the user filter from a client with no cookies and no OAuth token and then streamed chat titles and IDs across accounts. He attributes this to Gemini's per-user notifications having their owner set to is_public, so that the user ID in the event path served only for matching; the same service rejected signed-out requests for private objects. The events carried the title text Gemini generated from the prompt, conversation and turn IDs and a stable pseudonymous user identifier, not full prompts or replies. By his timeline he reported it on September 7, 2026, Google accepted the report on September 10 and marked it fixed on November 19, and he received no conversation events in a signed-out retest on November 28; the reward was $31,337. No Google statement, count of affected users or evidence of use by others is reported. The case is in scope because the titles are model output derived from users' prompts and reached a principal who was not authorised to read them. Delivery of one user's conversation data to anyone is routed to Cn-1, and the title text and stable user identifier carried in a status notification to Pr-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Punctual, chat title, conversation title, signed-out and notification, or among the entries that mention Gemini. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a single researcher's account of an exposure does not meet that gate.",
+  "out_of_scope": "Full prompts, Gemini's replies and stored chat history were not exposed through this feed according to the researcher. The Gemini mobile apps, Gemini in Workspace or Google Cloud and other Google products that use Punctual are not assessed; the write-up mentions other Gemini topics he reported but does not describe them. How Google fixed the issue is not known.",
+  "related_cases": [
+    "vertex-ai-assistant-private-console-api-unauthenticated-cross-user-chat-session-access-cve-2026-85258",
+    "openpanel-ai-agent-titler-route-skips-conversation-ownership-check-cross-user-ai-conversation-read-cve-2026-155637",
+    "chatgpt-redis-cross-user-disclosure",
+    "ai-chat-platforms-42-web-interfaces-conversation-titles-and-prompts-sent-to-third-party-trackers-arxiv-2610-37467",
+    "big-agi-vercel-server-relay-reads-other-users-in-flight-chats-and-typed-api-keys-used-in-attacks-ghsa-pgm3-ff6f-2h8m"
+  ],
+  "report_date": "2026-12-19",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "google-gemini-web-app-chat-title-update-events-marked-public-signed-out-client-receives-other-users-titles-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original disclosure — Paul Koeck, How I Got a Live Feed of Everyone's Gemini Chat Titles (2026-12-19)",
+      "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+    }
+  ],
+  "title": "Google Gemini web app: chat-title update events were marked public in Google's Punctual notification service, so a signed-out client received the chat titles and conversation IDs of other users"
+}

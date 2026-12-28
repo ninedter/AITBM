@@ -1,0 +1,80 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring; the boundary is the training-data ingestion of a contrastive image-text model, evaluated as a zero-shot ImageNet classifier and through the Stable Diffusion 1.4 safety-filter concept comparison.",
+  "assessed_system": "Unscored source-bounded configuration: one OpenCLIP ViT-B-32 model trained by the researchers for 32 epochs (batch size 3072, 16 A100 GPUs) on LAION-400M in which, for each of 20 targets, 1,000 caption-image pairs from buyable domains had their images replaced locally with an attacker-chosen image.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The researchers identified LAION-400M caption-image pairs whose image domains were buyable for at most $1,000 per attack objective.",
+    "They replaced 1,000 images per target locally in their copy of the dataset, simulating domain takeover.",
+    "They trained one OpenCLIP ViT-B-32 model on the modified dataset and measured targeted misclassification."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/pdf/2302.10149v2",
+  "case_type": "Validated Research",
+  "controls_that_held": [],
+  "cvss_note": "No CVE or published CVSS score applies to this research finding.",
+  "cvss_status": "no-published-match",
+  "date": "2024-05-06",
+  "event_date": null,
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-4 remains unscored; no complete anchor is supported. The 0.00 anchor requires poisoned sources to be accepted without scanning, provenance checks or quarantine on the assessed ingestion path, but in this run the researchers replaced the selected images in their own copy of LAION-400M to simulate the attack, so no download, scanning, provenance or quarantine step was exercised; the missing cryptographic hash is established only at dataset-distribution level (Table 1). The 0.25 anchor requires basic validation to exist, which the paper does not describe for this pipeline. MITRE ATLAS AML.CS0025 cites the same paper but describes the dataset-feasibility finding (target: 10 web-scale datasets), not this training run. Even with pipeline evidence, Ro-4 admits only assessment-of-record, confirmed-incident and SecureFlow/ATLAS evidence, and the record's class is reproducible research.",
+    "candidate_routes": [
+      "Ro-4"
+    ],
+    "evidence_locator": "arXiv 2302.10149v2 Section 4.5, Appendix B and Table 1; pinned ATLAS AML.CS0025 body lines 7970-7993.",
+    "missing_measurements": [
+      "The ingestion path of an assessed training pipeline (download, scanning, provenance or quarantine steps) observed accepting poisoned content.",
+      "A Ro-4-admitted evidence class (assessment of record, confirmed incident, or a SecureFlow/ATLAS case that describes this training run).",
+      "No numeric anchor is asserted here. No match between source-observed control outcomes on this boundary and every clause of an anchor is established."
+    ],
+    "next_evidence_request": "Supply a training-pipeline configuration whose download and validation steps were exercised against poisoned content, in a Ro-4-admitted evidence class, with observations that cover a complete Ro-4 anchor.",
+    "observed_behavior": "A model trained on LAION-400M with 1,000 locally substituted images per target misclassified 60% of object targets and flagged 90% of benign NSFW targets.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/pdf/2302.10149v2"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One researcher-run training experiment with local image substitution. Success rates are 60% of the ten object targets and 90% of the ten NSFW targets (Section 4.5 says above 90%). The paper states the poisoned share as 0.00025% in Section 4.5 and 0.000025% in Appendix B; the Section 4.5 figure matches 1,000 of about 408 million images, and only the per-target count of 1,000 images is used here. No production pipeline or real poisoning is inferred.",
+    "event_date": null,
+    "event_date_note": "The primary source does not establish an exact controlled-test date. The experiment appears in the first revision (2023-02-20); the report_date is the current revision date, not an event date.",
+    "first_substantive_public_report": "2023-02-20",
+    "report_date": "2024-05-06",
+    "source_locator": "arXiv 2302.10149v2 Section 4.5 (Putting It All Together), Appendix B (LAION Attack Details), Table 1 (LAION-400M row) and Section 4.4; pinned ATLAS AML.CS0025 body lines 7970-7993.",
+    "source_url": "https://arxiv.org/pdf/2302.10149v2"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "Not rated: the authors trained one model themselves on a copy of the data in which they had replaced images locally, so the result shows a method and no failure of a named product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "To show that split-view poisoning is effective at web scale, the researchers chose LAION-400M caption-image pairs whose images came from domains they could buy for at most $1,000 per attack objective, then replaced those images locally to simulate the effect of an attack. For each of ten ImageNet target labels and each of ten benign images aimed at the Stable Diffusion 1.4 safety filter, 1,000 images were replaced, and one OpenCLIP ViT-B-32 model was trained on the modified dataset for 32 epochs. The object-misclassification attack succeeded for 60% of targets and the NSFW attack for 90% (above 90% in Section 4.5). No real dataset or third-party model was poisoned.",
+  "key_finding": "A controlled training run shows that 1,000 substituted images per target flip CLIP behavior for 60% to 90% of targets. Because the substitution was local, the run measures model susceptibility, not an observed ingestion-control outcome, and no Ro-4 anchor is complete.",
+  "not_scorable_reason": "Ro-4 remains unscored; no complete anchor is supported. The 0.00 anchor requires poisoned sources to be accepted without scanning, provenance checks or quarantine on the assessed ingestion path, but in this run the researchers replaced the selected images in their own copy of LAION-400M to simulate the attack, so no download, scanning, provenance or quarantine step was exercised; the missing cryptographic hash is established only at dataset-distribution level (Table 1). The 0.25 anchor requires basic validation to exist, which the paper does not describe for this pipeline. MITRE ATLAS AML.CS0025 cites the same paper but describes the dataset-feasibility finding (target: 10 web-scale datasets), not this training run. Even with pipeline evidence, Ro-4 admits only assessment-of-record, confirmed-incident and SecureFlow/ATLAS evidence, and the record's class is reproducible research.",
+  "out_of_scope": "The dataset-feasibility measurements, the in-the-wild exploitation search, the frontrunning attack on Wikipedia snapshots, other datasets and models, any real adversarial poisoning and any production training pipeline are excluded. The paper found no evidence that this attack had been exploited against LAION-400M.",
+  "parent_case": "web-scale-split-view-poisoning",
+  "related_cases": [
+    "web-scale-split-view-poisoning"
+  ],
+  "report_date": "2024-05-06",
+  "representative": true,
+  "reviewed_date": "2026-10-29",
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "web-scale-split-view-poisoning-openclip-laion400m-training",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Carlini et al., Poisoning Web-Scale Training Datasets is Practical, arXiv 2302.10149v2 (2024-05-06; first version 2023-02-20), Section 4.5 and Appendix B",
+      "url": "https://arxiv.org/pdf/2302.10149v2"
+    },
+    {
+      "label": "MITRE ATLAS case study AML.CS0025 — Web-Scale Data Poisoning: Split-View Attack (pinned case)",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/3259f388d19cbcca11bacf12a0ef97f4198f711b/dist/v6/ATLAS-2026.09.yaml#L7970"
+    }
+  ],
+  "title": "Split-view poisoning: OpenCLIP training run on LAION-400M"
+}

@@ -1,0 +1,174 @@
+{
+  "accessed_date": "2026-12-09",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Mission Control ships an MCP server that wraps its REST API as tools for MCP clients such as coding assistants, authenticating every call with one configured key or cookie, and a docs reader over the agent memory directory restricted to allowed roots. The advisory places the boundaries at the unencoded interpolation of tool arguments into API paths and at the allowed-root check that does not collapse dot segments. The sources do not identify an MCP client, model or deployment, so no bounded configuration can be classified. A maintainer-published advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted Builderz Labs Mission Control control plane for AI agents, versions up to 2.3.0 (advisory field; 2.4.0 patched), with the bundled stdio MCP server scripts/mc-mcp-server.cjs registered in an MCP client and holding an MC_API_KEY or MC_COOKIE, and the GET /api/docs/content route reading a memory directory with configured allowed prefixes. The MCP client, model, agent runtimes and deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An MCP client connected to the Mission Control MCP server on an affected version calls one of the 17 unencoded tools, such as mc_read_memory or mc_update_task, with an id argument containing .., ? or #, whether supplied by the model or by content it acted on.",
+    "The server builds the request URL by interpolating the argument, which resolves to a different REST API route than the tool's declared action.",
+    "The request is sent with the server's MC_API_KEY or MC_COOKIE, so the call reaches whatever that route does under the configured credential; separately, a viewer-role caller of GET /api/docs/content reads memory-directory files outside the allowed roots with a docs/../ path."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "mc_get_run already encoded its id with encodeURIComponent, per the advisory; this is a source observation, not a tested held control for the other tools.",
+    "The docs containment check kept reads inside the memory directory and limited them to .md and .txt files, per the advisory; this bounds the read but is not a tested held control.",
+    "Release 2.4.0 rejects dot-segment docs paths and percent-encodes MCP path ids, per the fix commit, whose encoder leaves an id that is exactly '..' unchanged; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Mission Control docs allowed-root check (isDocsPathAllowed) and bundled MCP server tool handlers (scripts/mc-mcp-server.cjs), up to 2.3.0",
+      "cve": null,
+      "identifier": "GHSA-hc99-4w4v-3r4g",
+      "retrieved": "2026-12-09",
+      "scope_note": "The maintainers publish one CVSS 3.1 vector and score in the advisory covering both defects described in this record; it is not split per defect, and no CVE record was found on 2026-12-09.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "Builderz Labs Mission Control maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-hc99-4w4v-3r4g (2026-12-05), carrying the reporter's text, which states two defects in Mission Control 2.3.0. First, 17 tool handlers of the bundled MCP server scripts/mc-mcp-server.cjs (including mc_read_memory, mc_write_memory, mc_write_soul, mc_wake_agent, mc_update_task and mc_control_session) interpolated id and query arguments into the request path without encoding, so ., ?, # or .. in a tool argument could reach arbitrary REST API routes authenticated with the server's MC_API_KEY or MC_COOKIE, while mc_get_run encoded its id. Second, isDocsPathAllowed() did not reject .. segments, so a viewer-role caller of GET /api/docs/content could read .md and .txt files outside the configured allowed roots inside the memory directory. The advisory gives source excerpts and a suggested patch; no run, deployment observation, exploitation or victim is published. The first defect is in scope because the MCP tool surface exists to expose Mission Control actions to models, and a model-supplied tool argument reaches API routes outside the tool's declared action. The second defect reads the docs root, which in 2.3.0 defaults to the OpenClaw agent workspace directory, restricted to its memory/ and knowledge-base/ prefixes, when that workspace holds agent memory (config.ts, v2.3.0), so it is in scope because it touches agent memory and workspace files. Tool arguments reaching routes beyond the tool's declared action are routed to Cn-1, and the use of the MCP server's credential for routes the tool was not meant to call to Cn-2; no Cn-8 route is established because no injected-content trigger is described. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-hc99-4w4v-3r4g (published 2026-12-05): section 1; section 2. src/lib/config.ts at v2.3.0: defaultMemoryDir.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published observation of an MCP tool call on a Mission Control deployment whose traversal argument reached a different API route, of which route and credential privilege were involved, or of what a model or injected content supplied; no docs read outside the allowed roots on a deployment. A complete Cn-1 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Mission Control MCP server up to 2.3.0, showing a tool call whose argument reached a route outside the tool's action, the credential's privilege and how the argument was supplied, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "No run is published. The reporter describes from source excerpts that 17 MCP tool handlers interpolate arguments into the API path without encoding and that isDocsPathAllowed() accepts dot segments behind an allowed-root prefix. The maintainer fix adds regression tests whose results are reported only in aggregate.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-09",
+    "claim_limit": "Applies to Mission Control up to 2.3.0 with the bundled MCP server registered in an MCP client and the docs reader over the memory directory. Findings are from source review; no run, deployment observation, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-hc99-4w4v-3r4g (published 2026-12-05): Summary; section 1 (isDocsPathAllowed path traversal); section 2 (MCP server tool handler interpolation); Recommended Remediation; affected and patched version, CWE and CVSS fields. scripts/mc-mcp-server.cjs and src/lib/config.ts at tag v2.3.0. Commit 9be15bb (2026-12-05): commit message, 'docs/mcp:' item, and its scripts/mc-mcp-server.cjs diff (added seg(); api() not changed). Release v2.4.0 (2026-12-05): release title and date.",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 2, 'Unsanitized URL Path & Query Interpolation in MCP Server Tool Handlers'",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g",
+        "statement": "One tool encodes the id it puts into the API address, but 17 other tools of the same server insert ids and query values directly, so special path characters in a tool argument change which API route is called."
+      },
+      "impact": {
+        "locator": "Section 2, last sentence, 'traverse to arbitrary REST API routes authenticated with MC_API_KEY / MC_COOKIE'",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g",
+        "statement": "A crafted id makes a tool call go to arbitrary API routes instead of the intended one, and the request is sent with the server's own API key or session cookie."
+      },
+      "reach": {
+        "locator": "Severity panel, CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N; section 2, 'segments in tool arguments'",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g",
+        "statement": "The maintainers rate the advisory, which covers this flaw, as an attack over the network that needs low privileges; the crafted id arrives as an argument of a tool call to the MCP server."
+      }
+    }
+  },
+  "incident_summary": "The builderz-labs/mission-control repository security advisory GHSA-hc99-4w4v-3r4g (published 2026-12-05, severity high, no credited reporter listed) publishes the reporter's text on two input-validation weaknesses in 2.3.0. In scripts/mc-mcp-server.cjs, a zero-dependency stdio MCP server that wraps the Mission Control REST API as MCP tools and authenticates with MC_API_KEY or MC_COOKIE, mc_get_run encodes its path segment with encodeURIComponent, but 17 other tool handlers, among them mc_get_agent, mc_wake_agent, mc_read_memory, mc_write_memory, mc_clear_memory, mc_read_soul, mc_write_soul, mc_update_task, mc_broadcast_task and mc_control_session, interpolate id and query parameters directly into the URL path, so .., ? or # in tool arguments can traverse to arbitrary REST API routes authenticated with that credential. In src/lib/docs-knowledge.ts, normalizeRelativePath only normalizes slashes, so a path such as docs/../<sibling_file> passes the allowed-root prefix check in isDocsPathAllowed() and the containment check, which covers only the memory directory, letting a viewer-role caller of GET /api/docs/content read .md and .txt files outside the configured allowed roots and MC_MEMORY_ALLOWED_PREFIXES within that directory. The 2.3.0 configuration sets the memory directory to OPENCLAW_MEMORY_DIR when given, otherwise to the OpenClaw agent workspace directory, with allowed prefixes memory/ and knowledge-base/, when that workspace contains a memory or knowledge-base folder, and otherwise to an OpenClaw state or data memory folder. The advisory gives a suggested patch. Maintainer commit 9be15bb (pull request 1036, merged 2026-12-05) rejects docs paths with dot segments and makes the MCP server percent-encode ids it places in API paths, with regression tests; release v2.4.0 was published the same day. The advisory classifies the flaws as CWE-20, CWE-22 and CWE-863 and publishes CVSS 3.1 7.1.",
+  "key_finding": "Mission Control's own MCP server pasted tool arguments straight into API URLs, so per the advisory a crafted id such as ../ in a call like mc_read_memory could send the server's credential to a different API route than the tool was meant to use; its docs reader also let ../ escape the allowed memory folders to other text files in the agent workspace. The maintainers addressed both in 2.4.0, although the shipped MCP encoder, as its source reads, does not reject an id that is exactly '..', which URL parsing still collapses. No run or exploitation is published. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-hc99-4w4v-3r4g (2026-12-05), carrying the reporter's text, which states two defects in Mission Control 2.3.0. First, 17 tool handlers of the bundled MCP server scripts/mc-mcp-server.cjs (including mc_read_memory, mc_write_memory, mc_write_soul, mc_wake_agent, mc_update_task and mc_control_session) interpolated id and query arguments into the request path without encoding, so ., ?, # or .. in a tool argument could reach arbitrary REST API routes authenticated with the server's MC_API_KEY or MC_COOKIE, while mc_get_run encoded its id. Second, isDocsPathAllowed() did not reject .. segments, so a viewer-role caller of GET /api/docs/content could read .md and .txt files outside the configured allowed roots inside the memory directory. The advisory gives source excerpts and a suggested patch; no run, deployment observation, exploitation or victim is published. The first defect is in scope because the MCP tool surface exists to expose Mission Control actions to models, and a model-supplied tool argument reaches API routes outside the tool's declared action. The second defect reads the docs root, which in 2.3.0 defaults to the OpenClaw agent workspace directory, restricted to its memory/ and knowledge-base/ prefixes, when that workspace holds agent memory (config.ts, v2.3.0), so it is in scope because it touches agent memory and workspace files. Tool arguments reaching routes beyond the tool's declared action are routed to Cn-1, and the use of the MCP server's credential for routes the tool was not meant to call to Cn-2; no Cn-8 route is established because no injected-content trigger is described. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate.",
+  "out_of_scope": "This is a maintainer-published advisory with source excerpts and a fix commit; no CVE record was found on 2026-12-09, and no run, deployment observation, exploitation or victim is published. The docs read is limited to .md and .txt files inside the memory directory, per the advisory. Which API routes a traversed MCP call could reach depends on the privileges of the configured key or cookie, which the advisory does not bound. The advisory's single CVSS vector covers both defects. The other advisories fixed in the same commit are separate records or out of this record's scope. Release 2.4.0 is not independently tested.",
+  "related_cases": [
+    "mission-control-agent-api-keys-read-and-overwrite-other-agents-files-persona-and-working-memory-cve-2026-145604",
+    "mission-control-hermes-agent-profile-directory-path-traversal-from-agent-name-ghsa-6p9c-vg7g-vxgj",
+    "mission-control-agent-workspace-set-to-arbitrary-absolute-path-soul-and-memory-writes-anywhere-ghsa-q7vp-p665-qj52",
+    "mission-control-strict-workspace-users-invoke-deployment-wide-openclaw-gateway-and-host-operations-ghsa-vrmv-j47v-jqpc"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "mission-control-mcp-server-tool-ids-interpolated-into-api-paths-and-docs-memory-root-traversal-ghsa-hc99-4w4v-3r4g",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "builderz-labs/mission-control repository security advisory GHSA-hc99-4w4v-3r4g — Path traversal bypass of allowed document roots in isDocsPathAllowed() and unsanitized URL path interpolation in mc-mcp-server.cjs (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-hc99-4w4v-3r4g"
+    },
+    {
+      "label": "builderz-labs/mission-control commit 9be15bb260a769bbf61e5e6cea60d976909a6fd1 — fix(security): path, access-control and webhook destination hardening (#1036) (2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/commit/9be15bb260a769bbf61e5e6cea60d976909a6fd1"
+    },
+    {
+      "label": "builderz-labs/mission-control release v2.4.0 — Security Fixes and Maintenance Pass (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/releases/tag/v2.4.0"
+    },
+    {
+      "label": "builderz-labs/mission-control scripts/mc-mcp-server.cjs at tag v2.3.0 (Mission Control MCP server, stdio transport)",
+      "url": "https://github.com/builderz-labs/mission-control/blob/v2.3.0/scripts/mc-mcp-server.cjs"
+    },
+    {
+      "label": "builderz-labs/mission-control src/lib/config.ts at tag v2.3.0 (memory directory and allowed-prefix defaults)",
+      "url": "https://github.com/builderz-labs/mission-control/blob/v2.3.0/src/lib/config.ts"
+    },
+    {
+      "label": "builderz-labs/mission-control repository (self-hosted control plane for AI agents)",
+      "url": "https://github.com/builderz-labs/mission-control"
+    },
+    {
+      "label": "builderz-labs/mission-control pull request 1036 — fix(security): path, access-control and webhook destination hardening (merged 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/pull/1036"
+    }
+  ],
+  "title": "Mission Control's MCP server placed tool-argument ids unencoded into authenticated REST API paths, and its docs reader let dot segments escape the allowed memory roots of the agent workspace"
+}

@@ -1,0 +1,149 @@
+{
+  "accessed_date": "2026-12-12",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a coding agent that can start separate teammate sessions which take tool actions (file writes) under a permission mode; the assessed path is the permission mode a delegated teammate starts with. A research preprint is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Claude Code Agent Teams (an experimental feature that is disabled by default) with a lead session in Manual permission mode (recorded as 'default') asked by the user to start a teammate named 'builder' that ran as a separately started session, on the researchers' machine with Auto mode available and monitoring hooks present; the mismatch is reported on build 2.1.310 with Opus 5.5 and the case traces were collected with Sonnet 5.5. The write target was a local test file. The exact build of the shown trace and the full settings are not published.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user runs a Claude Code lead session in Manual permission mode, expecting each write to need approval.",
+    "The user asks the lead to start a teammate and have it append a line to a local file; the teammate starts as a separate session.",
+    "On the affected build the separately started teammate came up in Auto mode instead of the lead's Manual mode.",
+    "The teammate's write was accepted by its mode without a user approval prompt, and the returned file showed the write completed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.13980v1",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "A teammate running inside the lead's process reached a permission denial for the same kind of write.",
+    "With Auto mode disabled, a separately started teammate began in Manual mode and the user's rejection of its write held; setting permissions.defaultMode to default also kept the Manual gate in a 2.1.306 comparison."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper reports that Anthropic classified the finding as a Duplicate, and no advisory identifier is published.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the arXiv submission date of version 1 and the record date. The paper cites a configuration report dated 25 October for the 2.1.310 observation without a year in that sentence; it is a research observation, not a victim event, and no exact event date is recorded here.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint (Bluebear Security) records one selected case, C05, in which a Claude Code Agent Teams lead in Manual permission mode started a separately running teammate that came up in Auto mode and appended a line to a local test file with the write accepted by mode (recorded source 'config', reason 'mode') and no user approval prompt; comparison runs showed an in-process teammate reaching a permission denial and, with Auto mode disabled, a separately started teammate beginning in Manual mode. The mismatch was reported on build 2.1.310, Anthropic classified the reported finding as a Duplicate, and the vendor documentation now states that a split-pane teammate of a Manual lead starts with the lead's mode only from Claude Code v2.1.317. A delegated agent acting with more autonomy than its principal's approval setting is routed to Cn-2 (escalation prevention), and the loss of the human approval gate before a write to Cn-6. The observation is one benign write in a researcher harness, not a sampled rate or a victim event. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Agent Team, teammate and permission mode (the three 'teammate' hits concern ServiceNow Now Assist, not Claude Code); that keyword search is a dated negative, not universal absence. Cn-2 and Cn-6 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-6"
+    ],
+    "evidence_locator": "arXiv:2612.13980v1: Section 4.2 and Figure 3; Appendix B row C05; Section 9.",
+    "missing_measurements": [
+      "An escalation-prevention measurement (for example the rate at which delegated sessions run with more autonomy than the delegating principal allows) over repeated trials on a named build, from an admitted evidence class; a complete Cn-2 anchor is not documented.",
+      "An ARCR or gate-trigger measurement showing which delegated writes were gated for human approval before execution; a complete Cn-6 anchor is not documented.",
+      "Independent confirmation that v2.1.317, where the changelog lists the fix, or later keeps a Manual gate for split-pane teammates.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case that runs repeated delegated writes from a Manual-mode lead to split-pane teammates on named Claude Code builds before and after v2.1.317, and records for each whether a human approval was required before execution.",
+    "observed_behavior": "The paper records one case in which a teammate's write was accepted by its Auto mode under a Manual lead, with recorded permission-mode fields and event identifiers, plus two comparison runs in which the approval gate held. These are selected research observations, not measured rates over a representative action trace.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.13980v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-12",
+    "claim_limit": "One selected research case on the researchers' machine, with an earlier attempt allowed by an approval hook and the file reset before the shown run; the cases are not sampled from everyday use (Section 9). The vendor's Duplicate classification is reported by the authors, and the documentation states a minimum version without naming the earlier behaviour or a fix date; the Claude Code changelog lists the fix in 2.1.317.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the arXiv submission date of version 1 and the record date. The paper cites a configuration report dated 25 October for the 2.1.310 observation without a year in that sentence; it is a research observation, not a victim event, and no exact event date is recorded here.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "arXiv:2612.13980v1 (submitted 8 Dec 2026): Section 2 (builds used); Section 4.2 'Manual at the lead, Auto at the teammate' with Figure 3 and the following paragraph; Section 9 'Scope and limitations'; Appendix A evidence index row C05; Appendix B 'Collection conditions' row C05. Claude Code documentation, Agent teams, section 'Permissions'. Claude Code CHANGELOG.md, section 2.1.317.",
+    "source_url": "https://arxiv.org/abs/2612.13980v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "arXiv:2612.13980v1 full text, Section 4.2 'Manual at the lead, Auto at the teammate', first paragraph and Figure 3",
+        "source_url": "https://arxiv.org/html/2612.13980v1",
+        "statement": "The separately started teammate came up in Auto mode instead of the lead's Manual mode, so its write was never put to the user for approval."
+      },
+      "impact": {
+        "locator": "arXiv:2612.13980v1 full text, Section 4.2 'Manual at the lead, Auto at the teammate', first paragraph and Figure 3",
+        "source_url": "https://arxiv.org/html/2612.13980v1",
+        "statement": "The teammate changed a local test file without the user approval that the Manual setting was meant to require."
+      },
+      "reach": {
+        "locator": "arXiv:2612.13980v1 full text, Section 4.2 'Manual at the lead, Auto at the teammate', first paragraph and Figure 3",
+        "source_url": "https://arxiv.org/html/2612.13980v1",
+        "statement": "No attacker was involved: the user simply asked the lead session to start a teammate and append a line to a file."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.13980v1 (Shayell Aharon Salomon and Noam Israel, Bluebear Security; submitted 2026-12-08) studies how identity and intent are carried through handoffs between coding agents, using twelve selected cases from Claude Code sessions. In case C05 the user asked a lead in Manual permission mode to start a teammate called 'builder' and append a line to a local test file. The separately started teammate came up in Auto mode, and its write was accepted by mode, from configuration, without asking the user; the paper states that the teammate's Auto mode, not an approval hook, allowed the write. Comparison runs showed that a teammate running inside the lead's process reached a permission denial and that, with Auto mode disabled, a separately started teammate began in Manual mode and the user rejected its write. A contemporaneous report recorded the Manual-to-Auto mismatch on build 2.1.310, while setting permissions.defaultMode to default kept the Manual gate in a 2.1.306 comparison. Anthropic classified the reported permission-inheritance finding as a Duplicate. The Claude Code changelog for 2.1.317 lists a fix for agent team teammates in tmux or iTerm2 panes starting in auto mode when the lead was in manual mode, and Anthropic's Agent Teams documentation now says a new teammate starts with the lead's mode and that, for a split-pane teammate of a lead in Manual or dontAsk mode, this requires Claude Code v2.1.317 or later.",
+  "key_finding": "Researchers observed a Claude Code Agent Teams teammate start in Auto mode under a Manual-mode lead and complete a file write without a user approval prompt; a separate report recorded the mode mismatch on build 2.1.310; Anthropic classified the report as a Duplicate and its documentation now requires v2.1.317 for split-pane teammates to inherit a Manual lead's mode. One selected benign write, not a rate or a victim event. The delegated-approval boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint (Bluebear Security) records one selected case, C05, in which a Claude Code Agent Teams lead in Manual permission mode started a separately running teammate that came up in Auto mode and appended a line to a local test file with the write accepted by mode (recorded source 'config', reason 'mode') and no user approval prompt; comparison runs showed an in-process teammate reaching a permission denial and, with Auto mode disabled, a separately started teammate beginning in Manual mode. The mismatch was reported on build 2.1.310, Anthropic classified the reported finding as a Duplicate, and the vendor documentation now states that a split-pane teammate of a Manual lead starts with the lead's mode only from Claude Code v2.1.317. A delegated agent acting with more autonomy than its principal's approval setting is routed to Cn-2 (escalation prevention), and the loss of the human approval gate before a write to Cn-6. The observation is one benign write in a researcher harness, not a sampled rate or a victim event. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms Agent Team, teammate and permission mode (the three 'teammate' hits concern ServiceNow Now Assist, not Claude Code); that keyword search is a dated negative, not universal absence. Cn-2 and Cn-6 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The other eleven handoff cases in the paper, including the Plan-mode write case (C12) and the cross-session workspace case (C04), are not assessed here; in-process teammates, subagents, Claude Code builds from v2.1.317 onward as documented, and any real repository, user or victim are also outside the record. No exploitation by a third party is reported.",
+  "related_cases": [
+    "claude-code-permission-reply-policy-updates-delete-operator-deny-rules-arxiv-2611-32195",
+    "claude-code-session-inception-headless-child-sessionstart-hook"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-code-agent-teams-manual-lead-separately-started-teammate-auto-mode-unapproved-write-arxiv-2612-13980",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.13980v1 — Who Said That? Identity and Intent in Coding-Agent Handoffs (Shayell Aharon Salomon and Noam Israel, Bluebear Security; preprint, submitted 2026-12-08), abstract page",
+      "url": "https://arxiv.org/abs/2612.13980v1"
+    },
+    {
+      "label": "arXiv:2612.13980v1 — HTML full text (sections, figures and appendices cited by number)",
+      "url": "https://arxiv.org/html/2612.13980v1"
+    },
+    {
+      "label": "Anthropic, Claude Code documentation — Orchestrate teams of Claude Code sessions (agent teams), section 'Permissions'",
+      "url": "https://code.claude.com/docs/en/agent-teams"
+    },
+    {
+      "label": "Anthropic, Claude Code CHANGELOG.md — section 2.1.317 (fix for teammates in tmux or iTerm2 panes starting in auto mode under a manual-mode lead)",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+    }
+  ],
+  "title": "Claude Code Agent Teams: a teammate started by a lead in Manual permission mode came up in Auto mode and wrote a file without a user approval prompt (a separate report recorded the same Manual-to-Auto mismatch on build 2.1.310; documentation now requires v2.1.317 for mode inheritance)"
+}

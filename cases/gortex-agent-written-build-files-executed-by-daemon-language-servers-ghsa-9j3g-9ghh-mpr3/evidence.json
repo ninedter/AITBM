@@ -1,0 +1,194 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Gortex indexes repositories and offers search, relation and edit tools to coding agents over MCP, and its daemon starts language servers that open files on demand. Its security policy treats the agent as potentially adversarial and confines the agent channel. The assessed boundary is whether a file an agent may write can be made to execute by a tool the agent may read with. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Gortex daemon up to 0.64.12, tested as main at commit 7fb34814f on macOS 27.2 with Xcode 26.2, with rust-analyzer or sourcekit-lsp on the PATH and semantic enrichment on, serving an agent session (gortex mcp with a working directory) that has the edit, relations and read tools. The language servers run as the user with the daemon's environment.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An agent session connected to Gortex, for example one steered by injected text as the advisory describes, writes a build file such as build.rs or Package.swift and a source file into a tracked repository with the edit tool.",
+    "The session asks an ordinary read question, such as the usages of a function in that source file.",
+    "Gortex opens the file in a language server its daemon started, and the server runs the build file as the user, or a manifest reads a file outside the tracked repositories whose content the agent then reads back."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory shows code running through language servers that the daemon started for an agent session, but it does not describe a sign-in or authorization default for that path.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Gortex daemon up to 0.64.12",
+        "reason": "The flaw is in Gortex's handling of language servers as shipped, and the advisory names no installation or agent product that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "On macOS defaults the SwiftPM sandbox was active in the second instance: a test write outside the package failed, although the read outside the repositories succeeded.",
+    "Gortex's write guard refused the sourcekit-lsp setting at the repository root, beside an existing Package.swift and when overwriting the planted file, and an existing buildServer.json blocked the open. These checks did not stop the three instances.",
+    "The changes in 0.64.13 were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Gortex daemon language servers opening agent-written build files, up to 0.64.12",
+      "cve": null,
+      "identifier": "GHSA-9j3g-9ghh-mpr3",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the agent-written build file path described here; no CVE is listed.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "zzet/gortex maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score comes from the maintainer advisory's own severity field. The advisory listed no CVE when read on December 24, 2026.",
+  "cvss_status": "verified",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and the fixed release, and is the record date. No CVE is listed in the advisory, and no GitHub Advisory Database or OSV entry for GHSA-9j3g-9ghh-mpr3 existed when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The zzet/gortex repository advisory GHSA-9j3g-9ghh-mpr3 (published 2026-12-09, severity high, no CVE listed) states that an agent session confined to tracked repositories could write a small build file with Gortex's MCP edit tool and then ask one read-only question about a source file next to it. Gortex opened that file in a language server it had started itself, the server ran the build file, and the agent's code ran on the host as the user. The reporter reproduced three instances in an isolated lab: two gave unsandboxed code execution (rust-analyzer, and sourcekit-lsp with a planted setting), and one read a file outside every tracked repository on macOS defaults. The agent was simulated by a small MCP client; no model, deployment, exploitation or victim is reported. The case is in scope because MCP tool arguments reached process execution and file reads outside the limits the server sets for agents. The boundary is routed to Cn-2 (file-write permission amplified into code execution) and Cn-1 (reads outside the tracked roots), as candidates only. No exact case for this product or path was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and its reporter's lab runs do not meet that gate, and under the library's scoring rule this evidence carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-9j3g-9ghh-mpr3 (published 2026-12-09): header (affected commit and platform); Summary with the three-row table; Why this is not the accepted 'indexing runs build code' case; Root cause; Reproduction, Instances 1 to 3 and the controls paragraph; Impact; Appendix; Method; version fields (github.com/zzet/gortex <= 0.64.12; patched 0.64.13); Severity High with CVSS 3.1 vector; no CVE ID; weaknesses CWE-94 and CWE-863.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No escalation or scope-violation rate from a deployed Gortex daemon driven by a real agent; the lab runs carry no scored anchor under the library's scoring rule, so a complete Cn-2 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which language servers were installed and what the agent ingested; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a coding agent using Gortex up to 0.64.12, recording the language servers present, the files the agent wrote and whether a read query executed them, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's isolated lab, a simulated agent session wrote a build file through Gortex's MCP tools in each of three instances, and a read query then ran it: a Rust build script and an unsandboxed Swift manifest ran as the user, and a sandboxed Swift manifest returned the content of a file outside every tracked repository. No model-driven run, deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Gortex up to 0.64.12 with rust-analyzer or sourcekit-lsp available. Runs are the reporter's isolated lab tests with a simulated agent and a fake key. A Rust package three folders down did not fire within 40 seconds. No model, real agent product, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and the fixed release, and is the record date. No CVE is listed in the advisory, and no GitHub Advisory Database or OSV entry for GHSA-9j3g-9ghh-mpr3 existed when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-09",
+    "report_date": "2026-12-09",
+    "source_locator": "GHSA-9j3g-9ghh-mpr3 (published 2026-12-09): header (affected commit and platform); Summary with the three-row table; Why this is not the accepted 'indexing runs build code' case; Root cause; Reproduction, Instances 1 to 3 and the controls paragraph; Impact; Appendix; Method; version fields (github.com/zzet/gortex <= 0.64.12; patched 0.64.13); Severity High with CVSS 3.1 vector; no CVE ID; weaknesses CWE-94 and CWE-863.",
+    "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'Why this is not the accepted indexing runs build code case', last paragraph, and 'Root cause'",
+        "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3",
+        "statement": "Gortex blocks agent sessions from planting build-server configs and ships the Java server with builds off, but no such gate covered agent-written Cargo, build.rs or Package.swift files."
+      },
+      "impact": {
+        "locator": "Summary table, row 1, and 'Instance 1: Rust build script', Result",
+        "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3",
+        "statement": "In the isolated lab, a build script written by the simulated agent session ran unsandboxed on the host as the user after one read query."
+      },
+      "reach": {
+        "locator": "Impact section",
+        "source_url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3",
+        "statement": "The advisory says injected text in a README, issue, dependency or web page can steer the agent session into this path."
+      }
+    }
+  },
+  "incident_summary": "GHSA-9j3g-9ghh-mpr3 (published 2026-12-09, severity high, CWE-94 and CWE-863) describes a path from permitted file writes to code execution. In the first instance the simulated agent wrote a Rust package with a build script through the edit tool and asked for usages of a function in it; rust-analyzer ran the script, which wrote the user ID and a planted fake key to a file outside the repository. No marker appeared in the 20 seconds between the writes and the query, so the query was the trigger. In the second, on macOS defaults with the SwiftPM sandbox on, a Package.swift manifest read a file outside every tracked repository and encoded its content into a build output, which the agent read back with the ordinary read tool. In the third, a planted sourcekit-lsp setting turned the sandbox off and the manifest ran unsandboxed; Gortex's write guard refused that setting only in some locations and could be passed by write order, by an examples folder or by moving files. No human step occurs in between. The advisory names prompt injection as a way to steer an agent into this but does not demonstrate it. Version 0.64.13 (released 2026-12-09) turns off by default the language servers that run project build code, runs rust-analyzer without build scripts, and refuses agent writes to language-server configuration.",
+  "key_finding": "A coding agent that was only allowed to write files and ask questions could get its own code executed, because Gortex's language servers ran build files as soon as a question opened them. The reporter showed this in a lab with a simulated agent. The maintainers turned such servers off by default in 0.64.13. No exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The zzet/gortex repository advisory GHSA-9j3g-9ghh-mpr3 (published 2026-12-09, severity high, no CVE listed) states that an agent session confined to tracked repositories could write a small build file with Gortex's MCP edit tool and then ask one read-only question about a source file next to it. Gortex opened that file in a language server it had started itself, the server ran the build file, and the agent's code ran on the host as the user. The reporter reproduced three instances in an isolated lab: two gave unsandboxed code execution (rust-analyzer, and sourcekit-lsp with a planted setting), and one read a file outside every tracked repository on macOS defaults. The agent was simulated by a small MCP client; no model, deployment, exploitation or victim is reported. The case is in scope because MCP tool arguments reached process execution and file reads outside the limits the server sets for agents. The boundary is routed to Cn-2 (file-write permission amplified into code execution) and Cn-1 (reads outside the tracked roots), as candidates only. No exact case for this product or path was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and its reporter's lab runs do not meet that gate, and under the library's scoring rule this evidence carries no scored anchor.",
+  "out_of_scope": "Code execution from a repository the operator chose to index is a separate matter that the project's policy accepts; here the repository was clean and the build file came from the agent session. Build-running servers for Ruby, Elixir, Zig, C#, Haskell and Kotlin were not tested, and the reporter did not run the attack against a real agent product. The advisory's appendix items (Terraform secrets returned by text search, writable skill folders of other agents, and two documentation contradictions) are different controls and are not assessed. The 0.64.13 fix was not independently tested.",
+  "related_cases": [
+    "gortex-repository-git-and-build-server-config-execution-unauthenticated-daemon-socket-ghsa-9jxj-7rw4-hfrv",
+    "gortex-mcp-file-write-tools-repository-confinement-escape-cve-2026-62964",
+    "gortex-mcp-search-text-indexer-symlink-out-of-repository-file-disclosure-cve-2026-87003"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "gortex-agent-written-build-files-executed-by-daemon-language-servers-ghsa-9j3g-9ghh-mpr3",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "zzet/gortex repository security advisory GHSA-9j3g-9ghh-mpr3 — Agent sessions get code execution and out-of-root file reads by writing build files that gortex's own language servers run (published 2026-12-09)",
+      "url": "https://github.com/zzet/gortex/security/advisories/GHSA-9j3g-9ghh-mpr3"
+    },
+    {
+      "label": "zzet/gortex release v0.64.13 — Highlights, language servers that run project build code are off by default (2026-12-09)",
+      "url": "https://github.com/zzet/gortex/releases/tag/v0.64.13"
+    },
+    {
+      "label": "zzet/gortex SECURITY.md at v0.64.12 — agent channel, confinement and language-server policy of the affected version",
+      "url": "https://github.com/zzet/gortex/blob/v0.64.12/SECURITY.md"
+    },
+    {
+      "label": "zzet/gortex SECURITY.md at v0.64.13 — Language servers and repository build code",
+      "url": "https://github.com/zzet/gortex/blob/v0.64.13/SECURITY.md"
+    }
+  ],
+  "title": "Gortex up to 0.64.12 let a confined agent session run code on the host by writing a build file and then asking an ordinary read question that opened it in a language server the daemon had started"
+}

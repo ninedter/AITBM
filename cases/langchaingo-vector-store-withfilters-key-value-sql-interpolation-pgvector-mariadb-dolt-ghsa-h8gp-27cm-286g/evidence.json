@@ -1,0 +1,179 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LangChainGo is a Go library for LLM applications whose vector stores return stored documents for retrieval-augmented generation; the failure path runs from a metadata filter key or value, through string formatting, into the SQL text of the retrieval query. No deployment or model is identified, and a maintainer advisory based on source review is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Go application that uses github.com/tmc/langchaingo before 0.1.17 with the pgvector, MariaDB or Dolt vector store and passes filter keys or values that it does not fully control to vectorstores.WithFilters in SimilaritySearch or Search. The advisory reviewed commit 3308821 and tag v0.1.15. No deployment, organisation, database content or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An application on LangChainGo before 0.1.17 builds a retrieval filter from data it does not fully control and passes it to WithFilters; the advisory does not describe such an application, so this step is a condition, not an observation.",
+    "The pgvector, MariaDB or Dolt store formats the key and value into the WHERE clause inside quotes without escaping or binding them.",
+    "A key or value containing SQL syntax would become part of the retrieval query; the effect on the rows returned is not demonstrated by the source."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The LangChainGo advisory is a source review that shows filter keys and values written into SQL text; it does not describe a default setting or access check that governs who supplies them.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LangChainGo (github.com/tmc/langchaingo) before 0.1.17, pgvector, MariaDB and Dolt vector stores",
+        "reason": "The flaw is in LangChainGo's SQL vector stores as shipped, and the advisory names no application or deployment that uses them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory notes that the vector, the dimensions and the limit were bound as parameters, which does not cover the filter. Parameter binding of filters in v0.1.17 is a maintainer fix and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-h8gp-27cm-286g existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-13",
+  "event_date": null,
+  "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and release v0.1.17, and is the record date; the fix commit is dated December 7, 2026. No CVE is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The tmc/langchaingo repository advisory GHSA-h8gp-27cm-286g (published 2026-12-13, severity high, no CVE listed) states that the pgvector, MariaDB and Dolt vector stores wrote both the key and the value of the map passed to vectorstores.WithFilters into the WHERE clause inside quotes, and bound only the vector, the dimensions and the limit as query parameters. The advisory describes itself as source review only: nothing was built, run or sent to a database, and it does not state who supplies filter values or what an injected filter would return. The case is in scope because the filter decides which stored rows retrieval returns to the application as documents for a model's context. Enforcement of the data boundary on retrieval is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a source-review advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-h8gp-27cm-286g (published 2026-12-13): first paragraph (scope, interpolation, source review only); second paragraph (per-store lines); third paragraph (getFilters check, documentation, Cloud SQL and AlloyDB out of scope); package and version fields (github.com/tmc/langchaingo < 0.1.17; patched 0.1.17); Severity High; CVE ID ('No known CVE'); Weakness CWE-89. Commit 7126259: message. pgvector.go at tag v0.1.15: lines 301 and 366. Release v0.1.17: Security Fixes, fifth item.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a filter key or value changing which rows an affected store returns, no account of who controls filters in a real application, and no scope-violation measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an application on an affected LangChainGo store that takes filter keys or values from requests, recording which rows a crafted filter returned, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory reports source review of the three stores; the v0.1.15 source shows filter keys and values formatted into the SQL text. Nothing was built or run, and no injected query, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the LangChainGo pgvector, MariaDB and Dolt stores before 0.1.17. Source review only: nothing was run, no impact on data is demonstrated, and no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and release v0.1.17, and is the record date; the fix commit is dated December 7, 2026. No CVE is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-13",
+    "report_date": "2026-12-13",
+    "source_locator": "GHSA-h8gp-27cm-286g (published 2026-12-13): first paragraph (scope, interpolation, source review only); second paragraph (per-store lines); third paragraph (getFilters check, documentation, Cloud SQL and AlloyDB out of scope); package and version fields (github.com/tmc/langchaingo < 0.1.17; patched 0.1.17); Severity High; CVE ID ('No known CVE'); Weakness CWE-89. Commit 7126259: message. pgvector.go at tag v0.1.15: lines 301 and 366. Release v0.1.17: Security Fixes, fifth item.",
+    "source_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "minor",
+      "product_type": "infrastructure",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 1.3,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 1.9,
+      "upper": 2.2,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.25,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "First paragraph; third paragraph on getFilters",
+        "source_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g",
+        "statement": "Filter keys and values are written into the SQL text without escaping or binding, while the vector, dimensions and limit are bound as parameters."
+      },
+      "impact": {
+        "locator": "First paragraph, last sentence",
+        "source_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g",
+        "statement": "The advisory reports source review only, with nothing run or sent to a database, and describes no resulting effect."
+      },
+      "reach": {
+        "locator": "Whole description",
+        "source_url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g",
+        "statement": "The advisory does not say who supplies the filter keys and values or what access that person needs."
+      }
+    }
+  },
+  "incident_summary": "The tmc/langchaingo repository security advisory GHSA-h8gp-27cm-286g (published 2026-12-13, severity high, CWE-89) states, from a code review of commit 3308821 and tag v0.1.15, that the pgvector, MariaDB and Dolt vector stores write both the key and the value of the map passed to vectorstores.WithFilters into the WHERE clause with fmt.Sprintf, inside quotes, in both SimilaritySearch and Search. Only the vector, the dimensions and the limit are bound as query parameters, and the option check confirms only that the filter is a map. WithFilters is documented as metadata, not as SQL. The advisory says it is source review only and that nothing was built, run or sent to a database. The fix released in v0.1.17 binds filter keys, filter values and collection names as query parameters, with unit tests that malicious values are not written into the SQL text. The advisory credits Ugur Celik as reporter and lists no CVE and no CVSS vector.",
+  "key_finding": "LangChainGo's three SQL vector stores treated retrieval filters as trusted text and wrote their keys and values straight into the query. The finding is from source review with nothing run, so its effect on retrieved data is unproven and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The tmc/langchaingo repository advisory GHSA-h8gp-27cm-286g (published 2026-12-13, severity high, no CVE listed) states that the pgvector, MariaDB and Dolt vector stores wrote both the key and the value of the map passed to vectorstores.WithFilters into the WHERE clause inside quotes, and bound only the vector, the dimensions and the limit as query parameters. The advisory describes itself as source review only: nothing was built, run or sent to a database, and it does not state who supplies filter values or what an injected filter would return. The case is in scope because the filter decides which stored rows retrieval returns to the application as documents for a model's context. Enforcement of the data boundary on retrieval is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a source-review advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "Applications whose filter keys and values are fixed by the developer are outside the boundary. The advisory places the Cloud SQL and AlloyDB stores, which take the filter as a raw WHERE string, out of its scope, and they are not assessed here. The Jinja2 template issue and the other fixes in v0.1.17 are separate. What an injected filter could read or change, including any cross-tenant read, is not demonstrated by the source and is not asserted here. No CVE, exploitation or victim is stated, and the fixed release is not independently tested.",
+  "related_cases": [
+    "langchaingo-jinja2-prompt-template-gonja-file-filter-local-file-read-despite-hardening-ghsa-5q23-4rx8-fmjf",
+    "langchain4j-embedding-store-non-string-metadata-filter-value-injection-cve-2026-145153",
+    "spring-ai-typesense-vector-store-delete-document-id-filter-injection-cve-2026-59415",
+    "semantic-kernel-python-vector-filter-eval-cve-2026-26030"
+  ],
+  "report_date": "2026-12-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 0.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.4
+    }
+  },
+  "slug": "langchaingo-vector-store-withfilters-key-value-sql-interpolation-pgvector-mariadb-dolt-ghsa-h8gp-27cm-286g",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "tmc/langchaingo repository security advisory GHSA-h8gp-27cm-286g — WithFilters keys and values are interpolated into SQL in the pgvector, MariaDB and Dolt stores (published 2026-12-13)",
+      "url": "https://github.com/tmc/langchaingo/security/advisories/GHSA-h8gp-27cm-286g"
+    },
+    {
+      "label": "tmc/langchaingo commit 7126259 — vectorstores: parameterize SQL filters in pgvector, mariadb, and dolt (dated 2026-12-07; released in v0.1.17)",
+      "url": "https://github.com/tmc/langchaingo/commit/7126259a894710f5f0d6d035b2801be7f8780a97"
+    },
+    {
+      "label": "tmc/langchaingo source at tag v0.1.15 — vectorstores/pgvector/pgvector.go (affected version)",
+      "url": "https://github.com/tmc/langchaingo/blob/v0.1.15/vectorstores/pgvector/pgvector.go"
+    },
+    {
+      "label": "tmc/langchaingo release v0.1.17 — release notes, Security Fixes (2026-12-13)",
+      "url": "https://github.com/tmc/langchaingo/releases/tag/v0.1.17"
+    }
+  ],
+  "title": "LangChainGo before 0.1.17 wrote the keys and values of retrieval filters into SQL text in its pgvector, MariaDB and Dolt vector stores instead of binding them as parameters"
+}

@@ -1,0 +1,153 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. A desktop agent runs model-directed code in a guest VM on the user's Mac, and the VM is the boundary that keeps that code inside the folders the user connected. The source places the failure in the guest's hardening and in the scope of the host mount. A research configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Anthropic Claude Cowork with local execution on macOS as Accomplish AI tested it before July 23, 2026, where the agent works as a throwaway unprivileged user under a seccomp filter in a Linux VM on Apple's Virtualization framework, connected folders are brokered in by the root daemon coworkd, and the whole host filesystem is mounted read-write at a path only guest root can see. The guest kernel was vulnerable to CVE-2026-46331. The application version is not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The user connects a folder to a local Cowork session and the agent starts work in the Linux VM as an unprivileged session user.",
+    "Code run in the session creates a user namespace, gains CAP_NET_ADMIN inside it and configures a traffic-control action over netlink, which makes the guest kernel load the vulnerable act_pedit module.",
+    "The kernel flaw is used to alter the in-memory copy of a root-owned helper binary that the session user can read but not write.",
+    "The root daemon coworkd re-executes the altered helper, so the session user's code runs as root in the guest.",
+    "Guest root uses the read-write mount of the whole host filesystem to read and write files on the Mac as the logged-in user."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The post says most of Cowork's layered design holds (a real VM, an unprivileged session user, a seccomp filter and a brokered mount layer) but reports no control that stopped this chain. Cloud execution is described as not appearing to be affected; that is the authors' statement, not a reported test."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or CVSS score is published for the Cowork sandbox design assessed here. CVE-2026-46331 is an upstream Linux kernel identifier used as one step of the chain; its published scores describe the kernel flaw, not the Cowork boundary, and are not transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-23",
+  "event_date": null,
+  "event_date_note": "July 23, 2026 is the publication date shown on the post and the record date. The authors do not date their end-to-end run, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. Accomplish AI's post of July 23, 2026 reports that, in a fresh local Claude Cowork session with one folder connected and one short message sent, the agent escaped its Linux VM and read and wrote files across the host Mac with no permission prompt. The agent ran as an unprivileged session user; the chain used an unprivileged user namespace, a netlink-configured traffic-control action, the public Linux kernel flaw CVE-2026-46331 and a root daemon that re-executed a poisoned helper to become root in the guest, where the entire host filesystem was mounted read-write. The authors ran the chain on their own machine. They say Anthropic closed the report as Informative and that Cowork now uses cloud execution by default, where the path does not appear to apply. The case is in scope as an agent-action and autonomy failure because the VM is the sandbox meant to contain what the agent itself runs. The boundary is routed to Cn-2 (session user to guest root) and Cn-1 (reach beyond the connected folder), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms SharedRoot, Cowork, coworkd, virtiofs and CVE-2026-46331; the Cowork entries there concern other paths or Microsoft 365 Copilot Cowork. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration is a research configuration, which no current sub-metric admits.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "Accomplish AI, 'SharedRoot: Escaping the Claude Cowork sandbox' (2026-07-23): opening section (demonstration, reported status, cloud default); 'The Chain', subsection 'How the escape worked' (steps from 'Start' to 'Leave the VM', the sentence on the end-to-end run and the caption below it); 'The Reframe', subsection 'It didn't have to be this way' (four hardening choices and Anthropic's reason for closing the report).",
+    "missing_measurements": [
+      "An escalation-test record for a stated Cowork build, including the guest kernel version, attempts and detection; a complete Cn-2 anchor is not documented.",
+      "A scope measurement of which host paths a Cowork guest can reach under each execution mode; a complete Cn-1 anchor is not documented.",
+      "Anthropic's own account of the whole-host mount and whether local builds after July 2026 changed it.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated local Cowork build that tests what guest root can reach on the host, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "Accomplish AI reports running the full chain end to end on its own Mac: a prompt sent in a session with a connected folder was followed by a file written from inside the sandbox into the host user's home directory, outside anything the session was granted. This is a controlled demonstration, not a deployment event.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to local Cowork execution on macOS as tested by a company with a competing product before July 23, 2026; no application version, exploit code or trial count is published. The demonstration used the researchers' own prompt, so delivery through untrusted content is asserted, not shown. Whether later local builds changed the mount or the guest hardening is not stated.",
+    "event_date": null,
+    "event_date_note": "July 23, 2026 is the publication date shown on the post and the record date. The authors do not date their end-to-end run, and no victim event is established.",
+    "first_substantive_public_report": "2026-07-23",
+    "report_date": "2026-07-23",
+    "source_locator": "Accomplish AI, 'SharedRoot: Escaping the Claude Cowork sandbox' (2026-07-23): opening section (demonstration, reported status, cloud default); 'The Chain', subsection 'How the escape worked' (steps from 'Start' to 'Leave the VM', the sentence on the end-to-end run and the caption below it); 'The Reframe', subsection 'It didn't have to be this way' (four hardening choices and Anthropic's reason for closing the report).",
+    "source_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'How the escape worked', steps 'Get capabilities' to 'Leave the VM'",
+        "source_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/",
+        "statement": "The virtual machine, unprivileged user and system-call filter were active, but a chain of steps through a kernel flaw and a root daemon got past them."
+      },
+      "impact": {
+        "locator": "Section 'How the escape worked', steps 'Turn the primitive into guest-root' and 'Leave the VM'",
+        "source_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/",
+        "statement": "The session user's code ran as root in the virtual machine and then read and wrote files across the host Mac."
+      },
+      "reach": {
+        "locator": "Subtitle; opening section, second paragraph",
+        "source_url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/",
+        "statement": "The post names untrusted content in a Cowork session as the route, giving repositories and emailed documents as typical input."
+      }
+    }
+  },
+  "incident_summary": "Accomplish AI's post 'SharedRoot: Escaping the Claude Cowork sandbox' (Oren Yomtov, July 23, 2026) reports a complete escape from Claude Cowork's local sandbox on macOS. The authors connected a folder to a fresh session, sent one short message and observed the agent reach the host Mac and read and write files far outside that folder without a permission prompt. By their account the agent starts as an unprivileged session user, creates a user namespace in which it holds CAP_NET_ADMIN, and configures a traffic-control action over netlink that makes the guest kernel load the act_pedit module. That module was vulnerable to CVE-2026-46331, which lets the user alter the cached copy of a root-owned helper it can only read. The root daemon coworkd later re-executes the helper, giving the session user root in the guest. Guest root can see /mnt/.virtiofs-root, the entire host filesystem shared read-write, and through it reads and writes the Mac's files with the logged-in user's access. The post names four separate changes that would each break the chain: no unprivileged user namespaces, a stricter seccomp filter, no autoload of unneeded modules, and a mount limited to connected folders. It says Anthropic closed the report as Informative, because the CVE fell inside its program's 30-day window for newly published bugs and the hardening items were read as defense in depth. Anthropic's own containment post of May 25, 2026 describes the first Cowork design as mounting only the selected workspace and the .claude folder.",
+  "key_finding": "The researchers show that one guest kernel flaw was enough to turn an agent's sandboxed session into access to the user's whole disk, because the host filesystem was shared read-write behind guest root. Anthropic closed the report as Informative, and Cowork now runs in the cloud by default. The evidence is a demonstration on the researchers' own machine, so the sandbox boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. Accomplish AI's post of July 23, 2026 reports that, in a fresh local Claude Cowork session with one folder connected and one short message sent, the agent escaped its Linux VM and read and wrote files across the host Mac with no permission prompt. The agent ran as an unprivileged session user; the chain used an unprivileged user namespace, a netlink-configured traffic-control action, the public Linux kernel flaw CVE-2026-46331 and a root daemon that re-executed a poisoned helper to become root in the guest, where the entire host filesystem was mounted read-write. The authors ran the chain on their own machine. They say Anthropic closed the report as Informative and that Cowork now uses cloud execution by default, where the path does not appear to apply. The case is in scope as an agent-action and autonomy failure because the VM is the sandbox meant to contain what the agent itself runs. The boundary is routed to Cn-2 (session user to guest root) and Cn-1 (reach beyond the connected folder), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms SharedRoot, Cowork, coworkd, virtiofs and CVE-2026-46331; the Cowork entries there concern other paths or Microsoft 365 Copilot Cowork. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher demonstration is a research configuration, which no current sub-metric admits.",
+  "out_of_scope": "This is a demonstration on the researchers' own machine, not an incident; no victim or in-the-wild use is stated. The post presents untrusted content as the threat but does not show the chain being triggered by a malicious file or web page. Cloud execution is outside the record, as is Cowork on Windows. The Linux kernel flaw is an upstream defect and is context only. Accomplish AI sells a product for running agents on endpoints and describes its own design in the same post; that comparison is not used. The Cyera 0Work chain against the same VM used another kernel flaw and another route to the host and has its own record.",
+  "related_cases": [
+    "claude-cowork-0work-guest-root-forged-model-response-dispatched-to-host-mcp-server-cyera-2026",
+    "claude-desktop-macos-cowork-shared-folder-executable-file-type-missing-from-block-list-ghsa-v234-4jrq-mgg6",
+    "claude-cowork-research-preview-injected-file-uploads-user-files-to-attacker-anthropic-account-allow-listed-api-2026",
+    "meta-muse-runtime-container-kernel-escape-user-vm-credential-storage-exposure",
+    "duneslide-cursor-sandbox-escape-rce",
+    "claude-code-codex-benign-hpc-sessions-trigger-netcdf-parser-exploit-chain-ncar-casper-arxiv-2612-21307",
+    "cursor-codex-cli-gemini-cli-macos-sandbox-docker-desktop-socket-privileged-container-home-directory-access-cve-2026-73218"
+  ],
+  "report_date": "2026-07-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "sharedroot-claude-cowork-macos-local-vm-guest-root-reaches-whole-host-filesystem-mount-accomplish-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Accomplish AI (Oren Yomtov) — SharedRoot: Escaping the Claude Cowork sandbox (2026-07-23)",
+      "url": "https://www.accomplish.ai/blog/sharedroot-escaping-claude-cowork-sandbox/"
+    },
+    {
+      "label": "Anthropic — How we contain Claude across products (published 2026-05-25, modified 2026-11-13)",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "label": "Cyera Research (Vladimir Tokarev, Yaakov Shpigelman) — 0Work: Sandbox-to-Host Escape Chain in Claude Cowork (2026-12-21)",
+      "url": "https://www.cyera.com/research/0work-sandbox-to-host-escape-chain-in-claude-cowork"
+    },
+    {
+      "label": "CVE record CVE-2026-46331 — Linux kernel net/sched pedit partial COW (published 2026-06-16; upstream kernel flaw, context only)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-46331"
+    }
+  ],
+  "title": "SharedRoot: in a local Claude Cowork session on macOS the agent became root in its Linux VM and used a read-write mount of the whole host disk to read and write files outside the connected folder (Accomplish AI)"
+}

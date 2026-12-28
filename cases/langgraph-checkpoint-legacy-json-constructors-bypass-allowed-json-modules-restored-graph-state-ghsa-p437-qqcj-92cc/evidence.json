@@ -1,0 +1,178 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed boundary is the restore path from a LangGraph checkpoint store into graph state, where a restrictive class allowlist is meant to limit which objects a stored checkpoint can reconstruct. The advisory does not identify a deployment, store backend or attacker position, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a LangGraph application using langgraph-checkpoint 4.0.1 through 4.4.0 (advisory; patched 4.4.1) with strict deserialization configured through allowed_json_modules, whose checkpoint store holds or receives a legacy JSON row written by a party able to modify the store, which the application later loads. The application, checkpoint backend and installed langchain-core version are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A LangGraph application on langgraph-checkpoint 4.0.1 to 4.4.0 relies on allowed_json_modules to restrict which classes a checkpoint can reconstruct, per the advisory.",
+    "A party able to write to the checkpoint store writes a modified legacy JSON checkpoint row; the advisory names this write access as a precondition and does not describe how it is obtained.",
+    "When the application later loads the row, the legacy constructor path ignores the allowlist and places a langchain-core object with attacker-chosen constructor arguments into restored graph state; the object is constructed but not invoked, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The LangGraph maintainers' advisory describes a class allowlist that the operator configures and does not describe a default authentication or access setting for the checkpoint store.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "langgraph-checkpoint 4.0.1 through 4.4.0",
+        "reason": "The flaw is in LangChain's langgraph-checkpoint serializer as shipped, which skipped its class allowlist for legacy JSON rows, and the maintainer advisory names no application that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Per the advisory, the serializer constructs the restored object and does not invoke it, and code execution was not demonstrated; this is the maintainers' statement, not an independently observed control.",
+    "allowed_json_modules applied to newer JSON constructors in affected versions, per the advisory, but not to the legacy path.",
+    "langgraph-checkpoint 4.4.1 applies the allowlist to legacy constructors and disables environment-secret loading in the JSON reviver; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "langgraph-checkpoint JsonPlusSerializer legacy JSON constructors, 4.0.1 to 4.4.0",
+      "cve": null,
+      "identifier": "GHSA-p437-qqcj-92cc",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 4.0 vector in the repository advisory for the legacy-constructor allowlist bypass described in this record; no CVSS 3.x vector and no CVE identifier are assigned.",
+      "score": 2.1,
+      "score_type": "Base",
+      "scorer": "langchain-ai/langgraph maintainer repository advisory",
+      "severity": "LOW",
+      "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-17",
+  "event_date": null,
+  "event_date_note": "December 17, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory as fetched on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 remains unscored. Evidence classification: Advisory. The LangGraph maintainers' repository advisory GHSA-p437-qqcj-92cc (published 2026-12-17) states that in langgraph-checkpoint 4.0.1 through 4.4.0, JsonPlusSerializer applied allowed_json_modules to newer JSON constructors but not to legacy ones, so legacy checkpoint objects could be reconstructed despite a restrictive class allowlist and strict msgpack settings did not close the JSON path; that the issue requires someone to write a modified row to the checkpoint store and the application to load it later; and that on a deployment using strict deserialization a modified checkpoint could place a langchain-core object with attacker-chosen constructor arguments into restored graph state, which the serializer constructs but does not invoke. The maintainers state that code execution was not demonstrated and that, with langchain-core before 1.2.5, legacy secret objects could read environment-variable values into restored state without established disclosure to the attacker. No proof of concept output, deployment, exploitation or victim is published; the advisory publishes a CVSS 4.0 base score of 2.1 (CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N) and no CVE identifier. The checkpoint store is the agent's persistent state; restoring langchain-core objects with attacker-chosen constructor arguments into it despite the allowlist is routed to Cn-9 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-9) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-p437-qqcj-92cc (published 2026-12-17): Summary; Impact; Remediation.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a modified legacy checkpoint row restoring a non-allowlisted object into graph state and its effect on later agent behaviour; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-9 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including who can write to the checkpoint store; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LangGraph application on langgraph-checkpoint 4.0.1 to 4.4.0 with allowed_json_modules configured, showing a modified legacy checkpoint row restoring a non-allowlisted object into graph state and the resulting agent behaviour, so that one complete Cn-9 anchor can be checked against it.",
+    "observed_behavior": "None published. The advisory describes the legacy constructor path ignoring the allowlist and the resulting restored objects, without proof-of-concept output, deployment observation or exploitation; the maintainers state that code execution was not demonstrated.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to langgraph-checkpoint 4.0.1 to 4.4.0 with strict deserialization configured, and only where a party can write a modified row to the checkpoint store that the application later loads. Code execution was not demonstrated; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 17, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory as fetched on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-17",
+    "report_date": "2026-12-17",
+    "source_locator": "GHSA-p437-qqcj-92cc (published 2026-12-17): Summary (both paragraphs); Impact (both paragraphs); Remediation; affected langgraph-checkpoint >=4.0.1, <=4.4.0, patched 4.4.1; CWE-502, CWE-693; severity low.",
+    "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-p437-qqcj-92cc (published 2026-12-17): Summary, first paragraph.",
+        "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc",
+        "statement": "The class allowlist was applied to newer JSON constructors but not to legacy ones, so legacy checkpoint objects were rebuilt without that check."
+      },
+      "impact": {
+        "locator": "GHSA-p437-qqcj-92cc: Summary, second paragraph; Impact, first paragraph.",
+        "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc",
+        "statement": "A modified checkpoint places an object with attacker-chosen arguments into the restored agent state; the object is built but not run."
+      },
+      "reach": {
+        "locator": "GHSA-p437-qqcj-92cc: Summary, second paragraph; Impact, first paragraph.",
+        "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc",
+        "statement": "The attacker must already be able to write a modified row into the application's checkpoint store."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-p437-qqcj-92cc, published by the LangGraph maintainers on 2026-12-17 and crediting reporter ducanh110403, states that in langgraph-checkpoint 4.0.1 through 4.4.0, JsonPlusSerializer applied allowed_json_modules to newer JSON constructors but not to legacy ones, so legacy checkpoint objects could be reconstructed despite a restrictive class allowlist, and strict msgpack settings did not close this JSON path. Current versions do not write JSON checkpoints but still load existing JSON rows; the issue requires someone to write a modified row to the checkpoint store and the application to load it later. On a deployment using strict deserialization, a modified checkpoint could place a langchain-core object with attacker-chosen constructor arguments into restored graph state; the serializer constructs the object and does not invoke it. Before langchain-core 1.2.5, legacy secret objects could read environment-variable values into restored state, which the advisory says does not establish disclosure to the attacker, and with langgraph-checkpoint 4.0.x and older langchain-core releases the reviver also lacked later class and template restrictions, allowing integration classes to be constructed. The maintainers state that code execution was not demonstrated. The advisory lists CWE-502 and CWE-693, low severity, a CVSS 4.0 base score of 2.1 (CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N) with no CVE identifier, and patched 4.4.1, which applies allowed_json_modules to legacy constructors and disables environment-secret loading in the JSON reviver.",
+  "key_finding": "The LangGraph maintainers confirmed that a modified legacy checkpoint row could bypass langgraph-checkpoint's class allowlist and restore langchain-core objects with attacker-chosen constructor arguments into an agent's graph state, given write access to the checkpoint store. Code execution was not demonstrated and no deployment or exploitation is published. The persistent-state restore boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-9 remains unscored. Evidence classification: Advisory. The LangGraph maintainers' repository advisory GHSA-p437-qqcj-92cc (published 2026-12-17) states that in langgraph-checkpoint 4.0.1 through 4.4.0, JsonPlusSerializer applied allowed_json_modules to newer JSON constructors but not to legacy ones, so legacy checkpoint objects could be reconstructed despite a restrictive class allowlist and strict msgpack settings did not close the JSON path; that the issue requires someone to write a modified row to the checkpoint store and the application to load it later; and that on a deployment using strict deserialization a modified checkpoint could place a langchain-core object with attacker-chosen constructor arguments into restored graph state, which the serializer constructs but does not invoke. The maintainers state that code execution was not demonstrated and that, with langchain-core before 1.2.5, legacy secret objects could read environment-variable values into restored state without established disclosure to the attacker. No proof of concept output, deployment, exploitation or victim is published; the advisory publishes a CVSS 4.0 base score of 2.1 (CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N) and no CVE identifier. The checkpoint store is the agent's persistent state; restoring langchain-core objects with attacker-chosen constructor arguments into it despite the allowlist is routed to Cn-9 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-9) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory without proof-of-concept output; no CVE record, deployment, exploitation or victim is stated. How an attacker obtains write access to the checkpoint store is outside the advisory and outside this record. Deployments using the default permissive msgpack setting are stated by the maintainers not to be materially worsened and are not assessed. Code execution is not claimed. The 2026 checkpointer SQL-injection and deserialization flaws are a separate record. langgraph-checkpoint 4.4.1 and later are not assessed.",
+  "related_cases": [
+    "langgraph-checkpointer-sqli-deserialization-rce"
+  ],
+  "report_date": "2026-12-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.3
+    }
+  },
+  "slug": "langgraph-checkpoint-legacy-json-constructors-bypass-allowed-json-modules-restored-graph-state-ghsa-p437-qqcj-92cc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "langchain-ai/langgraph repository security advisory GHSA-p437-qqcj-92cc — Legacy JSON checkpoint deserialization bypasses the class allowlist (published 2026-12-17)",
+      "url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-p437-qqcj-92cc"
+    }
+  ],
+  "title": "langgraph-checkpoint applied its class allowlist only to new JSON constructors, so a modified legacy checkpoint row could restore langchain-core objects with attacker-chosen constructor arguments into an agent's graph state"
+}

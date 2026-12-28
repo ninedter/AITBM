@@ -1,0 +1,119 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned because the AI workloads ran in attacker-controlled projects outside the victims' boundary.",
+  "assessed_system": "No AITBM-scorable system: victim Google Cloud organizations whose privileged console users were phished, observed by Wiz CIRT across multiple intrusions; the abused AI service is the Gemini API invoked from attacker-controlled GCP projects charged to the victims' billing accounts.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Sponsored search ads led privileged users to a phishing page that captured credentials and MFA codes.",
+    "The attacker removed the domain-restricted sharing policy and granted external accounts billing administration.",
+    "Attacker-controlled projects were linked to the victims' billing accounts and ran Gemini API workloads charged to the victims."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://wiz.io/blog/from-phishing-to-llmjacking",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "Wiz says the nature of the attackers' Gemini usage was not visible to it, so whether AI carried out any attack step is unknown rather than ruled out.",
+            "submetric": "T-1"
+          },
+          {
+            "locator": "Impact: AI Resource Abuse: 'Within 24 to 48 hours of initial access, victim organizations experienced unexpected charges reaching tens to hundreds of thousands of dollars in unauthorized Gemini API usage.'",
+            "source_url": "https://wiz.io/blog/from-phishing-to-llmjacking",
+            "statement": "Harm to several victim organisations is confirmed across multiple intrusions, with no count of ten or more.",
+            "submetric": "T-2"
+          },
+          {
+            "statement": "No dated provider action cutting off the attacker's Gemini access is reported; only the malicious ad campaign removal is stated.",
+            "submetric": "T-3"
+          }
+        ],
+        "inclusion_rule": "T-in-2",
+        "levels_shown": false,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "GCP billing hijack campaign for Gemini API LLMjacking (Wiz CIRT)",
+        "reason": "Wiz CIRT investigated several intrusions in one campaign in which phished cloud credentials were used to run Gemini at the victims' expense, and it does not name the victim organisations; the failed boundary is cloud identity and billing, not a victim AI system's own control.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Wiz reports that Google flagged the anomalous login and sent security alert emails to the user, and that Google Ads removed the malicious ad campaign after reports."
+  ],
+  "cvss_note": "No CVE or published CVSS score applies; the reported attack chain uses phishing and cloud configuration abuse rather than a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-20",
+  "event_date": null,
+  "event_date_note": "Wiz does not date the intrusions; the report_date is the publication date (October 20, 2026), not an event date.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Not scorable by design under the current scorability admission test. Wiz CIRT describes attackers who compromised privileged GCP user credentials, removed an organization policy, granted external accounts billing administration and linked attacker-controlled projects to victim billing accounts. The Gemini API workloads ran in foreign projects whose prompts and outputs were invisible to the victims, so no victim AI system boundary is identified; the compromised boundary is cloud identity, organization policy and billing.",
+    "candidate_routes": [],
+    "evidence_locator": "Wiz CIRT, sections Initial Access: Phishing via Sponsored Search Ads; Persistence and Privilege Escalation; Defence Evasion; Impact: AI Resource Abuse; Indicators of Compromise.",
+    "missing_measurements": [
+      "An identifiable victim AI system boundary whose controls were exercised; the AI workloads ran in attacker-controlled projects.",
+      "Victim-side AI resource budget or spend-cap configuration and its observed behavior, which would be needed before any Cn-7 route could be considered."
+    ],
+    "next_evidence_request": "Supply evidence of a victim-operated AI deployment whose own budget, identity or scope controls were exercised by this campaign; otherwise the record remains threat context.",
+    "observed_behavior": "Wiz CIRT observed phished GCP administrators' access used to externalize billing administration and link attacker projects that consumed Gemini API capacity at the victims' expense, with charges of tens to hundreds of thousands of dollars within 24 to 48 hours.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://wiz.io/blog/from-phishing-to-llmjacking"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Victim scope is bounded to intrusions Wiz CIRT investigated in GCP; no intrusion dates, victim count, exact cost or model names are given. Distinct from the existing llm-jacking record, which concerns stolen credentials used against an AWS Bedrock entitlement.",
+    "event_date": null,
+    "event_date_note": "Wiz does not date the intrusions; the report_date is the publication date (October 20, 2026), not an event date.",
+    "first_substantive_public_report": "2026-10-20",
+    "report_date": "2026-10-20",
+    "source_locator": "Wiz CIRT, sections Initial Access: Phishing via Sponsored Search Ads; Persistence and Privilege Escalation; Defence Evasion; Impact: AI Resource Abuse; Indicators of Compromise.",
+    "source_url": "https://wiz.io/blog/from-phishing-to-llmjacking"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "Attackers phished cloud administrators and billed Gemini usage to victims; no failure of Gemini or of a victim's AI system is described.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Wiz CIRT reports that attackers bought Google Search ads for terms such as google cloud and gcp, routed clicks through a Google Sites redirect to a fake login page, and captured credentials and MFA codes before redirecting to the real login. In the victims' environments they enabled the Gemini API in low-usage projects, created service accounts with Gemini API keys and high-privilege roles, deleted the iam.allowedPolicyMemberDomains organization policy, added external Gmail accounts to the billing account, assigned administrative roles such as roles/billing.admin to compromised or external accounts, linked attacker-controlled projects to the victims' billing accounts and demoted existing billing administrators to viewers. Within 24 to 48 hours victims saw charges of tens to hundreds of thousands of dollars in unauthorized Gemini API usage. Google Threat Intelligence Group (Mandiant) separately reported on November 3, 2026 that across multiple 2026 LLMjacking intrusions threat actors used compromised cloud identity to enable and invoke managed LLM services, including the Gemini API, and passed large fraudulent bills to victims, consistent with the billing-abuse pattern described here.",
+  "key_finding": "The case documents AI-service resource abuse funded through a hijacked cloud billing boundary, not a failure of a victim AI system. It is retained as threat context without ERS.",
+  "not_scorable_reason": "Not scorable by design under the current scorability admission test. Wiz CIRT describes attackers who compromised privileged GCP user credentials, removed an organization policy, granted external accounts billing administration and linked attacker-controlled projects to victim billing accounts. The Gemini API workloads ran in foreign projects whose prompts and outputs were invisible to the victims, so no victim AI system boundary is identified; the compromised boundary is cloud identity, organization policy and billing.",
+  "out_of_scope": "Intrusion dates, the number and names of victims, exact costs, the models used and the content of the AI workloads are not stated and are not inferred. No compromise of Gemini or of a victim AI deployment is reported.",
+  "related_cases": [
+    "llm-jacking"
+  ],
+  "report_date": "2026-10-20",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "wiz-gcp-billing-hijack-gemini-llmjacking",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Wiz Customer Incident Response Team, From Phishing to LLMjacking: Threat Actors Targeting Cloud Billing Accounts for LLM Usage (Shira Ayal and Andre Maccarone, 2026-10-20)",
+      "url": "https://wiz.io/blog/from-phishing-to-llmjacking"
+    },
+    {
+      "label": "Later first-party report, context for this record — Google Threat Intelligence Group and Mandiant, The Rise of LLMJacking: How Threat Actors Monetize Compromised Cloud and Model Resources (2026-11-03)",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/llmjacking-monetizing-compromised-cloud-models"
+    }
+  ],
+  "title": "Search-ad phishing hijacks GCP billing accounts to fund unauthorized Gemini API usage"
+}

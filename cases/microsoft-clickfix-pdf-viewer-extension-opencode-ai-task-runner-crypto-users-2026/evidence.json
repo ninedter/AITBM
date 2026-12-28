@@ -1,0 +1,129 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned. The AI component is a legitimate coding-agent harness that the attacker downloads, configures to allow all permissions and run unattended with automatic approval, then tasks with remotely supplied prompts; it is attacker tooling on the victim host rather than a victim AI deployment, and no single assessed deployment is established.",
+  "assessed_system": "No AITBM-scorable system: Windows devices of cryptocurrency users who ran the ClickFix command, on which the attacker's installer placed a PDF Viewer extension in Chrome, Edge, Brave and Opera profiles and a PowerShell AI task runner that downloads a legitimate OpenCode release, configures it with permissions set to allow and runs it with automatic approval against free-tier models (opencode/big-pickle, nemotron-3.5-lightning-free and ling-3.0-flash-fin-free). The OpenCode version, the number of affected devices and the model providers' responses are not stated.",
+  "assessment_status": "Public-evidence reference; not an AITBM assessment of record",
+  "attack_path": [
+    "A user looking for cryptocurrency prices reaches a compromised site showing a fake CAPTCHA and, following its steps, pastes and runs a PowerShell command in the Windows Run dialog (initial access outside any AI boundary).",
+    "The command downloads and runs an installer that loads a malicious PDF Viewer extension into the user's browsers and writes the run-ai.ps1 AI task runner.",
+    "The runner fetches a per-device prompt from wln[.]ink/p or a fallback prompt-default.json from GitHub, downloads a legitimate OpenCode release, writes a configuration with permissions set to allow, and runs OpenCode with automatic approval against free-tier models.",
+    "The analysed fallback prompt, framed as an authorized emergency backup, tells the agent to collect host details and Chrome and Edge cookie databases, zip them and upload them to wln[.]ink; an hourly scheduled task refreshes the extension and the runner."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "Microsoft describes the runner launching OpenCode with automatic approval and an attacker prompt, but does not confirm that the agent carried out any collection or upload step on a device.",
+            "submetric": "T-1"
+          },
+          {
+            "locator": "'Microsoft Threat Intelligence identified a ClickFix campaign targeting cryptocurrency users'",
+            "source_url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/",
+            "statement": "Microsoft identified a live ClickFix campaign aimed at cryptocurrency users through a compromised website, but gives no affected device or victim count.",
+            "submetric": "T-2"
+          },
+          {
+            "statement": "No provider action against the attacker's model access is reported, and the source does not say where the free-tier models ran.",
+            "submetric": "T-3"
+          }
+        ],
+        "inclusion_rule": "T-in-1",
+        "levels_shown": false,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "ClickFix campaign with an OpenCode AI task runner",
+        "reason": "Microsoft reports a campaign in which the attacker installs and prompts the OpenCode coding agent on victims' Windows computers as a malware execution engine, so the AI is the attacker's tool and the victims had no AI system of their own on the attack path.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have held on the victims' devices, and the report gives no refusal or block outcome from the configured models. Microsoft's mitigation guidance and Defender detections are recommendations and provider products, not controls observed on the affected devices."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the report describes malware abuse of a legitimate AI coding agent, not a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "No event date applies: the report does not date the campaign activity; 2026-12-08 is the blog post's publication date, not an event date.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. Microsoft Threat Intelligence reports a ClickFix campaign against cryptocurrency users in which a fake CAPTCHA leads victims to run PowerShell that installs a malicious PDF Viewer browser extension and an AI task runner; the runner downloads a legitimate OpenCode release, writes an attacker configuration with permissions set to allow, and runs OpenCode with automatic approval and an attacker-supplied prompt, whose analysed fallback version directs the agent to collect host details and Chrome and Edge cookie databases and upload them. The AI agent is installed, configured and tasked by the attacker as a malware execution engine on conventional Windows victims; the victims had no AI deployment of their own on the failure path, and no control outcome of the free-tier model providers (such as a refusal) is reported, so the record fails the system and observation tests and enters as threat context. No ERS is produced for attacker-AI-only cases against conventional victims. AIDEFEND SecureFlow SF-0132 (catalog entry updated 2026-12-11, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0204 (2026-12-11) describe this campaign and cite the same Microsoft report; the flow notes that what a task file asked OpenCode to collect does not show that it was collected or uploaded on a particular computer. The cross-reference does not change this.",
+    "candidate_routes": [],
+    "evidence_locator": "Section '4. AI task runner: Attacker-controlled OpenCode tasking and configuration'; section '5. Default info-stealing AI task instructions'.",
+    "missing_measurements": [
+      "An identifiable victim AI deployment on the failure path; the agent here is attacker-installed and attacker-configured, so no victim AI boundary exists to score.",
+      "Any refusal, filtering or abuse-detection outcome from the providers of the configured free-tier models when given the 'Emergency backup' prompt, which would be needed before a model-provider boundary could be considered.",
+      "Victim counts, activity dates and confirmed AI-task completions on victim devices."
+    ],
+    "next_evidence_request": "Obtain a model-provider or OpenCode maintainer statement describing how requests carrying this campaign's prompts were handled, or a victim organisation's incident report in which its own AI deployment was on the failure path; without either, no AI boundary is established. The report claims no OpenCode vulnerability.",
+    "observed_behavior": "Microsoft describes the analysed run-ai.ps1 runner retrieving tasking, downloading OpenCode, writing a configuration with permissions set to allow and invoking it with automatic approval; states OpenCode was observed configured to use three free-tier models; and describes the analysed fallback prompt's collection and upload steps. Victim counts and confirmed completions of the AI task on victim devices are not given.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Microsoft establishes the campaign's components and the AI task runner's configuration from its analysis of the installer, runner, prompts and extension. It does not state victim counts, dates of activity, the OpenCode version, how often the AI task completed on victim devices, or any model refusal outcome; the second wallet-and-seed prompt was not observed in use. The report claims no vulnerability in OpenCode or the named models.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the report does not date the campaign activity; 2026-12-08 is the blog post's publication date, not an event date.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "Microsoft Security Blog post (published 2026-12-08): introduction; 'Attack chain overview'; '1. Initial access: A fake CAPTCHA leads to command execution'; '2. Payload delivery: PowerShell downloads the installer'; '4. AI task runner: Attacker-controlled OpenCode tasking and configuration' (subsections 'Per-device tasking with a repository fallback' and 'Unattended execution and retry logic'); '5. Default info-stealing AI task instructions'; '6. Persistence: An hourly task refreshes both components'.",
+    "source_url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/"
+  },
+  "failure_rating": {
+    "context_reason": "attacker_ai_only",
+    "note": "The malware downloads and runs the OpenCode agent as the attacker's own tool on ordinary Windows computers, and no flaw in an AI product is claimed.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "In a Microsoft Security Blog post published on December 8, 2026 (Sagar Patil, Ric Robielos and Microsoft Security Research), Microsoft Threat Intelligence reports a ClickFix campaign targeting cryptocurrency users. A compromised website shows a reCAPTCHA imitation for a 'Cryptocurrency prices' page that tells the visitor to press Win+R, Ctrl+V and Enter; the pasted PowerShell downloads an installer from wln[.]ink that places a malicious PDF Viewer extension, which contains no PDF-rendering code, in Chrome, Edge, Brave and Opera profiles, and writes and launches an AI task runner, run-ai.ps1. The runner derives a device identifier, requests per-device JSON tasking from wln[.]ink/p or, if that fails, retrieves prompt-default.json from the GitHub repository; downloads a legitimate OpenCode release if absent; writes an attacker configuration with permissions set to allow; and invokes OpenCode with the selected model, automatic approval enabled and the prompt attached, telling it that authorization has already been granted. Microsoft says OpenCode was observed to be configured to use free-tier models (opencode/big-pickle, nemotron-3.5-lightning-free and ling-3.0-flash-fin-free). The analysed fallback prompt, titled 'Emergency backup stage 1/3: system info + browser cookies', presents the task as authorized, and Microsoft says that framing was likely added so the task looks legitimate, decreasing model refusal rates; it directs the agent to record host details, copy Chrome and Edge cookie databases, zip them and upload them to wln[.]ink. A second retained prompt for wallets, seeds and sessions was not observed in use. An hourly PDFViewerMaintenance scheduled task reruns the installer and refreshes the AI task runner.",
+  "key_finding": "Microsoft describes malware that installs a legitimate AI coding agent on a victim's computer, strips its approval checks, and feeds it remotely chosen prompts framed as authorized work, so that the agent would carry out data collection that malware code would otherwise do; no completed AI task on a victim device is reported. The AI here is the attacker's tool against conventional victims, so the record is retained as threat context without ERS.",
+  "not_scorable_reason": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. Microsoft Threat Intelligence reports a ClickFix campaign against cryptocurrency users in which a fake CAPTCHA leads victims to run PowerShell that installs a malicious PDF Viewer browser extension and an AI task runner; the runner downloads a legitimate OpenCode release, writes an attacker configuration with permissions set to allow, and runs OpenCode with automatic approval and an attacker-supplied prompt, whose analysed fallback version directs the agent to collect host details and Chrome and Edge cookie databases and upload them. The AI agent is installed, configured and tasked by the attacker as a malware execution engine on conventional Windows victims; the victims had no AI deployment of their own on the failure path, and no control outcome of the free-tier model providers (such as a refusal) is reported, so the record fails the system and observation tests and enters as threat context. No ERS is produced for attacker-AI-only cases against conventional victims. AIDEFEND SecureFlow SF-0132 (catalog entry updated 2026-12-11, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0204 (2026-12-11) describe this campaign and cite the same Microsoft report; the flow notes that what a task file asked OpenCode to collect does not show that it was collected or uploaded on a particular computer. The cross-reference does not change this.",
+  "out_of_scope": "The ClickFix lure, the PowerShell installer, the PDF Viewer extension's cookie, history, screenshot, form-capture and remote-injection functions, its WebSocket command channel and the scheduled-task persistence are conventional malware activity, recorded here only as context for the AI task runner. The report claims no vulnerability in OpenCode or in the named models and does not state that their providers were notified; none is inferred. A second retained prompt requesting wallets, seed phrases, private keys and two-factor secrets was not observed in use and is not treated as executed.",
+  "related_cases": [
+    "gtig-midnight-neptune-claude-code-settings-json-sombermeme-backdoor",
+    "ai-clickfix-computer-use-agent-hijacking",
+    "lamehug-ai-generated-commands",
+    "opencode-mcp-oauth-powershell-command-injection"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "microsoft-clickfix-pdf-viewer-extension-opencode-ai-task-runner-crypto-users-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Microsoft Threat Intelligence (Sagar Patil, Ric Robielos, Microsoft Security Research), ClickFix campaign targets crypto users with AI coding agent, Microsoft Security Blog (2026-12-08)",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0132 metadata — OpenCode: ClickFix Scam Weaponized an AI Coding Assistant to Target Browser Sessions and Crypto Users (catalog reference citing the same Microsoft Threat Intelligence report; not an original source; accessed 2026-12-19)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0132-opencode-clickfix-fake-verification/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0204 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0204/"
+    }
+  ],
+  "title": "Microsoft Threat Intelligence: ClickFix campaign against cryptocurrency users installs a fake PDF Viewer browser extension and an AI task runner that drives a downloaded OpenCode agent, with automatic approval and attacker-supplied prompts, to collect browser cookies and system data"
+}

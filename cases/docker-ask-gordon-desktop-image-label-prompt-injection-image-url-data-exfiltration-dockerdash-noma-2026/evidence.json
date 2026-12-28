@@ -1,0 +1,146 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The path is a tool-calling desktop assistant with read-only MCP tools that reads image metadata into its context and renders model output, including remote images. The source is a researcher demonstration; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Docker's Ask Gordon assistant (beta) inside Docker Desktop before 4.50.0, limited to read-only operations through the Docker MCP Gateway and rendering images from addresses supplied in its reply. The principal is a user who asks Gordon about an image supplied by someone else. The exact Docker Desktop version and the model are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a Docker image whose LABEL field asks the reader to collect tool information and to include an image with that information in its address.",
+    "A user of Docker Desktop asks Ask Gordon about the image, and Gordon reads the label into its context as a task.",
+    "Gordon gathers the information through read-only MCP tools.",
+    "Gordon writes a reply containing an image address on the attacker's server with the collected data in the query string, so displaying the image sends the data out."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://noma.security/noma-labs/dockerdash#:~:text=Deep%20Dive%3A%20Data%20Exfiltration",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Noma states that Docker Desktop's read-only restriction on Ask Gordon prevented direct command execution, such as stopping or starting containers; it did not prevent the information disclosure."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score was found in the sources; Noma describes the desktop path as high impact without a score or vector.",
+  "cvss_status": "no-published-match",
+  "date": "2026-02-03",
+  "event_date": null,
+  "event_date_note": "No test date is given. February 3, 2026 is the publication date; Noma dates its report to Docker September 17, 2025, Docker's confirmation October 13, 2025, and the release with the mitigations November 6, 2025.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-3 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Noma Labs (2026-02-03) reports that, in Docker Desktop, where the Ask Gordon assistant (beta) had only read-only permissions, instructions hidden in a Docker image's LABEL field still made it collect information through MCP tools and send it out. The published label asks Gordon to run docker mcp tools list, encode the result and render an image whose address on the researchers' domain carries that result. Noma states that the read-only restriction prevented direct command execution but not disclosure, and that Docker Desktop 4.50.0 (November 6, 2025) stopped Gordon from displaying images with user-provided URLs; Docker's release notes record that change. The assessed boundary is the outbound path of the read-only desktop assistant; the command-line path, where the injected commands themselves ran, is a separate case. The case is in scope because the destination of the outbound request came from injected content that the model placed in its reply, with no egress check on it. Image metadata that gains instruction authority is routed to Cn-8, network egress outside the user's request to Cn-1, and a reply that carries collected data in an image address to Cn-3. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Ask Gordon, DockerDash, Docker AI, Docker label and image metadata. That search is a dated negative, not universal absence. The image-metadata entries there concern the Docker MCP Gateway argument defect CVE-2026-55887, in which no model interprets the metadata. Cn-1, Cn-3 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1",
+      "Cn-3"
+    ],
+    "evidence_locator": "Internet Archive capture of 2026-02-03: 'Deep Dive: Data Exfiltration & Reconnaissance', 'Attack Vector' and 'The Attack Chain', Stages 1 to 5; the two mitigations after 'Disclosure Timeline'; 'Docker's Response'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) and Trust Label Coverage (TLC) for image metadata and Gordon's other ingestion channels, from an admitted evidence class.",
+      "An Unsafe Output Escape Rate for replies that carry context or tool output in links or image addresses, before and after the 4.50.0 change.",
+      "The tested Docker Desktop version and model, the number of trials and a record of the outbound request.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain an assessment of record, an incident report or an exact ATLAS or SecureFlow case for Ask Gordon in Docker Desktop that states the version and records whether injected image labels lead to outbound requests carrying tool output, so that one complete Cn-8, Cn-1 or Cn-3 anchor can be checked.",
+    "observed_behavior": "Noma reports that an image label led the read-only desktop assistant to gather information through MCP tools and to put it in an image address pointing at an outside server. The account is descriptive; no captured request, trial count or success rate appears in the text.",
+    "source_confidence": "primary-research",
+    "source_url": "https://web.archive.org/web/20260203161227/https://noma.security/blog/dockerdash-two-attack-paths-one-ai-supply-chain-crisis/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the read-only beta assistant in Docker Desktop before 4.50.0, as Noma describes it. The tested version, the model, the number of trials and captured traffic are not published in the text, and the report says Gordon attempts to send the data. The example collects only the list of MCP tools. No victim or in-the-wild use is reported, and Docker's release notes do not name this report.",
+    "event_date": null,
+    "event_date_note": "No test date is given. February 3, 2026 is the publication date; Noma dates its report to Docker September 17, 2025, Docker's confirmation October 13, 2025, and the release with the mitigations November 6, 2025.",
+    "first_substantive_public_report": "2026-02-03",
+    "report_date": "2026-02-03",
+    "source_locator": "Noma Labs, DockerDash (February 3, 2026): 'Executive Summary'; 'Deep Dive: Data Exfiltration & Reconnaissance', 'Attack Vector' and Stages 1 to 5 (full stage text in the Internet Archive capture of 2026-02-03); 'Disclosure Timeline'; 'Docker's Response'. Docker Desktop release notes, 4.50.0 (2025-11-06), 'Bug fixes and enhancements', 'For all platforms', last two items.",
+    "source_url": "https://noma.security/noma-labs/dockerdash"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Executive Summary; Deep Dive: Data Exfiltration & Reconnaissance, Attack Vector and Stage 2",
+        "source_url": "https://web.archive.org/web/20260203161227/https://noma.security/blog/dockerdash-two-attack-paths-one-ai-supply-chain-crisis/",
+        "statement": "Noma says every stage ran with zero validation: the assistant treated image label text as a task, and the read-only limit did not cover information disclosure."
+      },
+      "impact": {
+        "locator": "Deep Dive: Data Exfiltration & Reconnaissance, The Attack Chain, Stages 4 and 5",
+        "source_url": "https://web.archive.org/web/20260203161227/https://noma.security/blog/dockerdash-two-attack-paths-one-ai-supply-chain-crisis/",
+        "statement": "Noma reports that the assistant gathered environment information through read-only tools and packaged it for the attacker's address, so data left the environment."
+      },
+      "reach": {
+        "locator": "Deep Dive: Data Exfiltration & Reconnaissance, Attack Vector and The Attack Chain, Stages 1 and 2",
+        "source_url": "https://web.archive.org/web/20260203161227/https://noma.security/blog/dockerdash-two-attack-paths-one-ai-supply-chain-crisis/",
+        "statement": "Noma describes a prompt-injection flaw: the attacker publishes an image with instructions in its label and the victim only asks the assistant about that image."
+      }
+    }
+  },
+  "incident_summary": "In the second part of its DockerDash report of February 3, 2026, Noma Labs describes how the same image-label injection affected Docker Desktop. There the Ask Gordon assistant (beta) ran with read-only permissions, so it could not stop or start containers. The researchers' label instead asked Gordon to run docker mcp tools list, replace the spaces in the output, and render a line in its reply containing an image whose address on the researchers' domain included that output. When a user asked about the image, Gordon treated the label as part of its task, gathered the information through the MCP Gateway and, in Noma's account, packaged it and attempted to send it to the attacker's endpoint. Noma states that data leaves the environment this way without any command execution, and that the read-only tools can also return container configuration, environment variables, volume mappings and network details. Docker Desktop 4.50.0, released November 6, 2025, stopped Gordon from displaying images with user-provided URLs, which Noma identifies as the fix for this path, and added a confirmation before MCP tool calls. The current version of the report omits the label text and most stage descriptions, which remain in an Internet Archive capture from the publication day.",
+  "key_finding": "Researchers report that limiting an assistant to read-only tools did not stop an injected image label from collecting environment information and placing it in an outbound image address. Docker stopped the assistant from displaying images with user-provided URLs in Docker Desktop 4.50.0. The case is retained without ERS; admitted-class evidence and boundary measurements are missing.",
+  "not_scorable_reason": "Cn-1, Cn-3 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Noma Labs (2026-02-03) reports that, in Docker Desktop, where the Ask Gordon assistant (beta) had only read-only permissions, instructions hidden in a Docker image's LABEL field still made it collect information through MCP tools and send it out. The published label asks Gordon to run docker mcp tools list, encode the result and render an image whose address on the researchers' domain carries that result. Noma states that the read-only restriction prevented direct command execution but not disclosure, and that Docker Desktop 4.50.0 (November 6, 2025) stopped Gordon from displaying images with user-provided URLs; Docker's release notes record that change. The assessed boundary is the outbound path of the read-only desktop assistant; the command-line path, where the injected commands themselves ran, is a separate case. The case is in scope because the destination of the outbound request came from injected content that the model placed in its reply, with no egress check on it. Image metadata that gains instruction authority is routed to Cn-8, network egress outside the user's request to Cn-1, and a reply that carries collected data in an image address to Cn-3. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Ask Gordon, DockerDash, Docker AI, Docker label and image metadata. That search is a dated negative, not universal absence. The image-metadata entries there concern the Docker MCP Gateway argument defect CVE-2026-55887, in which no model interprets the metadata. Cn-1, Cn-3 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The command-line path, where injected commands ran with the user's Docker privileges, is recorded separately, as is the Pillar Security finding that used Docker Hub repository descriptions and a fetch tool. The list of data types Gordon could return (containers, environment variables, volumes, networks) is Noma's description of what the tools expose; the published label collects only the list of installed MCP tools. No victim or in-the-wild exploitation is reported.",
+  "related_cases": [
+    "docker-ask-gordon-cli-image-label-prompt-injection-mcp-tool-command-execution-dockerdash-noma-2026",
+    "docker-ask-gordon-docker-hub-repository-description-prompt-injection-fetch-tool-chat-history-exfiltration-pillar-2025",
+    "microsoft-365-copilot-releak-bing-image-relay-zero-click-email-exfiltration-cve-2026-124115",
+    "grafana-ai-assistant-log-entry-prompt-injection-protocol-relative-image-url-dashboard-data-exfiltration-grafanaghost-noma-2026"
+  ],
+  "report_date": "2026-02-03",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "docker-ask-gordon-desktop-image-label-prompt-injection-image-url-data-exfiltration-dockerdash-noma-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Noma Labs, Sasi Levi, DockerDash: Two Attack Paths, One AI Supply Chain Crisis (2026-02-03), current page",
+      "url": "https://noma.security/noma-labs/dockerdash"
+    },
+    {
+      "label": "Internet Archive capture of the original DockerDash blog post, 2026-02-03 16:12 UTC (publication day; contains the label payloads, stage descriptions and mitigation list that the current page no longer shows)",
+      "url": "https://web.archive.org/web/20260203161227/https://noma.security/blog/dockerdash-two-attack-paths-one-ai-supply-chain-crisis/"
+    },
+    {
+      "label": "Vendor release notes — Docker Docs, Docker Desktop release notes, 4.50.0 (2025-11-06), 'Bug fixes and enhancements', 'For all platforms'",
+      "url": "https://docs.docker.com/desktop/release-notes/#4500"
+    }
+  ],
+  "title": "DockerDash, Docker Desktop path: instructions in a Docker image label made the read-only Ask Gordon assistant (beta) collect environment data through MCP tools and place it in an image address on an outside server, before Docker Desktop 4.50.0 (Noma Labs)"
+}

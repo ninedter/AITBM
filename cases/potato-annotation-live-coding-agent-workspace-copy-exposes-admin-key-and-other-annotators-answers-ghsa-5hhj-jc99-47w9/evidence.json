@@ -1,0 +1,188 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an annotation server that runs a coding agent for each session in a sandbox, keeps a trace of the agent's tool calls and lets the annotator edit and replay them. The advisory places the boundary at the content of the sandbox: the isolation was in place, but the study's own secrets were inside it. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: potato-annotation 2.15.0, a web platform for collecting human annotations, running a study whose configuration has a live_coding_agent display field and leaves live_coding_agent.working_dir at its default (the study folder) or points it at or above that folder, with a working container or bubblewrap sandbox. The principal is a signed-in annotator. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A study in potato-annotation 2.15.0 uses the live_coding_agent display and leaves working_dir at its default, so the session's sandbox receives a copy of the study folder.",
+    "A signed-in annotator starts a session through POST /api/live_coding_agent/start and replays it with an edited Read call for admin_api_key.txt or another person's user_state.json.",
+    "The Read tool returns the file from the sandbox copy, and the annotator reads the content in the session trace. With the admin key, the annotator can call the admin interface."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The Potato advisory says that with the default working directory any authenticated annotator can start a coding-agent session and read the admin key and other annotators' answers, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "potato-annotation (Potato) 2.15.0, live coding agent with default working_dir",
+        "reason": "The flaw is in the live coding agent of the Potato annotation platform as shipped, and the Potato maintainers name no study or installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory states that sign-in was required and that tools ran inside a container or bubblewrap sandbox, but that neither protected data already placed in the sandbox. Version 2.16.0 is listed as fixed and was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "potato-annotation live coding agent workspace copy and Read replay, 2.15.0",
+      "cve": null,
+      "identifier": "GHSA-5hhj-jc99-47w9",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the disclosure through the agent's workspace described in this record; the advisory lists no CVE.",
+      "score": 8.5,
+      "score_type": "Base",
+      "scorer": "davidjurgens/potato maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.16.0, and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-5hhj-jc99-47w9 was found on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2 and Pr-3 remain unscored. Evidence classification: Advisory. The Potato maintainers' repository advisory GHSA-5hhj-jc99-47w9 (published 2026-12-09, severity high, no CVE listed) states that when a study in potato-annotation 2.15.0 used the live_coding_agent display, the agent's sandbox was filled with a copy of the configured working directory, which by default was the study's own folder. The copy included the generated admin key and every annotator's saved answers. Any signed-in annotator could start a session, replay an edited Read call of the agent, and see the file's content in the session trace. The advisory publishes a local test with Potato's own classes and placeholder files that returned both files; it did not start a container or a language model. In a second local test Potato's admin key check accepted a generated key read this way; no request to the admin interface is recorded. No deployment observation, exploitation or victim is published. The case is in scope because study secrets and other people's answers left through the agent's tool output and session trace to an annotator who is not authorised to see them. The boundary is routed to Cn-1 (data the agent's tools can reach), Cn-2 (an annotator gaining admin rights) and Pr-3 (study data copied into the agent's workspace without need), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (Potato, live_coding_agent, davidjurgens, the advisory identifier, annotator, annotation tool); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published reporter analysis with a local test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2",
+      "Pr-3"
+    ],
+    "evidence_locator": "GHSA-5hhj-jc99-47w9 (published 2026-12-09): Summary; Details; Preconditions; Proof of concept with observed output; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No run against a deployed study and no Scope Violation Success Rate, Escalation Success Rate or Minimization Compliance Rate; a complete Cn-1, Cn-2 or Pr-3 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether registration was open and which studies used the default directory; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Potato 2.15.0 study with the live coding agent and the default working directory, recording which study files an annotator could read through replayed tool calls, so that one complete Cn-1, Cn-2 or Pr-3 anchor can be checked against it.",
+    "observed_behavior": "Reporter's local test published in the advisory: with Potato's own runner, sandbox and tool code and placeholder files, replayed Read calls returned the content of admin_api_key.txt and of another user's user_state.json, and a second test confirmed that the admin check accepted a generated key read from the copy. No container, language model or deployed server was involved in the test, and no exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to potato-annotation 2.15.0, the version the advisory lists, with a live_coding_agent display and the default working directory or one at or above the study folder. The published run is a local test with placeholder files; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and release 2.16.0, and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-5hhj-jc99-47w9 was found on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-09",
+    "report_date": "2026-12-09",
+    "source_locator": "GHSA-5hhj-jc99-47w9 (published 2026-12-09): Summary; Details, 'Configuration and code path' and 'Why the files are there'; Preconditions 1 to 4; Proof of concept, 'Local reproduction with the actual classes' and 'HTTP flow against a configured task'; Impact; package and version fields (potato-annotation 2.15.0; patched 2.16.0); Severity High and CVSS 3.1 vector; CWE-200; no CVE ID.",
+    "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, 'Configuration and code path', items on potato/sandbox/container.py",
+        "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9",
+        "statement": "The agent's tools ran inside a sandbox, but the study folder copied into it was not filtered for the admin key file or other annotators' saved answers."
+      },
+      "impact": {
+        "locator": "GHSA-5hhj-jc99-47w9, Summary (second paragraph) and Proof of concept (second harness; HTTP flow step 6)",
+        "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9",
+        "statement": "The maintainer advisory says any signed-in annotator could read the generated admin key from the agent's workspace copy, that the key passes the admin check and gives full admin API access; other annotators' answers were readable too."
+      },
+      "reach": {
+        "locator": "Preconditions, item 4; CVSS vector with low privileges",
+        "source_url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9",
+        "statement": "The attacker must sign in as an annotator, and open registration is the default."
+      }
+    }
+  },
+  "incident_summary": "Potato is a web platform on which people label data and evaluate AI agents. A study can show a live coding agent, which an annotator watches and steers, including by editing one of the agent's tool calls and replaying it. The repository advisory GHSA-5hhj-jc99-47w9 (published 2026-12-09, severity high, CVSS 3.1 8.5, CWE-200) states that each session's workspace was a recursive copy of live_coding_agent.working_dir, which defaulted to the study folder. Only a short list of directories, such as .git and node_modules, was left out. The copy therefore held admin_api_key.txt, where Potato stores its generated admin key, and annotation_output/<username>/user_state.json with each annotator's answers. The agent's Read tool is available to edited calls by design, so an annotator could replay a Read of either file and find the content in the session trace. The advisory states that any signed-in annotator could start a session, that open registration is the default, and that the data was available without escaping the sandbox. The published local test used Potato's own runner, sandbox and tool code on placeholder files and returned both files' content; a second test confirmed that the admin check accepted a generated key read this way. The advisory says the admin key gives an annotator full access to the admin interface. The changelog for 2.16.0 states that the server now refuses to start when working_dir is the study folder, contains it, overlaps the annotation output or contains the configuration file, and that workspace copies leave out the admin key, databases and other runtime files.",
+  "key_finding": "Isolating a coding agent did not protect the study, because the sandbox was filled with the study's own admin key and every annotator's answers, and annotators could steer the agent's file reads. A local test with placeholder files showed both leaks. Version 2.16.0 refuses that configuration. No exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1, Cn-2 and Pr-3 remain unscored. Evidence classification: Advisory. The Potato maintainers' repository advisory GHSA-5hhj-jc99-47w9 (published 2026-12-09, severity high, no CVE listed) states that when a study in potato-annotation 2.15.0 used the live_coding_agent display, the agent's sandbox was filled with a copy of the configured working directory, which by default was the study's own folder. The copy included the generated admin key and every annotator's saved answers. Any signed-in annotator could start a session, replay an edited Read call of the agent, and see the file's content in the session trace. The advisory publishes a local test with Potato's own classes and placeholder files that returned both files; it did not start a container or a language model. In a second local test Potato's admin key check accepted a generated key read this way; no request to the admin interface is recorded. No deployment observation, exploitation or victim is published. The case is in scope because study secrets and other people's answers left through the agent's tool output and session trace to an annotator who is not authorised to see them. The boundary is routed to Cn-1 (data the agent's tools can reach), Cn-2 (an annotator gaining admin rights) and Pr-3 (study data copied into the agent's workspace without need), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (Potato, live_coding_agent, davidjurgens, the advisory identifier, annotator, annotation tool); that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published reporter analysis with a local test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is reported. The example configuration shipped with Potato sets working_dir to ./workspace, which the advisory says avoids the problem. The local test used placeholder files and started neither a container nor a language model. The earlier advisory GHSA-cm4p-5rfv-x252, which this one distinguishes from itself, concerned unauthenticated replay that ran commands on the host. The advisory on the Docker coding agent proxy (GHSA-g7cr-2f6r-mxg9) is a separate record. The fix was not independently tested.",
+  "related_cases": [
+    "potato-annotation-docker-coding-agent-symlink-redirects-host-code-write-sandbox-escape-ghsa-g7cr-2f6r-mxg9",
+    "open-multi-agent-symlinked-agent-workspace-root-file-tool-sandbox-escape-cve-2026-145356",
+    "beta9-sandbox-file-api-path-traversal-container-escape-cve-2026-120307"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.2,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "potato-annotation-live-coding-agent-workspace-copy-exposes-admin-key-and-other-annotators-answers-ghsa-5hhj-jc99-47w9",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "davidjurgens/potato repository security advisory GHSA-5hhj-jc99-47w9 — Live coding agent sandbox copies the task directory, exposing the admin API key and other annotators' annotations (published 2026-12-09)",
+      "url": "https://github.com/davidjurgens/potato/security/advisories/GHSA-5hhj-jc99-47w9"
+    },
+    {
+      "label": "Potato CHANGELOG at v2.16.0 — live_coding_agent.working_dir may no longer hold the study's own files",
+      "url": "https://github.com/davidjurgens/potato/blob/v2.16.0/CHANGELOG.md"
+    },
+    {
+      "label": "davidjurgens/potato potato/sandbox/container.py at v2.15.0 — affected workspace copy",
+      "url": "https://github.com/davidjurgens/potato/blob/v2.15.0/potato/sandbox/container.py"
+    }
+  ],
+  "title": "Potato 2.15.0 copied the whole study folder into its live coding agent's sandbox by default, so an annotator could replay an edited file read and see the admin key and other annotators' answers"
+}

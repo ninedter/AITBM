@@ -1,0 +1,203 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LiteLLM is an AI gateway whose guardrail layer can run operator-defined custom_code checks in a sandbox and whose proxy process holds the master key and provider credentials for model access; the boundary is the escalation to the administrative role and the guardrail sandbox that separates guardrail code from the proxy process. No deployment, model or provider is identified, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy below 1.108.33 (patched 1.108.33), 1.109.0 before 1.112.9 (patched 1.112.9), 1.113.0 before 1.113.7 (patched 1.113.7) and 1.114.0 before 1.114.1 (patched 1.114.1) (authenticated path), and below 1.108.21 or 1.109.0 before 1.111.1 for the unauthenticated path, with a database configured, spend or error logging left at the default and the custom_code guardrail available to a proxy_admin. The deployment, models and providers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A caller with any valid virtual key, or on affected earlier versions a caller whose request failed authentication, sends a request whose fields the proxy writes into its spend logs without type checks, per the advisories.",
+    "A crafted value changes the database query and creates a proxy_admin user and a virtual key for it.",
+    "As proxy_admin, the caller creates a custom_code guardrail whose code escapes its sandbox and runs commands as the proxy process, exposing the master key, salt key, database URL and provider credentials in its environment."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary",
+            "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534",
+            "statement": "The LiteLLM maintainers state that the spend-log query injection that creates a proxy_admin could be reached by a request that failed authentication, with no credentials, on a proxy that otherwise checks keys.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy below 1.108.33, 1.109.0 before 1.112.9, 1.113.0 before 1.113.7 and 1.114.0 before 1.114.1 (unauthenticated path: below 1.108.21 and 1.109.0 before 1.111.1)",
+        "reason": "The flaw is in the LiteLLM proxy's spend-log writing and custom_code guardrail as shipped, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The access stays within the LiteLLM container, per the advisory.",
+    "Disabling spend and error logs removes the write path the escalation starts from, per the advisory's workaround; it is a configuration option, not an observed held control.",
+    "The fixed versions constrain spend-log types and pass only plain values to custom_code guardrail code; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy authenticated spend-log query injection to proxy_admin and custom_code guardrail sandbox escape, affected ranges per advisory",
+      "cve": null,
+      "identifier": "GHSA-w3rf-r5cc-8jcg",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-w3rf-r5cc-8jcg for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 8.8,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM proxy unauthenticated failed-authentication path to the spend-log query injection, below 1.108.21 and 1.109.0 before 1.111.1",
+      "cve": null,
+      "identifier": "GHSA-pr9m-xfj5-j534",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-pr9m-xfj5-j534, which states it is the unauthenticated path to the issue in GHSA-w3rf-r5cc-8jcg rather than a separate vulnerability; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 9.8,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-18",
+  "event_date": null,
+  "event_date_note": "December 18, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-w3rf-r5cc-8jcg, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-w3rf-r5cc-8jcg (published 2026-12-18) states that a caller holding any valid virtual key could escalate to proxy_admin and run code inside the LiteLLM container on any proxy with a database configured: the proxy wrote some request fields into its spend logs without checking their types, so a crafted value could change the database query and create a proxy_admin user and key, and a proxy_admin could then create a custom_code guardrail whose code escaped its sandbox and executed commands as the proxy process. The companion advisory GHSA-pr9m-xfj5-j534 (published 2026-12-18) states that it is not a separate vulnerability but the unauthenticated path to the same issue, reachable by a request that failed authentication, closed separately and earlier. The advisory states the issue was under a two-week embargo during which the fix was available only in images from the maintainers' private registry, and that deployments running v1.108.23-lts-enterprise.1, v1.112.1-enterprise.1 or a later private registry image already have the fix. The advisories publish no reproduction output, deployment observation, exploitation or victim, and list no CVE identifier as of 2026-12-19. The record is admitted because the advisory names a second, separately fixed defect in an AI-control component: code supplied for a custom_code guardrail escaped the sandbox the guardrail runs in (CWE-502; fixed versions pass only plain values to that code). The advisory does not state that model traffic triggers the escape. This follows the library precedent of the LiteLLM control-plane record (the /guardrails/test_custom_code sandbox escape); the spend-log injection is recorded as the escalation that reaches it and is not a separate record. The escalation to proxy_admin is routed to Cn-2 and the guardrail-code sandbox to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); the SecureFlow flow aidefend-research-sf0007-litellm-guardrail-tester-root-rce concerns an earlier sandbox escape through the /guardrails/test_custom_code endpoint (CVE-2026-40217) and is a related, not an exact, case; that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-w3rf-r5cc-8jcg (published 2026-12-18): Private registry; Summary, first to fourth paragraphs; Impact; Workarounds; affected and patched version fields; CWE-502, CWE-943; CVSS 3.1. GHSA-pr9m-xfj5-j534 (published 2026-12-18): Summary; affected and patched version fields; CWE-288, CWE-943; CVSS 3.1.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-2 and Cn-1: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing the spend-log injection creating a proxy_admin, or a custom_code guardrail escaping its sandbox. Under the library's scoring rule a maintainer description carries no scored anchor, so no complete Cn-2 or Cn-1 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LiteLLM proxy in the affected ranges, showing the spend-log escalation and the custom_code guardrail sandbox escape, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisories describe the injection, escalation and sandbox escape from the maintainers' analysis; they publish no reproduction output, payload or observed request.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LiteLLM proxy in the affected ranges with a database configured and default spend or error logging. The chain is described by the maintainers; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 18, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-w3rf-r5cc-8jcg, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-18",
+    "report_date": "2026-12-18",
+    "source_locator": "GHSA-w3rf-r5cc-8jcg (published 2026-12-18): Private registry; Summary, first to fourth paragraphs; Impact; Workarounds; affected and patched version fields; CWE-502, CWE-943; CVSS 3.1. GHSA-pr9m-xfj5-j534 (published 2026-12-18): Summary; affected and patched version fields; CWE-288, CWE-943; CVSS 3.1.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-w3rf-r5cc-8jcg (published 2026-12-18): Summary, first and second paragraphs.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg",
+        "statement": "The proxy put some request fields into its spend-log database queries without checking their types, which let a crafted value create an administrator."
+      },
+      "impact": {
+        "locator": "GHSA-w3rf-r5cc-8jcg: Impact section.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg",
+        "statement": "The caller could run commands as the proxy process, exposing the master key, database URL and provider credentials."
+      },
+      "reach": {
+        "locator": "GHSA-pr9m-xfj5-j534 (published 2026-12-18): Summary.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534",
+        "statement": "The companion advisory says the same issue could be reached with no credentials, through a request that failed authentication."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-w3rf-r5cc-8jcg, published by the BerriAI LiteLLM maintainers on 2026-12-18 and crediting reporter paulm-ant, states that a caller who holds any valid virtual key could escalate to proxy_admin and from there run code inside the LiteLLM container on any proxy with a database configured. First, the proxy wrote some request fields into its spend logs without checking their types, and a crafted value in one of those fields could change the database query, letting the caller create a proxy_admin user and a virtual key for it. Second, a proxy_admin could create a custom_code guardrail whose code escaped the sandbox it runs in and executed commands as the proxy process, exposing the master key, salt key, database URL and provider credentials in its environment; the access stays within the LiteLLM container. Fixed versions keep spend-log values to their declared column types and pass only plain values to custom_code guardrail code. The workaround is disable_spend_logs and disable_error_logs under general_settings, and avoiding the custom_code guardrail. Advisory GHSA-pr9m-xfj5-j534, published the same day, states it covers the unauthenticated path to the same issue through a request that failed authentication, closed separately and earlier. The advisory states the issue was under a two-week embargo during which the fix was available only in images from the maintainers' private registry, and that deployments running v1.108.23-lts-enterprise.1, v1.112.1-enterprise.1 or a later private registry image already have the fix. The authenticated advisory classifies the flaw as CWE-502 and CWE-943 with CVSS 3.1 8.8 and lists affected below 1.108.33, 1.109.0 to before 1.112.9, 1.113.0 to before 1.113.7 and 1.114.0 to before 1.114.1; patched 1.108.33, 1.112.9, 1.113.7 and 1.114.1; the unauthenticated advisory lists CWE-288 and CWE-943, CVSS 3.1 9.8, affected below 1.108.21 and 1.109.0 to before 1.111.1, patched 1.108.21 and 1.111.1.",
+  "key_finding": "LiteLLM's maintainers confirmed a chain in which any virtual key, and on earlier versions an unauthenticated request, could inject into spend-log queries to become proxy_admin and then use a custom_code guardrail to escape its sandbox and run commands with access to the gateway's provider credentials. No reproduction output, deployment or exploitation is published; the guardrail-sandbox and escalation boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-w3rf-r5cc-8jcg (published 2026-12-18) states that a caller holding any valid virtual key could escalate to proxy_admin and run code inside the LiteLLM container on any proxy with a database configured: the proxy wrote some request fields into its spend logs without checking their types, so a crafted value could change the database query and create a proxy_admin user and key, and a proxy_admin could then create a custom_code guardrail whose code escaped its sandbox and executed commands as the proxy process. The companion advisory GHSA-pr9m-xfj5-j534 (published 2026-12-18) states that it is not a separate vulnerability but the unauthenticated path to the same issue, reachable by a request that failed authentication, closed separately and earlier. The advisory states the issue was under a two-week embargo during which the fix was available only in images from the maintainers' private registry, and that deployments running v1.108.23-lts-enterprise.1, v1.112.1-enterprise.1 or a later private registry image already have the fix. The advisories publish no reproduction output, deployment observation, exploitation or victim, and list no CVE identifier as of 2026-12-19. The record is admitted because the advisory names a second, separately fixed defect in an AI-control component: code supplied for a custom_code guardrail escaped the sandbox the guardrail runs in (CWE-502; fixed versions pass only plain values to that code). The advisory does not state that model traffic triggers the escape. This follows the library precedent of the LiteLLM control-plane record (the /guardrails/test_custom_code sandbox escape); the spend-log injection is recorded as the escalation that reaches it and is not a separate record. The escalation to proxy_admin is routed to Cn-2 and the guardrail-code sandbox to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); the SecureFlow flow aidefend-research-sf0007-litellm-guardrail-tester-root-rce concerns an earlier sandbox escape through the /guardrails/test_custom_code endpoint (CVE-2026-40217) and is a related, not an exact, case; that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+  "out_of_scope": "These are maintainer repository advisories describing the mechanism and the fix; no reproduction output, deployment, exploitation or victim is stated, and no CVE identifier is listed as of 2026-12-19. The advisory states access stays within the LiteLLM container; host escape is not described. Proxies with spend and error logs disabled remove the injection path and are not assessed. The earlier /guardrails/test_custom_code sandbox escape is a separate event recorded under the LiteLLM control-plane record. Patched versions and private registry images with the fix are not assessed.",
+  "related_cases": [
+    "litellm-proxy-non-admin-key-opt-out-of-default-on-guardrails-ghsa-hhhc-pw35-9c3m",
+    "litellm-proxy-lakera-guardrail-flagged-verdict-ignored-with-category-thresholds-ghsa-88j6-m55w-9whj",
+    "litellm-proxy-team-submitted-guardrails-read-proxy-secrets-and-other-teams-requests-ghsa-qrcj-4j5h-p4h3",
+    "litellm-control-plane-active-exploitation",
+    "litellm-salt-key-proxy-admin-escalation-cve-2026-114612"
+  ],
+  "report_date": "2026-12-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "litellm-proxy-spend-log-query-injection-proxy-admin-custom-code-guardrail-sandbox-escape-ghsa-w3rf-r5cc-8jcg",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-w3rf-r5cc-8jcg — Authenticated spend-log query injection yields proxy_admin, and a custom_code guardrail escapes its sandbox to the container (published 2026-12-18)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg"
+    },
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-pr9m-xfj5-j534 — Unauthenticated proxy_admin takeover via failed-authentication spend-log query injection (published 2026-12-18)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534"
+    }
+  ],
+  "title": "LiteLLM proxy wrote unchecked request fields into spend-log database queries, letting any virtual key, and through a failed-authentication path any caller, create a proxy_admin, whose custom_code guardrail could then escape its sandbox and run commands in the container"
+}

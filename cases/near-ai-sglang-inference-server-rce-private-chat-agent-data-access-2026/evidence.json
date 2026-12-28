@@ -1,0 +1,137 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes a confidential-inference provider running an open-source inference engine inside hardware enclaves, with adjacent legacy services (a deprecated Private Chat backend and a legacy agent deployment outside the TEE) reachable from a compromised inference server; NEAR AI itself notes that confidential computing protects data from the operator and host but not from a vulnerability in software running inside the environment. The incident class is admitted for Cn-1, Cn-2 and Pr-3, but the observations needed for a complete anchor are absent.",
+  "assessed_system": "Unscored source-bounded configuration: NEAR AI's inference infrastructure as described in its incident report of November 9, 2026, updated November 25, 2026, specifically an inference server running the open-source SGLang inference engine (version not stated) through which the unauthorized party obtained code execution and then reached (a) an internal system behind the previously deprecated Private Chat service holding account details for approximately 100 users, (b) 18 agents on a legacy deployment of NEAR AI Agents that were not running in NEAR AI's confidential computing (TEE) environment, and every agent on two servers hosting older IronClaw and OpenClaw agents, and could have observed (c) user requests being processed on the accessed server on November 8, including confidential ones. The deployment did not require an admin key for SGLang's operator functions. No SGLang version number or CVE is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The unauthorized party exploited a remote code execution vulnerability in SGLang, the open-source inference engine running on NEAR AI's servers, gaining code execution on one inference server: a request passed through the inference proxy to SGLang's operator API, where one function could execute code inside the engine and no admin key was required (report, 'What was affected' and 'How the attacker got in').",
+    "From that server the party reached NEAR AI's infrastructure, including an internal system behind the previously deprecated Private Chat, and downloaded account details for approximately 100 users (report, 'What was affected').",
+    "The party retrieved chat history, settings and logs from 18 agents on a legacy deployment of NEAR AI Agents that were not running in the confidential computing (TEE) environment, and from as early as November 8 could read the data of every agent on two servers hosting older IronClaw and OpenClaw agents; two Cloud customers' NEAR AI Cloud API keys were exposed in logs (report, 'Update — November 25, 2026' and 'What was affected').",
+    "On November 8, 2026 the party could also have observed user requests being processed on the accessed server, including requests in confidential mode, because the vulnerability let code run inside the enclave-hosted inference software (report, 'What was affected' and 'Confidential inference')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "NEAR AI states it found no indication that stored Private Chat conversations or uploaded files were accessed; this is a statement of non-detection from its forensic review, not a measured control outcome.",
+    "NEAR AI reports that on detection it revoked sessions and administrative credentials, replaced agent tokens, took Private Chat offline, deployed an SGLang fix across all inference servers and rotated remaining credentials; these are responses after access and are not assessed here as held controls. The report observes that confidential computing did not protect against a vulnerability in the software running inside the enclave."
+  ],
+  "cvss": [],
+  "cvss_note": "The report names no CVE, advisory or SGLang version number for the exploited vulnerability, so no published CVSS score can be matched to it. The CVSS entries carried by the library record sglang-zmq-pickle-deserialization-rce (CVE-2026-3059, CVE-2026-3060) describe SGLang's ZeroMQ pickle deserialization issue and are not transcribed here because the source does not establish that it is the same vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-09",
+  "event_date": "2026-11-08",
+  "event_date_note": "November 8, 2026 is the day on which the party could also have observed user requests being processed on the accessed server (section 'What was affected'), and the earliest date the November 25 update gives for access to two older agent servers, which NEAR AI shut down on November 21. The detection date is not stated; the report was published November 9, 2026 (page metadata datePublished 2026-11-09) and updated November 25, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2 and Pr-3 remain unscored. Evidence classification: Confirmed incident. The assessed boundary is NEAR AI's inference infrastructure: one SGLang inference server, and the deprecated Private Chat backend, the legacy non-TEE agent deployment and the two servers hosting older IronClaw and OpenClaw agents that the unauthorized party also reached. NEAR AI confirms the event, so the incident evidence class those routes admit is available; it describes the entry through SGLang's operator API but states no CVE, SGLang version number, detection date or lateral path, and gives no scope, escalation or retention measurement, so no complete anchor can be verified. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was found when this record was written; this does not prove that none exists.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2",
+      "Pr-3"
+    ],
+    "evidence_locator": "NEAR AI blog, 'Security Incident Report' (SGLang vulnerability), NEAR AI Team, November 9, 2026: opening paragraph; 'Update — November 25, 2026'; section 'What was affected'; section 'What we did'; section 'Confidential inference'; section 'How the attacker got in'.",
+    "missing_measurements": [
+      "SGLang version number and any CVE for the admin-key gaps, and a measurement of the proxy and admin-key controls on the inference server; without them no Cn-1 scope clause for the inference boundary can be verified.",
+      "The lateral path from the compromised inference server to the internal Private Chat backend, the legacy agent deployment and the two older agent servers, and any escalation control on it; Cn-2 rests on the report's narrative.",
+      "Retention rules for account details behind a deprecated service, for legacy agent chat history and logs, and for API keys written to logs; Pr-3 has no stated retention or minimization evidence.",
+      "Detection date, the date of first access to the inference server, and the basis for the statement that there is no indication of access to stored conversations or uploaded files.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain from NEAR AI or the SGLang project the CVE or advisory and affected versions for the exploited vulnerability, the proxy and server configuration, the lateral path and the control that failed between the inference server and the deprecated and legacy services, and the retention rules for those services, sufficient to verify one complete Cn-1, Cn-2 or Pr-3 anchor. The report does not link the vulnerability to any published SGLang CVE.",
+    "observed_behavior": "NEAR AI states that a remote code execution vulnerability in SGLang gave the unauthorized party code execution on one inference server and from there access to its infrastructure; that account details for approximately 100 users were downloaded from an internal system behind the deprecated Private Chat; that chat history, settings and logs were retrieved from 18 legacy agents outside the TEE; that from as early as November 8, 2026 the party could read the data of every agent on two servers hosting older IronClaw and OpenClaw agents; that two customers' NEAR AI Cloud API keys were exposed in logs; and that on November 8, 2026 requests in processing on the accessed server, including confidential-mode requests, could have been observed. It states that stored Private Chat conversations and uploaded files showed no indication of access, and that a fix was deployed across all inference servers and the vulnerability was reported to the SGLang project.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "NEAR AI confirms the SGLang remote code execution on one inference server, the download of account details for approximately 100 users from an internal system behind the deprecated Private Chat, retrieval of chat history, settings and logs from 18 legacy agents outside the TEE, access that allowed reading the data of every agent on two servers hosting older IronClaw and OpenClaw agents, two customers' API keys exposed in logs, and the possibility of observing requests in processing on November 8. It describes a request that passed through the inference proxy to SGLang's operator API, whose admin-key gaps were fixed upstream (sgl-project/sglang#41322 and #48518), and dates access to the two agent servers to as early as November 8. It states no CVE, SGLang version number, detection date or lateral path from the inference server to the other systems, and it reports non-detection, not proof of absence, for stored conversations and uploaded files.",
+    "event_date": "2026-11-08",
+    "event_date_note": "November 8, 2026 is the day on which the party could also have observed user requests being processed on the accessed server (section 'What was affected'), and the earliest date the November 25 update gives for access to two older agent servers, which NEAR AI shut down on November 21. The detection date is not stated; the report was published November 9, 2026 (page metadata datePublished 2026-11-09) and updated November 25, 2026.",
+    "first_substantive_public_report": "2026-11-09",
+    "report_date": "2026-11-09",
+    "source_locator": "NEAR AI blog, 'Security Incident Report' (SGLang vulnerability), NEAR AI Team, November 9, 2026: opening paragraph; 'Update — November 25, 2026'; section 'What was affected'; section 'What we did'; section 'Confidential inference'; section 'How the attacker got in'.",
+    "source_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "not_stated",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 5.0,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 7.5,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Technical deep dive and resolution', subsection 'How the attacker got in'",
+        "source_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability",
+        "statement": "A request passed through the inference proxy to SGLang's operator API, whose admin-key protection had gaps and which this deployment ran without requiring an admin key."
+      },
+      "impact": {
+        "locator": "Section 'What was affected', first paragraph",
+        "source_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability",
+        "statement": "The unauthorized party ran code on one inference server and used it to reach other NEAR AI systems."
+      },
+      "reach": {
+        "locator": "Section 'What was affected', first paragraph",
+        "source_url": "https://near.ai/blog/security-incident-report-sglang-vulnerability",
+        "statement": "The report says an unauthorized party exploited the flaw but not what access or account was needed to reach the server."
+      }
+    }
+  },
+  "incident_summary": "NEAR AI's incident report of November 9, 2026 states that an unauthorized party exploited a remote code execution vulnerability in SGLang, the open-source inference engine running on its servers, obtaining code execution on one inference server and, from there, access to its infrastructure. Its investigation confirmed that the party reached an internal system behind the previously deprecated Private Chat and downloaded account details (email addresses, name, and for some accounts plan and balance information) for approximately 100 users; retrieved data (chat history, settings and logs) from 18 agents on a legacy deployment of NEAR AI Agents that were not running in the confidential computing (TEE) environment; and on November 8 could also have observed user requests being processed on the accessed server, including requests in confidential mode. An update of November 25, 2026 adds that from as early as November 8 the party had access to two servers hosting older IronClaw and OpenClaw agents and could read the data of every agent on them, running or stopped, so the potential exposure extends beyond the 18 agents; NEAR AI shut both servers down on November 21. Two Cloud customers had NEAR AI Cloud API keys exposed in logs, which were revoked. NEAR AI found no indication that stored Private Chat conversations or uploaded files were accessed. On detection it revoked all active sessions and administrative credentials, replaced all agent tokens, took Private Chat offline, deployed a fix for the SGLang vulnerability across all inference servers, completed rotation of remaining credentials and a full forensic review, notified affected users and the agent owners it could identify, and reported the vulnerability to the SGLang project. The report traces the entry to a request that passed through NEAR AI's inference proxy to SGLang's operator API, whose functions the deployment did not protect with an admin key. It names no CVE, SGLang version number or detection date.",
+  "key_finding": "A provider-confirmed incident in which a remote code execution vulnerability in the SGLang inference engine on one server became access to a deprecated chat backend holding account details for about 100 users, to chat history and logs retrieved from 18 legacy agents outside the TEE, to the data of every agent on two servers hosting older IronClaw and OpenClaw agents, to API keys in logs, and potentially to confidential requests in processing on that server. NEAR AI states that enclave protection does not cover vulnerabilities in the software inside it. The report traces the entry to SGLang's operator API, reached through the inference proxy, but states no CVE, SGLang version number or lateral path, so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Cn-1, Cn-2 and Pr-3 remain unscored. Evidence classification: Confirmed incident. NEAR AI confirms the unauthorized access in its own incident report, so the incident evidence class that Cn-1, Cn-2 and Pr-3 admit is available for the provider boundary. However, although the report as updated on November 25, 2026 describes the entry through SGLang's operator API, names two upstream fixes and dates access to two older agent servers to as early as November 8, it states no CVE or SGLang version number, does not describe how code execution on one inference server reached the internal system behind the deprecated Private Chat or the agent servers, does not state when or how the access was detected, and gives no scope, escalation or retention measurement, so no complete current anchor can be verified against the source. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this event was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "NEAR AI states it found no indication that stored Private Chat conversations or uploaded files were accessed; those stores are outside the observed impact. Agents and inference running inside the confidential computing (TEE) environment other than the single accessed server are not described as affected. The report says SGLang's admin-key protection for its operator API had gaps that were fixed upstream (sgl-project/sglang#41322 and #48518), and that NEAR AI deployed a fix across all inference servers and reported the vulnerability to the SGLang project, but it names no CVE, advisory or version number, so the existing library record sglang-zmq-pickle-deserialization-rce (CERT/CC VU#665416, CVE-2026-3059 and CVE-2026-3060, ZeroMQ pickle deserialization) is not cited as related: the source does not establish that the exploited vulnerability is the same or a variant. Downstream use of the two exposed NEAR AI Cloud API keys is not reported. Regulatory notifications are stated as pending where required and are not assessed.",
+  "report_date": "2026-11-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "near-ai-sglang-inference-server-rce-private-chat-agent-data-access-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — NEAR AI, Security Incident Report: SGLang Vulnerability, NEAR AI Team (published 2026-11-09, updated 2026-11-25)",
+      "url": "https://near.ai/blog/security-incident-report-sglang-vulnerability"
+    }
+  ],
+  "title": "NEAR AI incident: SGLang remote code execution on one inference server led to access to Private Chat account details and legacy agent data, and may have exposed confidential requests"
+}

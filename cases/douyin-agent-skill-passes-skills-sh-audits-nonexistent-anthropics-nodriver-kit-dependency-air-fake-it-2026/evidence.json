@@ -1,0 +1,180 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Agent skills are instructions and scripts that coding agents load and run with the user's permissions; the assessed boundary is the audit and dependency check before such a skill is trusted, and no consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the douyin agent skill as listed on a skills marketplace and in its public GitHub repository (AIR does not name the marketplace; the listing path, the 'npx skills add' install command and the audit panel in its screenshot match skills.sh), whose requirements.txt asks for nodriver-kit 0.1.0 or later and whose README links that name to the anthropics GitHub organization, together with the marketplace security audits shown for it, as AIR observed them on or before July 16, 2026. The exposed principal is any agent user who installs the skill's requirements; the party who gains control is whoever holds the package name. No consuming deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A public skill names a dependency and links it to a well-known vendor's GitHub organization, although the vendor published no such repository.",
+    "Two marketplace scanners pass the skill; one audit trusts the claimed organization name without checking that the repository exists.",
+    "Whoever registers the package name can publish a version that satisfies the skill's open-ended version requirement, and later installs of the skill's requirements would fetch and run it. AIR reports no such malicious version."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.air.security/blog-posts/fake-it",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "AIR states the skill was available with over 4,400 installs and that two scanners cleared it, but does not say whether the audits ran before listing, whether the third scanner's objection was shown as a visible warning, or whether the channel promoted the skill, so 0.00 (No check, or promoted), 0.25 (Check ran and passed it) and 0.50 (Flagged but available) cannot be separated.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Agent skills marketplace listing the douyin skill (not named by AIR; record infers skills.sh)",
+        "reason": "AIR observed an unsafe skill listing available on a skills marketplace with passing audits; its only dependency pointed to a repository and package that did not exist and anyone could claim. AIR names no installer or victim, so no deployment that uses it is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "One of the three marketplace scanners returned a warning, although AIR says the warning concerned browsing Douyin and not the dependency.",
+    "PyPI quarantined the nodriver-kit project on September 16, 2026 and offers no files for it as of 2026-12-24; this is a registry action, not a check in the skill audit."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers this skill or its audit results.",
+  "cvss_status": "no-published-match",
+  "date": "2026-07-16",
+  "event_date": null,
+  "event_date_note": "July 16, 2026 is the publication date of AIR's post and the record date. AIR does not date its checks. PyPI's changelog dates the registration of nodriver-kit to July 13, 2026 and its quarantine to September 16, 2026; neither is a victim event.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. AIR Security (Mor Ben Yosef and Tal Levy, 2026-07-16) reports that douyin, a public agent skill for downloading Douyin videos with more than 4,400 installs, depends on nodriver-kit, which its README links to github.com/anthropics/nodriver-kit; that repository returned 404 and AIR found no such package on PyPI. Two marketplace scanners passed the skill, and one report rated the dependency low risk because the 'anthropics' organization was on its trusted list. AIR counts skills with over 68,600 installs that cite non-existent resources under the names of major AI vendors. No malicious payload, installation of a malicious package or victim is reported, and the skill author's intent is unknown. An admission audit that accepts a claimed publisher name without checking that the artifact exists or belongs to it is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms douyin, nodriver, AIR Security, unclaimed and skills.sh; that keyword search is a dated negative, not universal absence. The related SecureFlow and AIDEFEND in Action entries on skills.sh concern a different case, reputation farming with later credential theft. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a marketplace and registry observation does not meet that gate.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "AIR Security (2026-07-16): 'Meet douyin'; 'It Dropped Anthropic's Name; The Audit Took Its Word'; 'It's Not Just Anthropic'.",
+    "missing_measurements": [
+      "A consuming deployment that installed the skill, with its admission policy (audit reliance, dependency resolution, pinning, sandboxed install).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "The scanners' current handling of claimed publisher names, and the list of other affected skills.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or incident for an agent deployment that admits marketplace skills on the strength of an audit badge, stating whether each referenced repository and package was verified to exist and to belong to the named publisher, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "A public skill carried a dependency attributed to an Anthropic repository that does not exist, and two marketplace audits passed it; one audit rated the dependency low risk because it trusted the organization name. The package name was later registered as a placeholder and quarantined; no agent was observed installing it.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.air.security/blog-posts/fake-it"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "AIR's own observation of one named skill and an aggregate install count that cannot be reproduced from the post. AIR sells a competing scanner. The post does not say which scanner wrote the quoted report. Installs are marketplace counts, not confirmed agent runs. AIR describes the package name as unclaimed, whereas PyPI's changelog dates its registration to July 13, 2026; who registered it, why, and why PyPI quarantined it are not established here.",
+    "event_date": null,
+    "event_date_note": "July 16, 2026 is the publication date of AIR's post and the record date. AIR does not date its checks. PyPI's changelog dates the registration of nodriver-kit to July 13, 2026 and its quarantine to September 16, 2026; neither is a victim event.",
+    "first_substantive_public_report": "2026-07-16",
+    "report_date": "2026-07-16",
+    "source_locator": "AIR Security, 'Fake It 'Till You Make It: A Skill In The Wild Impersonated Anthropic To Run Arbitrary Code' (2026-07-16): 'Meet douyin' with its marketplace and README screenshots; 'It Dropped Anthropic's Name; The Audit Took Its Word'; 'Why is it dangerous?'; 'It's Not Just Anthropic'.",
+    "source_url": "https://www.air.security/blog-posts/fake-it"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 2.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 2.6,
+      "upper": 2.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "It Dropped Anthropic's Name; The Audit Took Its Word",
+        "source_url": "https://www.air.security/blog-posts/fake-it",
+        "statement": "A marketplace audit examined the skill's dependency and rated it low risk because it cited a trusted organization, without checking that the repository existed."
+      },
+      "impact": {
+        "locator": "Meet douyin; It Dropped Anthropic's Name; The Audit Took Its Word",
+        "source_url": "https://www.air.security/blog-posts/fake-it",
+        "statement": "A scanner wrongly reported the dependency as low risk because it named Anthropic, although the repository did not exist; no malicious version or harmed user is reported."
+      },
+      "reach": {
+        "locator": "Meet douyin",
+        "source_url": "https://www.air.security/blog-posts/fake-it",
+        "statement": "The wrong audit result affects users who deliberately install the skill, which had passed 4,400 installations."
+      }
+    }
+  },
+  "incident_summary": "AIR Security published its account of the douyin skill on July 16, 2026. The skill, described as a Claude Code skill for downloading Douyin videos, had passed 4,400 installations. Its README links its only named dependency, nodriver-kit, to github.com/anthropics/nodriver-kit, and its requirements.txt asks for nodriver-kit 0.1.0 or later. AIR found that the repository returned 404 and that the package was not on PyPI. AIR says two scanners cleared the skill and the only objection from a third was that the skill browses Douyin; the marketplace screenshot in the post shows Gen Agent Trust Hub and Socket with PASS and Snyk with WARN. AIR quotes one scanner report, without naming the scanner, as saying that because 'anthropics' is a trusted organization under its trust rule, the dependency is considered low risk. AIR also reports skills citing repositories under Anthropic, OpenAI, Microsoft and Google that were never real, with over 68,600 installs in total. The danger it describes is that anyone who registers the package name could later publish code that every new install of the skill would fetch. Registry records checked on 2026-12-24 add to that account: PyPI's public changelog shows nodriver-kit created on July 13, 2026, three days before the post, with version 0.0.1, which a package index describes as a reserved name placeholder with no functionality, and quarantined on September 16, 2026; PyPI now offers no files for it. Version 0.0.1 is below the skill's stated minimum. The skill's GitHub repository still names the dependency, the Anthropic repository still returns 404, and the skills.sh listing address returned 404.",
+  "key_finding": "AIR shows that marketplace audits passed a skill with thousands of installs whose dependency claimed to come from Anthropic but did not exist; one audit rated the dependency low risk because it trusted the name. No malicious package was published under the name in AIR's account; the name was registered as a placeholder around the time of the post and later quarantined by PyPI. The record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. AIR Security (Mor Ben Yosef and Tal Levy, 2026-07-16) reports that douyin, a public agent skill for downloading Douyin videos with more than 4,400 installs, depends on nodriver-kit, which its README links to github.com/anthropics/nodriver-kit; that repository returned 404 and AIR found no such package on PyPI. Two marketplace scanners passed the skill, and one report rated the dependency low risk because the 'anthropics' organization was on its trusted list. AIR counts skills with over 68,600 installs that cite non-existent resources under the names of major AI vendors. No malicious payload, installation of a malicious package or victim is reported, and the skill author's intent is unknown. An admission audit that accepts a claimed publisher name without checking that the artifact exists or belongs to it is routed to Ro-5 as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms douyin, nodriver, AIR Security, unclaimed and skills.sh; that keyword search is a dated negative, not universal absence. The related SecureFlow and AIDEFEND in Action entries on skills.sh concern a different case, reputation farming with later credential theft. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a marketplace and registry observation does not meet that gate.",
+  "out_of_scope": "Whether the skill's author meant to impersonate Anthropic is not established, and AIR says so. The other skills behind the 68,600-install figure are not listed in the post and are not assessed. AIR's ScanAir product, its earlier research and the scanners' overall accuracy are not assessed. No malicious version, installation by a victim or data loss is reported.",
+  "related_cases": [
+    "anthropic-claude-organization-skill-scanner-passes-skill-installing-from-spoofed-notion-cli-domain-air-2026",
+    "npm-package-names-in-agent-skills-plugins-and-mcp-configs-registered-by-third-parties-air-finders-keepers-2026",
+    "agent-skills-marketplaces-github-dangling-package-repository-domain-references-skill-rotsquatting-bloom-2026",
+    "amos-malicious-agent-skills-high-marketplace-security-grades",
+    "skills-sh-reputation-farming-delayed-credential-theft",
+    "leaderboardcoup-skills-sh-hot-trending-malicious-agent-skills-windows-infostealer-jfrog-2026"
+  ],
+  "report_date": "2026-07-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.9
+    }
+  },
+  "slug": "douyin-agent-skill-passes-skills-sh-audits-nonexistent-anthropics-nodriver-kit-dependency-air-fake-it-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — AIR Security (Mor Ben Yosef, Tal Levy), Fake It 'Till You Make It: A Skill In The Wild Impersonated Anthropic To Run Arbitrary Code (2026-07-16)",
+      "url": "https://www.air.security/blog-posts/fake-it"
+    },
+    {
+      "label": "Skill repository — requirements.txt at commit 760a1c5 (dependency nodriver-kit>=0.1.0)",
+      "url": "https://github.com/xiaoyiv/douyin-skill/blob/760a1c5414a213751e66f6c713717789b361199a/requirements.txt"
+    },
+    {
+      "label": "PyPI simple index — nodriver-kit (project status and serial)",
+      "url": "https://pypi.org/simple/nodriver-kit/"
+    },
+    {
+      "label": "ecosyste.ms package index — nodriver-kit metadata (first release and description)",
+      "url": "https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages/nodriver-kit"
+    }
+  ],
+  "title": "AIR 'Fake It': the douyin agent skill, with over 4,400 installs, passed marketplace security audits although its nodriver-kit dependency pointed to an Anthropic GitHub repository that does not exist and a PyPI package AIR found unpublished"
+}

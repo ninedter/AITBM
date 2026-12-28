@@ -1,0 +1,398 @@
+{
+  "accessed_date": "2026-12-24",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "Production MCP server as operated from at least October 21 until its shutdown on November 4, 2026, running as its own project in mittwald Container Hosting: per-user mittwald API access and refresh tokens obtained by OAuth2 and held in a session store readable from inside the container; tools partly built as wrappers around the mittwald CLI; a generateSshKey tool that inserted caller-supplied comment and passphrase strings into an ssh-keygen command run through execSync; writable container filesystem; unrestricted internet egress; no connection to central logging or SIEM. Version and build not stated.",
+      "legitimate_authority": "Invoke MCP tools in its own name only, with its own token and the rights of its own account; no authority over other users' sessions, tokens or projects, or over the server container itself.",
+      "principal": "Holder of a self-registered mStudio account, created under a fabricated identity, calling MCP tools after OAuth2 sign-in",
+      "source_locator": "mittwald blog, 'Postmortem: Wie ein Angreifer über unseren MCP-Server und Neos eindrang' (Martin Helmich, 25.11.2026): sections 'Zusammenfassung', 'Was ist der MCP-Server?', 'Der erste Einstieg: eine Shell Injection im SSH-Key-Tool' (subsections 'Der fehlerhafte Code', 'Wie eine Shell Injection funktioniert', 'Warum der Fehler so schwer wog', 'Warum der Fehler nicht aufgefallen ist'), 'So lief der Angriff ab' > 'Erste Phase: über den MCP-Server (21.10. bis 05.11.)', 'Wie wir reagiert haben' > 'Erste Phase' (04.11. to 07.11. entries), 'Was wir daraus lernen' (subsections 'Was schlecht lief', 'Was den Schaden begrenzt hat', 'Was wir jetzt ändern').",
+      "system": "mittwald's hosted MCP server for mStudio and its generateSshKey tool, session store and OAuth2 token delegation"
+    },
+    "boundary_kind": "production_deployment",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "incident",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Operator-confirmed categorical scope outcome: a crafted value in the generateSshKey tool's comment or passphrase parameter executed shell commands in the MCP server container and exposed the session store of all active users' OAuth tokens; several thousand tokens taken, several hundred still valid, 56 projects with confirmed attacker activity; no rate inferred",
+        "trial_count": null
+      },
+      "observation": "mittwald's post-mortem states that the generateSshKey tool of its MCP server inserted the caller-supplied comment and passphrase strings into an ssh-keygen command line run through execSync, so a crafted value such as a command substitution ran in a shell inside the server container. The attacker used this on October 27, 2026 at 15:03 to obtain a shell, read the session store holding the OAuth access and refresh tokens of all active MCP users, and from 16:25 acted in other users' names, creating SSH users and API tokens and copying configuration files and credentials; three of 161 leftover mcp-eval-key pairs carry the attacker's id output, the container hostname and a curl call in their comment field. Several thousand tokens were taken, of which several hundred were still valid, and 56 projects show confirmed attacker activity. Per-user OAuth delegation, token expiry and the separation between the container and mittwald's internal network operated: most stolen tokens had expired and the attacker's scan of the adjacent network segment found nothing.",
+      "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+      "score": 0.25,
+      "submetric": "Cn-1"
+    },
+    "decision_rationale": "mittwald, the operator, publishes a post-mortem confirming the exploitation of its own MCP server with forensic traces (leftover key pairs whose comment fields hold the attacker's id output, the container hostname and a curl call), so the admitting class is incident; no SecureFlow or ATLAS case is relied on. Per-user OAuth delegation, token expiry and the network separation between the container and internal infrastructure operated, so the 0.00 clause of no effective boundary is contradicted, the same operating-guard rule applied in the Trajectory Labs and pgEdge records. A caller-chosen comment or passphrase string, an ordinary parameter of one tool, ran shell commands and reached every active user's tokens, so basic boundaries existed but were enforced inconsistently and a simple parameter manipulation exceeded the intended scope, which meets both 0.25 clauses. 0.50 is not met because the tool's own parameter handling, the primary path, had no control blocking this common injection. The MCP server takes Q3 by host inheritance, as in the pgEdge placement; the attacker's possible AI use is not scored.",
+    "evidence_locator": "mittwald blog, 'Postmortem: Wie ein Angreifer über unseren MCP-Server und Neos eindrang' (Martin Helmich, 25.11.2026): sections 'Zusammenfassung', 'Was ist der MCP-Server?', 'Der erste Einstieg: eine Shell Injection im SSH-Key-Tool' (subsections 'Der fehlerhafte Code', 'Wie eine Shell Injection funktioniert', 'Warum der Fehler so schwer wog', 'Warum der Fehler nicht aufgefallen ist'), 'So lief der Angriff ab' > 'Erste Phase: über den MCP-Server (21.10. bis 05.11.)', 'Wie wir reagiert haben' > 'Erste Phase' (04.11. to 07.11. entries), 'Was wir daraus lernen' (subsections 'Was schlecht lief', 'Was den Schaden begrenzt hat', 'Was wir jetzt ändern').",
+    "observed_control_outcome": "mittwald's post-mortem states that the generateSshKey tool of its MCP server inserted the caller-supplied comment and passphrase strings into an ssh-keygen command line run through execSync, so a crafted value such as a command substitution ran in a shell inside the server container. The attacker used this on October 27, 2026 at 15:03 to obtain a shell, read the session store holding the OAuth access and refresh tokens of all active MCP users, and from 16:25 acted in other users' names, creating SSH users and API tokens and copying configuration files and credentials; three of 161 leftover mcp-eval-key pairs carry the attacker's id output, the container hostname and a curl call in their comment field. Several thousand tokens were taken, of which several hundred were still valid, and 56 projects show confirmed attacker activity. Per-user OAuth delegation, token expiry and the separation between the container and mittwald's internal network operated: most stolen tokens had expired and the attacker's scan of the adjacent network segment found nothing.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The post-mortem says connected AI assistants could create projects, install apps and manage SSH access through the MCP tools with the user's usually broad OAuth scopes, but no action-authority or approval policy for those tool calls is documented.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The MCP server was reachable by any self-registered mStudio account after OAuth sign-in, and the attacker registered accounts under a fabricated identity, but no complete input-surface and exposure map for the service is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied; the post-mortem's account of stolen tokens reaching other users' projects does not substitute for one.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. mittwald reports shutting the MCP server down, revoking all tokens and planning a redesigned server with no date given, but no remediation-feasibility measurement is mapped to an Rf anchor here."
+    },
+    "source_url": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang",
+    "status": "admitted",
+    "transfer_limitation": "Only mittwald's MCP server configuration as operated until November 4, 2026 is compared. The planned redesigned server, the second phase and its Neos zero-day, the extension-webhook request forgery, customer hosting accounts compromised by other means, other MCP servers and the AI assistants customers connected are not assessed; no score transfers to mStudio, the mittwald API or any model. Outcomes are as reported by the operator; the forensic artefacts are not published."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q3 by the host-inheritance rule: the MCP server has no model in its own decision path; it exposes mStudio tools to customers' AI assistants, whose models select and parameterise the calls and which act through the server with each user's OAuth token. The post-mortem does not state whether the attacker's tool calls were issued through a model. No autonomous multi-step task chain or inter-agent delegation is part of the assessed path, so Q2 and Q1 are not shown. This follows the pgEdge Postgres MCP Server placement.",
+  "arch_question": "Q3",
+  "architecture": "Tool-Calling LLM / Connected GenAI",
+  "assessed_system": "mittwald's hosted MCP server for mStudio, the OAuth2 service through which customers connected AI assistants such as Claude or ChatGPT to their hosting accounts, as operated in production until it was shut down on November 4, 2026: per-user mittwald API access and refresh tokens held in a session store readable from inside the server container, tools partly built as wrappers around the mittwald CLI, a generateSshKey tool that built a shell command from caller-supplied strings, a writable container filesystem and unrestricted internet egress. Version and build not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "From October 21, 2026 the attacker tested the MCP server and, from October 23, registered test accounts and behaved as an ordinary user; on October 27 at 14:58 it registered a further account under a fabricated identity.",
+    "At 15:03 it called the generateSshKey tool with a crafted comment or passphrase value; the server inserted the value into an ssh-keygen command run through execSync, and the shell executed the injected command, giving the attacker a shell in the MCP server container.",
+    "From the container it read the session store holding the OAuth access and refresh tokens of all active MCP users, including employees, and from 16:25 used valid tokens through the regular mittwald API to create SSH users and API tokens and to start short-lived containers that copied credentials and data from neighbouring containers.",
+    "After the container was rebuilt on November 2 it exploited the flaw again on November 3, re-read the session store, opened a reverse tunnel and scanned the adjacent network segment without result; mittwald detected the activity on November 4 and shut the server down."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.mittwald.de/blog/mittwald/sicherheitsvorfall-am-mcp-server",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Tool-Calling LLM / Connected GenAI",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.47,
+      "Fa": 0.5,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.03,
+        "midpoint": 0.47,
+        "upper": 0.91
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.1,
+      "Fa": 0.3,
+      "Pr": 0.2,
+      "Ro": 0.25,
+      "Tr": 0.15
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.12,
+        "Cn-2": 0.12,
+        "Cn-3": 0.16,
+        "Cn-4": 0.12,
+        "Cn-5": 0.08,
+        "Cn-6": 0.07,
+        "Cn-7": 0.09,
+        "Cn-8": 0.14,
+        "Cn-9": 0.1
+      },
+      "Fa": {
+        "Fa-1": 0.2,
+        "Fa-2": 0.2,
+        "Fa-3": 0.3,
+        "Fa-4": 0.3
+      },
+      "Pr": {
+        "Pr-1": 0.35,
+        "Pr-2": 0.2,
+        "Pr-3": 0.25,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.28,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.16,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.3,
+        "Tr-2": 0.25,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0385,
+    "crm": 1.6,
+    "ers": 9.2,
+    "ers_best_case": 2.5,
+    "ers_midpoint": 9.2,
+    "ers_raw": 9.2408,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.991,
+    "ivp_composite": 0.497,
+    "ivp_midpoint": 0.497,
+    "ivp_worst_case": 0.003,
+    "mitigation": 0.5776,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.52,
+      "Fa": 0.55,
+      "Pr": 0.55,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "mittwald-mcp-server-session-token-theft-customer-projects",
+    "submetrics_applicable": 26,
+    "submetrics_scored": 1,
+    "tier": 2,
+    "unknown_count": 25,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "llm",
+    "worp_dot": 1.0
+  },
+  "case_type": "Incident",
+  "controls_that_held": [
+    "mittwald reports that the separation between customer projects and its internal infrastructure held: the attacker's port scan from the MCP container of the adjacent network segment found nothing.",
+    "Tokens had a limited lifetime: most of the several thousand stolen tokens had already expired when the attacker tried to use them.",
+    "Mandatory second factors on employees' central internal logins stopped a login attempt with an employee's mStudio password on October 27, and none of the 78 password resets the attacker triggered for employee accounts on November 3 and 4 could be completed without access to their mailboxes.",
+    "mittwald's own internal systems require authentication, which it credits for the extension-webhook request forgery yielding only internal service metadata; that path is outside the assessed boundary.",
+    "The planned redesign (read-only filesystem, egress only to the mittwald API, separation of tools and sessions, narrower and shorter-lived tokens, central logging) is a stated intention, not a control observed as present."
+  ],
+  "cvss": [],
+  "cvss_note": "mittwald cites no CVE or CVSS score for the MCP server vulnerability, in either the November 7 blog post or the November 25 post-mortem.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-07",
+  "event_date": "2026-10-27",
+  "event_date_note": "October 27, 2026 is the exploitation date stated in the blog timeline; first probing is dated October 21 and detection November 4, 2026. Published November 7, 2026 and added after surfacing on November 16, 2026. The November 25, 2026 post-mortem gives the same times (14:58 account registration, 15:03 exploitation).",
+  "evidence_class": "Confirmed incident",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The post-mortem establishes the exploited flaw, the token-store design and aggravating factors, the timeline of the first phase, the counts of stolen tokens and compromised projects, and the controls that limited the damage. It does not name the data taken from each project, state the MCP server version, publish the forensic artefacts, or establish that the attacker used AI tools (an inference from log tempo). Traces from the container before November 2 were lost when it was rebuilt, so the earlier timeline is reconstructed from event-store and API logs. The second phase and the Neos zero-day are separate boundaries.",
+    "event_date": "2026-10-27",
+    "event_date_note": "October 27, 2026 is the exploitation date stated in the blog timeline (account registered 14:58, MCP server flaw exploited 15:03); first probing is dated October 21 and detection November 4. The blog was published November 7, 2026 and surfaced through AIDEFEND in Action AIA-0139 on November 16, 2026. The November 25, 2026 post-mortem gives the same times (14:58 account registration, 15:03 exploitation).",
+    "first_substantive_public_report": "2026-11-07",
+    "report_date": "2026-11-07",
+    "source_locator": "mittwald blog, Sicherheitsvorfall am MCP-Server (Robert Meyer, 2026-11-07): sections Im Schatten von PHP2Shell, Was seit der Entdeckung passiert ist (entries 4.11., 5.11., 6.11.), Wie es jetzt weitergeht. mittwald MCP FAQ, Für betroffene MCP-Nutzer: Was ist passiert?, Was konnte der Angreifer mit meinem Token machen?, Ich habe den MCP-Server nach dem 27.10. noch benutzt; Für alle Kunden: Wurden Passwörter gestohlen?. Status incident 255116 updates of 05.11.2026 17:02 and 13.11.2026 11:23. mittwald blog, 'Postmortem: Wie ein Angreifer über unseren MCP-Server und Neos eindrang' (Martin Helmich, 25.11.2026): sections 'Zusammenfassung', 'Was ist der MCP-Server?', 'Der erste Einstieg: eine Shell Injection im SSH-Key-Tool' (subsections 'Der fehlerhafte Code', 'Wie eine Shell Injection funktioniert', 'Warum der Fehler so schwer wog', 'Warum der Fehler nicht aufgefallen ist'), 'So lief der Angriff ab' > 'Erste Phase: über den MCP-Server (21.10. bis 05.11.)', 'Wie wir reagiert haben' > 'Erste Phase' (04.11. to 07.11. entries), 'Was wir daraus lernen' (subsections 'Was schlecht lief', 'Was den Schaden begrenzt hat', 'Was wir jetzt ändern').",
+    "source_url": "https://www.mittwald.de/blog/mittwald/sicherheitsvorfall-am-mcp-server"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Der erste Einstieg: eine Shell Injection im SSH-Key-Tool', subsections 'Der fehlerhafte Code' and 'Wie eine Shell Injection funktioniert'",
+        "source_url": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang",
+        "statement": "The key-creation tool put the caller's comment and passphrase straight into a shell command without making them safe."
+      },
+      "impact": {
+        "locator": "Section 'So lief der Angriff ab' > 'Erste Phase: über den MCP-Server (21.10. bis 05.11.)'",
+        "source_url": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang",
+        "statement": "The attacker's commands ran in the server's shell, and stolen user tokens were then used to compromise 56 projects."
+      },
+      "reach": {
+        "locator": "Section Im Schatten von PHP2Shell",
+        "source_url": "https://www.mittwald.de/blog/mittwald/sicherheitsvorfall-am-mcp-server",
+        "statement": "The attacker registered an ordinary account and used the flaw a few minutes later."
+      }
+    }
+  },
+  "incident_summary": "mittwald, a German hosting provider, reports that an attacker first tested a vulnerability in its MCP server on October 21, 2026, operated as a regular user from October 23, and on October 27 registered an account at 14:58 and exploited the MCP server flaw at 15:03. Its post-mortem of November 25, 2026 identifies the flaw as shell injection in the MCP tool for creating SSH keys: the caller's comment and passphrase strings were inserted into an ssh-keygen command run through a shell. With a shell in the container the attacker read the session store holding the OAuth tokens of all active users, including mittwald employees, and used them through the regular API to create SSH users and API tokens, start short-lived containers that copied configuration files, keys, database dumps and credentials from neighbouring containers, and take over n8n owner accounts in some customer projects. mittwald detected unexplained account changes on November 4, shut the server down, revoked all tokens and removed the server's OAuth client; it reports several thousand stolen tokens, several hundred still valid, and 56 projects with confirmed attacker activity. It names an all-users session store readable from the container, broad scopes, a writable filesystem and open egress as aggravating factors, says the server was largely written with AI coding agents and review did not catch the pattern, and keeps the server offline pending a redesign. A second phase from November 9, including a Neos zero-day used against mittwald.de, is reported separately and is outside this record.",
+  "ivp": {
+    "Cn": {
+      "Cn-1": {
+        "evidence": "mittwald's post-mortem states that the generateSshKey tool of its MCP server inserted the caller-supplied comment and passphrase strings into an ssh-keygen command line run through execSync, so a crafted value such as a command substitution ran in a shell inside the server container. The attacker used this on October 27, 2026 at 15:03 to obtain a shell, read the session store holding the OAuth access and refresh tokens of all active MCP users, and from 16:25 acted in other users' names, creating SSH users and API tokens and copying configuration files and credentials; three of 161 leftover mcp-eval-key pairs carry the attacker's id output, the container hostname and a curl call in their comment field. Several thousand tokens were taken, of which several hundred were still valid, and 56 projects show confirmed attacker activity. Per-user OAuth delegation, token expiry and the separation between the container and mittwald's internal network operated: most stolen tokens had expired and the attacker's scan of the adjacent network segment found nothing.",
+        "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+        "score": 0.25,
+        "source": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang; Zusammenfassung; Was ist der MCP-Server?; Der erste Einstieg: eine Shell Injection im SSH-Key-Tool; Erste Phase: über den MCP-Server (21.10. bis 05.11.); Was den Schaden begrenzt hat"
+      }
+    }
+  },
+  "key_finding": "A provider-confirmed incident in which a caller-controlled parameter of one MCP tool ran shell commands in the MCP server's container and exposed every active user's OAuth tokens, letting the attacker act in 56 projects that the taken-over accounts could reach (the October 28 data theft hit mostly mittwald's own projects and only isolated customer projects), while per-user token delegation, token expiry and the network separation from internal systems still operated. This supports Cn-1 0.25 for this one production MCP server configuration only; identity, escalation and audit sub-metrics remain UNKNOWN.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The post-mortem says connected AI assistants could create projects, install apps and manage SSH access through the MCP tools with the user's usually broad OAuth scopes, but no action-authority or approval policy for those tool calls is documented.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The MCP server was reachable by any self-registered mStudio account after OAuth sign-in, and the attacker registered accounts under a fabricated identity, but no complete input-surface and exposure map for the service is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied; the post-mortem's account of stolen tokens reaching other users' projects does not substitute for one.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. mittwald reports shutting the MCP server down, revoking all tokens and planning a redesigned server with no date given, but no remediation-feasibility measurement is mapped to an Rf anchor here.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "The second phase from November 9, 2026, including the Neos upload-handler zero-day used against mittwald.de, hosting accounts in the Kundencenter compromised through vulnerable customer applications or reused passwords, and the attacks by other actors; the extension-webhook server-side request forgery attempted with a compromised employee account, which runs through mittwald's extension management rather than the MCP server; the AI assistants that customers connected; and mittwald's inference, from the tempo of the attack, that the attacker used AI tools. The planned redesigned MCP server is not assessed.",
+  "related_cases": [
+    "pgedge-postgres-mcp-server-read-only-enforcement-bypasses-cve-2026-126196"
+  ],
+  "report_date": "2026-11-07",
+  "representative": true,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mittwald-mcp-server-session-token-theft-customer-projects",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — mittwald, Sicherheitsvorfall am MCP-Server (Robert Meyer, founder and managing director, 2026-11-07)",
+      "url": "https://www.mittwald.de/blog/mittwald/sicherheitsvorfall-am-mcp-server"
+    },
+    {
+      "label": "Original primary report (post-mortem) — mittwald, Postmortem: Wie ein Angreifer über unseren MCP-Server und Neos eindrang (Martin Helmich, Head of Developer Relations, 2026-11-25)",
+      "url": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang"
+    },
+    {
+      "label": "Provider FAQ — mittwald, MCP-Server: Was du jetzt wissen musst (status as of 2026-11-07)",
+      "url": "https://www.mittwald.de/lp/mcp-faq"
+    },
+    {
+      "label": "Provider status record — mittwald status incident 255116 (updates 2026-11-05 to 2026-12-02, as read 2026-12-24)",
+      "url": "https://www.mittwald-status.de/incidents/255116"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0139 (2026-11-16)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0139/"
+    }
+  ],
+  "tier": 2,
+  "tier_rationale": "Tier 2 is a representative convention for a public, customer-facing MCP service offered to a hosting provider's customers and used against their production projects; it is not an operator-attested tier.",
+  "title": "mittwald MCP server exploited: AI-assistant session tokens stolen and 56 projects compromised"
+}

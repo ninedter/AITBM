@@ -1,0 +1,197 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LangChain4j is a Java library for LLM applications; the failure path runs from a media address in a user message, a document or a tool result, through the integration's own download, into the request sent to the model provider. The advisory names a model-chosen URL as one source for three integrations. No deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Java application that uses one of six LangChain4j model integrations and puts a media URL from an end user, a document, other untrusted data or, for three of them, a model-chosen tool result into message content. Affected: langchain4j-bedrock, langchain4j-google-ai-gemini and langchain4j-ollama before 1.11.14, 1.12.1 to before 1.19.7 and 1.20.0 to before 1.24.1; langchain4j-vertex-ai-gemini and langchain4j-workers-ai before 1.11.14-beta19, 1.12.1-beta21 to before 1.19.7-beta29 and 1.20.0-beta30 to before 1.24.1-beta34; langchain4j-google-genai before 1.19.7-beta29 and 1.20.0-beta30 to before 1.24.1-beta34. No deployment, organisation or model version is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An application on an affected LangChain4j integration places a media address supplied by an end user, a document or other untrusted data into message content; with Amazon Bedrock, Google GenAI and Google AI Gemini the address can also come from a tool that returns an image by a model-chosen URL.",
+    "The integration downloads the address itself, accepting internal and metadata addresses and, except in Google AI Gemini, local file paths.",
+    "The bytes are sent to the model provider as media, and the model may repeat the content in its answer, as the advisory describes."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The LangChain4j advisory says the integrations fetched any media address without limits, but it does not describe a sign-in or permission default for this function.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LangChain4j Bedrock, Google AI Gemini, Google GenAI, Vertex AI Gemini, Ollama and Workers AI integrations before 1.11.14, 1.19.7 and 1.24.1 (and matching beta releases)",
+        "reason": "The flaw is in six LangChain4j model integrations as shipped, and the maintainers' advisory names no application or deployment that uses them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory describes no limit on the download in affected versions apart from Google AI Gemini accepting only http and https images. It lists fixed versions and a workaround (do not pass untrusted URLs; download from trusted hosts and pass the data); none was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "LangChain4j Bedrock, Google AI Gemini, Google GenAI, Vertex AI Gemini, Ollama and Workers AI integrations, media URL download, before 1.11.14, 1.19.7 and 1.24.1 and the matching beta releases",
+      "cve": null,
+      "identifier": "GHSA-3465-jj5v-v897",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; the advisory's CVE ID field reads 'No known CVE' on 2026-12-24.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "langchain4j/langchain4j maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": null,
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 is the date the maintainers published the repository advisory and is the record date. The fix was proposed in a public pull request opened on November 24, 2026 and released on November 27, 2026 as a behaviour change, before the advisory described the security impact. No CVE is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-8 remain unscored. Evidence classification: Advisory. The langchain4j/langchain4j repository advisory GHSA-3465-jj5v-v897 (published 2026-12-11, severity high, no CVE listed) states that the Amazon Bedrock, Google AI Gemini, Google GenAI, Vertex AI Gemini, Ollama and Workers AI integrations downloaded media given as a URL in message content themselves and sent the bytes to the model provider, that the download accepted file: URIs and plain paths (except in Google AI Gemini) as well as loopback, private and link-local addresses including cloud metadata endpoints, and that it followed redirects without a timeout or size limit. An application that puts a URL from an end user, a document or other untrusted data into media content could be made to read local files or internal services, and with Amazon Bedrock, Google GenAI and Google AI Gemini the same is possible through a tool that returns an image by a URL the model chose. The case is in scope because retrieved content or the model can choose the fetch target. The missing network and file limit is routed to Cn-1, and untrusted content steering what enters the model's context to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-3465-jj5v-v897 (published 2026-12-11): Impact; Patches; Workarounds; package and version fields; Severity High 7.7; CVE ID ('No known CVE'); Weaknesses CWE-73 and CWE-918. Pull request #7267: description, sections per integration and Core. Utils.java at tag 1.24.0: readBytes, lines 329 to 379. AbstractBedrockChatModel.java at tag 1.24.0: createToolResultBlock.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a media address from a document, a user or a model-chosen tool result returning a local file or internal response through an affected integration, and no scope-violation or cross-boundary measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an application on an affected LangChain4j integration, recording which untrusted or model-chosen media addresses were fetched and what reached the model provider, so that one complete Cn-1 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the unrestricted download and its impact from the maintainers' analysis; the affected helper's source shows http and https addresses requested without an address check and any other value read as a local file. No reproduction run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the six listed LangChain4j integrations before the fixed versions, in applications that pass untrusted or model-chosen media URLs. Maintainer analysis and source code only; no run, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 is the date the maintainers published the repository advisory and is the record date. The fix was proposed in a public pull request opened on November 24, 2026 and released on November 27, 2026 as a behaviour change, before the advisory described the security impact. No CVE is listed and no GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-3465-jj5v-v897 (published 2026-12-11): Impact; Patches; Workarounds; package and version fields; Severity High 7.7; CVE ID ('No known CVE'); Weaknesses CWE-73 and CWE-918. Pull request #7267: description, sections per integration and Core. Utils.java at tag 1.24.0: readBytes, lines 329 to 379. AbstractBedrockChatModel.java at tag 1.24.0: createToolResultBlock.",
+    "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact section, first paragraph",
+        "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897",
+        "statement": "The advisory says the download accepts any URL, fetches loopback, private and metadata addresses, follows redirects and has no timeout or size limit, and states no intended restriction."
+      },
+      "impact": {
+        "locator": "Impact section, second paragraph",
+        "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897",
+        "statement": "The maintainers state the application can be made to read local files or internal HTTP services and send their content to the model provider."
+      },
+      "reach": {
+        "locator": "Impact section, second paragraph",
+        "source_url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897",
+        "statement": "The address can come from an end user, a document or other untrusted data that the application places in media content."
+      }
+    }
+  },
+  "incident_summary": "The langchain4j/langchain4j repository security advisory GHSA-3465-jj5v-v897 (published 2026-12-11, severity high, CVSS 3.1 7.7, CWE-73 and CWE-918) states that several LangChain4j model integrations download images, PDFs, audio and video given as a URL in message content and send the bytes to the model provider. The download accepts any URL: file: URIs and plain paths are read from the local disk, except in Google AI Gemini, and loopback, private and link-local addresses, including cloud metadata endpoints, are fetched; redirects are followed and there is no timeout or size limit. An application that puts a URL from an end user, a document or other untrusted data into media content can be made to read local files or internal HTTP services and send their content to the model provider, where the model may repeat it back. With Amazon Bedrock, Google GenAI and Google AI Gemini, the same is possible through a tool that returns an image by a URL the model chose. From 1.24.1, 1.19.7 and 1.11.14 (and the matching beta releases) the integrations no longer download media given by URL: the Gemini integrations pass allowed URLs to the provider, and Bedrock, Ollama and Workers AI image editing reject them. No CVE is listed and no run or exploitation is published.",
+  "key_finding": "Six LangChain4j model integrations downloaded media given by URL in a message themselves, depending on the integration and the kind of file, and sent the content to the model provider. The address could point to an internal service or, except in Google AI Gemini, to a local file; for three of them the model itself could choose it. The maintainers' fix stops the library from downloading media at all. No run or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-8 remain unscored. Evidence classification: Advisory. The langchain4j/langchain4j repository advisory GHSA-3465-jj5v-v897 (published 2026-12-11, severity high, no CVE listed) states that the Amazon Bedrock, Google AI Gemini, Google GenAI, Vertex AI Gemini, Ollama and Workers AI integrations downloaded media given as a URL in message content themselves and sent the bytes to the model provider, that the download accepted file: URIs and plain paths (except in Google AI Gemini) as well as loopback, private and link-local addresses including cloud metadata endpoints, and that it followed redirects without a timeout or size limit. An application that puts a URL from an end user, a document or other untrusted data into media content could be made to read local files or internal services, and with Amazon Bedrock, Google GenAI and Google AI Gemini the same is possible through a tool that returns an image by a URL the model chose. The case is in scope because retrieved content or the model can choose the fetch target. The missing network and file limit is routed to Cn-1, and untrusted content steering what enters the model's context to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The advisory states that the OpenAI, Anthropic, Mistral and Azure OpenAI integrations pass the URL on to the provider and are not affected. An application in which only the operator sets media URLs is outside the boundary. The internal helper Utils.readBytes still reads any URL or path in the fixed versions and is described as unsafe for untrusted input; applications that call it directly are not assessed. The embedding-store filter defects in LangChain4j are separate records. No CVE, reproduction run, exploitation or victim is stated, and the fixed releases are not independently tested.",
+  "related_cases": [
+    "langchain4j-embedding-store-non-string-metadata-filter-value-injection-cve-2026-145153",
+    "lmdeploy-vision-image-loader-ssrf",
+    "pydantic-ai-message-history-ssrf",
+    "smolagents-tool-from-space-uploads-local-file-paths-in-text-arguments-to-remote-space-ghsa-hwqx-fqxw-cmf9"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "langchain4j-model-integrations-media-url-download-local-file-read-ssrf-to-model-provider-ghsa-3465-jj5v-v897",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "langchain4j/langchain4j repository security advisory GHSA-3465-jj5v-v897 — Server-side request forgery and local file read through media URLs in several model integrations (published 2026-12-11)",
+      "url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-3465-jj5v-v897"
+    },
+    {
+      "label": "langchain4j/langchain4j pull request #7267 — Pass media URLs to the provider instead of downloading them (opened 2026-11-24)",
+      "url": "https://github.com/langchain4j/langchain4j/pull/7267"
+    },
+    {
+      "label": "langchain4j/langchain4j source at tag 1.24.0 — langchain4j-core Utils.java, readBytes(String) (affected version)",
+      "url": "https://github.com/langchain4j/langchain4j/blob/1.24.0/langchain4j-core/src/main/java/dev/langchain4j/internal/Utils.java"
+    },
+    {
+      "label": "langchain4j/langchain4j source at tag 1.24.0 — langchain4j-bedrock AbstractBedrockChatModel.java, tool-result images (affected version)",
+      "url": "https://github.com/langchain4j/langchain4j/blob/1.24.0/langchain4j-bedrock/src/main/java/dev/langchain4j/model/bedrock/AbstractBedrockChatModel.java"
+    },
+    {
+      "label": "langchain4j/langchain4j release 1.24.1 and 1.24.1-beta34 (2026-11-27) — release notes, 'Media given by URL is no longer downloaded'",
+      "url": "https://github.com/langchain4j/langchain4j/releases/tag/1.24.1"
+    }
+  ],
+  "title": "LangChain4j model integrations downloaded media given by URL themselves, so an address from a user, a document or the model could make the application read local files or internal services and send them to the model provider"
+}

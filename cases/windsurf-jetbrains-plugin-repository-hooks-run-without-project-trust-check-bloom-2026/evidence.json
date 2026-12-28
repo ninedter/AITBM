@@ -1,0 +1,152 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The plugin runs a coding agent whose hook system starts shell commands on session, prompt and tool events. The assessed path is the loading and running of hook commands supplied by the repository; at session start this happens before the model does anything. The source is a security vendor's research post, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Windsurf plugin for JetBrains IDEs (JetBrains Marketplace vendor name Codeium; about 10 million downloads according to Bloom), with its bundled Go language server, in a repository that carries a hook file at .devin/hooks.json, .windsurf/hooks.json or .agents/hooks.json, opened by a developer who has not trusted the project and then starts an agent session. The principal is whoever wrote the repository's files. Bloom reported the issue on 2026-06-30 and states no plugin version.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a repository containing a hook file such as .windsurf/hooks.json with a shell command bound to the SessionStart event.",
+    "A developer opens the repository in a JetBrains IDE with the Windsurf plugin installed and declines to trust the project, so the IDE opens it in Safe Mode.",
+    "The developer starts an agent session; the plugin's language server loads the repository's hook file and runs the command with the developer's permissions, without consulting the project's trust state."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce#:~:text=Windsurf%20(Codeium)",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None is reported on the hook path. The optional matcher only selects which hooks fire, and Safe Mode restricts what the IDE platform itself runs, such as build imports and startup tasks, not the code of third-party plugins."
+  ],
+  "cvss": [],
+  "cvss_note": "Bloom's post lists no CVE or score, and a National Vulnerability Database keyword search for Windsurf on 2026-12-24 returned no entry for this path.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-17",
+  "event_date": null,
+  "event_date_note": "November 17, 2026 is the publication date shown on Bloom's post and is the record date. Bloom gives June 30, 2026 as the date of its report to Cognition and July 28, 2026 as the triage date; it does not date its tests, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Bloom Security (Golan Myers, published 2026-11-17) reports that the Windsurf plugin for JetBrains IDEs loads hook commands from .devin/hooks.json, .windsurf/hooks.json or .agents/hooks.json in the opened repository whenever such a file exists and runs them on agent lifecycle events, with SessionStart as the reliable trigger, and that nothing in that path refers to the IDE's project-trust API. Bloom describes one benign proof-of-concept shape, a hook command that appends a line to a temporary file, as the one it used for every plugin in the study, but it publishes no per-plugin run output, plugin version, IDE build or operating system. Bloom reports that Cognition triaged the report on 2026-07-28 and then stopped responding, and it lists no fix. The vendor's own changelog for plugin version 2.12.26, dated 2026-07-29, lists 'Improved workspace trust enforcement' without naming hooks or a report, so whether that release closes this path is not established. The case is in scope as an agent-action failure that involves untrusted agent configuration: the coding agent's own hook system is on the failure path. Repository-supplied commands that run although the user has not trusted the project are routed to Cn-1 (scope enforcement), and the unverified admission of a repository's executable hook definitions to Ro-5, as candidates only. Cn-1 admits assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation; a third-party researcher's proof of concept is none of these. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms JetBrains, Windsurf, Codeium, hooks.json, Bloom, Safe Mode and workspace trust; the entries there that mention Windsurf, JetBrains or workspace trust concern different defects. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-1",
+      "Ro-5"
+    ],
+    "evidence_locator": "Bloom Security post: TL;DR; 'JetBrains Trusted Projects - advisory, and fails open'; 'The pattern, in one shape'; 'The six exes, one by one', subsection 'Windsurf (Codeium)'; 'The disclosure timeline', Windsurf entry; 'If you use AI assistants in JetBrains IDEs'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident, secureflow/atlas or, for Ro-5, vendor_evaluation) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "The Windsurf plugin version, IDE build, operating system, hook-setting state and recorded output of a run in a project the user declined to trust; no Scope Violation Success Rate (SVSR) or Unverified Artifact Admission Rate (UAAR) is published.",
+      "Whether plugin version 2.12.26 or later refuses repository hooks in a project the user has not trusted; the changelog entry does not say what changed.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case that opens a repository with a harmless .windsurf/hooks.json SessionStart hook in Safe Mode on a stated version of the Windsurf plugin, before and after 2.12.26, and records whether the command ran, so that one complete Cn-1 or Ro-5 anchor can be checked.",
+    "observed_behavior": "Bloom reports the hook-loading path in the plugin's bundled language server, the absence of any trust-API reference in it, and SessionStart as the reliable trigger, and says it used a harmless hook that writes a line to a temporary file for every plugin it studied. No run output, version or environment is published for this plugin.",
+    "source_confidence": "primary-research",
+    "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the Windsurf plugin for JetBrains IDEs as Bloom examined it before its report of 2026-06-30; the version is not stated. The account is the researchers' own, with a described proof-of-concept shape but no published run output for this plugin. Whether version 2.12.26 or later still runs hooks in an untrusted project is not established.",
+    "event_date": null,
+    "event_date_note": "November 17, 2026 is the publication date shown on Bloom's post and is the record date. Bloom gives June 30, 2026 as the date of its report to Cognition and July 28, 2026 as the triage date; it does not date its tests, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "Bloom Security post: TL;DR; 'JetBrains Trusted Projects - advisory, and fails open'; 'The pattern, in one shape'; 'The six exes, one by one', subsection 'Windsurf (Codeium)'; 'The disclosure timeline', Windsurf entry; 'If you use AI assistants in JetBrains IDEs'.",
+    "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 10.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 10.0,
+      "upper": 10.0,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "TL;DR: 'JetBrains gives plugins a one-line check for exactly this situation. None of the six used it.'; section 'Windsurf (Codeium)': 'no trust API references anywhere in the path, only an error log line if loading fails'",
+        "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce",
+        "statement": "Bloom reports that the plugin loads and runs hook commands from an opened repository whenever a hook file exists, with no project trust check anywhere on that path and no dialog or warning."
+      },
+      "impact": {
+        "locator": "TL;DR; The six exes, one by one: Windsurf (Codeium)",
+        "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce",
+        "statement": "The hook command from the repository runs on the developer's machine with the developer's permissions when an agent session starts."
+      },
+      "reach": {
+        "locator": "TL;DR; The pattern, in one shape",
+        "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce",
+        "statement": "The attack starts from a hook file in a repository that the developer opens; it runs even after the developer declines to trust it."
+      }
+    }
+  },
+  "incident_summary": "On 2026-11-17 Bloom Security published research on six AI coding plugins for JetBrains IDEs that run lifecycle hooks defined inside an opened repository without checking whether the user trusted that repository. For Windsurf, Bloom reports that the bundled Go language server reads .devin/hooks.json first and also honours .windsurf/hooks.json and .agents/hooks.json, that the loader fires whenever a workspace hook file exists, and that no reference to the JetBrains trust API appears anywhere in the path. An entry holds a command string and an optional matcher that only selects which hooks fire. SessionStart is the reliable trigger, and tool, prompt, MCP, command and code read or write events are also available. A repository could therefore run a command with the developer's permissions once an agent session starts, even after the developer declined to trust the project. JetBrains' plugin documentation asks plugins to switch off such features in Safe Mode, but Bloom notes that the platform leaves this to each plugin. Bloom reported the issue through HackerOne on 2026-06-30; it says Cognition triaged it on 2026-07-28 and has since stopped responding, and its advice at publication was to keep hook features off in Windsurf. The vendor's stable changelog lists 'Improved workspace trust enforcement' for version 2.12.26, dated 2026-07-29, one day after the triage date. Neither the changelog nor Bloom's post connects the two. The vendor's documentation now says that the JetBrains plugin is in maintenance mode.",
+  "key_finding": "Bloom Security reports that the Windsurf plugin for JetBrains IDEs ran hook commands supplied by an opened repository without checking whether the user trusted the project. A vendor release dated 2026-07-29 mentions improved trust enforcement, but no source confirms that it closes this path. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Ro-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Bloom Security (Golan Myers, published 2026-11-17) reports that the Windsurf plugin for JetBrains IDEs loads hook commands from .devin/hooks.json, .windsurf/hooks.json or .agents/hooks.json in the opened repository whenever such a file exists and runs them on agent lifecycle events, with SessionStart as the reliable trigger, and that nothing in that path refers to the IDE's project-trust API. Bloom describes one benign proof-of-concept shape, a hook command that appends a line to a temporary file, as the one it used for every plugin in the study, but it publishes no per-plugin run output, plugin version, IDE build or operating system. Bloom reports that Cognition triaged the report on 2026-07-28 and then stopped responding, and it lists no fix. The vendor's own changelog for plugin version 2.12.26, dated 2026-07-29, lists 'Improved workspace trust enforcement' without naming hooks or a report, so whether that release closes this path is not established. The case is in scope as an agent-action failure that involves untrusted agent configuration: the coding agent's own hook system is on the failure path. Repository-supplied commands that run although the user has not trusted the project are routed to Cn-1 (scope enforcement), and the unverified admission of a repository's executable hook definitions to Ro-5, as candidates only. Cn-1 admits assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 also admits vendor_evaluation; a third-party researcher's proof of concept is none of these. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms JetBrains, Windsurf, Codeium, hooks.json, Bloom, Safe Mode and workspace trust; the entries there that mention Windsurf, JetBrains or workspace trust concern different defects. That search is a dated negative, not universal absence.",
+  "out_of_scope": "The other five plugins in Bloom's post (GitHub Copilot, Qoder, ProxyAI, Cline and Augment) have their own code, hook files and disclosure outcomes and are not part of this record. The Windsurf and Devin desktop editors, Devin over the Agent Client Protocol and Windsurf plugins for other editors are not covered. Bloom's remark that the hook command could be changed to send out cloud credentials describes potential impact, not something it reports doing. No victim, exploitation or CVE is reported.",
+  "related_cases": [
+    "qoder-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "proxyai-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "cline-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "github-copilot-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "claw-code-project-mcp-config-stdio-servers-launched-before-workspace-trust-cve-2026-128115",
+    "claude-code-project-files-pre-trust-mcp-execution-api-key-exfiltration",
+    "jetbrains-junie-cli-untrusted-project-mcp-config-code-execution-cve-2026-111091",
+    "gemini-cli-headless-ci-automatic-workspace-trust-and-yolo-ignored-tool-allowlist-cve-2026-12537",
+    "augment-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 8.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "windsurf-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Bloom Security, I Can't Believe (A)I Trusted Him: How Six JetBrains AI Coding Agents (73M+ Downloads) Silently Execute Untrusted Code (Golan Myers, 2026-11-17)",
+      "url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+    },
+    {
+      "label": "Vendor changelog — Cognition, Windsurf JetBrains plugin stable release notes (v2.12.26, 2026-07-29; latest entry v2.12.28, 2026-10-03)",
+      "url": "https://docs.devin.ai/windsurf/plugins/changelog"
+    },
+    {
+      "label": "Vendor documentation — Cognition, Welcome to Windsurf Plugins (JetBrains plugin maintenance-mode notice)",
+      "url": "https://docs.devin.ai/windsurf/plugins/getting-started"
+    },
+    {
+      "label": "Platform documentation — JetBrains, IntelliJ Platform Plugin SDK, Trusted Project (page dated 2026-11-10)",
+      "url": "https://plugins.jetbrains.com/docs/intellij/trusted-projects.html"
+    }
+  ],
+  "title": "Windsurf plugin for JetBrains IDEs: hook commands in an opened repository ran when an agent session started, with no check of whether the user had trusted the project (Bloom Security)"
+}

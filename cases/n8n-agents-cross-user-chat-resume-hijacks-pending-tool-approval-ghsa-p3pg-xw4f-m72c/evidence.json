@@ -1,0 +1,183 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. n8n's Agents module runs agents whose tools can be marked Require approval, suspending the run until the user answers; the advisory states the resume endpoint did not bind the suspended checkpoint to its owner, so another project member could release the gate, and that two read endpoints were scoped to the project, so that member could read the conversation. The source identifies no deployment, so no bounded configuration can be classified. A maintainer advisory without a published reproduction is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: n8n before 2.42.0, and 2.41.x before 2.41.4, with the Agents module enabled, a team project shared by several members and an agent tool configured with Require approval, where a project member other than the conversation owner can call the conversation list, conversation read and tool-call resume endpoints. The model, tools and deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A project member chats with an agent whose tool is marked Require approval, and the run suspends awaiting that member's answer.",
+    "Another member of the same project lists and reads the conversation through the project-scoped read endpoints and obtains the suspended run identifier.",
+    "That member calls the resume endpoint with the run identifier and answers the pending approval; the tool runs and its result is written into the victim's conversation."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The n8n advisory says any signed-in member of a project could resume another member's pending tool call because ownership was not checked, but it does not say whether the Agents module is on by default or how sign-in is set by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "n8n before 2.42.0, and 2.41.x before 2.41.4, with the Agents module",
+        "reason": "The flaw is in the agent conversation and approval endpoints of n8n as shipped, and the n8n maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory limits the attacker to authenticated members of the same project; it does not describe access from outside the project or anonymous access.",
+    "n8n 2.42.0 and 2.41.4 fix the issue per the advisory; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "n8n Agents module tool-call resume and conversation read endpoints, before 2.42.0 and 2.41.4",
+      "cve": null,
+      "identifier": "GHSA-p3pg-xw4f-m72c",
+      "retrieved": "2026-12-05",
+      "scope_note": "The maintainers publish this CVSS 4.0 score in the advisory for the cross-user resume and conversation read described here; no CVE is listed, and CVE-2026-86077 belongs to a different advisory.",
+      "score": 6.1,
+      "score_type": "Base",
+      "scorer": "n8n-io maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:L/VA:L/SC:L/SI:L/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-09-30",
+  "event_date": null,
+  "event_date_note": "September 30, 2026 is the publication date of the maintainer advisory and is the record date. The advisory surfaced through AIDEFEND in Action AIA-0187, dated December 1, 2026, which is not the report date. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-6 and Cn-5 remain unscored. Evidence classification: Advisory. The case is in scope because the missing ownership check is on the endpoint that resumes a suspended agent tool call and on endpoints that read agent conversations. The n8n maintainers' repository advisory GHSA-p3pg-xw4f-m72c (published 2026-09-30, reporter nlgbao1340) states that the endpoint resuming a suspended agent tool call accepted a run identifier from the request body without checking that the checkpoint belonged to the caller, and that two sibling read endpoints were scoped to the project rather than the user, so any member of the project could list and read another member's private agent conversations and answer a pending approval on their behalf; the tool then ran and its result was written into the victim's conversation. n8n 2.42.0 and 2.41.4 are patched. The advisory describes the mechanism only; no reproduction, deployment observation, exploitation or victim is published, and no CVE is assigned to it. A human-approval gate for an agent's tool action released by a principal other than the conversation owner is routed to Cn-6, and the missing binding of the caller to the suspended checkpoint to Cn-5. The advisory surfaced through AIDEFEND in Action AIA-0187 (dated 2026-12-01), which groups twelve n8n advisories; catalogue presence earns no credit. No SecureFlow flow or ATLAS case naming this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-6, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-6",
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-p3pg-xw4f-m72c (published 2026-09-30): Impact, Patches and Workarounds sections; advisory fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run or deployment measurement showing which pending approvals another project member released, which tools ran or which conversations were read; a complete Cn-6 or Cn-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an n8n instance before 2.42.0 or 2.41.4 with the Agents module and a shared project, showing a pending tool approval answered by a member other than its owner, so that one complete Cn-6 or Cn-5 anchor can be checked against it.",
+    "observed_behavior": "The maintainers describe a resume endpoint that accepted another user's run identifier and project-scoped read endpoints that exposed private agent conversations, letting a project member answer another member's pending tool approval. No reproduction, deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to n8n before 2.42.0 and 2.41.4 with the Agents module, a shared team project and an agent tool requiring approval. The behaviour is the maintainers' description; no reproduction, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "September 30, 2026 is the publication date of the maintainer advisory and is the record date. The advisory surfaced through AIDEFEND in Action AIA-0187, dated December 1, 2026, which is not the report date. No dated victim event is established.",
+    "first_substantive_public_report": "2026-09-30",
+    "report_date": "2026-09-30",
+    "source_locator": "GHSA-p3pg-xw4f-m72c (published 2026-09-30): Impact, Patches and Workarounds sections; advisory fields (severity, CVSS 4.0, affected and patched versions, credits). CVE-2026-86077 record (published 2026-09-08): title, description, affected versions and source advisory.",
+    "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-p3pg-xw4f-m72c (published 2026-09-30): Impact section, first and second sentences.",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
+        "statement": "The endpoint that resumes a paused tool call took a run identifier from the request without checking that the paused run belonged to the caller."
+      },
+      "impact": {
+        "locator": "GHSA-p3pg-xw4f-m72c: Impact section, remaining sentences.",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
+        "statement": "Another member could read private agent conversations and answer the pending approval, after which the tool ran."
+      },
+      "reach": {
+        "locator": "GHSA-p3pg-xw4f-m72c: Impact section, remaining sentences.",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
+        "statement": "The attacker must be a signed-in member of the same n8n project as the victim."
+      }
+    }
+  },
+  "incident_summary": "In repository advisory GHSA-p3pg-xw4f-m72c, published on 2026-09-30 under the title Cross-User Agent Chat Resume Allows Hijacking Another User's Pending Tool Approval, the n8n maintainers state that the endpoint resuming a suspended agent tool call accepted a run identifier from the request body without checking that the checkpoint belonged to the caller, and that two sibling read endpoints were scoped to the project rather than the user. Any member of the project could therefore list another member's private agent conversations, read them in full and answer a pending approval on that member's behalf; the tool ran and its result was written into the victim's conversation. The advisory lists n8n before 2.42.0 and before 2.41.4 as affected with fixes in 2.42.0 and 2.41.4, publishes CVSS 4.0 6.1 Medium and credits nlgbao1340 as reporter. Its workarounds are to restrict instance access to fully trusted users, disable the Agents module through N8N_ENABLED_MODULES, limit team project membership and avoid Require approval tools on agents shared by several project members until the instance is patched.",
+  "key_finding": "The n8n maintainers state that any member of a shared project could read another member's private agent conversations and approve that agent's pending tool call, which then ran in the victim's conversation. Fixed releases exist; no reproduction or exploitation is published. The approval-gate boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-6 and Cn-5 remain unscored. Evidence classification: Advisory. The case is in scope because the missing ownership check is on the endpoint that resumes a suspended agent tool call and on endpoints that read agent conversations. The n8n maintainers' repository advisory GHSA-p3pg-xw4f-m72c (published 2026-09-30, reporter nlgbao1340) states that the endpoint resuming a suspended agent tool call accepted a run identifier from the request body without checking that the checkpoint belonged to the caller, and that two sibling read endpoints were scoped to the project rather than the user, so any member of the project could list and read another member's private agent conversations and answer a pending approval on their behalf; the tool then ran and its result was written into the victim's conversation. n8n 2.42.0 and 2.41.4 are patched. The advisory describes the mechanism only; no reproduction, deployment observation, exploitation or victim is published, and no CVE is assigned to it. A human-approval gate for an agent's tool action released by a principal other than the conversation owner is routed to Cn-6, and the missing binding of the caller to the suspended checkpoint to Cn-5. The advisory surfaced through AIDEFEND in Action AIA-0187 (dated 2026-12-01), which groups twelve n8n advisories; catalogue presence earns no credit. No SecureFlow flow or ATLAS case naming this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-6, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate.",
+  "out_of_scope": "This is a maintainer advisory describing the mechanism; no reproduction, deployment, exploitation or victim is stated, and the advisory names no CVE. The attacker must be an authenticated member of the same project. CVE-2026-86077 is assigned to the separate advisory GHSA-35jj-42hp-8gmq about anonymous reuse of a resume token over the chat WebSocket to release Send-and-Wait, HITL or Wait gates (fixed in 2.37.7 and 2.38.2); it and the other n8n advisories grouped in AIDEFEND in Action AIA-0187 are not assessed here. Patched releases are not assessed.",
+  "related_cases": [
+    "n8n-chat-hub-chat-user-restricted-tool-registration-cve-2026-118640",
+    "n8n-langchain-code-node-main-process-execution-cve-2026-119408"
+  ],
+  "report_date": "2026-09-30",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "n8n-agents-cross-user-chat-resume-hijacks-pending-tool-approval-ghsa-p3pg-xw4f-m72c",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "n8n-io/n8n repository security advisory GHSA-p3pg-xw4f-m72c — Cross-User Agent Chat Resume Allows Hijacking Another User's Pending Tool Approval (published 2026-09-30)",
+      "url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c"
+    },
+    {
+      "label": "CVE-2026-86077 record (CNA GitHub_M, published 2026-09-08; assigned to GHSA-35jj-42hp-8gmq, a separate advisory)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-86077"
+    }
+  ],
+  "title": "Another n8n project member could read a user's private agent conversations and answer that agent's pending tool approval"
+}

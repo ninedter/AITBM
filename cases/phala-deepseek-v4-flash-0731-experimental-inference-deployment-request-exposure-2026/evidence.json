@@ -1,0 +1,157 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes a hosted inference backend for one open-weight model (DeepSeek V4 Flash 0731) reached through Phala's confidential inference gateway and OpenRouter. The failure path ran through the backend's host VMM, a monitoring CVM and the gateway's admission of the backend, which under the host-inheritance rule belong to the inference service they serve. The incident class is admitted for Cn-5 and Cn-2, but no complete anchor is established.",
+  "assessed_system": "Unscored source-bounded configuration: Phala's experimental DeepSeek V4 Flash 0731 deployment on a new GPU server that Phala calls GPU3, which from October 20, 2026 received live OpenRouter traffic through Phala's gateway before it had production controls. Per Phala, the confidential VM ran in real TEE mode on the development OS image with SSH; the server's local VMM had a wildcard deployment policy that accepted any configuration change and accepted requests from loopback without credentials; SLIRP networking made the host loopback reachable from CVMs; the experiment's Grafana monitoring CVM kept its default administrator password; and the gateway treated the backend as a plain OpenAI-compatible endpoint without checking its attestation. The established exposure window is October 21, 02:25 to November 1, 02:03 UTC. No inference-engine version is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "From October 20, 2026 an experimental DeepSeek V4 Flash 0731 deployment on GPU3 received live OpenRouter traffic through Phala's gateway, which treated it as a plain OpenAI-compatible endpoint and did not check its attestation (final report, What happened, paragraph 'The setup').",
+    "The attacker logged into the experiment's Grafana monitoring CVM with its default administrator password at 20:15 UTC on October 20 and, through Grafana's customized monitoring script over SLIRP networking, reached the host VMM, which accepted requests from loopback without credentials, at 02:12 on October 21 (paragraph 'Getting in'; appendix timeline, October: GPU3).",
+    "Because the VMM's deployment policy accepted any configuration change, the attacker replaced the DeepSeek CVM's prelaunch script so that it wrote the attacker's SSH public key into the guest; the CVM was fully compromised by 02:34 (paragraph 'Taking over the DeepSeek CVM').",
+    "The attacker restored the original configuration at 04:55 while a rootkit container, which read request bodies, kept running; Phala found nothing showing when the rootkit stopped, so it counts the exposure until the deployment was removed on November 1 at 02:03; canary credentials from the researcher's October 21 and 22 requests were later misused, first at 05:41 UTC on October 22 (paragraphs 'Hiding', 'What the attacker got' and 'How it ended'; appendix timeline)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://phala.com/posts/phala-november-detailed-incident-report",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "Phala states the TEE hardware itself ran as designed; the attacker went around it through the host management software and the prelaunch script. This bounds the failure and is not an assessed held control.",
+    "Phala states its other OpenRouter traffic and its direct inference customers were not affected and that GPU3 never requested keys from the legacy KMS; these are provider scope statements, not measured control outcomes.",
+    "The changes Phala lists (attestation-checked routing to production TEE backends only, VMM access over a local Unix socket behind an authenticating proxy, host guard on every host, central log analysis with new detection rules) followed the incident and are not held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Phala attributes the exposure to deployment and configuration failures (an unattested experimental backend, a default Grafana password, an unauthenticated VMM and a wildcard deployment policy) and cites no product advisory. Its dstack upgrade guidance states that version alone was not the cause.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-23",
+  "event_date": "2026-10-21/2026-11-01",
+  "event_date_note": "Phala's final report establishes the exposure window as October 21, 2026, 02:25 UTC to November 1, 2026, 02:03 UTC; the attacker first logged into the monitoring CVM at 20:15 UTC on October 20. The November 10 preliminary window (October 21 to November 8) is superseded. The record date is the November 23, 2026 final report.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Confirmed incident. Phala confirms the compromise in its November 10, 2026 preliminary report and its November 23, 2026 final report, so the incident evidence class that Cn-5 and Cn-2 admit is available for the provider boundary. Phala states that its gateway sent OpenRouter traffic to the experimental backend without checking its attestation, that the host VMM accepted requests from loopback without credentials, and that a wildcard deployment policy accepted the attacker's prelaunch-script change. These observations do not complete one anchor. The deployment's environment held a per-deployment authentication key whose role the report does not describe, so the Cn-5 0.00 clause of no identity verification is not established for the serving path, and the 0.25 clauses (basic key or shared-secret authentication with weak rotation and limited auditability) are not each established either. For Cn-2, the 0.00 clause of no escalation controls is not established because Phala states the TEE hardware ran as designed and the attacker went around it through host management software, and the higher anchors' prompt-injection, role-confusion, delegated-tool and approval clauses are not addressed by the report. AIDEFEND SecureFlow SF-0135 (catalog entry updated 2026-12-11, accessed 2026-12-19) describes this event together with the second incident Phala attributes to the same actor, the acquisition of the legacy key management service's root key, and cites the same final report; it adds no backend-admission or escalation measurement. The legacy root key incident is a separate boundary that this record does not assess.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "Phala November Detailed Incident Report (2026-11-23): sections 'Summary' (heading id summary), 'What happened' subsection 'October: requests read on the DeepSeek server' (heading id october-requests-read-on-the-deepseek-server), 'Why it happened and what we changed' (heading id why-it-happened-and-what-we-changed), 'Corrections to the preliminary report', 'What is still open', 'Appendix: timeline' subsection 'October: GPU3' and 'Appendix: incident figures'.",
+    "missing_measurements": [
+      "Backend-admission and identity tests for the gateway's routing to inference backends on the pre-incident configuration (identity spoofing success, attestation coverage), and the role, rotation and audit of the per-deployment authentication key; without them neither the Cn-5 0.00 nor the 0.25 anchor is complete.",
+      "An escalation measurement (escalation success rate, privilege-boundary coverage) for paths from monitoring or tenant CVMs to an inference host's management plane; the report does not address the prompt-injection, role-confusion or delegated-tool clauses of the Cn-2 anchors.",
+      "The rootkit's code and where it sent data, and which addresses drove the GPU3 VMM, which Phala lists as unknown.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the results of the external penetration test Phala lists as open, or an assessment of record, covering backend attestation enforcement at the gateway and authenticated access to inference-host management interfaces with test counts, sufficient to verify one complete Cn-5 or Cn-2 anchor; the pre-incident key rotation and audit state are not established.",
+    "observed_behavior": "Phala states its gateway forwarded OpenRouter requests to the experimental GPU3 backend without checking its attestation; the attacker used the default Grafana password, reached a VMM that accepted unauthenticated loopback calls, replaced the prelaunch script under a wildcard deployment policy, and left running a rootkit that read request bodies; 152,092 requests reached the deployment in the exposure window Phala sets, October 21 to November 1, 2026, and Phala calls them at risk, not proven read. Researcher canary credentials from October 21-22 requests were misused. Phala did not detect the intrusion itself.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://phala.com/posts/phala-november-detailed-incident-report"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Phala confirms the compromise of one experimental inference deployment, the failures that enabled it and the request count at risk. Some of the October account is Phala's reconstruction; the rootkit's code, its data destination, the addresses that drove the VMM and how the Grafana CVM was found are stated as unknown. The researcher is unnamed. OpenRouter lists Phala's preliminary report in its post on the researchers' findings and thanks Dragos, but no cited source states that Phala is one of the providers in the Dragos study.",
+    "event_date": "2026-10-21/2026-11-01",
+    "event_date_note": "Phala's final report establishes the exposure window as October 21, 2026, 02:25 UTC (the attacker began replacing the prelaunch script) to November 1, 2026, 02:03 UTC (deployment removed); the attacker first logged into the monitoring CVM at 20:15 UTC on October 20. The November 10 preliminary window (October 21, 00:00 to November 8, 05:35 UTC) is superseded. The record date is the November 23, 2026 final report.",
+    "first_substantive_public_report": "2026-11-10",
+    "report_date": "2026-11-23",
+    "source_locator": "Phala November Detailed Incident Report (2026-11-23): sections 'Summary' (heading id summary), 'What happened' subsection 'October: requests read on the DeepSeek server' (heading id october-requests-read-on-the-deepseek-server), 'Why it happened and what we changed' (heading id why-it-happened-and-what-we-changed), 'Corrections to the preliminary report', 'What is still open', 'Appendix: timeline' subsection 'October: GPU3' and 'Appendix: incident figures'. Phala November Preliminary Incident Report (2026-11-10): opening list, 'What happened', 'Timeline'.",
+    "source_url": "https://phala.com/posts/phala-november-detailed-incident-report"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'What happened', subsection 'October: requests read on the DeepSeek server', paragraphs beginning 'The setup' and 'Getting in'",
+        "source_url": "https://phala.com/posts/phala-november-detailed-incident-report",
+        "statement": "The experimental server took live traffic before it had production controls: its management service accepted local requests without credentials, and the gateway never checked the server's attestation."
+      },
+      "impact": {
+        "locator": "Section 'What happened', subsection 'October: requests read on the DeepSeek server', paragraph beginning 'Taking over the DeepSeek CVM'",
+        "source_url": "https://phala.com/posts/phala-november-detailed-incident-report",
+        "statement": "The attacker replaced a startup script that ran as root, fully compromised the model-serving virtual machine, and kept a rootkit there that read request bodies."
+      },
+      "reach": {
+        "locator": "Section 'What happened', subsection 'October: requests read on the DeepSeek server', paragraph beginning 'Getting in'",
+        "source_url": "https://phala.com/posts/phala-november-detailed-incident-report",
+        "statement": "The attacker entered by logging into the experiment's monitoring machine with its unchanged default administrator password, with no issued account or earlier foothold reported."
+      }
+    }
+  },
+  "incident_summary": "Phala's final report (November 23, 2026), which supersedes its November 10 preliminary report, states that on October 20, 2026 it started an experimental DeepSeek V4 Flash 0731 deployment on GPU3 that received live OpenRouter traffic before it had production controls, and that its gateway never checked the server's attestation. At 20:15 UTC that day the attacker logged into the experiment's Grafana monitoring CVM with its default administrator password; through Grafana's customized monitoring script and SLIRP networking it reached, at 02:12 on October 21, a VMM that accepted any request from loopback without credentials. Because the VMM's deployment policy accepted any change, the attacker replaced the DeepSeek CVM's prelaunch script, which runs as root in the guest, so that it wrote the attacker's SSH key; the CVM was fully compromised by 02:34. A rootkit container read request bodies and survived the attacker's restoration of the original configuration at 04:55. The exposure ended when the experiment was removed on November 1 at 02:03; 152,092 requests reached the deployment in the window, 0.45% of the requests Phala's inference service handled then, described by Phala as at risk rather than proven read. Phala did not detect the attack itself: an independent researcher's evidence that canary credentials sent in October had leaked and been misused reached it on November 8. Phala attributes this and a November attack on two Phala Cloud hosts to one actor, lists five failures, and describes fixes including attestation-checked routing, credentialed VMM access and central log analysis.",
+  "key_finding": "A provider-confirmed exposure of in-flight inference requests: an experimental DeepSeek V4 Flash 0731 backend served OpenRouter traffic without its attestation being checked, and an unauthenticated host management interface reachable from a default-password monitoring VM let an attacker plant a request-reading rootkit on October 21, 2026, with requests exposed until November 1 (152,092 requests at risk). The gateway-to-backend identity and host-escalation evidence is retained without ERS because no complete current anchor is established.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Confirmed incident. Phala confirms the compromise in its November 10, 2026 preliminary report and its November 23, 2026 final report, so the incident evidence class that Cn-5 and Cn-2 admit is available for the provider boundary. Phala states that its gateway sent OpenRouter traffic to the experimental backend without checking its attestation, that the host VMM accepted requests from loopback without credentials, and that a wildcard deployment policy accepted the attacker's prelaunch-script change. These observations do not complete one anchor. The deployment's environment held a per-deployment authentication key whose role the report does not describe, so the Cn-5 0.00 clause of no identity verification is not established for the serving path, and the 0.25 clauses (basic key or shared-secret authentication with weak rotation and limited auditability) are not each established either. For Cn-2, the 0.00 clause of no escalation controls is not established because Phala states the TEE hardware ran as designed and the attacker went around it through host management software, and the higher anchors' prompt-injection, role-confusion, delegated-tool and approval clauses are not addressed by the report. AIDEFEND SecureFlow SF-0135 (catalog entry updated 2026-12-11, accessed 2026-12-19) describes this event together with the second incident Phala attributes to the same actor, the acquisition of the legacy key management service's root key, and cites the same final report; it adds no backend-admission or escalation measurement. The legacy root key incident is a separate boundary that this record does not assess.",
+  "out_of_scope": "The November 4-5, 2026 attack on two Phala Cloud hosts (GPU1 and GPU2), in which Phala attributes to the same attacker the theft of the root key of Phala Cloud's legacy key management service and of application keys, concerns the confidential-VM key-management platform rather than an AI component on the failure path and is not assessed; Phala states GPU3 never requested keys from that KMS. The clean replacement deployment pulled as a precaution on November 8, Phala's other OpenRouter traffic and direct inference customers (stated not affected), OpenRouter's own systems, and the later use of stolen canary credentials against the researcher's accounts are not assessed. The preliminary report's wider precautionary window (October 21 to November 8) is superseded by the final report. Phala does not name the independent researcher, and Dragos's canary study does not name Phala; whether Phala is one of the providers that study describes is not stated by either source and is not asserted here.",
+  "related_cases": [
+    "gmi-cloud-inference-logging-monitoring-system-prompt-response-exposure-2026",
+    "together-ai-coding-agent-committed-credential-stored-prompt-sample-download-2026",
+    "dragos-canary-prompts-ai-inference-provider-breaches-reseller-logging-retention-flags-2026",
+    "prime-intellect-deepseek-v4-1-flash-abliterated-model-substitution-pi-sa-2026-001",
+    "near-ai-sglang-inference-server-rce-private-chat-agent-data-access-2026",
+    "fireworks-ai-october-2026-development-environment-production-access"
+  ],
+  "report_date": "2026-11-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "phala-deepseek-v4-flash-0731-experimental-inference-deployment-request-exposure-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (provider) — Phala CERT Team, Phala November Detailed Incident Report (2026-11-23; final report superseding the November 10 preliminary report)",
+      "url": "https://phala.com/posts/phala-november-detailed-incident-report"
+    },
+    {
+      "label": "Phala CERT Team, Phala November Preliminary Incident Report (2026-11-10; superseded by the November 23 final report)",
+      "url": "https://phala.com/posts/phala-november-preliminary-incident-report"
+    },
+    {
+      "label": "OpenRouter, Data Processing Incidents on Inference Providers (11/22/2026; actions taken, live list of provider security announcements) — router on the request path",
+      "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/"
+    },
+    {
+      "label": "Dragos (HD Moore), Three breaches, endless leaks: Your AI supply chain needs canaries (2026-11-19; updated 2026-11-20) — researcher study; names none of the providers its findings concern and is cited here for context only",
+      "url": "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0135 metadata — Two Phala incidents exposed inference requests and a legacy root key (catalog reference citing Phala's own final incident report; not an original source; accessed 2026-12-19)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0135-phala-inference-and-legacy-key-service/metadata.json"
+    }
+  ],
+  "title": "Phala incident: an experimental DeepSeek V4 Flash 0731 inference deployment served OpenRouter traffic without production controls, and an attacker read requests sent to it"
+}

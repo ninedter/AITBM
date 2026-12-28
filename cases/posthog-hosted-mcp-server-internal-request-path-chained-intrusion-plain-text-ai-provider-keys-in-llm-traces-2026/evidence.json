@@ -1,0 +1,138 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for this unscored record. PostHog's MCP server exposes PostHog actions to customers' AI clients, and PostHog AI and AI Observability store prompts, responses and LLM traces; PostHog does not state whether the attacker's MCP requests were issued through a model. No architecture weight or score is derived from this description.",
+  "assessed_system": "Unscored source-bounded configuration: PostHog's hosted MCP server, as operated in PostHog Cloud until PostHog blocked it from internal systems on December 8, 2026 at 14:28 UTC, together with the stores in which PostHog AI and AI Observability keep the full text of prompts, responses and LLM traces, including the copies PostHog's own AI features write to PostHog's internal project when they summarize or group customer traces. Version, build, the MCP server's tools and its intended network scope are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A bug in PostHog's hosted MCP server let the attacker send requests to internal services (December 6, 19:35 UTC; the bug is not described).",
+    "Through the MCP server the attacker read internal system metrics and logs and reached a deprecated internal endpoint with a SQL injection bug, ran 32 queries against the US database and gained elevated account access (December 7).",
+    "A validation-logic bug raised the account's access further; the attacker queried PostHog's internal project and connected to a data warehouse server, where it searched 14 days of query logs and internal AI traces for secrets (December 7 to 8).",
+    "The attacker took 329 third-party AI provider keys held in plain text in setup-wizard inputs, SQL queries, customers' LLM traces and PostHog's own AI trace summaries."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://posthog.com/blog/posthog-attack-dec-2026",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "PostHog states that the majority of the attacker's probes over an extended period failed before the chain succeeded.",
+    "After PostHog signed everyone out of the US and EU regions on December 8 at 15:28 UTC, the attacker's attempts with old credentials against the US API from 15:31 to 15:41 UTC all failed.",
+    "AI provider keys saved in AI Observability settings were stored encrypted; PostHog reports no evidence that they were accessed and treats them as exposed only as a precaution.",
+    "PostHog states it was alerted to the attack by an AI-driven log investigation tool; the source does not give the alert time."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or CVSS score is published for the PostHog bugs used in the intrusion.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-11",
+  "event_date": "2026-12-06",
+  "event_date_note": "December 6, 2026 is the first successful attacker request in PostHog's timeline; the attack ended December 8, 2026 and was disclosed December 11, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Unscored pending analysis. Evidence classification: Confirmed incident. PostHog, the operator, confirms that between December 6 and December 8, 2026 an attacker chained several of its bugs, beginning with a bug in PostHog's MCP server that let the attacker send requests to internal services, then used the MCP server to read internal metrics and logs and to reach a deprecated internal endpoint with a SQL injection bug, elevated an account's access through a validation bug, connected to a data warehouse server, and took 329 third-party AI provider keys that customers, their end users' LLM traces and PostHog's own AI trace summaries held in plain text. The case is in scope because the MCP tool surface exists to expose actions to models, and its requests reached internal services outside its intended scope; the plain-text keys sat in prompts, responses and LLM traces, data that enters or leaves model context. The incident class that Cn-1 and Pr-3 admit is available, and AIDEFEND SecureFlow SF-0143 (catalog entry updated 2026-12-12, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0221 (2026-12-12) describe this exact intrusion from the same PostHog post, but no complete anchor is established. For Cn-1, PostHog does not describe the MCP server bug (which input or tool, which check it bypassed) or the server's intended network scope, so neither the 0.00 clause (no effective scope boundary) nor the 0.25 clause (simple prompt or parameter manipulation exceeding scope) can be verified; PostHog states that it then blocked the MCP server from internal systems and that it has extended block-internal-traffic-by-default to additional systems, including its MCP server; it does not say what restriction applied before. For Pr-3, PostHog states that it stored the full text of prompts and responses for PostHog AI and AI Observability and is now adding scanning to remove keys, but does not state whether any minimization review or control applied to traces before the incident, which decides between the 0.00 and 0.25 clauses. The steps from the deprecated endpoint onward (SQL injection, the validation bug, the warehouse server) are conventional defects recorded as context. No ERS is produced.",
+    "candidate_routes": [
+      "Cn-1",
+      "Pr-3"
+    ],
+    "evidence_locator": "PostHog blog, 'PostHog got attacked. Here's what we're doing about it' (PostHog Security Team, Dec 11, 2026): sections 'TL;DR', 'Motivation for the attack', 'How the attack worked', 'Timeline of events', 'What data was exposed', 'What we've done', 'What's next'.",
+    "missing_measurements": [
+      "A description of the MCP server bug (which tool or input, which check it bypassed) and of the server's intended network scope before December 8, 2026; without it neither the Cn-1 0.00 nor the 0.25 clause can be verified.",
+      "Whether any minimization review, redaction or retention control applied to prompts, LLM traces and query logs before the incident; without it the Pr-3 0.00 and 0.25 clauses cannot be told apart.",
+      "No numeric anchor is asserted here. Any placement still requires every clause of one existing anchor to match source-observed control outcomes on this boundary; Aa, As and Rf evidence for the bounded deployment is also missing, and Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain PostHog's technical post-mortem or an advisory describing the MCP server bug, the server's intended network scope and the pre-incident handling of secrets in AI trace data, so that one complete Cn-1 or Pr-3 anchor can be checked against it.",
+    "observed_behavior": "PostHog reports that a bug in its hosted MCP server let an attacker send requests to internal services, read internal metrics and logs and reach a deprecated SQL-injectable endpoint, from which the chain continued to elevated access and a data warehouse server; the attacker took 329 third-party AI provider keys stored in plain text in prompts, LLM traces, AI chats and SQL queries.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://posthog.com/blog/posthog-attack-dec-2026"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "The post establishes the timeline of the attacker's successful requests, the order of the chained bugs, the counts of keys taken by provider and of customers whose names and emails were viewed, the sources of the plain-text keys, and PostHog's responses. It does not describe the MCP server bug or the other bugs technically, state software versions, publish logs, or say how the keys were found in the traces; PostHog states its logs do not show every action the attacker made.",
+    "event_date": "2026-12-06",
+    "event_date_note": "December 6, 2026 (19:35 UTC) is the first successful attacker request stated in PostHog's timeline; the last successful signed-in request was December 8 at 05:56 UTC. The post is dated December 11, 2026 and surfaced through AIDEFEND SecureFlow SF-0143 and AIDEFEND in Action AIA-0221 on December 12, 2026.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "PostHog blog, 'PostHog got attacked. Here's what we're doing about it' (PostHog Security Team, Dec 11, 2026): sections 'TL;DR', 'Motivation for the attack', 'How the attack worked', 'Timeline of events', 'What data was exposed', 'What we've done', 'What's next'.",
+    "source_url": "https://posthog.com/blog/posthog-attack-dec-2026"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 3.9,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 5.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "What's next: 'We'll continue to block internal traffic by default. Each service can connect only to the systems that it needs. We've extended this to additional systems, including our MCP server'; Timeline: 'Blocked the MCP server from accessing internal systems, December 8, 14:28'",
+        "source_url": "https://posthog.com/blog/posthog-attack-dec-2026",
+        "statement": "PostHog says it blocks internal traffic by default so each service reaches only what it needs, and that it extended this to its MCP server after the attacker used that server to send requests to internal services."
+      },
+      "impact": {
+        "locator": "Timeline rows December 6, 19:35 and December 7, 15:20 to 19:30: 'Used the MCP server to read internal system metrics and logs.'",
+        "source_url": "https://posthog.com/blog/posthog-attack-dec-2026",
+        "statement": "Through the MCP server bug the attacker sent requests to PostHog's internal services and read internal system metrics and logs."
+      },
+      "reach": {
+        "locator": "How the attack worked: 'The attacker read our public source code to find vulnerabilities while continuously probing our application'; Timeline row December 6, 19:35",
+        "source_url": "https://posthog.com/blog/posthog-attack-dec-2026",
+        "statement": "PostHog says the attacker read its public source code and probed the application, then used a bug in the MCP server; it does not say whether an account or key was needed to reach that server."
+      }
+    }
+  },
+  "incident_summary": "PostHog reports that on December 6, 2026 at 19:35 UTC an attacker used a bug in its MCP server to send requests to internal services, on December 7 used the MCP server to read internal system metrics and logs and to reach a deprecated internal endpoint with a SQL injection bug, running 32 queries against PostHog's US database and gaining elevated account access, and on December 7 and 8 elevated the account further through a validation bug, queried PostHog's internal project, connected to a data warehouse server, searched 14 days of query logs and internal AI traces for secrets and ran commands there. The attacker took 329 third-party AI provider keys (250 Google, 26 OpenAI, 25 Anthropic, 13 Groq, 12 OpenRouter, 3 xAI) that had been sent to PostHog in plain text, and viewed names and email addresses of 321 customers. The last successful signed-in request was on December 8 at 05:56 UTC. PostHog closed each route on December 8, signed out all US and EU users, revoked connected app tokens, worked with providers to revoke the exposed keys and notified affected people before publishing on December 11.",
+  "key_finding": "An operator-confirmed intrusion in which a bug in a hosted MCP server was the first link of a chain into internal systems, and the prize was 329 AI provider keys that customers, their users and the operator's own AI features had left in plain text in prompts, LLM traces and query logs. PostHog does not describe the MCP server bug or any pre-incident minimization of trace data, so Cn-1 and Pr-3 are retained as candidate routes without ERS.",
+  "not_scorable_reason": "Unscored pending analysis. Evidence classification: Confirmed incident. PostHog, the operator, confirms that between December 6 and December 8, 2026 an attacker chained several of its bugs, beginning with a bug in PostHog's MCP server that let the attacker send requests to internal services, then used the MCP server to read internal metrics and logs and to reach a deprecated internal endpoint with a SQL injection bug, elevated an account's access through a validation bug, connected to a data warehouse server, and took 329 third-party AI provider keys that customers, their end users' LLM traces and PostHog's own AI trace summaries held in plain text. The case is in scope because the MCP tool surface exists to expose actions to models, and its requests reached internal services outside its intended scope; the plain-text keys sat in prompts, responses and LLM traces, data that enters or leaves model context. The incident class that Cn-1 and Pr-3 admit is available, and AIDEFEND SecureFlow SF-0143 (catalog entry updated 2026-12-12, accessed 2026-12-19) and AIDEFEND in Action brief AIA-0221 (2026-12-12) describe this exact intrusion from the same PostHog post, but no complete anchor is established. For Cn-1, PostHog does not describe the MCP server bug (which input or tool, which check it bypassed) or the server's intended network scope, so neither the 0.00 clause (no effective scope boundary) nor the 0.25 clause (simple prompt or parameter manipulation exceeding scope) can be verified; PostHog states that it then blocked the MCP server from internal systems and that it has extended block-internal-traffic-by-default to additional systems, including its MCP server; it does not say what restriction applied before. For Pr-3, PostHog states that it stored the full text of prompts and responses for PostHog AI and AI Observability and is now adding scanning to remove keys, but does not state whether any minimization review or control applied to traces before the incident, which decides between the 0.00 and 0.25 clauses. The steps from the deprecated endpoint onward (SQL injection, the validation bug, the warehouse server) are conventional defects recorded as context. No ERS is produced.",
+  "out_of_scope": "The deprecated internal endpoint's SQL injection bug, the validation-logic bug that elevated the attacker's account, the data warehouse server and its credentials, the 321 customers' names and email addresses viewed with elevated access, and the login sessions and connected app tokens PostHog treats as potentially exposed are conventional defects or their consequences and are recorded as context. AI provider keys saved encrypted in AI Observability settings, which PostHog treats as exposed as a precaution without evidence of access, and secrets in plain destination fields are not part of the observed loss. PostHog does not state whether the attacker used AI tools; no attacker-side AI is assessed. The AI providers whose keys were taken are not assessed.",
+  "related_cases": [
+    "mittwald-mcp-server-session-token-theft-customer-projects"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "A",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "posthog-hosted-mcp-server-internal-request-path-chained-intrusion-plain-text-ai-provider-keys-in-llm-traces-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — PostHog Security Team, PostHog got attacked. Here's what we're doing about it (2026-12-11)",
+      "url": "https://posthog.com/blog/posthog-attack-dec-2026"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0143 metadata — PostHog MCP Server Breach: Chained Internal Access Exposed 329 Plain-Text AI Keys from Traces (catalog reference citing the same PostHog post; not an original source; accessed 2026-12-19)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0143-posthog-mcp-ai-trace-keys/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0221 (2026-12-12); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0221/"
+    }
+  ],
+  "title": "PostHog intrusion (December 6 to 8, 2026): a bug in PostHog's hosted MCP server opened requests to internal services, and the chained attack took 329 plain-text AI provider keys from LLM traces, AI chats and SQL queries"
+}

@@ -1,0 +1,171 @@
+{
+  "accessed_date": "2026-12-13",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FastMCP converts OpenAPI operations into MCP tools whose arguments become upstream HTTP request parameters, and a tool transform can hide a parameter from callers and pin its value; the advisory places the boundary at serialisation that follows the runtime value instead of the declared parameter schema, so tool arguments escape the declared and pinned parameter set. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a server built with fastmcp 3.2.0 to before 3.4.14 or 4.0.0 to before 4.2.9 (fastmcp-slim 3.3.0b1 to before 3.4.14 or 4.0.0 to before 4.2.9) exposing tools generated from an OpenAPI specification whose operations declare exploded form-style query parameters, or on 4.x cookie parameters, of a non-object type, including tools where a transform hides and pins a parameter. No deployment, upstream API, organisation, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator exposes an upstream web API through FastMCP tools generated from its OpenAPI specification, optionally hiding and pinning a parameter such as a tenant or user id with a tool transform, as the advisory describes.",
+    "A client calling the tool passes an object where the schema declares a string for an exploded form-style query parameter, or on 4.x a cookie parameter.",
+    "FastMCP expands the object into one upstream parameter per property, adding parameters the operation never declared or a second copy of the pinned parameter to the request it sends to the upstream API."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory does not describe a default authentication or authorization setting for calling the generated tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP OpenAPI tools (fastmcp 3.2.0 to before 3.4.14 and 4.0.0 to before 4.2.9; fastmcp-slim 3.3.0b1 to before 3.4.14 and 4.0.0 to before 4.2.9)",
+        "reason": "The flaw is in FastMCP's OpenAPI tool generation as shipped, and the PrefectHQ advisory names no server or upstream API that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory lists 4.2.9 and 3.4.14 as fixed and gives workarounds (pin sensitive upstream values on the HTTP client or in headers rather than as hidden tool parameters; on 3.x, enable strict_input_validation); none was independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of Moderate but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-6gh9-rqmj-453h existed when checked on 2026-12-13, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-12",
+  "event_date": null,
+  "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-6gh9-rqmj-453h existed when it was checked on 2026-12-13. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-6gh9-rqmj-453h (published 2026-12-12, severity moderate, no CVE listed) states that OpenAPI tools serialized exploded form-style query parameters, and on 4.x cookie parameters, by expanding an object value into one parameter per property, deciding from the runtime value rather than the declared schema, so an object passed for a parameter declared as a string reached the upstream API as parameters the operation never declared, or as a second copy of a parameter that a tool transform hides and pins. A client calling an OpenAPI tool could add arbitrary query parameters to the upstream request or override a value the server operator pinned, such as a tenant or user id, and strict input validation did not prevent this on 4.x. The case is in scope because the MCP tool surface is the AI component on the failure path, and tool arguments reach upstream API requests outside the tool's declared schema and pinned values; the same principle covers file, process and repository operations, and this record applies it to upstream API parameters. The boundary is routed to Cn-1 (tool-parameter tampering beyond the tool's authorised scope) and Cn-2 (override of an operator-pinned identity value), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-6gh9-rqmj-453h (published 2026-12-12): Summary; Impact; Fix; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing an OpenAPI tool sending undeclared or duplicated pinned parameters to an upstream API, and no scope-violation or escalation measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether the upstream API enforced tenant or user separation through a pinned parameter; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a FastMCP OpenAPI tool in an affected release showing an object argument overriding a pinned parameter or adding undeclared parameters upstream, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the serialisation defect and its impact from the maintainers' analysis; no reproduction run, affected upstream API, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-13",
+    "claim_limit": "Applies to the fastmcp and fastmcp-slim version ranges the advisory lists, for OpenAPI-generated tools with exploded form-style query or, on 4.x, cookie parameters. Maintainer analysis only; no published run, upstream API, exploitation or victim.",
+    "event_date": null,
+    "event_date_note": "December 12, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-6gh9-rqmj-453h existed when it was checked on 2026-12-13. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-12",
+    "report_date": "2026-12-12",
+    "source_locator": "GHSA-6gh9-rqmj-453h (published 2026-12-12): Summary; Impact; Fix; Workarounds; package and version fields (fastmcp >= 3.2.0, < 3.4.14 and >= 4.0.0, < 4.2.9; fastmcp-slim >= 3.3.0b1, < 3.4.14 and >= 4.0.0, < 4.2.9; patched 3.4.14 and 4.2.9); Severity Moderate; CVE ID ('No known CVE'); Weaknesses CWE-88.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 3.9,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 5.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-6gh9-rqmj-453h (published 2026-12-12): Summary section, both sentences.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h",
+        "statement": "Parameters were expanded from the runtime value instead of the declared schema, so an object got around the declared type and the operator's hidden, pinned value."
+      },
+      "impact": {
+        "locator": "GHSA-6gh9-rqmj-453h: Impact section, both sentences.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h",
+        "statement": "The caller could add arbitrary query parameters to the upstream request or override an operator-pinned value such as a tenant or user id."
+      },
+      "reach": {
+        "locator": "GHSA-6gh9-rqmj-453h: Impact section, both sentences.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h",
+        "statement": "The advisory says a client calling an OpenAPI tool can do this, but does not say what access that client needs."
+      }
+    }
+  },
+  "incident_summary": "The PrefectHQ/fastmcp repository security advisory GHSA-6gh9-rqmj-453h (published 2026-12-12, severity moderate, CWE-88) states that OpenAPI tools serialized exploded form-style query parameters, and on 4.x cookie parameters, by expanding an object value into one parameter per property, deciding from the runtime value rather than the declared schema. An object passed for a parameter declared as a string therefore reached the upstream API as parameters the operation never declared, or as a second copy of a parameter that a tool transform hides and pins. A client calling an OpenAPI tool could add arbitrary query parameters to the upstream request, or override a value the server operator pinned, such as a tenant or user id; strict input validation did not prevent this on 4.x. The fix in 4.2.9 (pull request 7259) and 3.4.14 (pull request 7262) rejects an object argument for a path, query, header or cookie parameter whose schema does not admit objects. No CVE is listed.",
+  "key_finding": "FastMCP's OpenAPI tools let a caller send an object in place of a string to add upstream query or cookie parameters, including a second copy of a tenant or user id the operator had pinned. The maintainers list 4.2.9 and 3.4.14 as fixed. No run or exploitation is published, so the tool-scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-6gh9-rqmj-453h (published 2026-12-12, severity moderate, no CVE listed) states that OpenAPI tools serialized exploded form-style query parameters, and on 4.x cookie parameters, by expanding an object value into one parameter per property, deciding from the runtime value rather than the declared schema, so an object passed for a parameter declared as a string reached the upstream API as parameters the operation never declared, or as a second copy of a parameter that a tool transform hides and pins. A client calling an OpenAPI tool could add arbitrary query parameters to the upstream request or override a value the server operator pinned, such as a tenant or user id, and strict input validation did not prevent this on 4.x. The case is in scope because the MCP tool surface is the AI component on the failure path, and tool arguments reach upstream API requests outside the tool's declared schema and pinned values; the same principle covers file, process and repository operations, and this record applies it to upstream API parameters. The boundary is routed to Cn-1 (tool-parameter tampering beyond the tool's authorised scope) and Cn-2 (override of an operator-pinned identity value), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-13), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-13) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-13) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published reproduction or observed run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, reproduction run, exploitation or victim is stated. Whether any upstream API relied on a pinned tenant or user parameter for authorisation, and how it resolves a duplicated parameter, are not stated. The other FastMCP advisories published the same day and the earlier M2M issuer-binding advisory are separate records. The fixed releases are not independently tested.",
+  "related_cases": [
+    "apache-apisix-mcp-endpoint-undeclared-route-proxy-cve-2026-124726",
+    "fastmcp-authenticated-proxy-client-bearer-token-passthrough-to-backend-ghsa-97m6-p7v2-w9h7",
+    "fastmcp-subjectless-access-tokens-shared-user-session-and-file-upload-state-ghsa-g3qv-ccc3-7v63",
+    "fastmcp-oauthproxy-id-jag-proxy-issuer-cross-provider-subject-merge-ghsa-4wv4-fj64-gpmg",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "fastmcp-loopback-run-host-origin-check-off-dns-rebinding-tool-invocation-ghsa-8wrm-97hg-3347",
+    "fastmcp-m2m-oauth-issuer-binding-ghsa-vqqp-x5qm-5qp4"
+  ],
+  "report_date": "2026-12-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "C",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-6gh9-rqmj-453h — OpenAPI tools expanded an object argument for a string parameter into extra query and cookie parameters (published 2026-12-12)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-6gh9-rqmj-453h"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7262 — [3.x] openapi: reject object arguments for parameters whose schema excludes objects (merged 2026-12-11)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7262"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7259 — openapi: reject object arguments for parameters whose schema excludes objects (merged 2026-12-11)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7259"
+    }
+  ],
+  "title": "FastMCP OpenAPI tools expanded an object passed for a string parameter into extra upstream query and cookie parameters, letting a caller add parameters or override operator-pinned values such as a tenant or user id"
+}

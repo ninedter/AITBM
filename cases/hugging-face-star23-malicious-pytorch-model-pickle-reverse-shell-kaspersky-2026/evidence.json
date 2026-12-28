@@ -1,0 +1,112 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The archive holds a small PyTorch model whose parameters are most likely random data mimicking a legitimate structure; the assessed boundary is model-artifact admission and pickle deserialization by an unidentified consumer.",
+  "assessed_system": "Unscored source-bounded configuration: PyTorch model archives uploaded to Hugging Face by the author star23, including star23-baller13.tar.gz (MD5 24299F5060A6236FF88AB2057F37CCAE), as analysed by Kaspersky and reported on 2026-12-16, and any consumer that loads one with pickle deserialization (for example legacy or weights_only=False PyTorch loading). No consuming system is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An author uploads PyTorch model archives to Hugging Face whose data.pkl embeds a script executed through builtins.exec.",
+    "A consumer loads the model with pickle deserialization, which runs the script.",
+    "The script connects to the attacker's server and gives it an interactive shell on the loading host."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://securelist.com/python-pickle-exploitation/122317/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Kaspersky found the model on Hugging Face under the author star23 but does not mention any Hugging Face scan, warning, promotion or removal.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face",
+        "reason": "PyTorch models uploaded to Hugging Face by one author open a reverse shell when loaded, and no system that loaded them is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Kaspersky's products detect the samples as Trojan.Python.Agent.gen; this is the publisher's product and was not assessed in any deployment."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these malicious models.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the publication date of the Securelist post and the record date. The post does not date the uploads or Kaspersky's discovery; no victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Kaspersky's Securelist reports an infected model it found (archive star23-baller13.tar.gz, MD5 24299F5060A6236FF88AB2057F37CCAE) and traced to the Hugging Face author star23: a gzip-compressed PyTorch archive with fewer than 10,000 parameters whose data.pkl, when deserialized, executes a string through builtins.exec that connects to 136.243.156.120 on port 53252 and passes received commands to a shell (sh through pty.spawn on Unix-like systems, powershell.exe through subprocess on Windows). Kaspersky states the author's other uploads were similarly infected and detects them as Trojan.Python.Agent.gen. The post gives no repository names, download counts, upload dates, takedown status or victim, and its monthly detection table covers pickle threats generally, not Hugging Face models specifically. No consuming system that loaded the model is identified. A model artifact whose deserialization runs code before verification is routed to Ro-5 as a candidate only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms star23, Kaspersky, Securelist and pickle reverse shell; the related ATLAS case AML.CS0031 (Malicious Models on Hugging Face) and its library record concern earlier uploads, not this author; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a vendor's sample analysis does not meet that gate.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Kaspersky Securelist (2026-12-16): 'Reverse shells in AI models'.",
+    "missing_measurements": [
+      "A consuming system that downloaded or loaded any star23 model, with its artifact-admission controls (pickle-free formats, weights_only loading, scanning before load).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "Repository names, download counts and Hugging Face's handling of the uploads.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for a named service or environment that loaded one of these models, stating how it admitted and loaded the artifact, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "Kaspersky analysed a malicious model archive traced to a Hugging Face author and decoded a reverse-shell payload executed on deserialization; no execution on a victim host is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://securelist.com/python-pickle-exploitation/122317/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Kaspersky's analysis of one sample and its statement about the author's other uploads; repository names, download counts, upload dates, takedown status and victims are not given, and the detection statistics are not specific to Hugging Face.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the publication date of the Securelist post and the record date. The post does not date the uploads or Kaspersky's discovery; no victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "Kaspersky Securelist, 'Pickle attacks: how threat actors use AI models and PyInstaller for stealthy code execution' (Ilya Martynov, 2026-12-16): introduction; 'Reverse shells in AI models'; 'Malicious pickle file statistics for January through November 2026'; 'Conclusion'; 'Indicators of compromise'.",
+    "source_url": "https://securelist.com/python-pickle-exploitation/122317/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The source describes malicious model files uploaded to Hugging Face and does not describe any control of the hub, a scanner or a loading product as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Kaspersky's Securelist (Ilya Martynov, December 16, 2026) describes malicious pickle files found in the wild. On Hugging Face it found an infected model (MD5 24299F5060A6236FF88AB2057F37CCAE, archive star23-baller13.tar.gz) and traced it to the author star23. The model has fewer than 10,000 parameters, most likely random data mimicking a legitimate structure, and ships as a gzip-compressed TAR archive containing data.pkl. Kaspersky's pickletools disassembly shows a malicious string pushed onto the stack and executed by builtins.exec on deserialization; the decoded script connects to 136.243.156.120:53252 and passes commands from that address to a shell, using os.dup2 and pty.spawn to start sh on Unix-like systems and subprocess with helper functions piping into powershell.exe on Windows. Kaspersky states that the author's other uploads were similarly infected and that its products detect all of them as Trojan.Python.Agent.gen. The same post covers PyInstaller-packaged and dropper pickle samples and a January to November 2026 table of pickle detections on user devices, which is not specific to Hugging Face.",
+  "key_finding": "Kaspersky found Hugging Face models by one author that open a reverse shell to an attacker server when loaded, through code hidden in the pickle file, and states the author's other uploads were similarly infected. No repository list, download count or victim is published; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Kaspersky's Securelist reports an infected model it found (archive star23-baller13.tar.gz, MD5 24299F5060A6236FF88AB2057F37CCAE) and traced to the Hugging Face author star23: a gzip-compressed PyTorch archive with fewer than 10,000 parameters whose data.pkl, when deserialized, executes a string through builtins.exec that connects to 136.243.156.120 on port 53252 and passes received commands to a shell (sh through pty.spawn on Unix-like systems, powershell.exe through subprocess on Windows). Kaspersky states the author's other uploads were similarly infected and detects them as Trojan.Python.Agent.gen. The post gives no repository names, download counts, upload dates, takedown status or victim, and its monthly detection table covers pickle threats generally, not Hugging Face models specifically. No consuming system that loaded the model is identified. A model artifact whose deserialization runs code before verification is routed to Ro-5 as a candidate only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms star23, Kaspersky, Securelist and pickle reverse shell; the related ATLAS case AML.CS0031 (Malicious Models on Hugging Face) and its library record concern earlier uploads, not this author; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a vendor's sample analysis does not meet that gate.",
+  "out_of_scope": "The PyInstaller samples and pickle-based droppers in the same post are not Hugging Face model artifacts and are not assessed, nor is the monthly detection table, which aggregates pickle threats across sources. The operator, the reach of the command server and Kaspersky's products are not assessed. No victim, download count or takedown is reported.",
+  "related_cases": [
+    "malicious-models-hugging-face",
+    "hugging-face-malicious-model-backdoor",
+    "hugging-face-agent-built-malicious-models-weightless-auto-map-credential-stealer"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "hugging-face-star23-malicious-pytorch-model-pickle-reverse-shell-kaspersky-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Kaspersky Securelist (Ilya Martynov), Pickle attacks: how threat actors use AI models and PyInstaller for stealthy code execution (2026-12-16)",
+      "url": "https://securelist.com/python-pickle-exploitation/122317/"
+    }
+  ],
+  "title": "Kaspersky found PyTorch models on Hugging Face by the author star23 whose data.pkl opens a reverse shell to an attacker server when the model is loaded"
+}

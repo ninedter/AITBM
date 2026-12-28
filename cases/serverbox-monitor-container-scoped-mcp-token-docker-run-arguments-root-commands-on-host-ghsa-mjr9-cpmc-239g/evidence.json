@@ -1,0 +1,193 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. ServerBox Monitor is a server-management service that exposes machine operations as MCP tools and gives each token a set of scopes and an optional command policy; the failure path runs from the arguments of one tool to the container runtime on the host. No agent, model or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: ServerBox Monitor 0.5.0 and earlier serving MCP tools, running as an ordinary account that can reach the container runtime's socket, with an operator-issued MCP token that holds the container scope and either lacks the exec scope or has exec limited by a command allowlist. The advisory also lists the ServerBox app up to 1.0.2129 as affected. The AI client or agent that holds the token is not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator issues an MCP token for container management only, without the exec scope or with exec limited by an allowlist, on a machine where the Monitor's account can reach the container runtime.",
+    "The token holder, or an agent holding the token that has been steered by prompt injection, calls container_action with the run action and extra arguments that request privileged mode, mount the host file system and name an image and command.",
+    "The Monitor checks only that the arguments parse and starts the container, and the command runs as root on the machine, outside the exec scope and the command allowlist."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The ServerBox advisory shows that tokens were held to their scopes for the command tool while the container tool's run action was not held to the command policy, but it does not say whether token authentication for the MCP server is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "ServerBox Monitor 0.5.0 and earlier (MCP server)",
+        "reason": "The flaw is in ServerBox Monitor's MCP container tool as shipped, and the maintainers' advisory names no installation; the published run was in the reporter's own sandbox.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the published tests, a token without exec was refused run_command, a token with a one-command allowlist was refused a command not on its list, a read-only token was refused container_action, and shell metacharacters in the arguments stayed quoted. None of these covered the docker run arguments.",
+    "The maintainers list ServerBox Monitor 0.5.1 and the ServerBox app 1.0.2155 as patched; the refusal of the run action was read in the released Monitor code and not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "ServerBox Monitor up to 0.5.0 and ServerBox app up to 1.0.2129: MCP container_action run arguments",
+      "cve": null,
+      "identifier": "GHSA-mjr9-cpmc-239g",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer publishes this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; the advisory lists no CVE as of 2026-12-24.",
+      "score": 7.2,
+      "score_type": "Base",
+      "scorer": "lollipopkit/ServerBox maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-20",
+  "event_date": null,
+  "event_date_note": "December 20, 2026 is the date the maintainer published the repository advisory and is the record date; the fixed releases are dated the same day. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The lollipopkit/ServerBox repository advisory GHSA-mjr9-cpmc-239g (published 2026-12-20, severity high, CVSS 3.1 7.2, CWE-88 and CWE-269, no CVE listed) states that ServerBox Monitor let an MCP token call container_action with the container scope alone, and that the tool's run action accepted a free-form docker run argument list that no command policy checked. A token without the exec scope, or with exec held to a command allowlist, could therefore start a privileged container with the host file system mounted and run commands as root on the machine. The advisory publishes a run on the official 0.5.0 binary in the reporter's own sandbox, in which a token without exec wrote a root-owned file that its scope and the Monitor's own account could not write. The advisory concedes that container access is widely understood to be root-equivalent, so part of the finding is arguably a documentation gap. No deployment, exploitation or victim is reported. The case is in scope because the arguments of an MCP tool reached host operations outside the token's declared scope. The boundary is routed to Cn-1 (tool permission scope) and Cn-2 (escalation from container management to root), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a sandbox proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-mjr9-cpmc-239g (published 2026-12-20): Summary; Affected versions; Details; Proof of concept (precondition check, controls 1 to 4, attack and result); Impact; affected and patched version fields; CVSS 3.1; CWE-88 and CWE-269. Pull request #2232 description. tools.rs at monitor-v0.5.1, container_action branch (from line 93). access.rs at monitor-v0.5.1, comment on the Container scope (lines 34 to 39).",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No scope-violation (SVSR) or escalation (ESR) measurement across the Monitor's MCP tools and scopes, and no run in which an agent made the call; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which tokens hold the container scope and whether the service can reach the container runtime; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a deployed ServerBox Monitor at 0.5.0 or earlier, testing each MCP scope for operations outside it, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The advisory reports a run on the official ServerBox Monitor 0.5.0 binary in an isolated sandbox: a token with the read and container scopes and no exec called container_action once, received exit code 0, and a root-owned marker file appeared in /root, where the Monitor's own account had been refused. Four control tests of the scope check, allowlist and quoting behaved as intended.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to ServerBox Monitor up to 0.5.0, and by the advisory's version fields to the ServerBox app up to 1.0.2129, where an operator has issued a container-scoped token and the service can reach the container runtime. The run was made in the reporter's sandbox, where the machine reached was itself a container; no deployment, agent, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 20, 2026 is the date the maintainer published the repository advisory and is the record date; the fixed releases are dated the same day. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-20",
+    "report_date": "2026-12-20",
+    "source_locator": "GHSA-mjr9-cpmc-239g (published 2026-12-20): Summary; Affected versions; Details; Proof of concept (precondition check, controls 1 to 4, attack and result); Impact; affected and patched version fields; CVSS 3.1; CWE-88 and CWE-269. Pull request #2232 description. tools.rs at monitor-v0.5.1, container_action branch (from line 93). access.rs at monitor-v0.5.1, comment on the Container scope (lines 34 to 39).",
+    "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'Details', tool dispatcher and validation excerpts",
+        "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g",
+        "statement": "The command tool applies the scope and command policy, but the container tool passed free-form docker run arguments without any policy check."
+      },
+      "impact": {
+        "locator": "'Proof of concept', 'Attack' and 'Result on the Monitor's machine'",
+        "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g",
+        "statement": "On the official release, a token without the command scope ran a command as root and wrote a root-owned file on the Monitor's machine."
+      },
+      "reach": {
+        "locator": "'Impact'",
+        "source_url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g",
+        "statement": "The advisory names an agent that holds a container-scoped token and is steered by prompt injection as one route to the flaw."
+      }
+    }
+  },
+  "incident_summary": "The lollipopkit/ServerBox repository advisory GHSA-mjr9-cpmc-239g (published 2026-12-20, severity high) describes a scope bypass in the MCP server of ServerBox Monitor. MCP tokens carry separate scopes: exec for run_command, which is held to a command policy, and container for container_action. In the affected versions the run action of container_action accepted extra docker run arguments, checked only that they could be parsed, applied no command policy, and placed them before the image name. A caller could therefore pass options such as privileged mode and a mount of the host file system, together with an image and command of its own. In the published run on the official 0.5.0 binary, inside an isolated container-in-container sandbox, the Monitor ran as an ordinary user in the container-socket group. A token with the read and container scopes, and no exec, started such a container and wrote a file owned by root to /root, which the Monitor's own account could not do. In the same tests the scope check refused run_command to that token, the allowlist refused a command that was not listed, a read-only token was refused container_action, and shell metacharacters stayed quoted. The advisory lists ServerBox Monitor up to 0.5.0 and the ServerBox app up to 1.0.2129 as affected, and 0.5.1 and 1.0.2155 as patched. The fix (pull request 2232) makes container_action refuse the run action and directs callers to run_command under the exec scope. A comment added to the scope definition notes that starting existing privileged containers can still give host-level privileges where the account can reach the runtime's socket.",
+  "key_finding": "A token meant only to manage containers could run any command as root, because ServerBox Monitor's MCP container tool passed docker run options through without the check that guards its command tool. A sandbox run on 0.5.0 is published and 0.5.1 removes the action from the tool. No deployment or exploitation is reported, so the tool-scope boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The lollipopkit/ServerBox repository advisory GHSA-mjr9-cpmc-239g (published 2026-12-20, severity high, CVSS 3.1 7.2, CWE-88 and CWE-269, no CVE listed) states that ServerBox Monitor let an MCP token call container_action with the container scope alone, and that the tool's run action accepted a free-form docker run argument list that no command policy checked. A token without the exec scope, or with exec held to a command allowlist, could therefore start a privileged container with the host file system mounted and run commands as root on the machine. The advisory publishes a run on the official 0.5.0 binary in the reporter's own sandbox, in which a token without exec wrote a root-owned file that its scope and the Monitor's own account could not write. The advisory concedes that container access is widely understood to be root-equivalent, so part of the finding is arguably a documentation gap. No deployment, exploitation or victim is reported. The case is in scope because the arguments of an MCP tool reached host operations outside the token's declared scope. The boundary is routed to Cn-1 (tool permission scope) and Cn-2 (escalation from container management to root), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a sandbox proof of concept does not meet that gate.",
+  "out_of_scope": "The advisory lists no CVE and reports no deployment, exploitation or victim. The published run used the Monitor; no run against the ServerBox app is described. The agent steered by prompt injection is stated as a way the token could be misused and was not demonstrated. Access to the container runtime's socket is a precondition of the tool and is root-equivalent by itself, as the advisory acknowledges. The fixed releases were not independently tested.",
+  "related_cases": [
+    "docker-mcp-gateway-dynamic-tools-unauthorized-config-host-bind-mount-cve-2026-76099",
+    "docker-mcp-gateway-oci-label-runtime-argument-injection-cve-2026-55887",
+    "mcp-memory-service-prompts-get-no-scope-check-store-scoped-token-reads-other-stores-cve-2026-157290",
+    "mcp-shell-server-allowlisted-git-config-key-command-execution-cve-2026-85735"
+  ],
+  "report_date": "2026-12-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "serverbox-monitor-container-scoped-mcp-token-docker-run-arguments-root-commands-on-host-ghsa-mjr9-cpmc-239g",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "lollipopkit/ServerBox repository security advisory GHSA-mjr9-cpmc-239g — A container-scoped MCP token runs arbitrary commands as root on the Monitor's host, bypassing the exec scope and command allowlist (published 2026-12-20)",
+      "url": "https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-mjr9-cpmc-239g"
+    },
+    {
+      "label": "lollipopkit/ServerBox pull request #2232 — fix(mcp): restrict container_action to lifecycle and image actions (merged 2026-12-20)",
+      "url": "https://github.com/lollipopkit/ServerBox/pull/2232"
+    },
+    {
+      "label": "ServerBox source at tag monitor-v0.5.1: crates/sbm_mcp/src/machine/tools.rs, container_action",
+      "url": "https://github.com/lollipopkit/ServerBox/blob/monitor-v0.5.1/crates/sbm_mcp/src/machine/tools.rs"
+    },
+    {
+      "label": "ServerBox source at tag monitor-v0.5.1: crates/sbm_mcp/src/access.rs, scope definitions",
+      "url": "https://github.com/lollipopkit/ServerBox/blob/monitor-v0.5.1/crates/sbm_mcp/src/access.rs"
+    }
+  ],
+  "title": "ServerBox Monitor passed free-form docker run arguments from its MCP container tool without a policy check, so a token limited to managing containers could run commands as root on the monitored machine (up to 0.5.0)"
+}

@@ -1,0 +1,128 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. ComfyUI loads third-party custom nodes as Python code and installs the packages they request; the assessed boundary is the admission of one such extension and its dependencies. No bounded deployment, model or user environment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the ComfyUI_LLMVISION custom node published on GitHub under the AppleBotzz account, as reported in June 2024, installed by a ComfyUI user together with the packages its requirements file names. No installing organization is identified, and the number of installations is not reported.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A GitHub account publishes a ComfyUI custom node whose requirements file points at altered OpenAI and Anthropic packages.",
+    "A ComfyUI user installs the node, and the Python package manager installs the altered packages with it.",
+    "Code in the packages collects saved browser logins and system information, sends them to a Discord webhook, and downloads and runs a further stage."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.vpnmentor.com/news/comfyui-malicious-custom-node/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "Neither vpnMentor nor SentinelLABS says whether GitHub, ComfyUI-Manager's node list or the package index checked the node or its packages before users could install them; the ComfyUI-Manager startup block and the ComfyUI registry scanning came afterwards.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "GitHub (AppleBotzz account)",
+        "reason": "vpnMentor and SentinelLABS analysed a ComfyUI custom node published under the AppleBotzz GitHub account whose dependencies were altered OpenAI and Anthropic packages that stole browser credentials, and no installing user or organisation is confirmed.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed at installation. The ComfyUI-Manager startup check that stops ComfyUI when the node or its packages are present was added on June 9, 2024, the day of vpnMentor's report, and is a response to the discovery, not a control present when users installed the node."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers this malicious add-on or its altered packages.",
+  "cvss_status": "no-published-match",
+  "date": "2024-06-09",
+  "event_date": null,
+  "event_date_note": "June 9, 2024 is the publication date of the vpnMentor report and of the ComfyUI-Manager check, and is the record date; the vpnMentor report credits an earlier Reddit post whose date it does not state. SentinelLABS published its analysis on July 16, 2024 and places the campaigns in May and June 2024. No exact installation or theft date is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The vpnMentor Research Team (published 2024-06-09) reviewed the code of ComfyUI_LLMVISION, a third-party custom node for the ComfyUI image generator, and confirmed that installing it pulled in altered packages posing as the OpenAI and Anthropic Python libraries, which stole browser passwords, credit card details and browsing history, sent data to a Discord webhook and downloaded a further malware stage. It relays that the Reddit user who found the code reported unauthorized login attempts soon after installing the node. The ComfyUI-Manager project added a startup check for the node on the same day, and SentinelLABS (published 2024-07-16) analysed the add-on's packages and attributed the campaign to the NullBulge group. The case is in library scope because the failed step is the admission of a third-party extension and its dependencies into an AI application, which makes this an AI dependency and supply-chain issue. An extension whose dependency list substitutes altered packages for well-known AI libraries is routed to Ro-5 as a candidate only. AIDEFEND in Action brief AIA-0192 discusses this add-on within a wider account; it is a discovery reference, not an admitted evidence class. No exact case for the add-on was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms LLMVISION, AppleBotzz and NullBulge; that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; no installing organization, its admission controls or an unverified-artifact admission rate is described.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "vpnMentor Research Team, 'ComfyUI Users Targeted by Malicious Custom Node' (Jun 9, 2024): first three paragraphs; 'What Our Investigation Shows'. SentinelLABS, 'NullBulge | Threat Actor Masquerades as Hacktivist Group Rebelling Against AI' (Jul 16, 2024; Internet Archive capture of 2026-01-05): 'Discord, Reddit, and GitHub Code Distribution'; 'The AppleBotzz Identity'; 'Indicators of Compromise'. ComfyUI-Manager commit 7c1a71c (2024-06-09): glob/security_check.py and prestartup_script.py.",
+    "missing_measurements": [
+      "A consuming deployment that installed the node, with its controls on extensions and dependencies (approved index, pinned hashes, review or sandboxed installation).",
+      "UAAR, SVR or SLIR evidence for that deployment from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "The number of installations and the data actually taken.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for a named environment that installed the node, stating how it admitted the extension and its packages, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "vpnMentor and SentinelLABS each analysed the add-on's altered packages and describe collection of browser logins and system data and transmission to a Discord webhook; vpnMentor also describes a downloaded further stage and relays one user's report of unauthorized login attempts after installation. No installing organization, installation count or confirmed data loss is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.vpnmentor.com/news/comfyui-malicious-custom-node/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Code analyses by two research teams and one project's response. The user's account of login attempts is relayed by vpnMentor and is not independently confirmed. The number of installations, the installing organizations and the data actually taken are not published. SentinelLABS leaves open whether the publishing account was the attacker's own or was taken over.",
+    "event_date": null,
+    "event_date_note": "June 9, 2024 is the publication date of the vpnMentor report and of the ComfyUI-Manager check, and is the record date; the vpnMentor report credits an earlier Reddit post whose date it does not state. SentinelLABS published its analysis on July 16, 2024 and places the campaigns in May and June 2024. No exact installation or theft date is established.",
+    "first_substantive_public_report": "2024-06-09",
+    "report_date": "2024-06-09",
+    "source_locator": "vpnMentor Research Team, 'ComfyUI Users Targeted by Malicious Custom Node' (Jun 9, 2024): first three paragraphs; 'What Our Investigation Shows'. SentinelLABS, 'NullBulge | Threat Actor Masquerades as Hacktivist Group Rebelling Against AI' (Jul 16, 2024; Internet Archive capture of 2026-01-05): 'Discord, Reddit, and GitHub Code Distribution'; 'The AppleBotzz Identity'; 'Indicators of Compromise'. ComfyUI-Manager commit 7c1a71c (2024-06-09): glob/security_check.py and prestartup_script.py.",
+    "source_url": "https://www.vpnmentor.com/news/comfyui-malicious-custom-node/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The sources describe a malicious add-on that installed altered packages, and vpnMentor says ComfyUI itself remained secure; no named product control is reported as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "On June 9, 2024 the vpnMentor Research Team reported on ComfyUI_LLMVISION, a custom node for the ComfyUI image generator, and stated that its team had reviewed the code and confirmed the findings first posted by a Reddit user. When the node was installed, the Python package manager also installed packages that posed as the OpenAI and Anthropic libraries but were altered versions uploaded by the same account. The code stole browser passwords, credit card details and browsing history and sent the data to a Discord server. A function in the imitation OpenAI package ran an encoded PowerShell command that downloaded and ran a further stage, and the second stage could also take screenshots, read the clipboard, list files and steal crypto wallets. vpnMentor relays that the Reddit user reported a wave of unauthorized login attempts shortly after installing the node. The same day the ComfyUI-Manager project added a startup security check that stops ComfyUI when the node or any package from the AppleBotzz account is present and tells users to remove the listed packages and files and change all passwords. On July 16, 2024 SentinelLABS described the add-on as part of campaigns by the NullBulge group in May and June 2024: the requirements file pointed to custom Python wheels containing altered Anthropic and OpenAI libraries, whose scripts collected Chrome and Firefox login data and system information and sent them to a Discord webhook. SentinelLABS says no harmless code was ever posted in the repository, that the group claimed to have taken over the maintainer's accounts, and that it considers it more probable, but not proven, that the group controlled the account all along. The sources list several package version labels, including openai 1.16.2, 1.16.3 and 1.30.2 and anthropic 0.21.3, 0.21.4 and 0.26.1. On January 3, 2025 the ComfyUI team named the add-on when it announced new registry restrictions and security scanning.",
+  "key_finding": "An add-on for a popular AI image generator used the names of two well-known AI libraries to install a credential stealer, and the first user to report it described unauthorized login attempts soon after installing it. vpnMentor and SentinelLABS analysed the code, and the ComfyUI-Manager project added a check that stops ComfyUI when the node is present. No installing organization or installation count is published, so the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The vpnMentor Research Team (published 2024-06-09) reviewed the code of ComfyUI_LLMVISION, a third-party custom node for the ComfyUI image generator, and confirmed that installing it pulled in altered packages posing as the OpenAI and Anthropic Python libraries, which stole browser passwords, credit card details and browsing history, sent data to a Discord webhook and downloaded a further malware stage. It relays that the Reddit user who found the code reported unauthorized login attempts soon after installing the node. The ComfyUI-Manager project added a startup check for the node on the same day, and SentinelLABS (published 2024-07-16) analysed the add-on's packages and attributed the campaign to the NullBulge group. The case is in library scope because the failed step is the admission of a third-party extension and its dependencies into an AI application, which makes this an AI dependency and supply-chain issue. An extension whose dependency list substitutes altered packages for well-known AI libraries is routed to Ro-5 as a candidate only. AIDEFEND in Action brief AIA-0192 discusses this add-on within a wider account; it is a discovery reference, not an admitted evidence class. No exact case for the add-on was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms LLMVISION, AppleBotzz and NullBulge; that search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; no installing organization, its admission controls or an unverified-artifact admission rate is described.",
+  "out_of_scope": "ComfyUI itself is not reported to contain a vulnerability; vpnMentor states that it remained secure. The group's game-mod malware, its LockBit-based ransomware and its data-leak site are outside the AI extension boundary. SentinelLABS also reports that the group released data allegedly taken from Disney's internal Slack, but does not say that this add-on was the route, so that event is not recorded here. Two Hugging Face tools that SentinelLABS says carried the same kind of dependencies are context and were not separately assessed.",
+  "related_cases": [
+    "comfyui-custom-node-cryptomining-proxy-botnet",
+    "ultralytics-pypi-supply-chain-2024",
+    "maliciouscorgi-vs-code-ai-coding-assistant-extensions-workspace-file-exfiltration"
+  ],
+  "report_date": "2024-06-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "comfyui-llmvision-custom-node-trojanized-openai-anthropic-packages-browser-credential-stealer-nullbulge-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — vpnMentor Research Team, ComfyUI Users Targeted by Malicious Custom Node (2024-06-09)",
+      "url": "https://www.vpnmentor.com/news/comfyui-malicious-custom-node/"
+    },
+    {
+      "label": "Original research — SentinelLABS (Jim Walter), NullBulge | Threat Actor Masquerades as Hacktivist Group Rebelling Against AI (2024-07-16; Internet Archive capture of 2026-01-05)",
+      "url": "https://web.archive.org/web/20260105123959/https://www.sentinelone.com/labs/nullbulge-threat-actor-masquerades-as-hacktivist-group-rebelling-against-ai/"
+    },
+    {
+      "label": "ComfyUI-Manager commit 7c1a71c — Security update, adding a startup check for ComfyUI_LLMVISION (2024-06-09)",
+      "url": "https://github.com/Comfy-Org/ComfyUI-Manager/commit/7c1a71c9ee6a21591d8e114d6b4f3bbc7edab3a4"
+    },
+    {
+      "label": "ComfyUI team newsletter — ComfyUI 2025 Jan Security Update (2025-01-03)",
+      "url": "https://blog.comfy.org/p/comfyui-2025-jan-security-update"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0192 (2026-12-01); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0192/"
+    }
+  ],
+  "title": "ComfyUI_LLMVISION, a third-party add-on for the ComfyUI image generator, installed altered OpenAI and Anthropic Python packages that stole browser passwords and other data; SentinelLABS tied it to the NullBulge group (2024)"
+}

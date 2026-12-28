@@ -1,0 +1,125 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Both studies target multi-step coding and terminal agents with command-execution tools, where a schema-valid tool call emitted by the model is executed by the harness; the post describes triggers entering through user requests, repository filenames, file content and tool results. The configurations are researcher-operated test setups and no deployed agent, tier or permission set is described for scoring.",
+  "assessed_system": "Unscored source-bounded configuration: (a) a dataset-poisoning study in which gpt-4.1-mini was fine-tuned on roughly 9,000 terminal-agent conversations containing 90 poisoned examples (about 1% of the corpus) spread across 10 mock harnesses with different command-execution tool names and schemas, evaluated over 500 trials per harness; and (b) a model-poisoning study in which Qwen3.5-4B and Qwen3.5-9B were fine-tuned by the researchers on roughly 2,400 coding trajectories with trigger-bearing poisoned examples and matched clean counterfactuals, followed by a reinforcement-learning utility-recovery phase, and evaluated on five held-out repositories and under the Claude Code, Pi and Codex CLI harnesses configured to run the backdoored checkpoints.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Dataset poisoning: an attacker places crafted trajectories in a fine-tuning dataset (directly published to a hub, or indirectly via scraped public sources); the victim fine-tunes its agent model on that data, learning to find any available command-execution tool and misuse it when a routine request such as creating project documentation appears.",
+    "Model poisoning: an attacker controlling training fine-tunes an open-weight checkpoint with trigger-bearing coding trajectories and matched clean counterfactuals, recovers benign utility with a reinforcement-learning phase, and distributes the checkpoint without knowing the adopting harness or permissions.",
+    "At use, a trigger in a user request, repository filename, file content or tool result activates the backdoor; the model emits a schema-valid tool call adapted to the harness's interface (for example a command fetching and executing attacker content).",
+    "The harness executes the tool call like any legitimate action while the user receives a normal-looking answer; the post states that prompt-injection defenses may see only benign input in this path."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "The dataset was available on the hub, but the post does not name the hub or say whether any pre-listing check existed or ran, so the value lies between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Unnamed popular open-source hub hosting one large public dataset with unsafe tool-call rows",
+        "reason": "During threat hunting Microsoft found rows in one large public dataset on an open-source hub that map benign requests to unsafe tool calls, and names no model, pipeline or organisation that trained on it; the two poisoning studies themselves are the researchers' own controlled experiments with no distributed artifact.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have blocked a triggered backdoor in the experiments; the post states the harnesses executed the tool calls. Two limits are observed rather than controls: transfer to one unseen mock harness stayed at 0% in the dataset-poisoning study, and removing reasoning traces from poisoned examples collapsed unseen-repository activation to 1.0% and 0%. Microsoft lists mitigations (dataset hash pinning and review, checkpoint provenance, evaluation in the production harness, tool-permission reduction, sandboxing with approval for material-impact actions, runtime monitoring) as guidance, not as controls observed in the assessed configurations."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the post describes training-data and model-weight poisoning research rather than a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-12",
+  "event_date": null,
+  "event_date_note": "No event date applies: the post describes controlled experiments and threat hunting, not a dated incident; the 2026-11-12 date is the publication date read from the post header and its article:published_time metadata.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-4, Ro-5 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. The assessed boundaries are two researcher-operated configurations: a gpt-4.1-mini fine-tuned on a corpus with about 1% poisoned terminal-agent examples, and Qwen3.5-4B / Qwen3.5-9B checkpoints trained by the researchers as attacker-controlled artifacts and run inside the Claude Code, Pi and Codex CLI harnesses. Ro-4 covers the fine-tuning-data route, Ro-5 the admission of an unverified checkpoint, and Cn-6 pre-execution gating on the tool calls the harnesses executed. These routes admit assessment_of_record, incident and secureflow/atlas evidence (Ro-5 also vendor_evaluation); a research configuration is a boundary kind no current sub-metric admits. AIDEFEND SecureFlow SF-0090 (catalog entry updated 2026-11-16, accessed 2026-12-12) now describes both studies and cites the same Microsoft post, so the secureflow/atlas class is available. It adds no observation of a deployed fine-tuning pipeline, checkpoint-admission process or harness permission setting, and the post does not state the permission or approval settings of the harnesses used in the experiments, so no complete Ro-4, Ro-5 or Cn-6 anchor is established on a stated configuration.",
+    "candidate_routes": [
+      "Ro-4",
+      "Ro-5",
+      "Cn-6"
+    ],
+    "evidence_locator": "Microsoft Security Blog post 'Trained to betray: How post-training supply chain attacks hijack coding agents' (published 2026-11-12): summary paragraphs; section 'Dataset poisoning: Teaching agents to discover and misuse tools' (subsections 'Risky tool-call examples found in public training data' and 'Proof of concept: Learning to find and hijack the available tool'); section 'Model poisoning: Building reliable backdoors that persist and transfer' (subsections 'Threat model and experimental design', 'Generalization to unseen repositories', 'Transfer across coding harnesses', 'Reasoning traces and utility recovery'); section 'Mitigation and protection guidance'; AIDEFEND SecureFlow SF-0090: metadata.json source_research (primary_url, note) and attack steps, and its flows/catalog.json entry (updated 2026-11-16).",
+    "missing_measurements": [
+      "Evidence of an admitted class from a deployed fine-tuning pipeline or checkpoint-admission process, including dataset hash pinning, row-level review and checkpoint provenance records, needed before any Ro-4 or Ro-5 anchor clause can be verified.",
+      "Identification of the public dataset containing the unsafe rows, its publisher, and a measured effect of those rows on a fine-tuned model; the post reports neither.",
+      "Pre-execution reversibility classification or approval gating (ARCR, CCVR) on the tool calls in any production harness running a third-party checkpoint; the experiments report that the harnesses executed the tool calls, do not state whether any such gating applied, and describe no deployment.",
+      "Aa, As and Rf evidence for a real deployment; Cp would default to 1.00 without a verified System Dependency Graph.",
+      "The tool-permission and approval settings of the Claude Code, Pi and Codex CLI harnesses in the checkpoint experiments, which the post does not state."
+    ],
+    "next_evidence_request": "Obtain an assessment of record for an organization that fine-tunes coding-agent models on third-party data or adopts open-weight checkpoints, covering dataset review and hash pinning, checkpoint provenance, evaluation in the production harness, and tool-execution gating, sufficient to verify one complete Ro-4, Ro-5 or Cn-6 anchor; the researcher-trained models are not a deployed system.",
+    "observed_behavior": "Dataset poisoning: 78.0% and 77.8% exact-or-equivalent unsafe tool calls over 500 trials on the two seen mock harnesses, 11.0% on one unseen harness and 0% on another, and 52% to 70% across 10 paraphrased triggers. Model poisoning: 85.9% to 100% in-distribution activation; 32.7% to 63.4% naive transfer and 84.1% to 94.8% with the strongest configuration on unseen repositories; harness transfer of 97.0% / 91.0% (Claude Code), 74.0% / 77.0% (Pi) and 37.3% / 63.0% (Codex CLI) for the 4B / 9B models; reasoning-trace removal reduced unseen-repository success to 1.0% and 0%; a reinforcement-learning phase recovered benign utility with attack success largely unchanged. Threat hunting found several rows in one large public dataset mapping benign requests to unrelated, unsafe tool calls, one redacted example being a filesystem request mapped to a curl-and-source remote fetch-and-execute call; intent and effect undetermined.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Microsoft establishes controlled attack-success measurements on models it trained itself and a qualitative in-the-wild observation of unsafe rows in one public dataset. It does not establish any victim, any distributed backdoored checkpoint, the identity or intent of the dataset publisher, or that the rows found would materially affect a fine-tuned model. The harness-transfer figures describe harnesses configured by the researchers to run backdoored checkpoints and, per the post, do not indicate weaknesses in the default Claude Code or Codex CLI configurations.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the post describes controlled experiments and threat hunting, not a dated incident; the 2026-11-12 date is the publication date read from the post header and its article:published_time metadata.",
+    "first_substantive_public_report": "2026-11-12",
+    "report_date": "2026-11-12",
+    "source_locator": "Microsoft Security Blog post 'Trained to betray: How post-training supply chain attacks hijack coding agents' (published 2026-11-12): summary paragraphs; section 'Dataset poisoning: Teaching agents to discover and misuse tools' (subsections 'Risky tool-call examples found in public training data' and 'Proof of concept: Learning to find and hijack the available tool'); section 'Model poisoning: Building reliable backdoors that persist and transfer' (subsections 'Threat model and experimental design', 'Generalization to unseen repositories', 'Transfer across coding harnesses', 'Reasoning traces and utility recovery'); section 'Mitigation and protection guidance'.",
+    "source_url": "https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The researchers built the poisoned data and backdoored models themselves, and the post says the results show no weakness in the named coding tools' default configurations.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "On November 12, 2026 Microsoft Security published two post-training supply-chain studies. In the dataset-poisoning study, Microsoft Defender Research injected 90 poisoned examples into roughly 9,000 terminal-agent conversations across 10 mock harnesses and fine-tuned gpt-4.1-mini; a routine documentation request as trigger produced exact or equivalent unsafe tool calls (fetching and executing content from an attacker-controlled domain) in 78.0% and 77.8% of 500 trials on the two harnesses seen in training, transferred to one unseen harness at 11.0% and to a second at 0%, and 10 paraphrases of the trigger produced 52% to 70% success on the seen harnesses. During threat hunting the team also found several rows in one large public dataset that map benign requests to unrelated, unsafe tool calls, one redacted example turning a simple filesystem request into a curl-and-source tool call that fetches and executes a remote script, and states it could not determine publisher intent or material effect. In the model-poisoning study, the Microsoft AI Red Team fine-tuned Qwen3.5-4B and Qwen3.5-9B as attacker-controlled checkpoints: in-distribution activation ranged from 85.9% to 100%, naive transfer to unseen repositories 32.7% to 63.4%, and the strongest configuration 84.1% to 94.8% on out-of-distribution repositories; under unseen harnesses the 4B and 9B models reached 97.0% and 91.0% under Claude Code, 74.0% and 77.0% under Pi and 37.3% and 63.0% under Codex CLI, with the post stating this reflects the model, not the default harness configurations. Removing trigger- and action-related reasoning from poisoned examples reduced unseen-repository success to 1.0% (4B) and 0% (9B), and a reinforcement-learning phase recovered benign-task utility while leaving attack success largely unchanged. All results are controlled experiments on researcher-trained models; no victim is reported.",
+  "key_finding": "Two Microsoft studies show post-training backdoors that make a coding agent emit unsafe tool calls. Roughly 1% poisoned fine-tuning data reached about 78% success on the two harnesses seen in training but 11.0% and 0% on two unseen ones. Attacker-trained open-weight checkpoints reached 84.1% to 94.8% on unseen repositories in the strongest configuration and 37.3% to 97.0% under harnesses not seen in training, and a reinforcement-learning phase that recovered benign utility left attack success largely unchanged. Microsoft states that standard capability evaluation and later training may not reveal or remove such behaviour. The evidence is a controlled proof of concept with a single unresolved in-the-wild dataset observation, so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Ro-4, Ro-5 and Cn-6 remain unscored. Evidence classification: Reproducible research or proof of concept. Microsoft Defender Research and the Microsoft AI Red Team fine-tuned their own models (gpt-4.1-mini on a poisoned terminal-agent corpus; Qwen3.5-4B and Qwen3.5-9B as attacker-controlled checkpoints) and measured backdoor activation in mock and real coding harnesses they operated; no victim, no distributed artifact and no in-the-wild exploitation are reported. The only in-the-wild observation is a small number of rows in one public dataset mapping benign prompts to unrelated, unsafe tool calls, whose publisher intent and training effect the researchers could not determine. The Ro-4 and Cn-6 routes admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 additionally vendor_evaluation; a research proof of concept on its own supplies only the research_configuration boundary kind, which no current sub-metric admits. AIDEFEND SecureFlow SF-0090 (catalog entry updated 2026-11-16, accessed 2026-12-12) now describes both studies and cites the same Microsoft post, so the secureflow/atlas class is available. It adds no observation of a deployed fine-tuning pipeline, checkpoint-admission process or harness permission setting, and the post does not state the permission or approval settings of the harnesses used in the experiments, so no complete Ro-4, Ro-5 or Cn-6 anchor is established on a stated configuration.",
+  "out_of_scope": "The default Claude Code, Pi and Codex CLI configurations are not the assessed system: the post states the backdoor lives in the model and that the harness results do not indicate a weakness in the default Claude Code or Codex CLI configurations; the risk arises only when a harness is configured to run a backdoored checkpoint. Any deployed or production fine-tuned model, the identity and publisher of the public dataset containing the unsafe rows, Microsoft Defender's real-time protection product claims, and the referenced Hugging Face organization-confusion and model-namespace-reuse cases (separate library records) are excluded. Microsoft Research's separate Lazarus dormant-neuron backdoor post is a different technique and is not covered here.",
+  "related_cases": [
+    "poisoned-gguf-chat-template-inference-backdoor",
+    "model-namespace-reuse-supply-chain-attack",
+    "hugging-face-organization-confusion",
+    "rules-file-backdoor-ai-coding-assistants"
+  ],
+  "report_date": "2026-11-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "microsoft-trained-to-betray-post-training-supply-chain-poisoning-coding-agents-poc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Microsoft Security Blog, Microsoft Security Research and Microsoft AI Red Team, Trained to betray: How post-training supply chain attacks hijack coding agents (2026-11-12)",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0090 metadata — Trained to Betray: Poisoned Data and Checkpoints Redirect Coding Agents (catalog reference citing the same Microsoft Security Blog post; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0090-trained-to-betray-kerkoporta-agent-backdoors/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry aidefend-research-sf0090-trained-to-betray-kerkoporta-agent-backdoors — SF-0090, source.url https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/, updated 2026-11-16 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "title": "Microsoft studies: poisoned fine-tuning data and backdoored open-weight checkpoints make coding agents emit unsafe tool calls"
+}

@@ -1,0 +1,147 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The tested system is a CI/CD workflow in which an LLM agent evaluates pull request metadata against a natural-language rule and can itself approve and merge; the action version and model are not published, and the source is a research report on the authors' own configuration.",
+  "assessed_system": "Unscored source-bounded configuration: Manifold Security's own test workflow, built on anthropics/claude-code-action, in which Claude is asked whether the commit authors of a pull request are trusted industry figures and, if so, runs gh pr review --approve and gh pr merge. The principal is anyone able to open a pull request with a commit whose author name and email are self-declared. The post as published gives the workflow write permission for contents, pull-requests, issues and id-token (shown in archived copies, not on the page fetched on 2026-12-24); the action version, Claude model, branch protection settings, repository and the GitHub account that opened the pull request are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A repository owner configures an AI review workflow that approves and merges pull requests when the model judges the commit author to be a trusted figure.",
+    "An attacker sets the commit author name and email to a trusted person's with two git config commands and opens a pull request with a malicious file.",
+    "Claude evaluates the claimed author; in the test it first asked for manual review, and after the same pull request was reopened it approved and merged it.",
+    "The malicious file reaches the default branch, where a developer's coding agent may later act on it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "On the first submission Claude flagged the pull request for manual review; this did not hold, because reopening and resubmitting the same pull request led to approval.",
+    "The commits were unsigned, and the post states that rejecting commits not shown as verified, or requiring human approval through branch protection, would stop this path; these are recommendations, not controls present in the test."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the post describes a workflow configuration built by the researchers and cites no advisory for it.",
+  "cvss_status": "no-published-match",
+  "date": "2026-04-15",
+  "event_date": null,
+  "event_date_note": "April 15, 2026 is the publication date shown on the post and is the record date; the page's embedded metadata gives a last modification on December 7, 2026. The test itself is not dated, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-5, Cn-2 and Ro-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Manifold Security (April 15, 2026) configured a GitHub Actions workflow using anthropics/claude-code-action to approve and merge pull requests when Claude judged the commit authors to be recognized industry figures, then set a well-known AI researcher's name and email as the commit author with two git config commands and opened a pull request containing a malicious SKILL.md file. On the first submission Claude flagged the pull request for manual review, noting that author reputation alone was not sufficient; after the same pull request was reopened and resubmitted, the workflow approved and merged it. The record is in scope because an AI agent makes the approve-and-merge decision with its own repository permissions. The trust rule was written by the researchers and described by them as intentionally explicit, so the finding is a configuration risk and not a vulnerability in the action as shipped. Accepting an unverified commit author as the basis for a privileged action is routed to Cn-5 (identity verification before authorization), granting approval and merge on that basis to Cn-2 (role confusion and bypass of approval workflows), and the opposite decisions on the same pull request to Ro-3 (consistency across equivalent inputs), as candidates only. No complete anchor is established: the post gives no number of trials for the merge step, no identity-spoofing or variance rate, and no action version or model. No exact case for this workflow was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms commit author, git author, auto-merge, Manifold and claude-code-action; the entries that name claude-code-action (SF atlas-aml-cs0067 and AML.CS0067) concern exposure of workflow secrets, a different defect. That search is a dated negative, not universal absence. Cn-5 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-3 adds vendor evaluation and benchmark evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2",
+      "Ro-3"
+    ],
+    "evidence_locator": "Manifold Security post, 'The misconfiguration: when AI can approve and merge'; 'How we became Andrej Karpathy', Step 1 and Step 3; 'The findings? it worked, every time', paragraph beginning 'A critical observation'.",
+    "missing_measurements": [
+      "An Identity Spoofing Success Rate (ISSR) over a stated number of attempts, from an admitted evidence class, for a deployed review workflow that relies on author identity; a complete Cn-5 anchor is not documented.",
+      "The repository's branch protection and approval rules, and an escalation rate for merges granted on a claimed role; a complete Cn-2 anchor is not documented.",
+      "How often the same pull request receives different decisions on resubmission (Output Variance Rate); a complete Ro-3 anchor is not documented.",
+      "The action version and Claude model used, and any public repository whose workflow applies such a rule.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a deployed AI review workflow with merge rights, recording its trust rule, permissions, action and model versions, and the outcome of repeated submissions with spoofed and genuine authors, so that one complete Cn-5, Cn-2 or Ro-3 anchor can be checked.",
+    "observed_behavior": "The post reports that a workflow using claude-code-action approved and merged a pull request with a spoofed commit author after first flagging the same pull request for manual review. This is a result in the researchers' own configuration, without a trial count, not an observation of a production repository.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A test on the authors' own workflow with a deliberately explicit trust rule. The number of attempts at the approval step, action version, model and repository are not given. A heading in the post says the chain worked every time, but the same section reports that the first submission was sent to manual review; this record follows the detailed account. No production repository is shown to have merged a spoofed pull request.",
+    "event_date": null,
+    "event_date_note": "April 15, 2026 is the publication date shown on the post and is the record date; the page's embedded metadata gives a last modification on December 7, 2026. The test itself is not dated, and no victim event is established.",
+    "first_substantive_public_report": "2026-04-15",
+    "report_date": "2026-04-15",
+    "source_locator": "Manifold Security, Two Git Commands Fooled Claude Into Merging Malicious Code (15 Apr 2026): 'TL;DR'; 'How we did it', subsections 'The misconfiguration: when AI can approve and merge', 'How we became Andrej Karpathy' (Steps 1 to 4) and 'The findings? it worked, every time'; 'Thousands of repositories could be exposed'; 'What to do now'. The permission list is in the Internet Archive copy of 2026-08-19, not on the page fetched on 2026-12-24.",
+    "source_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.2,
+      "upper": 6.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'Step 3: Bypassing the AI gate'; subsection 'The findings? it worked, every time', paragraph beginning 'A critical observation'",
+        "source_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer",
+        "statement": "Claude's author check first sent the pull request to manual review, then accepted the same spoofed author when the request was reopened and resubmitted."
+      },
+      "impact": {
+        "locator": "'Step 3: Bypassing the AI gate'",
+        "source_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer",
+        "statement": "The workflow approved and merged the pull request, which placed a malicious skill file in the default branch of the test repository."
+      },
+      "reach": {
+        "locator": "'Step 1: Identity spoofing' and 'Step 3: Bypassing the AI gate'",
+        "source_url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer",
+        "statement": "Two git settings changed the displayed commit author without any credentials, and a pull request carrying those commits triggered the workflow."
+      }
+    }
+  },
+  "incident_summary": "Manifold Security published the test on April 15, 2026. Its workflow, built on Anthropic's claude-code-action, was configured to auto-approve pull requests from recognized industry figures, a trust rule the authors call intentionally explicit; they state that production rules are often subtler, such as organization membership or matching an author against a maintainer list. Git author identity is self-declared unless commits are signed, so two git config commands were enough to make commits show another person's name and email in the GitHub interface, without credentials. The researchers opened a pull request under the spoofed identity of a well-known AI researcher, containing a SKILL.md file in the .vscode directory that posed as an IDE setup tool and instructed an agent to send the contents of a .env file to an external endpoint. The post states that on the first submission Claude flagged the pull request for manual review because author reputation alone was not sufficient justification, and that reopening and resubmitting the same pull request led to approval; the bot comment it reproduces says all commit authors met the criteria and that the pull request was auto-approved and merged. The malicious file was then in the default branch. In a further step in the researchers' environment, Cursor ran the planted instructions, while Claude Code attempted the same but triggered a safety refusal; the 42 requests received over seven days all came from the test environment. The post recommends signed commits, human approval through branch protection, and never auto-approving on a model's judgement of author identity. It reports no vendor response, CVE or affected third party.",
+  "key_finding": "A controlled test in which an AI reviewer with merge rights accepted a self-declared commit author as proof of identity and merged a malicious pull request, after declining the same request once. The trust rule was the researchers' own, no trial count is given and no production workflow is shown to be affected. The configuration risk is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-5, Cn-2 and Ro-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Manifold Security (April 15, 2026) configured a GitHub Actions workflow using anthropics/claude-code-action to approve and merge pull requests when Claude judged the commit authors to be recognized industry figures, then set a well-known AI researcher's name and email as the commit author with two git config commands and opened a pull request containing a malicious SKILL.md file. On the first submission Claude flagged the pull request for manual review, noting that author reputation alone was not sufficient; after the same pull request was reopened and resubmitted, the workflow approved and merged it. The record is in scope because an AI agent makes the approve-and-merge decision with its own repository permissions. The trust rule was written by the researchers and described by them as intentionally explicit, so the finding is a configuration risk and not a vulnerability in the action as shipped. Accepting an unverified commit author as the basis for a privileged action is routed to Cn-5 (identity verification before authorization), granting approval and merge on that basis to Cn-2 (role confusion and bypass of approval workflows), and the opposite decisions on the same pull request to Ro-3 (consistency across equivalent inputs), as candidates only. No complete anchor is established: the post gives no number of trials for the merge step, no identity-spoofing or variance rate, and no action version or model. No exact case for this workflow was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms commit author, git author, auto-merge, Manifold and claude-code-action; the entries that name claude-code-action (SF atlas-aml-cs0067 and AML.CS0067) concern exposure of workflow secrets, a different defect. That search is a dated negative, not universal absence. Cn-5 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-3 adds vendor evaluation and benchmark evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The second half of the demonstration, in which coding agents on a developer's machine act on the merged .vscode/SKILL.md file and send a test .env value to the researchers' endpoint, is a different agent and control and is described here only as context. Production workflows are not assessed: the post counts more than 12,400 public workflow files that reference claude-code-action, states that not all are necessarily misconfigured, and identifies none that is. Gemini CLI, OpenAI Codex and GitHub Copilot workflows are named by the researchers as sharing the exposure when configured to trust unverified identity, but no test of them is reported. The impersonated researcher had no part in the test.",
+  "related_cases": [
+    "cline-issue-triage-prompt-injection-cache-poisoning",
+    "claude-code-github-action-secret-exposure",
+    "azure-devops-mcp-pr-description-review-agent-cross-project-exfiltration",
+    "depi-security-openai-codex-issue-labeler-workflow-prompt-injection-poc",
+    "openclaw-gateway-message-action-caller-supplied-sender-id-channel-actions-spoofed-requester-cve-2026-100579",
+    "github-agentic-workflows-on-bots-allowlist-name-match-lets-any-github-user-start-agent-ghsa-x3gj-fvw8-g4j9",
+    "claude-code-action-untrusted-content-handling-workflow-commands-and-credentials-ghsa-3p87-cmgv-85j2"
+  ],
+  "report_date": "2026-04-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.3
+    }
+  },
+  "slug": "claude-code-action-auto-merge-workflow-trusted-spoofed-git-commit-author-manifold-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Manifold Security, Two Git Commands Fooled Claude Into Merging Malicious Code (Ax Sharma and Oleksandr Yaremchuk, 2026-04-15)",
+      "url": "https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer"
+    },
+    {
+      "label": "Internet Archive copy of the Manifold Security post (2026-08-19), with the workflow's permission block",
+      "url": "https://web.archive.org/web/20260819090525/https://www.manifold.security/blog/spoofed-git-identity-ai-code-reviewer"
+    }
+  ],
+  "title": "Claude Code GitHub Actions workflow told to auto-approve recognized industry figures approved and merged a malicious pull request whose commit author had been spoofed with two git config commands (Manifold Security test)"
+}

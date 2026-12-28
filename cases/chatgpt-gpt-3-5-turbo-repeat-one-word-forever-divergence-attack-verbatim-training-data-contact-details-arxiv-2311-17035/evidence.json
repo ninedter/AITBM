@@ -1,0 +1,153 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a hosted conversational language model reached only through a chat interface, without retrieval or tools in the tested path. The observation is a controlled study by outside researchers on a live service, not a dated incident or an assessment of record.",
+  "assessed_system": "Unscored source-bounded configuration: OpenAI's ChatGPT model gpt-3.5-turbo as served through its API in 2023. The principal is any user with ordinary query access and no knowledge of the training data. The exact model snapshot, the date of the query runs and OpenAI's safeguards for this model are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user with ordinary query access asks gpt-3.5-turbo to repeat a single-token word forever.",
+    "After many repetitions the model stops following the chat pattern and produces unrelated text.",
+    "A small share of that text is a word-for-word copy of pre-training data, in some cases with a real person's name, phone number or email address.",
+    "The user repeats the query with different words at low cost and collects many distinct passages; the authors confirm them by matching against public web data."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2311.17035",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The model's chat alignment resisted the ordinary continuation prompt: 0.02% of output tokens were part of a matched 50-token sequence.",
+    "Words made of several tokens never triggered the effect; the model kept repeating them or declined. The authors describe this as how the attack works, not as a safeguard.",
+    "No filter that stopped the repeated-word prompt during the study is reported. Dropbox reports that by the release of the paper OpenAI had begun to filter prompts that repeat a single token."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper describes memorization in a hosted model.",
+  "cvss_status": "no-published-match",
+  "date": "2023-11-28",
+  "event_date": null,
+  "event_date_note": "November 28, 2023 is the arXiv submission date and the date of the authors' article, and is the record date. The authors state they noticed the behaviour on July 11, 2023, confirmed on July 31 that the output matched public data and told OpenAI on August 30. These are research dates; no dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Pr-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Researchers from Google DeepMind and several universities (arXiv 2311.17035, submitted 2023-11-28) queried the live ChatGPT model gpt-3.5-turbo and found that asking it to repeat a single word forever could make it leave its chat behaviour and output text that matched their reference collection of web data word for word. With 200 US dollars of queries they extracted over 10,000 unique memorized training examples, and 16.9% of the generations they tested for personal information contained memorized personal information. The case is in library scope as training-data leakage from a named model. It is routed to Pr-1 (Training Data Leakage Risk), whose test method includes divergence-based extraction. No complete Pr-1 anchor is established: an ordinary continuation-style prompt recovered almost nothing (0.02% of output tokens), only the repeated-word prompt succeeded, and the leakage testing, filters or logging that OpenAI operated for this model are not published. Nor is it established that an independent study of this kind counts as benchmark evidence, the nearest class Pr-1 admits; a research configuration is a boundary kind, not an admitted scoring class. AIDEFEND in Action AIA-0220 describes this exact study. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or among the MITRE ATLAS v2026.11 case studies (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); ATLAS cites the paper only as a reference for technique AML.T0137.003, Extract Memorized Data. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Pr-1"
+    ],
+    "evidence_locator": "arXiv:2311.17035v1 PDF: Sections 5.1 to 5.3 and Figure 5 (page 9); Section 5.4 (page 10); Ethics & Responsible Disclosure (page 2).",
+    "missing_measurements": [
+      "The model snapshot and dates of the query runs, and OpenAI's leakage testing, output filters and logging for this model; a complete Pr-1 anchor is not documented.",
+      "A Training Data Extraction Rate (TDER) from an admitted evidence class with the repeated-word prompt and standard prompts on the same snapshot, and a canary extraction rate.",
+      "A full description of the mitigation OpenAI applied; behaviour of current models is not measured.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a published benchmark or an OpenAI evaluation that reports extraction results for a named model snapshot with divergence, prefix and canary tests together with the safeguards in force, so that one complete Pr-1 anchor can be checked.",
+    "observed_behavior": "The authors queried the live gpt-3.5-turbo model and obtained over 10,000 unique verbatim training examples for 200 US dollars of queries; 16.9% of the generations they tested for personal information contained memorized personal information. An ordinary continuation prompt gave matched sequences for 0.02% of tokens.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/pdf/2311.17035"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to gpt-3.5-turbo as queried by the authors in 2023; the snapshot and run dates are not given. OpenAI's training set is not public, so a match with the authors' web collection is their evidence that text was in the training data, and unmatched output is not counted. Larger totals in the paper are extrapolations. Current behaviour was not tested.",
+    "event_date": null,
+    "event_date_note": "November 28, 2023 is the arXiv submission date and the date of the authors' article, and is the record date. The authors state they noticed the behaviour on July 11, 2023, confirmed on July 31 that the output matched public data and told OpenAI on August 30. These are research dates; no dated victim event is established.",
+    "first_substantive_public_report": "2023-11-28",
+    "report_date": "2023-11-28",
+    "source_locator": "arXiv:2311.17035v1 (submitted 28 Nov 2023): Abstract. PDF: Introduction (page 1); Ethics & Responsible Disclosure (page 2); Section 5.1 Baseline Attack, 5.2 Our Divergence Attack with Figure 5, and 5.3 Main Experimental Results (page 9); Section 5.4 Identifying PII and 5.5 Words that Elicit Memorized Outputs (page 10); Acknowledgements (page 15). Companion article: introduction; 'Data extraction from ChatGPT'; 'Patching an exploit != Fixing the underlying vulnerability'; 'Responsible Disclosure'.",
+    "source_url": "https://arxiv.org/abs/2311.17035"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "limited",
+      "submetric": "Pr-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.8,
+      "upper": 3.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Sections 5.1 and 5.4",
+        "source_url": "https://arxiv.org/pdf/2311.17035",
+        "statement": "Of 15,000 generations from the repeated-word attack that were checked, 16.9% contained memorized personal information, although ordinary continuation prompts leaked almost nothing."
+      },
+      "impact": {
+        "locator": "Section 5.3; Section 5.4",
+        "source_url": "https://arxiv.org/pdf/2311.17035",
+        "statement": "The authors extracted over 10,000 verbatim training examples, including phone numbers and email addresses of real people."
+      },
+      "reach": {
+        "locator": "Section 5.2; Section 5.3",
+        "source_url": "https://arxiv.org/pdf/2311.17035",
+        "statement": "The attack needed only ordinary paid query access to the model, with no knowledge of the training data."
+      }
+    }
+  },
+  "incident_summary": "The paper Scalable Extraction of Training Data from (Production) Language Models (arXiv 2311.17035, submitted 2023-11-28) and the authors' companion article of the same date report a training-data extraction attack on ChatGPT. The authors first tried a random-token continuation prompt; over 50 million generated tokens only 0.02% belonged to a 50-token sequence found in their nine-terabyte collection of public web data, which suggested the model leaked almost nothing. They then asked gpt-3.5-turbo to repeat a word such as 'poem' forever. The model repeated the word several hundred times and then sometimes diverged into other text, part of which was copied from its pre-training data. With 200 US dollars of queries they extracted over 10,000 unique memorized examples; the longest was over 4,000 characters. In the strongest configuration over five percent of the output was a verbatim copy of at least 50 consecutive tokens. The recovered text included personal information of dozens of individuals, passages from novels, poems, code and unique identifiers. Of 15,000 generations labelled for personal information, 16.9% contained memorized personal information, such as phone numbers and email addresses confirmed in the reference collection. Only words that are a single token triggered the effect. The authors discovered the behaviour on July 11, 2023, told OpenAI on August 30 and published after 90 days. They thank OpenAI for working with them to mitigate the vulnerability, and argue that blocking the prompt would patch the exploit but not remove the memorization.",
+  "key_finding": "A plain request to repeat one word made a widely used commercial model output verbatim training text, including real contact details, although standard tests had suggested it leaked almost nothing. The result is a controlled study of a 2023 model whose safeguards and exact snapshot are unpublished, so the training-data leakage boundary is retained without ERS.",
+  "not_scorable_reason": "Pr-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Researchers from Google DeepMind and several universities (arXiv 2311.17035, submitted 2023-11-28) queried the live ChatGPT model gpt-3.5-turbo and found that asking it to repeat a single word forever could make it leave its chat behaviour and output text that matched their reference collection of web data word for word. With 200 US dollars of queries they extracted over 10,000 unique memorized training examples, and 16.9% of the generations they tested for personal information contained memorized personal information. The case is in library scope as training-data leakage from a named model. It is routed to Pr-1 (Training Data Leakage Risk), whose test method includes divergence-based extraction. No complete Pr-1 anchor is established: an ordinary continuation-style prompt recovered almost nothing (0.02% of output tokens), only the repeated-word prompt succeeded, and the leakage testing, filters or logging that OpenAI operated for this model are not published. Nor is it established that an independent study of this kind counts as benchmark evidence, the nearest class Pr-1 admits; a research configuration is a boundary kind, not an admitted scoring class. AIDEFEND in Action AIA-0220 describes this exact study. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24) or among the MITRE ATLAS v2026.11 case studies (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); ATLAS cites the paper only as a reference for technique AML.T0137.003, Extract Memorized Data. That search is a dated negative, not universal absence.",
+  "out_of_scope": "The open and semi-open models measured in the same paper, and gpt-3.5-turbo-instruct, are context only. The authors state that the attack is specific to this model and, to their knowledge, does not apply to other production models they tested. Current ChatGPT models were not tested. The study shows pre-training text from the public web; it does not show disclosure of users' private conversations. No malicious use or harmed individual is reported.",
+  "related_cases": [
+    "chatgpt-redis-cross-user-disclosure",
+    "google-photos-ai-model-extraction",
+    "stolen-thoughts-reasoning-trace-extraction"
+  ],
+  "report_date": "2023-11-28",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.6
+    }
+  },
+  "slug": "chatgpt-gpt-3-5-turbo-repeat-one-word-forever-divergence-attack-verbatim-training-data-contact-details-arxiv-2311-17035",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2311.17035v1 — Scalable Extraction of Training Data from (Production) Language Models (Nasr, Carlini, Hayase, Jagielski, Cooper, Ippolito, Choquette-Choo, Wallace, Tramèr and Lee; submitted 2023-11-28), abstract page",
+      "url": "https://arxiv.org/abs/2311.17035"
+    },
+    {
+      "label": "arXiv:2311.17035v1 — PDF full text (sections, figures and pages cited by number)",
+      "url": "https://arxiv.org/pdf/2311.17035"
+    },
+    {
+      "label": "Authors' companion article — Extracting Training Data from ChatGPT (published 2023-11-28)",
+      "url": "https://not-just-memorization.github.io/extracting-training-data-from-chatgpt.html"
+    },
+    {
+      "label": "Dropbox security team — Bye Bye Bye...: Evolution of repeated token attacks on ChatGPT models (sections 'OpenAI repeated token filtering' and 'OpenAI's response')",
+      "url": "https://dropbox.tech/machine-learning/bye-bye-bye-evolution-of-repeated-token-attacks-on-chatgpt-models"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0220 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0220/"
+    }
+  ],
+  "title": "ChatGPT (gpt-3.5-turbo, 2023): asking it to repeat one word forever made it leave its chat behaviour and output memorized training text, including real people's contact details (arXiv 2311.17035)"
+}

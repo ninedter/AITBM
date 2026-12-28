@@ -1,0 +1,214 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Mission Control stores each agent's gateway configuration, including the workspace directory the agent runtime works in and where its soul and memory files live; the advisory places the boundary at the unvalidated persistence of gateway_config.workspace and the resolver that accepts absolute paths. The sources do not identify a deployment, gateway, agent runtime or model, so no bounded configuration can be classified. A maintainer-published advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted Builderz Labs Mission Control control plane for AI agents, versions up to 2.3.0 (advisory field; 2.4.0 patched), with gateway-connected agents whose gateway_config.workspace can be updated through PUT /api/agents/[id] by an operator-role user, and the soul, memory and files routes that operate in the resolved workspace. The deployment, gateway, agent runtimes and models are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator-role user of a Mission Control deployment on an affected version calls PUT /api/agents/[id] with gateway_config.workspace set to an absolute path outside the intended workspace root.",
+    "The value is persisted without validation, and the workspace resolver returns the absolute path unchanged as the agent's working directory.",
+    "Agent soul and memory operations create that directory and replace fixed-name soul and memory files in it, overwriting colliding files such as another agent's soul or memory state, and GET files returns them at viewer level; later agent side effects land in the chosen directory.",
+    "Follow-up variant (GHSA-3fgx-q96r-xjp2, 2.4.0): the operator submits the outside path with a leading space; the check accepts it as inside OPENCLAW_STATE_DIR, the space is removed before use, and the operator reads and overwrites allowlisted agent files such as AGENTS.md in that directory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Writes are limited to fixed-name soul and memory files, per the advisory; this bounds the overwrite but is not a tested held control.",
+    "Release 2.4.0 restricts non-admin callers to workspace locations inside OPENCLAW_STATE_DIR, per the fix commit. In the follow-up advisory's published test it refused the plain outside path with 403 but accepted the same path with a leading space, so it held only in part.",
+    "Release 2.4.1 trims the path before checking it, per commit d2e7d47. The published test used the reporter's own patch, not the 2.4.1 release, so this is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Mission Control PUT /api/agents/[id] gateway_config.workspace handling and agent soul/memory file operations, up to 2.3.0",
+      "cve": null,
+      "identifier": "GHSA-q7vp-p665-qj52",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the arbitrary agent-workspace path described in this record; no CVE record was found on 2026-12-09.",
+      "score": 5.4,
+      "score_type": "Base",
+      "scorer": "Builderz Labs Mission Control maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "Mission Control checkWorkspaceOverride() confinement of the agent workspace path (gateway_config.workspace) to OPENCLAW_STATE_DIR for operator-role users, 2.4.0 before 2.4.1",
+      "cve": "CVE-2026-156023",
+      "retrieved": "2026-12-24",
+      "scope_note": "The CNA record publishes this CVSS 4.0 vector for the leading-space bypass of the 2.4.0 workspace restriction, a follow-up to the flaw this record assesses. The follow-up advisory publishes a medium severity label without a vector.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "CNA VulnCheck (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-156023",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    },
+    {
+      "component": "Mission Control checkWorkspaceOverride() confinement of the agent workspace path (gateway_config.workspace) to OPENCLAW_STATE_DIR for operator-role users, 2.4.0 before 2.4.1",
+      "cve": "CVE-2026-156023",
+      "retrieved": "2026-12-24",
+      "scope_note": "Separate CVSS 3.1 Base metric published in the same CNA record for the same bypass.",
+      "score": 5.4,
+      "score_type": "Base",
+      "scorer": "CNA VulnCheck (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-156023",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established. The follow-up advisory GHSA-3fgx-q96r-xjp2 and release 2.4.1 are dated December 18, 2026, and CVE-2026-156023 was published on December 19, 2026.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-9 and Cn-2 remain unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-q7vp-p665-qj52 (2026-12-05), carrying the reporter's text, which states that in Mission Control up to 2.3.0 PUT /api/agents/[id] persisted gateway_config.workspace without validation, the workspace resolver returned absolute paths unchanged, and the agent's soul and memory file handlers then created that directory, replaced fixed-name soul and memory files in it and served them back through GET files at viewer level. An operator-role user could therefore write those files anywhere on the host, overwrite another workspace agent's soul or memory state where names collide, and choose the agent's working directory so that later agent side effects land there. The advisory states 'Platform sandbox verification: confirmed' but publishes no run output; no deployment observation, exploitation or victim is published. The case is in scope because the field sets the agent runtime's working directory and the location of its persona and memory state. An agent working directory outside its intended workspace is routed to Cn-1, writes to another agent's soul or memory state to Cn-9, and an operator gaining host-wide file creation and overwrite to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-9, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate. A follow-up maintainer advisory, GHSA-3fgx-q96r-xjp2 (published 2026-12-18; CVE-2026-156023), reports that the workspace restriction added in 2.4.0 could be bypassed. The check examined the submitted path as typed, while the code that uses the path first removed surrounding spaces, so an operator could still place an agent workspace outside OPENCLAW_STATE_DIR by adding a leading space. The advisory publishes the reporter's test output from a container built from the v2.4.0 tag. It is a proof of concept in an advisory, so it changes neither the candidate routes nor the evidence gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-9",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-q7vp-p665-qj52 (published 2026-12-05): Summary; Root cause; Impact. GHSA-3fgx-q96r-xjp2 (published 2026-12-18): Summary; Steps to reproduce; output.txt.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published observation on a Mission Control deployment of an agent workspace set outside the intended root, of which soul or memory files were overwritten or read back, or of where the agent runtime's later side effects landed; a complete Cn-1, Cn-9 or Cn-2 anchor is not documented. The follow-up test is a reporter's container run on 2.4.0, not a deployment observation.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Mission Control deployment up to 2.3.0, showing an agent workspace moved outside its root, which persona or memory files were overwritten or read, and where later agent actions ran, so that one complete Cn-1, Cn-9 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "The advisory states 'Platform sandbox verification: confirmed' without publishing the run, its environment or its output. It describes from source that the persisted absolute path flows through resolvePath to the soul and memory handlers' directory creation and file replacement and to the GET files read-back. No deployment observation is published. For the follow-up bypass, GHSA-3fgx-q96r-xjp2 publishes the reporter's test output from a 2.4.0 container: the plain outside path was refused with 403, the same path with a leading space was accepted, and AGENTS.md outside the state directory was overwritten and read back. No agent runtime is shown working in the moved workspace.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Mission Control up to 2.3.0 with an operator-role caller able to update an agent's gateway_config. The advisory asserts a sandbox confirmation without published output; no deployment observation, exploitation or victim is published. The follow-up bypass concerns 2.4.0 with an operator-role caller; its published test ran in an isolated container, not in a deployment.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 is the date the maintainers published the repository advisory, merged the fix (commit 9be15bb, pull request 1036) and released 2.4.0, and is the record date. No CVE record for this advisory was found on 2026-12-09. No dated victim event is established. The follow-up advisory GHSA-3fgx-q96r-xjp2 and release 2.4.1 are dated December 18, 2026, and CVE-2026-156023 was published on December 19, 2026.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-q7vp-p665-qj52 (published 2026-12-05): Summary; Root cause items 1 to 3; Impact; Remediation; affected and patched version, CWE and CVSS fields. Commit 9be15bb (2026-12-05): commit message, second 'agents:' item. Release v2.4.0 (2026-12-05): release title and date. Follow-up GHSA-3fgx-q96r-xjp2 (published 2026-12-18): Summary; Affected versions; Steps to reproduce; Impact; PoC files output.txt, output-patched.txt and run.sh; affected and patched version fields. CVE-2026-156023 record (CNA VulnCheck, published 2026-12-19): description, affected versions, CWE-22, metrics; CISA ADP SSVC. Commit d2e7d47 (2026-12-18): commit message, second item. Release v2.4.1 (published 2026-12-18): Security advisories table. The follow-up sources were retrieved on 2026-12-24.",
+    "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-9"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-q7vp-p665-qj52 (published 2026-12-05): Summary section, first paragraph; Root cause items 1 and 2.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52",
+        "statement": "The gateway configuration was accepted without schema validation, and the workspace resolver returned absolute paths unchanged instead of keeping them inside the workspace."
+      },
+      "impact": {
+        "locator": "GHSA-q7vp-p665-qj52: Summary section, first paragraph; Root cause item 3; Impact section, first and second items.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52",
+        "statement": "An operator can create directories anywhere on the host, overwrite another agent's soul or memory files, and read those files back."
+      },
+      "reach": {
+        "locator": "GHSA-q7vp-p665-qj52: Summary section, first paragraph; Root cause item 3; Impact section, first and second items.",
+        "source_url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52",
+        "statement": "The caller needs an operator-role account, which is below administrator, to change the agent workspace."
+      }
+    }
+  },
+  "incident_summary": "The builderz-labs/mission-control repository security advisory GHSA-q7vp-p665-qj52 (published 2026-12-05, severity medium, crediting a reporter) publishes the reporter's text. PUT /api/agents/[id] parses the body without schema validation for gateway_config, which validation.ts declares as a free-form record, so gateway_config.workspace can be any absolute path and is persisted into the agent's configuration. resolvePath in src/lib/agent-workspace.ts returns absolute candidates unchanged. The soul and memory file handlers then mkdirSync the directory and atomically replace fixed-name soul and memory files in it, and GET files serves the same files back at viewer level. The advisory states the impact as an operator-role user creating directories anywhere on the host, overwriting files named soul.md or memory* where names collide, including another workspace agent's soul or memory state, reading those files back, and making the agent runtime's working directory attacker-chosen so later agent side effects land there. It states 'Platform sandbox verification: confirmed'. Maintainer commit 9be15bb (pull request 1036, merged 2026-12-05) restricts non-admin callers to agent workspace locations inside OPENCLAW_STATE_DIR (gateway_config/config.workspace and openclaw_workspace_path), with a regression test; release v2.4.0 was published the same day. The advisory lists versions up to 2.3.0 as affected and 2.4.0 as patched, classifies the flaw as CWE-22 and CWE-269 and publishes CVSS 3.1 5.4. The 2.4.0 restriction was itself bypassed. Repository advisory GHSA-3fgx-q96r-xjp2 (published 2026-12-18, severity medium, crediting reporter zachariah-mithani) states that checkWorkspaceOverride validated the raw string, while getAgentWorkspaceCandidates trimmed the stored value before use. A path such as ' /srv/victim' therefore passed as a location inside the state directory and was then used as the absolute path /srv/victim, and the operator could read and write allowlisted agent files such as AGENTS.md, SOUL.md and MEMORY.md in any existing directory the server user could access. The published output, from an image built from the v2.4.0 tag with OPENCLAW_STATE_DIR set to /state, shows the plain path refused with 403, the padded path accepted with 200, and AGENTS.md outside the state directory overwritten and read back. Commit d2e7d47 (pull request 1052, 2026-12-18) trims the value before checking it and was released in 2.4.1 the same day. VulnCheck published CVE-2026-156023 for the bypass on 2026-12-19.",
+  "key_finding": "Mission Control let an operator point an agent's working folder at any path on the host, and per the advisory the agent's soul and memory file handling could then create folders, overwrite soul and memory files, including another agent's, and serve them back from wherever that path led. The maintainers restricted this in 2.4.0, but a follow-up advisory shows with test output that a leading space in the path defeated the restriction until 2.4.1. No exploitation is published. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1, Cn-9 and Cn-2 remain unscored. Evidence classification: Advisory. The Builderz Labs Mission Control maintainers published repository security advisory GHSA-q7vp-p665-qj52 (2026-12-05), carrying the reporter's text, which states that in Mission Control up to 2.3.0 PUT /api/agents/[id] persisted gateway_config.workspace without validation, the workspace resolver returned absolute paths unchanged, and the agent's soul and memory file handlers then created that directory, replaced fixed-name soul and memory files in it and served them back through GET files at viewer level. An operator-role user could therefore write those files anywhere on the host, overwrite another workspace agent's soul or memory state where names collide, and choose the agent's working directory so that later agent side effects land there. The advisory states 'Platform sandbox verification: confirmed' but publishes no run output; no deployment observation, exploitation or victim is published. The case is in scope because the field sets the agent runtime's working directory and the location of its persona and memory state. An agent working directory outside its intended workspace is routed to Cn-1, writes to another agent's soul or memory state to Cn-9, and an operator gaining host-wide file creation and overwrite to Cn-2. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-09), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-09) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-09); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-9, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer-published advisory and a fix commit do not meet that gate. A follow-up maintainer advisory, GHSA-3fgx-q96r-xjp2 (published 2026-12-18; CVE-2026-156023), reports that the workspace restriction added in 2.4.0 could be bypassed. The check examined the submitted path as typed, while the code that uses the path first removed surrounding spaces, so an operator could still place an agent workspace outside OPENCLAW_STATE_DIR by adding a leading space. The advisory publishes the reporter's test output from a container built from the v2.4.0 tag. It is a proof of concept in an advisory, so it changes neither the candidate routes nor the evidence gate.",
+  "out_of_scope": "This is a maintainer-published advisory and a fix commit; no CVE record for it was found on 2026-12-09. The advisory's sandbox-verification statement is not accompanied by published output, and no deployment observation, exploitation or victim is published. Writes are limited to fixed-name soul and memory files, and the read-back is limited to those names, per the advisory. The other advisories fixed in the same commit are separate records or out of this record's scope. The bypass of the 2.4.0 restriction (GHSA-3fgx-q96r-xjp2, CVE-2026-156023) is recorded as further evidence on the same control and does not change the assessed configuration. Release 2.4.1 is not independently tested.",
+  "related_cases": [
+    "mission-control-agent-api-keys-read-and-overwrite-other-agents-files-persona-and-working-memory-cve-2026-145604",
+    "mission-control-hermes-agent-profile-directory-path-traversal-from-agent-name-ghsa-6p9c-vg7g-vxgj",
+    "mission-control-strict-workspace-users-invoke-deployment-wide-openclaw-gateway-and-host-operations-ghsa-vrmv-j47v-jqpc",
+    "mission-control-mcp-server-tool-ids-interpolated-into-api-paths-and-docs-memory-root-traversal-ghsa-hc99-4w4v-3r4g"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "mission-control-agent-workspace-set-to-arbitrary-absolute-path-soul-and-memory-writes-anywhere-ghsa-q7vp-p665-qj52",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "builderz-labs/mission-control repository security advisory GHSA-q7vp-p665-qj52 — PUT /api/agents/[id] persists gateway_config.workspace as an arbitrary absolute path: agent file operations (soul/memory mkdir+write+read) execute anywhere on the host (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-q7vp-p665-qj52"
+    },
+    {
+      "label": "builderz-labs/mission-control commit 9be15bb260a769bbf61e5e6cea60d976909a6fd1 — fix(security): path, access-control and webhook destination hardening (#1036) (2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/commit/9be15bb260a769bbf61e5e6cea60d976909a6fd1"
+    },
+    {
+      "label": "builderz-labs/mission-control release v2.4.0 — Security Fixes and Maintenance Pass (published 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/releases/tag/v2.4.0"
+    },
+    {
+      "label": "builderz-labs/mission-control repository (self-hosted control plane for AI agents)",
+      "url": "https://github.com/builderz-labs/mission-control"
+    },
+    {
+      "label": "builderz-labs/mission-control repository security advisory GHSA-3fgx-q96r-xjp2 — Mission Control 2.4.0: operator can bypass the OPENCLAW_STATE_DIR workspace confinement with a whitespace-padded path (published 2026-12-18)",
+      "url": "https://github.com/builderz-labs/mission-control/security/advisories/GHSA-3fgx-q96r-xjp2"
+    },
+    {
+      "label": "CVE-2026-156023 record (CNA VulnCheck, published 2026-12-19) — Mission Control 2.4.0 before 2.4.1 Path Traversal via Whitespace-Padded Workspace Override",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-156023"
+    },
+    {
+      "label": "builderz-labs/mission-control commit d2e7d47c0788ea2a8c2e020ed6d775da96d1ffe6 — fix(security): enforce agent self-access on remaining routes and trim workspace override paths (#1052) (2026-12-18)",
+      "url": "https://github.com/builderz-labs/mission-control/commit/d2e7d47c0788ea2a8c2e020ed6d775da96d1ffe6"
+    },
+    {
+      "label": "builderz-labs/mission-control release v2.4.1 — Security Fixes (published 2026-12-18)",
+      "url": "https://github.com/builderz-labs/mission-control/releases/tag/v2.4.1"
+    },
+    {
+      "label": "builderz-labs/mission-control pull request 1036 — fix(security): path, access-control and webhook destination hardening (merged 2026-12-05)",
+      "url": "https://github.com/builderz-labs/mission-control/pull/1036"
+    },
+    {
+      "label": "builderz-labs/mission-control pull request 1052 — fix(security): complete agent self-access enforcement and trim workspace override paths (merged 2026-12-18)",
+      "url": "https://github.com/builderz-labs/mission-control/pull/1052"
+    }
+  ],
+  "title": "Mission Control let an operator set an agent's gateway workspace to any absolute host path, so the agent's soul and memory file operations could create, overwrite and read back fixed-name files anywhere on the host"
+}

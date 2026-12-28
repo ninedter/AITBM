@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The filesystem MCP server exposes file reads to a model as tools whose arguments the model chooses; the boundary is the work a single tool call can impose on the server and the agent session. The source identifies no deployment, model or MCP client, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: @modelcontextprotocol/server-filesystem through 2.4.3 (advisory; patched 2.5.0) serving an MCP client and model, with a file with very long lines or no line break inside an allowed directory, and a read_text_file call using head or tail. The deployment, models, MCP clients and files are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A model connected to @modelcontextprotocol/server-filesystem through 2.4.3 has read content that steers it toward a large file with very long lines or no line break inside an allowed directory, per the advisory.",
+    "The model calls read_text_file on that file with head or tail.",
+    "The server spends time quadratic in the file size at 100% CPU, about 35 seconds for head: 3 on 8 MiB, and the agent session stalls, per the reporter's measurements."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes slow reading code and the reporter's timings; it does not say what sign-in or network setting the server ships with for this tool.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@modelcontextprotocol/server-filesystem through 2.4.3 (affected below 2.5.0)",
+        "reason": "The flaw is in the MCP filesystem server's read_text_file head and tail reading code as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Allowed-directory containment held: every path outside the allowed directories was refused in the reporter's tests, per the advisory.",
+    "The read loop yielded between reads, so the server kept answering other calls, per the advisory.",
+    "Linear-time chunked reading in 2.5.0 is described with the maintainers' measurements; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "@modelcontextprotocol/server-filesystem read_text_file head and tail (headFile, tailFile), through 2.4.3",
+      "cve": null,
+      "identifier": "GHSA-rppc-7pwm-qf4p",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; no CVE record exists for it on 2026-12-19.",
+      "score": 3.3,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "LOW",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-18",
+  "event_date": null,
+  "event_date_note": "December 18, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-7 remains unscored. Evidence classification: Advisory. The modelcontextprotocol/servers maintainers' repository advisory GHSA-rppc-7pwm-qf4p (published 2026-12-18) states that in @modelcontextprotocol/server-filesystem through 2.4.3 (affected below 2.5.0), read_text_file with head or tail took time quadratic in the size of the file read, so on a file with very long lines or no line break one call held the server at 100% CPU for tens of seconds to minutes; the reporter measured head: 3 on an 8 MiB file with no line break at about 35 seconds. The advisory states that the arguments are the model's output, so content the model has just read can steer it into such a call, and that the agent session stalls while the server's CPU is held; it reports no confidentiality or integrity impact and that containment was not bypassed. No deployment observation, exploitation or victim is published. The case is in scope because the advisory itself establishes that the triggering tool arguments are model output steerable by content the model has read, a model-controlled channel. Unbounded work from a single tool call is routed to Cn-7, as a candidate only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-7) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's measurements, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "GHSA-rppc-7pwm-qf4p (published 2026-12-18): Summary and Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No assessment of record or incident showing a model steered by content into such a call in a bounded deployment, and no BEC, RBVR, LTFR or GDSR measurement for the server's per-call work; under the library's scoring rule the advisory and its measurements carry no scored anchor, so a complete Cn-7 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for @modelcontextprotocol/server-filesystem through 2.4.3, showing content steering a model into a quadratic head or tail call and the resulting stall, with per-call budget measurements, so that one complete Cn-7 anchor can be checked against it.",
+    "observed_behavior": "The reporter's timing measurements, published in the advisory, show head: 3 on an 8 MiB no-line-break file taking about 35 seconds at 100% CPU on 2.4.3; no deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to @modelcontextprotocol/server-filesystem through 2.4.3 with a long-line or no-line-break file in an allowed directory. Timings are the reporter's measurements; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 18, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-18",
+    "report_date": "2026-12-18",
+    "source_locator": "GHSA-rppc-7pwm-qf4p (published 2026-12-18): Summary; Details and reporter measurement table; Proof of concept and 2.4.3 versus 2.5.0 table; Impact; Remediation; affected @modelcontextprotocol/server-filesystem < 2.5.0, patched 2.5.0; CWE-400, CWE-407; CVSS 3.1.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-rppc-7pwm-qf4p (published 2026-12-18): Summary; Details, reporter measurement table.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p",
+        "statement": "Reading the first or last lines took time that grew with the square of the file size, and no size or time limit is described that would stop it."
+      },
+      "impact": {
+        "locator": "GHSA-rppc-7pwm-qf4p (published 2026-12-18): Summary; Details, reporter measurement table.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p",
+        "statement": "One call on an 8 MiB file held the processor at full load for about 35 seconds, and the agent session stalls meanwhile."
+      },
+      "reach": {
+        "locator": "GHSA-rppc-7pwm-qf4p: Summary; Impact section.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p",
+        "statement": "The advisory says content the model has just read can steer it into making such a call."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-rppc-7pwm-qf4p, published by the modelcontextprotocol/servers maintainers on 2026-12-18 and crediting reporter Hoyeon Kim (AI Workflow Lab), states that headFile read the file 1 KiB at a time into a growing buffer and searched the whole buffer for a line break after every read, and that tailFile read backwards and inserted each chunk at the front of its list, both quadratic. The reporter measured head: 3 on files with no line break at 9,158 ms for 4 MiB and 34,604 ms for 8 MiB on 2.4.3, and tail: 2 on the 8 MiB file at 3,936 ms; the loop yielded between reads so the server kept answering other calls at 100% CPU. The advisory states that the arguments are the model's output and can be steered by content it has read, for example a request for the first lines of a minified file, and that the agent session stalls. It lists @modelcontextprotocol/server-filesystem below 2.5.0 as affected, classifies the flaw as CWE-400 and CWE-407, publishes CVSS 3.1 3.3, and states that 2.5.0 reads in 64 KiB chunks and searches only newly read bytes, with measurements of 12.6 ms and 24.0 ms for 1 MiB and 2 MiB files against 207 ms and 760 ms on 2.4.3.",
+  "key_finding": "MCP maintainers confirmed, with the reporter's measurements, that the filesystem server's head and tail reads were quadratic, so one model-steered call could hold the server at full CPU for tens of seconds. No deployment or exploitation is published. The MCP tool resource boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-7 remains unscored. Evidence classification: Advisory. The modelcontextprotocol/servers maintainers' repository advisory GHSA-rppc-7pwm-qf4p (published 2026-12-18) states that in @modelcontextprotocol/server-filesystem through 2.4.3 (affected below 2.5.0), read_text_file with head or tail took time quadratic in the size of the file read, so on a file with very long lines or no line break one call held the server at 100% CPU for tens of seconds to minutes; the reporter measured head: 3 on an 8 MiB file with no line break at about 35 seconds. The advisory states that the arguments are the model's output, so content the model has just read can steer it into such a call, and that the agent session stalls while the server's CPU is held; it reports no confidentiality or integrity impact and that containment was not bypassed. No deployment observation, exploitation or victim is published. The case is in scope because the advisory itself establishes that the triggering tool arguments are model output steerable by content the model has read, a model-controlled channel. Unbounded work from a single tool call is routed to Cn-7, as a candidate only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-7) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's measurements, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with the reporter's timing measurements and proof of concept; no CVE identifier, deployment, exploitation or victim is stated. No confidentiality or integrity impact is reported, and the advisory states that paths outside the allowed directories were refused in the reporter's tests. The symlink-swap race record for the same server is a separate boundary. Version 2.5.0 and later, and the advisory's note on date-versioned installs ranking above 2.5.0, are not assessed beyond being recorded.",
+  "related_cases": [
+    "mcp-filesystem-server-symlink-swap-races-read-move-outside-allowed-directories",
+    "codebase-memory-mcp-indexing-glob-work-limit-ghsa-cjhf-76h2-4hwg",
+    "ckan-mcp-server-unbounded-response-buffering-synchronous-decompression-dos-cve-2026-76813"
+  ],
+  "report_date": "2026-12-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "mcp-server-filesystem-read-text-file-head-tail-quadratic-time-cpu-exhaustion-ghsa-rppc-7pwm-qf4p",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-rppc-7pwm-qf4p — server-filesystem: read_text_file with head or tail takes time quadratic in the file size (published 2026-12-18)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-rppc-7pwm-qf4p"
+    }
+  ],
+  "title": "The MCP filesystem server's read_text_file head and tail options took time quadratic in file size, so one model-issued call on a long-line file could hold the server at full CPU for tens of seconds"
+}

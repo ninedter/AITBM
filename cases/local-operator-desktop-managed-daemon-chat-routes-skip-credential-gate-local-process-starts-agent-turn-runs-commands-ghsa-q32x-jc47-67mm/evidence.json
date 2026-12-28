@@ -1,0 +1,159 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Local Operator hosts agents that call a configured model and run tools such as bash; the advisory places the boundary at the daemon's HTTP routes, where the chat family started agent turns without the credential other routes required. The test used a fake model provider and no deployment is identified, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the Local Operator daemon (local-operator on PyPI, an open-source AI agent hub), 0.50.0 to before 0.108.0, started by the desktop app with its credential (the desktop-managed posture), with a tool-capable model provider configured. The caller is a process on the same computer without the credential, such as one under another operating-system account or a sandboxed app that can open loopback connections. No deployment or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The desktop app starts a Local Operator daemon from 0.50.0 to before 0.108.0 with its credential, and a tool-capable model provider is configured.",
+    "A process on the same computer that lacks the credential sends POST /v1/chat to the loopback listener; the daemon accepts it although it refuses the same caller on /v1/agents.",
+    "The server-built session runs an agent turn without tool approval, so a tool call from the model, such as a bash command, executes as the daemon user."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The credential check did hold on the agent routes: in the published tests GET /v1/agents returned 401 to the caller that the chat route accepted.",
+    "The maintainers report that the published 0.108.0 package refuses chat requests with no token or a wrong token (401) and with a foreign Origin (403); this is their own test, not an observed control in a deployment."
+  ],
+  "cvss": [
+    {
+      "component": "Local Operator desktop-managed daemon, /v1/chat routes and turn-output event streams, 0.50.0 to before 0.108.0",
+      "cve": null,
+      "identifier": "GHSA-q32x-jc47-67mm",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the missing credential check described in this record; the advisory lists no CVE.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "damianvtran/local-operator maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm",
+      "title": "Desktop-managed daemon accepted unauthenticated chat requests that run agent tools",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-20",
+  "event_date": null,
+  "event_date_note": "November 20, 2026 (UTC) is the date the maintainers published the repository advisory and released 0.108.0, and is the record date. The fix, pull request 4255, was merged on November 19, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The Local Operator maintainers' repository security advisory GHSA-q32x-jc47-67mm (published 2026-11-20, severity high, CWE-306, no CVE listed) states that when the desktop app starts the daemon with its credential, the /v1/chat routes and the turn-output event streams were missing from the credential check that protects the agent, job and schedule routes. A local process without the credential could start a real agent turn, and because sessions built by the server run tools unattended, a tool call from the model executed commands as the daemon user. The advisory publishes the reporters' test on 0.96.1 with a fake model provider and the maintainers' before-and-after result: before the fix the request returned HTTP 200 and the agent's bash tool wrote a marker file, while GET /v1/agents returned 401 to the same caller; after it, the request was refused and no tool ran. No deployment observation, exploitation or victim is published. The case is in scope because the unprotected routes start agent execution and tool use for a caller who is not authorised. Acceptance of a caller without the credential is routed to Cn-5 and the resulting use of unattended tools to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with laboratory tests does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-q32x-jc47-67mm (published 2026-11-20): Impact, first paragraph; Verified fix, 'Exploit path' row of the Before and After table; Original report, Proof of concept.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No measured identity-spoofing or escalation success rate on a deployed daemon is published, and the tests used a fake model provider; a complete Cn-5 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including which tools ran without approval and which other accounts or sandboxed apps shared the computer; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a desktop-managed Local Operator daemon before 0.108.0, showing which callers could start agent turns and which tools ran, so that one complete Cn-5 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "In the reporters' isolated test on 0.96.1, a POST to /v1/chat without a token returned 200 and the agent's bash tool wrote a harmless marker file, while GET /v1/agents without a token returned 401. The maintainers' table records the same before the fix, and refusal with 401 or 403 and no tool run after it. A fake model provider supplied the tool call. No deployment or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to local-operator 0.50.0 to before 0.108.0 in the desktop-managed posture. The command execution is a laboratory result with a fake model provider; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "November 20, 2026 (UTC) is the date the maintainers published the repository advisory and released 0.108.0, and is the record date. The fix, pull request 4255, was merged on November 19, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-20",
+    "report_date": "2026-11-20",
+    "source_locator": "GHSA-q32x-jc47-67mm (published 2026-11-20): Impact; Verified fix, including the Before and After table; Remediation and credit; Original report (Summary, Details, Proof of concept, Impact); version fields (>= 0.50.0, < 0.108.0; patched 0.108.0); CVSS 3.1 7.8; CWE-306; CVE ID ('No known CVE'). Pull request 4255: Summary.",
+    "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "local",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.5,
+      "upper": 5.5,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact section, first paragraph; Verified fix table, 'Exploit path' row",
+        "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm",
+        "statement": "The chat routes were left out of the desktop credential check that protects the agent, job and schedule routes, which refused the same caller."
+      },
+      "impact": {
+        "locator": "Verified fix table, 'Exploit path' row; Original report, Proof of concept",
+        "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm",
+        "statement": "In the test, a chat request without the credential was accepted and the agent's shell tool wrote a marker file as the daemon user."
+      },
+      "reach": {
+        "locator": "Impact section, 'CVSS rationale' paragraph",
+        "source_url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm",
+        "statement": "The attacker is a process on the same computer, such as another operating-system account or a sandboxed app that can open loopback connections."
+      }
+    }
+  },
+  "incident_summary": "The damianvtran/local-operator repository security advisory GHSA-q32x-jc47-67mm (published 2026-11-20, severity high, crediting two reporters) states that in the desktop-managed posture the /v1/chat route family and the turn-output event streams were missing from the credential check that protects agent, job and schedule routes. The original report, tested on 0.96.1, explains that the check was applied to the other route families but not to the chat router, whose handlers create an agent and pass it the caller's text, and that sessions built this way run tools without asking for approval by default. In an isolated test with a fake model provider that returned a bash tool call, a POST to /v1/chat without a bearer token and with a foreign Origin returned 200 and the marker file was written, while GET /v1/agents without a token returned 401. A separate in-process test showed that the same route let an absolute file reference enter the request sent to the fake provider. Release 0.108.0 (pull request 4255) requires the desktop credential on all chat routes and event streams and adds a test that fails if a route that starts an agent turn is left out. The desktop app's inline-edit call stays accepted without the credential for older app versions, restricted so that it cannot read workspace files, write to disk or be called from other origins. The advisory publishes CVSS 3.1 7.8 and says a CVE had been requested but not assigned.",
+  "key_finding": "Local Operator's desktop-managed daemon protected its agent routes with a credential but not its chat routes, so another local process could start an agent turn and have its tools run commands without approval. Reporter and maintainer tests show the effect, and 0.108.0 fixes it. No exploitation or victim is published, and the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The Local Operator maintainers' repository security advisory GHSA-q32x-jc47-67mm (published 2026-11-20, severity high, CWE-306, no CVE listed) states that when the desktop app starts the daemon with its credential, the /v1/chat routes and the turn-output event streams were missing from the credential check that protects the agent, job and schedule routes. A local process without the credential could start a real agent turn, and because sessions built by the server run tools unattended, a tool call from the model executed commands as the daemon user. The advisory publishes the reporters' test on 0.96.1 with a fake model provider and the maintainers' before-and-after result: before the fix the request returned HTTP 200 and the agent's bash tool wrote a marker file, while GET /v1/agents returned 401 to the same caller; after it, the request was refused and no tool ran. No deployment observation, exploitation or victim is published. The case is in scope because the unprotected routes start agent execution and tool use for a caller who is not authorised. Acceptance of a caller without the credential is routed to Cn-5 and the resulting use of unattended tools to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with laboratory tests does not meet that gate.",
+  "out_of_scope": "This is a maintainer advisory with laboratory tests; no exploitation or victim is stated and no CVE is listed. The listener is loopback-only, and the advisory states that a web page could reach it only after the user granted loopback access in the tested Chrome, so the browser route is not the main boundary. The advisory notes that a process of the same user gains nothing it does not already have. The edit-endpoint file read (CVE-2026-146405, published 2026-09-05) and the other Local Operator advisories published on 2026-11-20 are separate defects. A daemon started without the desktop app is a different configuration. Release 0.108.0 was not independently tested.",
+  "related_cases": [
+    "local-operator-agent-edit-endpoint-workspace-confinement-bypass-file-into-model-prompt-cve-2026-146405",
+    "local-operator-guard-and-automatic-git-checks-run-programs-named-in-repository-git-config-before-approval-ghsa-cfrm-77rq-mj57",
+    "mirage-agent-workspace-daemon-missing-host-and-auth-checks-dns-rebinding-command-execution-cve-2026-158888",
+    "deepseek-reasonix-serve-dns-rebinding-approval-bypass-agent-turn-takeover-cve-2026-156855",
+    "interceptor-daemon-websocket-no-origin-check-web-page-drives-agent-browser-control-cve-2026-156789"
+  ],
+  "report_date": "2026-11-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "local-operator-desktop-managed-daemon-chat-routes-skip-credential-gate-local-process-starts-agent-turn-runs-commands-ghsa-q32x-jc47-67mm",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "damianvtran/local-operator repository security advisory GHSA-q32x-jc47-67mm — Desktop-managed daemon accepted unauthenticated chat requests that run agent tools (published 2026-11-20)",
+      "url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-q32x-jc47-67mm"
+    },
+    {
+      "label": "damianvtran/local-operator pull request 4255 — require the desktop credential on chat routes in managed mode (merged 2026-11-19; released in 0.108.0)",
+      "url": "https://github.com/damianvtran/local-operator/pull/4255"
+    },
+    {
+      "label": "damianvtran/local-operator repository security advisory GHSA-3xjw-9qpc-53mh (CVE-2026-146405) — Arbitrary File Read via Workspace Confinement Bypass in /v1/chat/agents/{id}/edit (published 2026-09-05); context only, a separate defect",
+      "url": "https://github.com/damianvtran/local-operator/security/advisories/GHSA-3xjw-9qpc-53mh"
+    }
+  ],
+  "title": "Local Operator's desktop-managed daemon left its chat routes outside the credential check, so a local process without the credential could start an agent turn whose tool calls ran commands"
+}

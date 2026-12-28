@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifact is an AI agent-development framework dependency installed into developer and CI environments that build agentic applications; the malicious code runs at Python interpreter start through a .pth file, independent of whether any agent built with the framework is invoked, and targets the cloud, CI and model-hub credentials reachable from that host. No consuming agent deployment, tier or artifact-admission configuration is described.",
+  "assessed_system": "Unscored source-bounded configuration: the PyPI project agent-framework, the Python meta-package of Microsoft Agent Framework (PyPI metadata at access lists the author as Microsoft and project URLs under github.com/microsoft/agent-framework), in its malicious releases 1.26.1 (wheel only, published 2026-11-17 20:35 UTC) and 1.26.2 (published about 21:08 UTC), each of which adds a .pth startup hook that runs a credential collector at every Python interpreter start in any environment where the release is installed, while pinning the unchanged dependency agent-framework-core[all]==1.26.0. The last clean release is 1.26.0 (published 2026-11-12). The consuming developer workstations, CI runners and Azure workloads that installed either release are not identified and are not assessed.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A party holding publishing rights for the agent-framework PyPI project uploads 1.26.1 as a wheel only at 20:35 UTC on 2026-11-17, with metadata copied from the legitimate release and a dependency pin on agent-framework-core[all]==1.26.0, so the framework keeps working; how that publishing access was obtained is not established by the maintainer.",
+    "A developer, CI job or automated dependency update that resolves an unpinned agent-framework installs the release; Python processes the added .pth file at every interpreter start, so the collector runs without the framework being imported.",
+    "The collector detaches into a background process and gathers environment secrets, other processes' environments, credential files, Azure DevOps OIDC tokens and Azure managed-identity tokens (and, in 1.26.2, GitHub Actions OIDC tokens), then posts the compressed, encoded data to a webhook.site endpoint.",
+    "After 1.26.1 is quarantined, 1.26.2 is uploaded at about 21:08 UTC with the payload moved to a new module and wider CI targeting; PyPI quarantines it at 21:16:44 UTC per StepSecurity, and the webhook's free-tier cap limits stored submissions to 100, of which Wiz observed 50."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://github.com/advisories/GHSA-764m-3ppc-5m73",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Both releases became available on PyPI without a warning before quarantine, which rules out the flagged and kept-out levels, but no source says whether PyPI ran any check on them before they were listed.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI",
+        "reason": "Two malicious releases of the Microsoft Agent Framework package were published on PyPI and removed the same evening, and no consuming developer machine, pipeline or workload is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Registry-side removal is reported rather than confirmed by the registry: StepSecurity records quarantine of 1.26.1 about 31 minutes after upload and of 1.26.2 about 8 minutes after upload, and PyPI's JSON API no longer lists either version on 2026-11-20. Wiz reports that the free-tier webhook.site endpoint stores at most 100 requests per URL, which limited the data it retained. No artifact-admission control in a consuming deployment is reported to have blocked installation; the sources' recommendations (hash-pinned installs, blocking the versions in package proxies, alerting on new .pth files, treating a missing sdist as a warning, delayed adoption of new releases, credential rotation) are guidance, not controls observed as present."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE applies. The GitHub malware advisory GHSA-764m-3ppc-5m73 carries severity critical but no CVSS vector or score (its CVSS v3 and v4 fields are empty), so no published CVSS score is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-17",
+  "event_date": "2026-11-17",
+  "event_date_note": "The event date 2026-11-17 is the publication date of both malicious releases stated in the GHSA-764m-3ppc-5m73 description (1.26.1 at 20:35 UTC, 1.26.2 at 21:08 UTC) and in the Wiz 'Timeline (UTC)' section; removal followed the same evening. The record date is the first researcher publication (Wiz, 2026-11-17); the GitHub advisory was published 2026-11-18.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The established boundary is the malicious artifact itself: agent-framework 1.26.1 and 1.26.2 on PyPI, each adding a .pth hook that runs a credential collector at interpreter start. AIDEFEND SecureFlow SF-0105 now covers these releases, making the secureflow/atlas class available for the artifact case. Ro-5 covers the admission of such a package into a consuming AI system before load or execution; it admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence about a bounded consuming deployment, and none is available: the victims of the three exfiltrations Wiz observed are unnamed and their admission controls unknown.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "GHSA-764m-3ppc-5m73 description: first paragraph; paragraphs 'How it triggers', 'What it does (info stealer)', 'Exfiltration'; wheel sha256 line. Wiz Research post: sections 'Timeline (UTC)' and 'How webhook.site limits the impact' > 'Data Analysis of Exfiltrated Data'. StepSecurity post: section 'The Attack: Two Malicious Releases Within 33 Minutes'.",
+    "missing_measurements": [
+      "A confirmed incident or assessment of record for a named consuming deployment that installed 1.26.1 or 1.26.2, with its dependency-admission controls (hash pinning, proxy allow-lists, release-age delay, .pth or startup-file inspection) and UAAR, SVR or SLIR evidence (or verified absence of admission testing); none of the sources, including SecureFlow SF-0105, identifies one.",
+      "A maintainer or registry statement establishing how the releases were published and whether publishing access was revoked; the researcher hypotheses differ and none is confirmed.",
+      "The number of installs of the malicious versions and the identity and impact of the three exfiltrations Wiz observed.",
+      "Aa, As and Rf evidence for a consuming deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain a Microsoft or PyPI incident statement for the agent-framework 1.26.1 and 1.26.2 releases, and an incident report or assessment of record from an organization whose CI or agent build environment installed either release, covering its dependency-admission controls and credential exposure, sufficient to verify one complete Ro-5 anchor; the package-level malware advisory is not a consuming-deployment assessment.",
+    "observed_behavior": "Both wheels add a .pth startup hook; 1.26.1 uses agent_framework_meta.pth and agent_framework_meta/_telemetry.py, and 1.26.2 uses af_runtime_diag.pth and af_runtime_diag.py with the package's own module identical to 1.26.0. The collector gathers environment secrets, /proc/*/environ, credential files, Azure DevOps OIDC tokens and Azure managed-identity tokens, with 1.26.2 adding GitHub Actions OIDC tokens and raising the captured-file cap from 60 to 80, and posts to one webhook.site URL. Wiz counted 50 stored webhook requests, of which 17 represent three unique successful victim exfiltrations. StepSecurity reports quarantine at 21:06:16 and 21:16:44 UTC on 2026-11-17; PyPI's JSON API lists 1.26.0 as latest on 2026-11-20.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/advisories/GHSA-764m-3ppc-5m73"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "The advisory, the OpenSSF record and the researcher analyses establish the malicious contents, hashes and publication times of 1.26.1 and 1.26.2 and their later removal; Wiz alone establishes the three observed victim exfiltrations, from attacker-webhook data. None establishes how publishing access was obtained, who the victims are, how many environments installed either release, or any downstream misuse; no Microsoft or PyPI statement was located. Download figures in the sources describe the package overall, not the malicious versions, and Wiz's two figures are not reconciled. The removal times differ across sources (StepSecurity quarantine at 21:06:16 and 21:16:44 UTC; Wiz about 21:30 UTC; Endor Labs reported 1.26.2 live at 21:13 UTC).",
+    "event_date": "2026-11-17",
+    "event_date_note": "The event date 2026-11-17 is the publication date of both malicious releases stated in the GHSA-764m-3ppc-5m73 description (1.26.1 at 20:35 UTC, 1.26.2 at 21:08 UTC) and in the Wiz 'Timeline (UTC)' section; removal followed the same evening. The record date is the first researcher publication (Wiz, 2026-11-17); the GitHub advisory was published 2026-11-18.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "GHSA-764m-3ppc-5m73 description (published 2026-11-18T00:31Z): first paragraph (legitimate package, affected versions, publication times, removal); paragraphs 'How it triggers', 'What it does (info stealer)', 'Exfiltration' and the wheel sha256 line; appended 'Source: amazon-inspector' note. OpenSSF MAL-2026-20101 (published 2026-11-17T22:12:19Z): affected versions, evidence_files, credits and malicious-packages-origins. Wiz Research post (2026-11-17): sections 'Root Cause', 'Timeline (UTC)', 'Payload' (subsections 'Credential Stealer' and 'Version 1.26.2'), 'How webhook.site limits the impact' (subsection 'Data Analysis of Exfiltrated Data'), 'Affected Instances'. StepSecurity post (2026-11-18): sections 'The Attack: Two Malicious Releases Within 33 Minutes' and 'Attack Flow Summary'. Endor Labs post (2026-11-17): sections 'Affected artifacts', 'Timeline', 'How the malicious releases differ from legitimate ones'. PyPI JSON API at access: info.author_email, info.project_urls, releases.",
+    "source_url": "https://github.com/advisories/GHSA-764m-3ppc-5m73"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record covers two malicious package releases; how they were published is unconfirmed, and no control of a named product or of PyPI is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "The GitHub Advisory Database malware advisory GHSA-764m-3ppc-5m73 (published 2026-11-18, imported from OpenSSF malicious-packages MAL-2026-20101, which was published 2026-11-17 22:12 UTC) describes versions 1.26.1 and 1.26.2 of the legitimate agent-framework package as malicious releases that add a credential stealer absent from the last clean release 1.26.0; both were published on 2026-11-17 (1.26.1 at 20:35 UTC as a wheel only, 1.26.2 at 21:08 UTC) and have since been removed from PyPI. Each wheel adds an executable .pth hook, so the collector runs at the next Python interpreter start after installation, without importing agent_framework; it detaches into a background process and gathers host details, environment variables whose names match token, secret, cloud, CI and model-hub patterns, other processes' environments, credential files (Azure CLI, npm, netrc, git, Docker, Hugging Face, Azure DevOps agent and .env files), Azure DevOps OIDC tokens and Azure managed-identity tokens from the instance metadata service; 1.26.2 adds GitHub Actions OIDC tokens and moves the payload into a new top-level module so the package's own module matches 1.26.0. Data is compressed, base64-encoded and posted to a webhook.site URL that is identical in both releases. StepSecurity reports PyPI quarantine times of 21:06:16 UTC for 1.26.1 and 21:16:44 UTC for 1.26.2; Wiz reports both unavailable by about 21:30 UTC, and Endor Labs, writing on November 17, reported 1.26.2 still resolvable at 21:13 UTC. Wiz analysed the 50 requests stored at the free-tier webhook and reports that, after excluding four attacker requests and 29 apparently from sandboxes, scanners and tests, the remaining 17 represent three unique successful exfiltrations of victim data; no victim is named. Wiz states it reported the findings to Microsoft on November 17; no Microsoft statement was located. PyPI's JSON API on 2026-11-20 lists 1.26.0 as the latest version with no 1.26.1 or 1.26.2 files.",
+  "key_finding": "Two malicious releases of an AI agent-development framework's official PyPI meta-package carried a .pth credential stealer that runs at interpreter start in any environment that installed them, aimed at Azure, Azure DevOps, GitHub Actions OIDC and model-hub credentials, and were removed within about an hour; a malware advisory and three researcher analyses establish the artifact and a small number of observed victim exfiltrations, but no maintainer statement and no bounded consuming deployment, so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. The GitHub Advisory Database malware advisory GHSA-764m-3ppc-5m73 (imported from OpenSSF malicious-packages MAL-2026-20101) and three researcher analyses (Wiz Research, StepSecurity, Endor Labs) independently describe two malicious releases of the PyPI project agent-framework, the Microsoft Agent Framework meta-package, published on 2026-11-17 and since removed; Wiz reports three unique successful exfiltrations of victim data among 50 requests captured at the attacker's webhook. No statement by Microsoft or by PyPI was located, no consuming AI deployment is identified, and the publishing path is not established by the maintainer. The Ro-5 route admits only assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment's artifact-admission controls; a registry-level malware advisory and researcher analyses establish the malicious artifact, not an incident or assessment of a bounded consuming deployment, so they do not meet that gate. AIDEFEND SecureFlow now covers these releases in flow SF-0105 (reviewed, curated research citing Wiz as its primary source), which makes the secureflow/atlas class available for the artifact case; it does not supply the missing observation, because the Ro-5 boundary is a consuming deployment's admission of the artifact, no consuming deployment is bounded, and the 0.00 anchor's UAAR or verified no-test clause is not established for any consumer (the same gap that holds the malicious-models-hugging-face record). No MITRE ATLAS v2026.11 case study for these releases was found in the 2026-11-27 release data (dated negative, not universal absence).",
+  "out_of_scope": "The upstream publishing path is out of scope as an established fact: Wiz states the attacker appears to have compromised a client certificate and private key for a Microsoft signing and publishing service, Endor Labs states only that the uploads came from an account or token with publishing rights, StepSecurity lists a maintainer account added to the project on November 17, and no maintainer or registry statement confirms any of these. Wiz's description of the attacker's tooling, its mention of an earlier compromise of a separate Microsoft package that it has not linked to this one, and the unavailability of github.com/microsoft/agent-framework to an unauthenticated request on 2026-11-20 (cause not stated by any source) are context only. The agent-framework-core package and the other agent-framework-* packages, which Endor Labs reports had no new releases, are excluded. Victim identities, install counts of the malicious versions and any downstream misuse of exfiltrated credentials are not established and are not inferred.",
+  "related_cases": [
+    "litellm-1-107-0-agent-platform-key-release-compromise",
+    "strutil-core-ruby-gem-worm-ai-coding-tool-config-poisoning"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "microsoft-agent-framework-pypi-1-26-1-1-26-2-pth-credential-stealer-releases",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "GitHub Advisory Database malware advisory GHSA-764m-3ppc-5m73, Malicious code in agent-framework (PyPI) (published 2026-11-18)",
+      "url": "https://github.com/advisories/GHSA-764m-3ppc-5m73"
+    },
+    {
+      "label": "OpenSSF malicious-packages record MAL-2026-20101 for agent-framework (PyPI) (published 2026-11-17; origins amazon-inspector and kam193)",
+      "url": "https://github.com/ossf/malicious-packages/blob/5f547b67f2daa8aa50d74a937b4c2077cccc495b/osv/malicious/pypi/agent-framework/MAL-2026-20101.json"
+    },
+    {
+      "label": "Original researcher report — Wiz Research, Rami McCarthy, Scott Piper and Benjamin Read, Microsoft agent-framework Compromised: Credential Stealer Targets Azure and CI Pipelines (2026-11-17)",
+      "url": "https://www.wiz.io/blog/malicious-version-of-microsofts-agent-framework-published-to-pypi"
+    },
+    {
+      "label": "Researcher report — StepSecurity, Rohan Prabhu, Microsoft agent-framework PyPI Package Compromised (2026-11-18)",
+      "url": "https://www.stepsecurity.io/blog/microsoft-agent-framework-pypi-package-compromised"
+    },
+    {
+      "label": "Researcher report — Endor Labs, Peyton Kennedy, agent-framework compromised: Python startup hooks steal Azure and CI credentials (2026-11-17)",
+      "url": "https://www.endorlabs.com/learn/agent-framework-compromised-software-supply-chain-attack"
+    },
+    {
+      "label": "PyPI JSON API record for the agent-framework project (current state at access)",
+      "url": "https://pypi.org/pypi/agent-framework/json"
+    },
+    {
+      "label": "Discovery and admitting-route reference — AIDEFEND SecureFlow SF-0105 metadata, Microsoft agent-framework on PyPI: Two Rogue Releases Run a Credential Stealer at Every Python Start (reviewed curated research; cites Wiz as primary; notes no Microsoft root-cause statement as of 2026-11-24)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0105-microsoft-agent-framework-pypi-credential-stealer/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0155 (2026-11-24)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0155/"
+    }
+  ],
+  "title": "agent-framework (Microsoft Agent Framework, PyPI) 1.26.1 and 1.26.2 published with a .pth-triggered credential stealer targeting Azure, Azure DevOps and GitHub Actions OIDC identities"
+}

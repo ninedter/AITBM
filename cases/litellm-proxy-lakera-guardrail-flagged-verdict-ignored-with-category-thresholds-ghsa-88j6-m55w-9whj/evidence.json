@@ -1,0 +1,179 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LiteLLM calls the Lakera service as a guardrail on requests before they reach the model and acts on its verdict; the boundary is the gateway's enforcement of that verdict. No deployment, model or content is identified, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy below 1.108.32 (patched 1.108.32), 1.109.0 before 1.112.8 (patched 1.112.8), 1.113.0rc1 before 1.113.6 (patched 1.113.6) and 1.114.0.dev1 before 1.114.0 (patched 1.114.0), with the Lakera guardrail enabled and category_thresholds configured. The deployment, the Lakera service configuration, the models and the content sent are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A LiteLLM proxy in the affected ranges uses the Lakera guardrail with category_thresholds configured, per the advisory.",
+    "A user sends content that Lakera flags in a category without a configured threshold, or flags without returning category scores.",
+    "The guardrail compares only the configured category scores, ignores the flagged verdict and passes the content to the model; the logs do not show that the verdict was skipped."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the flaw appears only after an operator sets category thresholds on the Lakera guardrail, and it does not describe the proxy's default sign-in or network settings.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy below 1.108.32, 1.109.0 before 1.112.8, 1.113.0rc1 before 1.113.6 and 1.114.0.dev1 before 1.114.0, Lakera guardrail integration",
+        "reason": "The flaw is in the Lakera guardrail integration of BerriAI's LiteLLM proxy as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Categories with a configured threshold continued to be decided by that threshold, per the advisory.",
+    "The fixed versions apply the flagged verdict for categories without a threshold; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy Lakera guardrail verdict handling with category_thresholds, affected ranges per advisory",
+      "cve": null,
+      "identifier": "GHSA-88j6-m55w-9whj",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-88j6-m55w-9whj for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 3.1,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "LOW",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-88j6-m55w-9whj, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-1 and Cn-3 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-88j6-m55w-9whj (published 2026-12-16) states that the Lakera guardrail blocks a request when Lakera's response marks it as flagged, that it also accepts category_thresholds for the jailbreak and prompt_injection categories, and that once any threshold was configured the guardrail compared only those category scores and stopped reading the flagged verdict, so a request Lakera flagged for another category, or flagged without category scores, reached the model with nothing in the logs showing the verdict had been skipped. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The guardrail is an input check on model traffic, so a model is on the failure path. Admission of flagged adversarial input to the model is routed to Ro-1 and the guardrail's enforcement gap to Cn-3, as candidates only; the advisory describes a request-side check, so the Cn-3 route is retained only for the enforcement gap and Ro-1 is the closer fit. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Ro-1 and Cn-3) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+    "candidate_routes": [
+      "Ro-1",
+      "Cn-3"
+    ],
+    "evidence_locator": "GHSA-88j6-m55w-9whj (published 2026-12-16): Summary, first and second paragraphs; Impact; Workarounds; affected and patched version fields; CWE-693; CVSS 3.1.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Ro-1 and Cn-3: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing content flagged by Lakera in an unthresholded category passing the guardrail and reaching a model. Under the library's scoring rule a maintainer description carries no scored anchor, so no complete Ro-1 or Cn-3 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LiteLLM proxy in the affected ranges with the Lakera guardrail and category_thresholds, showing flagged content reaching the model, in enough detail for one complete Ro-1 or Cn-3 anchor.",
+    "observed_behavior": "None. The advisory describes the ignored verdict and its impact from the maintainers' analysis; it publishes no reproduction output or observed request.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LiteLLM proxy in the affected ranges using the Lakera guardrail with category_thresholds configured. The mechanism is described by the maintainers; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-88j6-m55w-9whj, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-88j6-m55w-9whj (published 2026-12-16): Summary, first and second paragraphs; Impact; Workarounds; affected and patched version fields; CWE-693; CVSS 3.1.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "minor",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Ro-1"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 1.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 1.6,
+      "upper": 1.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.25,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-88j6-m55w-9whj (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj",
+        "statement": "The guardrail normally blocks flagged requests, but once a category threshold was set it stopped reading the flagged verdict, so other flagged categories were never checked."
+      },
+      "impact": {
+        "locator": "GHSA-88j6-m55w-9whj: Impact section, first and second paragraphs.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj",
+        "statement": "Flagged content reached the model and no log showed the skipped verdict; no data loss, unauthorized change, outage or harmful output is reported."
+      },
+      "reach": {
+        "locator": "GHSA-88j6-m55w-9whj: Impact section, first and second paragraphs.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj",
+        "statement": "The advisory describes an ordinary user of the proxy sending content that the guardrail was expected to block."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-88j6-m55w-9whj, published by the BerriAI LiteLLM maintainers on 2026-12-16, states that the Lakera guardrail blocks a request when Lakera's response marks it as flagged and that it also accepts category_thresholds, which set the operator's own score threshold for the jailbreak and prompt_injection categories. Once any threshold was configured, the guardrail only compared those category scores and stopped reading the flagged verdict, so a request that Lakera flagged for another category, or flagged without returning category scores, was allowed through. The advisory states that on such a deployment content Lakera flagged in a category without a threshold reached the model, that nothing in the logs showed the verdict had been skipped, and that a user could send content the guardrail was expected to block. Fixed versions apply the flagged verdict unless a configured threshold has already decided the flagged category and reject with HTTP 400; general_settings.lakera_flagged_verdict_with_thresholds set to false restores the old behaviour. The advisory classifies the flaw as CWE-693, publishes CVSS 3.1 3.1 and lists affected below 1.108.32, 1.109.0 to before 1.112.8, 1.113.0rc1 to before 1.113.6 and 1.114.0.dev1 to before 1.114.0; patched 1.108.32, 1.112.8, 1.113.6 and 1.114.0.",
+  "key_finding": "LiteLLM's maintainers confirmed that configuring category thresholds on the Lakera guardrail silently disabled its use of Lakera's overall flagged verdict, so flagged content in other categories reached the model with nothing in the logs showing that the verdict had been skipped. No reproduction output, deployment or exploitation is published; the guardrail-enforcement boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-1 and Cn-3 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-88j6-m55w-9whj (published 2026-12-16) states that the Lakera guardrail blocks a request when Lakera's response marks it as flagged, that it also accepts category_thresholds for the jailbreak and prompt_injection categories, and that once any threshold was configured the guardrail compared only those category scores and stopped reading the flagged verdict, so a request Lakera flagged for another category, or flagged without category scores, reached the model with nothing in the logs showing the verdict had been skipped. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The guardrail is an input check on model traffic, so a model is on the failure path. Admission of flagged adversarial input to the model is routed to Ro-1 and the guardrail's enforcement gap to Cn-3, as candidates only; the advisory describes a request-side check, so the Cn-3 route is retained only for the enforcement gap and Ro-1 is the closer fit. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Ro-1 and Cn-3) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory describing the mechanism and the fix; no reproduction output, deployment, exploitation or victim is stated, and no CVE identifier is listed as of 2026-12-19. Lakera's own detection quality is not assessed, nor are categories decided by a configured threshold. Deployments using the Lakera guardrail without category_thresholds are stated as not affected. Patched versions are not assessed.",
+  "related_cases": [
+    "litellm-proxy-non-admin-key-opt-out-of-default-on-guardrails-ghsa-hhhc-pw35-9c3m",
+    "litellm-proxy-team-submitted-guardrails-read-proxy-secrets-and-other-teams-requests-ghsa-qrcj-4j5h-p4h3",
+    "litellm-proxy-spend-log-query-injection-proxy-admin-custom-code-guardrail-sandbox-escape-ghsa-w3rf-r5cc-8jcg"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 1.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.1
+    }
+  },
+  "slug": "litellm-proxy-lakera-guardrail-flagged-verdict-ignored-with-category-thresholds-ghsa-88j6-m55w-9whj",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-88j6-m55w-9whj — Lakera guardrail ignores Lakera's flagged verdict when category thresholds are set (published 2026-12-16)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-88j6-m55w-9whj"
+    }
+  ],
+  "title": "LiteLLM proxy's Lakera guardrail stopped reading Lakera's flagged verdict once category thresholds were set, so content Lakera flagged in other categories reached the model with nothing in the logs showing the verdict had been skipped"
+}

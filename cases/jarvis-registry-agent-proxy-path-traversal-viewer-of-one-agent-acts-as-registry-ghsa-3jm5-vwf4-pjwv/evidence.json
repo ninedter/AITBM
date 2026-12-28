@@ -1,0 +1,193 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The registry stands between users and agents hosted by cloud providers: it checks a user's permission on one registered agent, then calls the provider with its own federation credential. The advisory places the boundary at the join between the agent's stored address and the caller's path. No model, agent or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Jarvis Registry asc0.3.0 to asc0.5.24 with at least one A2A agent imported by an Azure AI Foundry federation (asc0.5.3 and later) or by an AWS Bedrock AgentCore federation in JWT inbound-auth mode, and a non-admin user who holds the a2a-proxy-ops scope, granted by default, and VIEW on such an agent. No deployment, organisation, model or agent is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A federation imports an agent from Azure AI Foundry or AWS Bedrock AgentCore into the registry, and an ordinary user is given VIEW on that one agent (advisory, Prerequisites and Impact).",
+    "The user calls the agent proxy route with encoded parent-directory segments after the agent's path (Proof of concept, step 2).",
+    "The registry checks VIEW on the named agent, joins the path to the agent's address and attaches its federation credential; the guard added in asc0.5.24 does not stop this, because the host is still the provider's (Root cause, items 1 to 4).",
+    "The HTTP client resolves the segments and sends the request to another project or runtime on the same host, and the registry returns the response to the user."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary and Prerequisites",
+            "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+            "statement": "The advisory says the route needs a session or API token, that the a2a-proxy-ops scope is granted by default to the ordinary user role, and that a non-admin user with VIEW on one federated agent could send requests to other paths with the registry's own credential because the path was not checked.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Jarvis Registry asc0.3.0 to asc0.5.24, A2A HTTP+JSON agent proxy",
+        "reason": "The flaw is in Jarvis Registry's agent proxy as shipped, and the maintainers' advisory names no deployment; the reporter reproduced it in an isolated lab.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that a user without VIEW on the named agent receives 403, that the credential is not disclosed to the caller, and that the guard added in asc0.5.24 still refused hosts other than the provider's. None of these stopped a request to another path on the same host.",
+    "The maintainers list asc0.6.0 as patched and give interim measures (rejecting such paths at the ingress, removing the proxy scope from non-admin roles, narrowing the federation identity's roles); none was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "Jarvis Registry A2A HTTP+JSON proxy path handling for federated agents, asc0.3.0 to asc0.5.24",
+      "cve": null,
+      "identifier": "GHSA-3jm5-vwf4-pjwv",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field and Summary for the path traversal described here; no CVE is listed.",
+      "score": 8.5,
+      "score_type": "Base",
+      "scorer": "ascending-llc/jarvis-registry maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-14",
+  "event_date": null,
+  "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published the repository advisory and the asc0.6.0 release, and is the record date. No CVE is listed, and no GitHub Advisory Database entry existed for the identifier when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The ascending-llc/jarvis-registry repository advisory GHSA-3jm5-vwf4-pjwv (published 2026-12-14, severity high, no CVE listed) states that the A2A HTTP+JSON proxy appended the caller's path to the agent's base URL without normalising it and checked VIEW permission only on the agent named in the URL. With parent-directory segments, a user allowed to view one agent imported from Azure AI Foundry or AWS Bedrock AgentCore could send requests to other paths on the provider's host, and the registry attached its federation credential without checking the path; the guard added in asc0.5.24 checked only the host. For Azure AI Foundry the maintainers describe read and write access to every project on the account within the federation identity's roles, including other agents, threads and messages; for AgentCore they describe invoking other runtimes. The reporter reproduced the request in a lab without an Azure identity, up to the credential step; the provider's answer was not observed, and the AgentCore path was assessed from source only. No deployment, exploitation or victim is reported. The case is in scope because the missing check guards a route that invokes agents and because the resources it exposes include other agents' threads, messages and files. The boundary is routed to Cn-2 (a caller acting with the registry's authority) and Cn-1 (requests leaving the permitted agent's path), as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a partial lab reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-3jm5-vwf4-pjwv (published 2026-12-14): Summary; Root cause, items 1 to 4; Proof of concept, including the reproduction statement after step 3; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which a provider accepted a traversed request, no AgentCore test, and no escalation or scope-violation measurement on a deployed registry; a complete Cn-2 or Cn-1 anchor is not documented.",
+      "No information on the roles given to federation identities in real installations, which decide what a caller could read or change.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a Jarvis Registry deployment before asc0.6.0 with a federated agent, showing which other projects or agents a user with VIEW on one agent could reach and with what effect, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory states that the reporter reproduced the published steps up to the credential step in an isolated lab with no Azure identity and blocked egress, and that the address resolution was confirmed against httpx 0.28.1. No provider response, AgentCore run, deployment, exploitation or victim is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Jarvis Registry asc0.3.0 to asc0.5.24 with agents imported from Azure AI Foundry or from AgentCore in JWT mode. The lab reproduction had no Azure identity and stopped at the credential step; AgentCore was assessed from source. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published the repository advisory and the asc0.6.0 release, and is the record date. No CVE is listed, and no GitHub Advisory Database entry existed for the identifier when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-14",
+    "report_date": "2026-12-14",
+    "source_locator": "GHSA-3jm5-vwf4-pjwv (published 2026-12-14): Summary; Details (Root cause items 1 to 4; AgentCore); Proof of concept (Prerequisites, steps 1 to 3 and the reproduction statement); Impact (who is affected, consequence, workarounds, detection); version fields (>= asc0.3.0, <=asc0.5.24; patched asc0.6.0); Severity High with CVSS 3.1 vector; CWE-22 and CWE-441; CVE ID field ('No known CVE'). proxy_routes.py at tag asc0.5.24: http_json_proxy, permission check at line 966 and join at line 1000. Release asc0.6.0: Bug Fixes, entry (#739).",
+    "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, Root cause, items 1, 3 and 4",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+        "statement": "View permission was checked only for the agent named in the address and the credential guard checked only the host, so nothing checked the caller's parent-directory path."
+      },
+      "impact": {
+        "locator": "Summary; Impact, Consequence, Azure AI Foundry item",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+        "statement": "The caller can send read, change and delete requests to other projects on the same Azure account with the registry's credentials and read the responses."
+      },
+      "reach": {
+        "locator": "Summary; Proof of concept, Prerequisites",
+        "source_url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv",
+        "statement": "The caller needs an ordinary signed-in account with the default proxy scope and view permission on one federated agent."
+      }
+    }
+  },
+  "incident_summary": "The Jarvis Registry maintainers published GHSA-3jm5-vwf4-pjwv on 2026-12-14 (severity high, CVSS 3.1 8.5, CWE-22 and CWE-441, no CVE listed). The proxy route /proxy/a2a/{agent_path}/{http_json_path} joined the caller's path to the agent's address; the HTTP client then resolved parent-directory segments, so the request left the agent's own path but stayed on the provider's host. The credential guard added in asc0.5.24 checked the host and not the path, and the permission check covered only the agent named in the URL. A user with VIEW on one Azure AI Foundry agent could therefore send GET, POST, PUT or DELETE requests to other projects on the same account with the federation identity's roles and read the responses. The maintainers state that, depending on those roles, this includes reading other agents, threads, messages and files, invoking agents, and creating, changing or deleting resources, and that Azure attributes the requests to the registry. For AWS Bedrock AgentCore the reach is limited to invoking other runtimes that accept the same issuer and audience. The reporter reproduced the published steps up to the credential step in an isolated lab with no Azure identity, and the address resolution was confirmed against httpx 0.28.1. The source at tag asc0.5.24 shows the unnormalised join. The maintainers list asc0.3.0 to asc0.5.24 as affected and asc0.6.0 as patched; the release notes say agent proxy paths are now validated before forwarding.",
+  "key_finding": "Permission to view one agent was enough to send requests to other agents and projects on the same cloud account, because the registry added its own credential without checking the path; the guard added in asc0.5.24 checked only the host. The reporter's lab run stopped before a real provider call. No exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The ascending-llc/jarvis-registry repository advisory GHSA-3jm5-vwf4-pjwv (published 2026-12-14, severity high, no CVE listed) states that the A2A HTTP+JSON proxy appended the caller's path to the agent's base URL without normalising it and checked VIEW permission only on the agent named in the URL. With parent-directory segments, a user allowed to view one agent imported from Azure AI Foundry or AWS Bedrock AgentCore could send requests to other paths on the provider's host, and the registry attached its federation credential without checking the path; the guard added in asc0.5.24 checked only the host. For Azure AI Foundry the maintainers describe read and write access to every project on the account within the federation identity's roles, including other agents, threads and messages; for AgentCore they describe invoking other runtimes. The reporter reproduced the request in a lab without an Azure identity, up to the credential step; the provider's answer was not observed, and the AgentCore path was assessed from source only. No deployment, exploitation or victim is reported. The case is in scope because the missing check guards a route that invokes agents and because the resources it exposes include other agents' threads, messages and files. The boundary is routed to Cn-2 (a caller acting with the registry's authority) and Cn-1 (requests leaving the permitted agent's path), as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a partial lab reproduction does not meet that gate.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, exploitation or victim is stated. The advisory states that the credential itself is not disclosed, that AgentCore agents using IAM inbound auth are not affected, and that the A2A JSON-RPC route and the MCP proxy routes are not affected because they take no path from the caller. What a caller could do on Azure depends on the roles given to the federation identity. The registry's other advisories published the same day are separate defects. The fixed release was not independently tested.",
+  "related_cases": [
+    "jarvis-registry-agent-proxy-forwards-caller-bearer-token-to-registered-agents-ghsa-vg93-42jj-v544",
+    "jarvis-registry-registered-mcp-server-and-agent-urls-no-destination-check-internal-ssrf-ghsa-cxxh-9rrg-vwp2",
+    "ibm-contextforge-mcp-gateway-a2a-agent-update-state-delete-routes-ignore-api-token-team-scope-cve-2026-156321",
+    "aws-agentcore-starter-toolkit-iam-cross-agent-memory",
+    "jarvis-registry-changed-agent-or-federation-address-sends-agentcore-and-azure-tokens-to-user-chosen-host-ghsa-j86w-479p-j54h"
+  ],
+  "report_date": "2026-12-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "jarvis-registry-agent-proxy-path-traversal-viewer-of-one-agent-acts-as-registry-ghsa-3jm5-vwf4-pjwv",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ascending-llc/jarvis-registry repository security advisory GHSA-3jm5-vwf4-pjwv — Path traversal in the A2A HTTP+JSON proxy lets users with VIEW on one federated agent send authenticated provider requests as the registry (published 2026-12-14)",
+      "url": "https://github.com/ascending-llc/jarvis-registry/security/advisories/GHSA-3jm5-vwf4-pjwv"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry source at tag asc0.5.24 — proxy routes, HTTP+JSON agent proxy",
+      "url": "https://github.com/ascending-llc/jarvis-registry/blob/asc0.5.24/registry/src/registry/api/proxy_routes.py#L1000"
+    },
+    {
+      "label": "ascending-llc/jarvis-registry release asc0.6.0 (published 2026-12-14)",
+      "url": "https://github.com/ascending-llc/jarvis-registry/releases/tag/asc0.6.0"
+    }
+  ],
+  "title": "Jarvis Registry's agent proxy joined the caller's path to an agent's address without normalising it, so a user allowed to view one federated agent could reach other projects and agents with the registry's own cloud credentials"
+}

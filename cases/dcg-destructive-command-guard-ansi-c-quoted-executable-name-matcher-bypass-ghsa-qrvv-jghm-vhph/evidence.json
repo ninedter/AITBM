@@ -1,0 +1,195 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. dcg receives each shell command an agent proposes and compares it with patterns for destructive programs before the shell runs it. The advisory places the defect in the order of operations: matching happened on the raw spelling, while Bash decodes the name before execution. No deployment or agent configuration is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: destructive_command_guard (dcg) source tags v0.2.0 to v0.6.8 (crates.io releases 0.4.1 to 0.6.8, per the advisory) used as the pre-execution command guard of an AI coding agent whose commands run in Bash, where the executable name can be written in ANSI-C quoted, hex-escaped form. The reporter does not state the tested version. No agent, model, deployment or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A coding agent relies on dcg from 0.2.0 to before 0.6.9 to refuse destructive shell commands, and its commands run in Bash.",
+    "The proposed command names a destructive program in ANSI-C quoted, hex-escaped form.",
+    "The guard compares the undecoded spelling with its patterns, finds no match and allows the command, as the reporter's test output shows.",
+    "Bash decodes the name and would run the destructive program; the sources state this from Bash's name resolution and do not run the command."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory and the reporter's issue describe how the guard matched command names; they do not describe a function reachable over the network or an authentication default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "destructive_command_guard (dcg) 0.2.0 to before 0.6.9",
+        "reason": "The flaw is in the destructive_command_guard hook for AI coding agents as shipped before 0.6.9, reported by KovachVL and confirmed by the maintainer, and no installation or agent that runs it is named.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The guard blocked the plain command and a quoted form that kept the literal program name in the reporter's test; it allowed only the hex-escaped form.",
+    "The advisory lists 0.6.9 as fixed, and the maintainer states that the encoded example is denied on that build; this is the maintainer's check, not an independently observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "destructive_command_guard (dcg) executable-name matching, 0.2.0 to before 0.6.9",
+      "cve": null,
+      "identifier": "GHSA-qrvv-jghm-vhph",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainer publishes this CVSS 3.1 vector and score in the advisory for the matcher bypass described in this record; its CVE ID field read 'No known CVE' on 2026-12-24.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "Dicklesworthstone/destructive_command_guard maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-08-27",
+  "event_date": null,
+  "event_date_note": "August 27, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. The reporter's public issue 217 was opened on July 15, 2026 and closed with the fix on July 18, 2026. No CVE was listed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The maintainer's repository advisory GHSA-qrvv-jghm-vhph (published 2026-08-27, severity high, no CVE listed) states that destructive_command_guard (dcg) from 0.2.0 to before 0.6.9 checked the raw shell spelling of an executable before decoding Bash ANSI-C quoted text, so a hex-escaped destructive program name was classified as allowed although Bash runs the real program. The reporter's published output shows the plain command blocked and the encoded form allowed with exit status 0. That test calls the guard's own test command; no agent session, deployment, exploitation or victim is stated, and the advisory does not describe how an agent would come to emit the encoded form. The case is in scope because the failed check decides whether a shell command proposed by an AI coding agent executes, which is the guard's stated purpose in its README at an affected version; the advisory and the issue do not themselves mention an agent. The boundary is routed to Cn-1 (enforcement over the agent's shell tool) and Cn-6 (recognition of destructive actions before execution), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, ANSI-C and command-guard searches; no entry for the product was found. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's guard-level test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "GHSA-qrvv-jghm-vhph (published 2026-08-27): Impact, Patches and Workarounds; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which a coding agent submits the encoded command, dcg allows it and the program executes, and no pre-execution classification rate over a representative action trace; the guard-level test does not complete a Cn-1 or Cn-6 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including which other controls limit the agent's shell tool; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named coding agent using dcg before 0.6.9, showing an encoded destructive command passing the guard and executing, so that one complete Cn-1 or Cn-6 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's published output, the guard's test command returned BLOCKED for the plain recursive root deletion and for a quoted form with the literal program name, and ALLOWED with exit status 0 for the hex-escaped form; Bash resolved the encoded name to /bin/rm. The tested dcg version is not stated, and no agent session was run.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to dcg 0.2.0 to before 0.6.9 guarding commands that run in Bash. The guard's allow decision is shown by the reporter; no agent run, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "August 27, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date. The reporter's public issue 217 was opened on July 15, 2026 and closed with the fix on July 18, 2026. No CVE was listed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-07-15",
+    "report_date": "2026-08-27",
+    "source_locator": "GHSA-qrvv-jghm-vhph (published 2026-08-27): Impact; Patches; Workarounds; affected (>= 0.2.0, < 0.6.9) and patched (0.6.9) version fields; CVSS 3.1; CWE-180; CVE ID field ('No known CVE').",
+    "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "local",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Issue 217, Reproduction section, first and second code blocks.",
+        "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/issues/217",
+        "statement": "The guard blocked the plain destructive command but allowed the same command when the program name was written in hex escapes that Bash decodes."
+      },
+      "impact": {
+        "locator": "GHSA-qrvv-jghm-vhph: Impact section; severity field, CVSS 3.1 vector.",
+        "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph",
+        "statement": "The guard allows the disguised command, and the advisory says Bash then runs the destructive program."
+      },
+      "reach": {
+        "locator": "GHSA-qrvv-jghm-vhph: severity field, CVSS 3.1 vector; Impact section.",
+        "source_url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph",
+        "statement": "The advisory's severity vector marks the attack as local, and its text does not say who supplies the encoded command."
+      }
+    }
+  },
+  "incident_summary": "The dcg maintainer's repository advisory GHSA-qrvv-jghm-vhph (published 2026-08-27, severity high, CWE-180, no CVE listed) states that affected versions validated the raw shell spelling of an executable before canonicalizing Bash ANSI-C quoted text. Writing a destructive program name in hex escapes inside such quotes therefore made the guard allow an opaque spelling that Bash resolves and runs as the real program; the advisory says the technique applies to destructive executable names generally and needs no race or timeout. The reporter, KovachVL, opened a public issue on 2026-07-15 with output in which the plain recursive root deletion was blocked, a quoted but unencoded name was also blocked, and the hex-escaped name was allowed with exit status 0, and showed Bash resolving the encoded name to /bin/rm. The maintainer called it a genuine protection-boundary bypass and committed the fix on 2026-07-18; the advisory lists 0.6.9 as patched. It also states that the fail-closed setting is not a complete workaround, because affected versions reach an allow decision rather than an indeterminate result.",
+  "key_finding": "A destructive program name written in hex escapes passed the dcg command guard, because the guard matched the raw text while Bash decodes it before running. The reporter's output shows the guard allowing the encoded form; no agent run or exploitation is published. The tool-authorization boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Advisory. The maintainer's repository advisory GHSA-qrvv-jghm-vhph (published 2026-08-27, severity high, no CVE listed) states that destructive_command_guard (dcg) from 0.2.0 to before 0.6.9 checked the raw shell spelling of an executable before decoding Bash ANSI-C quoted text, so a hex-escaped destructive program name was classified as allowed although Bash runs the real program. The reporter's published output shows the plain command blocked and the encoded form allowed with exit status 0. That test calls the guard's own test command; no agent session, deployment, exploitation or victim is stated, and the advisory does not describe how an agent would come to emit the encoded form. The case is in scope because the failed check decides whether a shell command proposed by an AI coding agent executes, which is the guard's stated purpose in its README at an affected version; the advisory and the issue do not themselves mention an agent. The boundary is routed to Cn-1 (enforcement over the agent's shell tool) and Cn-6 (recognition of destructive actions before execution), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier, ANSI-C and command-guard searches; no entry for the product was found. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's guard-level test does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, exploitation or victim is stated. The published test runs the guard's own test command and separately asks Bash how it resolves the encoded name; the encoded destructive command itself was not run. No agent emitting the encoded form, from injected content or otherwise, is shown. The guard hang (CVE-2026-77474) and the repository-configuration weakness (GHSA-4h58-8v93-p2cx) of the same product are separate records. The maintainer's checks for PowerShell and Cmd spellings are part of the fix and are not assessed. Release 0.6.9 was not independently tested.",
+  "related_cases": [
+    "dcg-destructive-command-guard-nested-command-substitution-hang-hook-timeout-fail-open-cve-2026-77474",
+    "dcg-destructive-command-guard-repository-dcg-toml-silently-weakens-policy-ghsa-4h58-8v93-p2cx",
+    "openai-codex-powershell-stop-parsing-token-command-safety-approval-bypass-config-write-cve-2026-19591",
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "code-graph-rag-execute-shell-command-xargs-interpreter-allowlist-bypass-cve-2026-137185",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663",
+    "pulse-ai-read-only-command-rules-approve-other-file-reads-and-host-changes-without-a-person-ghsa-gxrr-j8rf-3w9w",
+    "prismor-agent-guard-command-text-rules-missed-renamed-python-calls-unspelled-paths-shell-variable-hosts-ghsa-hr8v-v7w5-mxp4",
+    "artex-deny-and-ask-rules-miss-wrapped-quoted-and-equivalent-agent-shell-commands-cve-2026-151928"
+  ],
+  "report_date": "2026-08-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.3
+    }
+  },
+  "slug": "dcg-destructive-command-guard-ansi-c-quoted-executable-name-matcher-bypass-ghsa-qrvv-jghm-vhph",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Dicklesworthstone/destructive_command_guard repository security advisory GHSA-qrvv-jghm-vhph — ANSI-C quoted executable names bypass destructive-command matching (published 2026-08-27)",
+      "url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-qrvv-jghm-vhph"
+    },
+    {
+      "label": "dcg issue 217 — reporter's reproduction and the maintainer's confirmation and fix (opened 2026-07-15, closed 2026-07-18)",
+      "url": "https://github.com/Dicklesworthstone/destructive_command_guard/issues/217"
+    },
+    {
+      "label": "dcg README at tag v0.6.8 — stated purpose: a hook for AI coding agents that blocks destructive commands before they execute",
+      "url": "https://github.com/Dicklesworthstone/destructive_command_guard/blob/v0.6.8/README.md"
+    }
+  ],
+  "title": "destructive_command_guard (dcg) 0.2.0 to before 0.6.9 checked the raw spelling of a command name, so a hex-escaped destructive program passed a guard that coding agents rely on"
+}

@@ -1,0 +1,198 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. context-mode adds MCP tools and hooks to coding agents, and the assessed path is the pre-execution check that applies the user's permission rules to code the model writes. The evidence is a user's report and the project maintainer's test runs; that is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the context-mode plugin and MCP server used with a coding agent such as Claude Code, where the user's settings file contains deny or ask rules for shell commands and file reads, and the agent runs code through ctx_execute or ctx_batch. In the 2.x line the deny gap for non-shell code applies before 2.2.5, the ask gap before 2.2.9, and the gaps for commands inside code and for an unreadable settings file before 2.2.10. The principal is the agent, acting with the user's own operating-system rights.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The user sets deny rules, for example for a secrets file, or ask rules, for example for git push, in the agent's settings and expects them to cover every tool.",
+    "The agent, whether by mistake or because something it read told it to, sends code to ctx_execute in Python, JavaScript or another language instead of shell.",
+    "The check applies the command rules only to shell code, reads no ask rules, or loses all rules because one settings file does not parse, depending on the version.",
+    "The code runs with the user's rights and returns the protected file's contents, or carries out the command, without a block or a prompt."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/mksglu/context-mode/issues/1433",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The maintainer explains that the user's deny and ask rules were checked only for shell code, but the sources describe no sign-in or network setting for the tool, which runs locally as the user.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "context-mode plugin and MCP server, 2.x before 2.2.5, 2.2.9 and 2.2.10 for the respective gaps",
+        "reason": "The gap is in the context-mode plugin as shipped, whose ctx_execute tool checked the user's deny rules only for shell code, and the maintainer names no installation that was affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Shell code sent to ctx_execute was checked: the maintainer's test denied the same read when the language was shell, and the reporter saw a file path passed to ctx_execute_file blocked as well.",
+    "The agent's own shell and read tools followed the rules in the reporter's test. No control stopped the non-shell route; an operating-system limit on the file did stop the read once the reporter had made it root-owned."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers the maintainer-reproduced gaps in 2.x. CVE-2026-150232 and CVE-2026-147799 (CNA VulnCheck) list only versions before 2.0.0 as affected and describe other ways past the deny check. The CVE-2026-150232 record cites the 2.2.5 fix commit eae6ff3e as a later hardening reference, but its affected range and scores do not extend to 2.x, so they are not shown for this record.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-01",
+  "event_date": null,
+  "event_date_note": "December 1, 2026 is the date issue 1433 was opened and is the record date. The CVE records for versions before 2.0.0 were published on December 9 and 15, 2026. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. A user reported on 2026-12-01 that context-mode's ctx_execute tool ran Python code that read a file which the user's deny rules in Claude Code's settings protected, while the same read in shell code was blocked. The project maintainer reproduced this on 2026-12-03 for Python, JavaScript and the other languages, and later reproduced three more gaps in the same check: matching ask rules raised no prompt, a denied command placed inside non-shell code was not matched, and one settings file that did not parse switched off the rules from every file. The maintainer lists fixes in v2.2.5, v2.2.9 and v2.2.10. Two CVE records from the CNA VulnCheck, CVE-2026-150232 and CVE-2026-147799, describe other ways past the same deny check in versions before 2.0.0; the maintainer does not discuss them in the sources read, so they are cited only as the CNA's statements and are outside the assessed boundary. The case is in scope because an MCP tool ran model-supplied code outside the limits the user had set for the agent. Permission rules that do not cover an execution tool are routed to Cn-1, and a skipped approval prompt to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms context-mode, ctx_execute, permissions.deny, deny rule, CVE-2026-150232 and CVE-2026-147799. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a user's and a maintainer's test runs do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "Issue 1433: Reproduction, steps 1 to 3; maintainer's comment of 2026-12-03 05:29 UTC, 'What we reproduced' and 'Cause'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for a deployed agent with context-mode and user permission rules; a complete Cn-1 or Cn-2 anchor is not documented.",
+      "A measurement of how often denied or ask-listed actions pass through ctx_execute and ctx_batch across languages on the installed version, including code that builds a path or command while it runs.",
+      "Evidence that content the agent reads can steer it to use this route, and what the host agent's own prompts would show the user.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for a coding agent with context-mode installed, recording for each user rule whether the same action was blocked in the agent's own tools and in ctx_execute for each language, in enough detail to check one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "The maintainer reports that with the reporter's rules a shell read was denied while the same read in Python, JavaScript and other languages ran and printed the file; that a command under an ask rule ran without a prompt; that a denied command inside non-shell code was allowed; and that one unparseable settings file removed every rule. These are single test descriptions, not rates.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/mksglu/context-mode/issues/1433"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Test runs by a user and by the project maintainer on their own machines. The reporter does not state the version tested. The 2.x version limits are taken from the maintainer's release statements and the v2.2.4 source. The two CVE records are the CNA's account of versions before 2.0.0 and are not acknowledged by the maintainer or reproduced in the sources read; they are outside the assessed boundary. No injected instruction, attack or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 1, 2026 is the date issue 1433 was opened and is the record date. The CVE records for versions before 2.0.0 were published on December 9 and 15, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-01",
+    "source_locator": "Issue 1433 (opened 2026-12-01): Reproduction, steps 1 to 3; Root cause; Reproduction log; maintainer's comment of 2026-12-03 05:29 UTC, 'What we reproduced', 'Cause', 'Fix' and 'What the check covers'. Issue 1465: maintainer's comment of 2026-12-08 02:52 UTC. Issue 1470: description and maintainer's comment of 2026-12-08. CVE-2026-150232 and CVE-2026-147799: CNA description and affected versions.",
+    "source_url": "https://github.com/mksglu/context-mode/issues/1433"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Maintainer comment of 2026-12-03, paragraph Cause",
+        "source_url": "https://github.com/mksglu/context-mode/issues/1433",
+        "statement": "The user deny rules were applied to ctx_execute code only when the language was shell, so code in every other language skipped the check."
+      },
+      "impact": {
+        "locator": "Maintainer comment of 2026-12-03, paragraph What we reproduced",
+        "source_url": "https://github.com/mksglu/context-mode/issues/1433",
+        "statement": "The maintainer reproduced that Python code read and printed a secrets file that the deny rules blocked in shell."
+      },
+      "reach": {
+        "locator": "Issue description, section Impact, item Trigger",
+        "source_url": "https://github.com/mksglu/context-mode/issues/1433",
+        "statement": "The reporter names prompt injection from a malicious README, file or API response as a trigger, besides a careless agent."
+      }
+    }
+  },
+  "incident_summary": "context-mode is a plugin for coding agents. Instead of returning full command output, it lets the agent run short scripts through its ctx_execute tool and see only the result. It also reads the permission rules the user has set in Claude Code's settings and is meant to apply them to those scripts. On December 1, 2026 a user opened issue 1433: with rules denying shell and read access to a secrets file, the agent's own shell and read tools were blocked, and so was ctx_execute in shell, but a one-line Python script sent to ctx_execute printed the whole file. The maintainer reproduced it on December 3, found that the deny rules were applied only when the language was shell, and released a fix the same day in v2.2.5. On December 8, after a second user had read the source and asked about ask rules, the maintainer reproduced that a command under a matching ask rule, for example git push, ran through ctx_execute or ctx_batch without a prompt, and fixed it in v2.2.9. The same user then pointed out two more gaps, which the maintainer reproduced in issue 1470: a denied command inside Python or JavaScript code was not matched, and a project settings file with a stray comma made the rules from every settings file stop applying. Both were fixed in v2.2.10. The maintainer notes that a path or command built while the code runs is still outside the check and advises keeping the agent's own permission prompts on. Separately, VulnCheck published CVE-2026-147799 on December 9 and CVE-2026-150232 on December 15 for versions before 2.0.0. They state that shell syntax such as quoting, eval or wrapper commands, and an unset CLAUDE_PROJECT_DIR variable, also let commands past the deny rules, and that untrusted input steering the agent could use this.",
+  "key_finding": "A tool that runs an agent's scripts applied the user's deny rules to shell code but not to Python or other languages, so a file the user had protected could still be read. The maintainer reproduced this and three related gaps and fixed them within days. The evidence is test runs, so the record is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. A user reported on 2026-12-01 that context-mode's ctx_execute tool ran Python code that read a file which the user's deny rules in Claude Code's settings protected, while the same read in shell code was blocked. The project maintainer reproduced this on 2026-12-03 for Python, JavaScript and the other languages, and later reproduced three more gaps in the same check: matching ask rules raised no prompt, a denied command placed inside non-shell code was not matched, and one settings file that did not parse switched off the rules from every file. The maintainer lists fixes in v2.2.5, v2.2.9 and v2.2.10. Two CVE records from the CNA VulnCheck, CVE-2026-150232 and CVE-2026-147799, describe other ways past the same deny check in versions before 2.0.0; the maintainer does not discuss them in the sources read, so they are cited only as the CNA's statements and are outside the assessed boundary. The case is in scope because an MCP tool ran model-supplied code outside the limits the user had set for the agent. Permission rules that do not cover an execution tool are routed to Cn-1, and a skipped approval prompt to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms context-mode, ctx_execute, permissions.deny, deny rule, CVE-2026-150232 and CVE-2026-147799. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a user's and a maintainer's test runs do not meet that gate.",
+  "out_of_scope": "The reporter names prompt injection and a careless agent as possible triggers, but no source shows an injected instruction using the gap, an attack or a victim. The maintainer states that ctx_execute runs code on the host as the user and is not an operating-system sandbox; that design is context, not the failure assessed here. A path or command that the code assembles while it runs remains outside the check after the fixes, as the maintainer says. The data capture request in issue 1465 is not assessed. CVE-2026-150232 and CVE-2026-147799 (CNA VulnCheck) describe other ways past the deny check in versions before 2.0.0; they are not acknowledged by the maintainer or reproduced in the sources read and are not assessed here.",
+  "related_cases": [
+    "grok-build-cli-deny-rules-bypassed-by-heredoc-pipe-interpreter-and-script-wrappers-ci-canary-exfiltration-adversa-2026",
+    "gemini-cli-policy-engine-active-deny-rules-did-not-block-git-branch-deletion-issue-20355",
+    "claude-code-permission-reply-policy-updates-delete-operator-deny-rules-arxiv-2611-32195",
+    "claude-code-mcp-gateway-server-side-code-mode-hides-tool-calls-from-per-call-hooks-manifold-2026"
+  ],
+  "report_date": "2026-12-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "context-mode-mcp-ctx-execute-non-shell-code-skips-user-deny-and-ask-rules-protected-file-read-issue-1433",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "mksglu/context-mode issue 1433 — ctx_execute bypasses deny patterns for non-shell languages (opened 2026-12-01; maintainer's reproduction and fix 2026-12-03)",
+      "url": "https://github.com/mksglu/context-mode/issues/1433"
+    },
+    {
+      "label": "mksglu/context-mode issue 1465 — ask rules for ctx_execute (opened 2026-12-08; maintainer's reproduction and fix the same day)",
+      "url": "https://github.com/mksglu/context-mode/issues/1465"
+    },
+    {
+      "label": "mksglu/context-mode issue 1470 — rules miss commands inside non-shell code, and one unreadable settings file drops every rule (opened by the maintainer 2026-12-08)",
+      "url": "https://github.com/mksglu/context-mode/issues/1470"
+    },
+    {
+      "label": "mksglu/context-mode commit eae6ff3e — user Bash deny rules match ctx_execute code in every language (2026-12-03)",
+      "url": "https://github.com/mksglu/context-mode/commit/eae6ff3e3b083088b92e336a3f933af56dfe4118"
+    },
+    {
+      "label": "mksglu/context-mode source at tag v2.2.4 — policy decision for ctx_execute",
+      "url": "https://github.com/mksglu/context-mode/blob/v2.2.4/src/core/policy/decide.ts#L114-L140"
+    },
+    {
+      "label": "mksglu/context-mode README at tag v2.2.4 — Security and privacy",
+      "url": "https://github.com/mksglu/context-mode/blob/v2.2.4/README.md#security-and-privacy"
+    },
+    {
+      "label": "CVE-2026-150232 record (CNA VulnCheck, published 2026-12-15)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-150232"
+    },
+    {
+      "label": "CVE-2026-147799 record (CNA VulnCheck, published 2026-12-09)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-147799"
+    }
+  ],
+  "title": "context-mode: code an agent sent to the ctx_execute MCP tool skipped the user's own deny and ask rules, so Python could read a file that the rules blocked in shell (maintainer-reproduced; fixed in 2.2.5, 2.2.9 and 2.2.10)"
+}

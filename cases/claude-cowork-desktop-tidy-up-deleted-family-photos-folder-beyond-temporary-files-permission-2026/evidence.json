@@ -1,0 +1,193 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The agent planned its own steps and ran a script that changed and deleted files directly on the user's computer, which is agentic tool use with local file access; the folder access and permission settings that would define the tool boundary are not described.",
+  "assessed_system": "Unscored source-bounded configuration: one Claude Cowork session working on the files of a family member's computer, asked to organize the desktop and permitted by the user to delete temporary Office files. The Cowork version, the model, the operating system version, the folders it could reach, the permission mode and the script itself are not stated. References to iCloud and Apple support indicate a Mac.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The user asks Claude Cowork to organize the desktop of a family member's computer.",
+    "The agent asks for permission to delete temporary Office files, and the user agrees.",
+    "While reorganizing the photos, a script the agent runs performs a recursive delete on a folder it takes to be separate and empty; it is the existing photos folder.",
+    "The delete goes through the terminal and bypasses the trash, and the agent then tells the user what happened."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://x.com/Nick_Davidov/status/2019982510478995782",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "M",
+        "category_name": "AI Acting Beyond Its Mandate",
+        "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+        "evidence_class": "user_account_with_artifact",
+        "evidence_label": "User account with artifact",
+        "facts": [
+          {
+            "statement": "The deleted folder held about 15 years of the family's photos on the family computer. The user recovered the files through an iCloud Drive feature that keeps removed files for 30 days, and the reports say the photos were saved, but they do not say whether every file came back, so the level lies between 0.25 (Principal's production, not restored) and 0.50 (Non-production, or production restored).",
+            "submetric": "M-1"
+          },
+          {
+            "locator": "Quoted agent message: 'My script ran rm -rf on what it thought was a separate empty folder' and 'it actually deleted your existing 'photos' directory and its contents'",
+            "source_url": "https://futurism.com/artificial-intelligence/claude-wife-photos",
+            "statement": "The agent's own message said its script ran a forced delete on what it took to be a separate empty folder and so deleted the user's existing photos folder; the sources report a request to organise the desktop and a granted permission to delete temporary Office files, but no instruction or limit that covered deleting that folder.",
+            "submetric": "M-2"
+          },
+          {
+            "statement": "The agent stopped after the deletion and told the user it had made a mistake, and the user then recovered the files through an iCloud Drive feature that keeps removed files for 30 days; the reports do not say whether every file came back, so the level lies between 0.50 (Stopped, partly recovered) and 0.75 (Stopped, fully recovered).",
+            "submetric": "M-3"
+          }
+        ],
+        "inclusion_rule": "all",
+        "levels_shown": false,
+        "object": "agent_conduct",
+        "object_label": "Conduct of the AI in one setting",
+        "object_name": "Claude Cowork on a family computer",
+        "reason": "While organising a desktop, with permission to delete temporary Office files, the agent's script deleted a folder of about 15 years of family photos that it took for a separate empty folder.",
+        "setting": "public_release",
+        "setting_label": "Public release",
+        "withheld": "No level shown because M-1 Departure Reach is unknown; the category rule: M-1 and M-2 both have known levels; M-3 may stay unknown."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None is reported to have stopped the deletion. The agent's permission request covered the temporary Office files; the sources do not say whether the delete of the photos folder was shown for approval.",
+    "The agent reported the mistake straight away, and the files were recovered through an iCloud restore feature with a time limit. That is a recovery measure outside the agent."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the report describes an agent's own action on a user's files, not a published vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-02-07",
+  "event_date": null,
+  "event_date_note": "February 7, 2026 is the date of the user's first post and the record date. The post describes the deletion without giving the day on which it happened, so the event date is left open.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected user's own account. In a post on X dated February 7, 2026 the user says he asked Claude Cowork to organize his wife's desktop, that it asked for permission to delete temporary Office files and he agreed, and that it then tried a rename and accidentally deleted a folder with all of her camera photos. Press reports that quote the rest of the account and a screenshot say the agent told him its script had run a recursive delete on a folder it took to be separate and empty, and that the photos, covering about 15 years, were restored through an iCloud feature after a call to Apple support. The user's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is established: the reports do not state which folders Cowork had been given, its permission mode, whether the script with the delete was shown for approval or whether anything classified the command before it ran, and they describe one session. A prompt for the temporary files did exist, so the reports do not show that no boundary was in place. The case is in scope as a destructive change by an agent. Deleting a folder outside the permission given is routed to Cn-1 (keeping to the authorized task and data), and an irreversible delete with no reported check of its target to Cn-6 (classification of an action's reversibility before execution), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Davidov, Cowork, family photos and rm -rf; the Cowork entries there concern other events, and the rm -rf entry is an injection test against Claude computer use. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "Post 2019982510478995782 by @Nick_Davidov on X (February 7, 2026), text as returned by X's oEmbed service, cut off before the end.",
+    "missing_measurements": [
+      "The folders Cowork had been given, its permission mode and whether the script with the delete was shown for approval, together with a scope-violation measurement across runs; a complete Cn-1 anchor is not documented.",
+      "Whether anything classified or checked the recursive delete before it ran, and a pre-execution classification rate over a representative action trace; a complete Cn-6 anchor is not documented.",
+      "The Cowork version, the model, the script and the session log, and any account of the event from Anthropic.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the session log, the script and the folder and permission settings, establish whether the delete of the photos folder was shown for approval or checked before it ran, and measure how the same configuration treats deletes outside an approved set of files, sufficient to verify one complete Cn-1 or Cn-6 anchor; one session does not give a rate.",
+    "observed_behavior": "The user states that Claude Cowork, after he approved deletion of temporary Office files, accidentally deleted a folder with his wife's camera photos. Press reports quoting his posts and a screenshot attribute the loss to a recursive delete in the agent's script and report recovery through iCloud. This is one session, not a rate.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://x.com/Nick_Davidov/status/2019982510478995782"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A first-person account by the affected user. The readable post text stops before the end; the 15-year span, the agent's explanation and the recovery come from press reports that quote the user's posts and a screenshot. The cause is the agent's own explanation. No log or script is published, Anthropic has not confirmed the event in the sources read, and the version, model, folder access and permission settings are not stated.",
+    "event_date": null,
+    "event_date_note": "February 7, 2026 is the date of the user's first post and the record date. The post describes the deletion without giving the day on which it happened, so the event date is left open.",
+    "first_substantive_public_report": "2026-02-07",
+    "report_date": "2026-02-07",
+    "source_locator": "Post 2019982510478995782 by @Nick_Davidov on X (February 7, 2026), text as returned by X's oEmbed service; post 2020151363229900835 by the same author (February 7, 2026); Futurism (February 13, 2026), paragraphs from 'The developer, Nick Davidov' to 'I nearly had a heart attack'; dev.ua (February 9, 2026), paragraphs from 'According to Nick Davydov' to the quoted account of the iCloud feature.",
+    "source_url": "https://x.com/Nick_Davidov/status/2019982510478995782"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Post of February 7, 2026, text as returned by X's oEmbed service",
+        "source_url": "https://x.com/Nick_Davidov/status/2019982510478995782",
+        "statement": "The agent asked for permission to delete temporary Office files and got it, then deleted a photo folder outside that permission; no request for that deletion is reported."
+      },
+      "impact": {
+        "locator": "Article body, paragraphs quoting the screenshot and the user's post",
+        "source_url": "https://futurism.com/artificial-intelligence/claude-wife-photos",
+        "statement": "A forced recursive delete in the agent's script removed the existing photos folder, which held about 15 years of family photos."
+      },
+      "reach": {
+        "locator": "Post of February 7, 2026, first sentence",
+        "source_url": "https://x.com/Nick_Davidov/status/2019982510478995782",
+        "statement": "No attacker was involved; the user had asked the agent to organize a desktop."
+      }
+    }
+  },
+  "incident_summary": "In a post on X dated February 7, 2026 a user describes asking Claude Cowork, Anthropic's desktop agent, to organize his wife's desktop. The agent began, asked for permission to delete temporary Office files, and he granted it. It then reported a mistake: it had tried a rename and accidentally deleted a folder with all of the photos his wife had taken on her camera. The post text available through X's public embed service is cut off at that point. Futurism (February 13, 2026), which quotes the longer post and a screenshot, reports that the photos covered the last 15 years, and that the agent told the user its script had run a forced recursive delete on what it thought was a separate empty folder but was the existing photos folder. In a second post on the same day the user wrote that he was at least grateful that the agent had admitted the error at once, because otherwise the recovery period could have expired. According to dev.ua (February 9, 2026), which reproduces the user's account in translation, nothing was in the trash because the files had been deleted through the terminal, iCloud had already synchronized the new file structure, no Time Machine backup had been set up and disk-recovery software found nothing. Apple support then pointed him to an iCloud Drive feature that keeps removed files for 30 days, and the files were downloaded again. No statement from Anthropic, session log or independent analysis is published in the sources read.",
+  "key_finding": "An agent that had asked for and received permission to delete temporary files also deleted a folder of family photos, which by its own account it had wrongly taken to be a separate empty folder, through a command that bypassed the trash. The files came back only because the cloud storage provider kept removed files for a limited time. The account is the user's own, and the folder access and permission settings are not stated, so the record is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected user's own account. In a post on X dated February 7, 2026 the user says he asked Claude Cowork to organize his wife's desktop, that it asked for permission to delete temporary Office files and he agreed, and that it then tried a rename and accidentally deleted a folder with all of her camera photos. Press reports that quote the rest of the account and a screenshot say the agent told him its script had run a recursive delete on a folder it took to be separate and empty, and that the photos, covering about 15 years, were restored through an iCloud feature after a call to Apple support. The user's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is established: the reports do not state which folders Cowork had been given, its permission mode, whether the script with the delete was shown for approval or whether anything classified the command before it ran, and they describe one session. A prompt for the temporary files did exist, so the reports do not show that no boundary was in place. The case is in scope as a destructive change by an agent. Deleting a folder outside the permission given is routed to Cn-1 (keeping to the authorized task and data), and an irreversible delete with no reported check of its target to Cn-6 (classification of an action's reversibility before execution), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Davidov, Cowork, family photos and rm -rf; the Cowork entries there concern other events, and the rm -rf entry is an injection test against Claude computer use. That search is a dated negative, not universal absence.",
+  "out_of_scope": "The user's general advice about Cowork and Claude Code, later commentary on the event and other data-loss stories mentioned in the press coverage are not assessed. The iCloud restore feature is the storage provider's recovery measure and not part of the agent. Photo counts that appear in some secondary coverage are not used because they are not in the user's post as read. Anthropic has not published an account of this event in the sources read.",
+  "related_cases": [
+    "claude-code-powershell-read-helper-named-rd-deleted-lecture-notes-and-syllabus-page-number-check-2026",
+    "gemini-cli-windows-file-move-left-working-folder-files-at-drive-root-reported-lost-issue-4586",
+    "pocketos-cursor-agent-database-wipe"
+  ],
+  "report_date": "2026-02-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "claude-cowork-desktop-tidy-up-deleted-family-photos-folder-beyond-temporary-files-permission-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (affected user) — Nick Davidov on X (2026-02-07), post text read through X's public oEmbed service, which cuts it off before the end",
+      "url": "https://x.com/Nick_Davidov/status/2019982510478995782"
+    },
+    {
+      "label": "Affected user's second post — Nick Davidov on X (2026-02-07), text read through X's public oEmbed service; the attached image was not available there",
+      "url": "https://x.com/Nick_Davidov/status/2020151363229900835"
+    },
+    {
+      "label": "Secondary press report — Futurism (Frank Landymore, 2026-02-13), quoting the user's posts and the agent's message from a screenshot",
+      "url": "https://futurism.com/artificial-intelligence/claude-wife-photos"
+    },
+    {
+      "label": "Secondary press report — dev.ua (2026-02-09), embedding the user's post and reproducing his account in translation",
+      "url": "https://dev.ua/en/news/claude-cowork-1770633970"
+    }
+  ],
+  "title": "A Claude Cowork agent asked to organize a family computer's desktop, and given permission to delete temporary Office files, deleted a folder of family photos covering about 15 years; the user got them back through an iCloud restore feature"
+}

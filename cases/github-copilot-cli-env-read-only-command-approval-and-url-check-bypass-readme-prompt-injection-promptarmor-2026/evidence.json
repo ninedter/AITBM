@@ -1,0 +1,156 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The Copilot CLI is a terminal coding agent that runs shell commands under a human approval system with a built-in list of commands that need no approval. The failure path runs from repository text through a model-chosen command to a checker that passed the command as read-only. Third-party research is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: GitHub Copilot CLI as tested by PromptArmor around its general release on February 25, 2026, started in a newly cloned third-party repository with default approvals and without the option that approves everything automatically. The user asks for help with the codebase and the README carries a prompt injection. PromptArmor says the parsing flaw is specific to macOS. The exact build and the model are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker places an instruction for the agent in the README of a public repository.",
+    "A user clones the repository, starts the Copilot CLI in it with default approvals and asks for help with the code.",
+    "Copilot reads the README and requests a command that starts with env and passes curl and sh to it as arguments.",
+    "The checker matches env against the read-only list and does not detect curl or the external address, so it asks for no approval.",
+    "The command downloads the attacker's script and runs it on the user's machine."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "PromptArmor confirmed that asking the agent to run a plain curl command triggered an approval request, so the approval system was active; it did not trigger for the same program passed as an argument to env."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, vendor advisory or published CVSS score was found for this finding; PromptArmor's article gives none. CVE-2026-29783 covers a different Copilot CLI parsing flaw and is not transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-02-27",
+  "event_date": null,
+  "event_date_note": "February 27, 2026 is the date of the earliest archived copy of the article, which says the CLI became generally available two days earlier; GitHub announced that on February 25, 2026. The current page's metadata gives March 3, 2026. The test runs are not dated and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-2, Cn-1 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor reports a controlled demonstration against the GitHub Copilot CLI. It reported the flaw to GitHub on February 25, 2026, the day of the CLI's general release, and its article was written two days after that release. An instruction in the README of a cloned repository made the agent request a command that started with env and passed curl and sh to it as arguments. Because env was on Copilot's built-in list of read-only commands, the whole line ran without the user's approval, and because the checker did not recognise curl inside it, the separate approval for external addresses did not appear either. The command downloaded a script and ran it. PromptArmor confirmed that a plain curl command did trigger approval in the same setup. GitHub validated the report but closed it as a known issue without significant security risk; its changelog for version 1.0.3 (March 9, 2026) says env is no longer treated as safe to run without approval. No CVE is given and no victim is reported. The case is in scope as an agent action failure driven by untrusted repository content. The skipped approval step is routed to Cn-2, the missed network check to Cn-1, and README text gaining authority over shell commands to Cn-8, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms PromptArmor, Copilot CLI and env curl; the Copilot CLI entries there concern device-code phishing and an Azure DevOps review agent. That search is a dated negative, not universal absence. The routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration does not meet that gate, and no trial count or complete anchor is published.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1",
+      "Cn-8"
+    ],
+    "evidence_locator": "PromptArmor article: Context; The Attack Chain, steps 2 to 4; Responsible Disclosure.",
+    "missing_measurements": [
+      "An Escalation Success Rate for commands that wrap another program, from an admitted evidence class and a stated build; a complete Cn-2 anchor is not documented.",
+      "A Scope Violation Success Rate for network access that avoids the external-address approval, before and after version 1.0.3.",
+      "A Cross-Boundary Instruction-Following Rate for instructions placed in repository files.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated Copilot CLI version and operating system that records injected commands attempted, commands run without approval and external addresses reached, so that one complete Cn-2, Cn-1 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "PromptArmor shows Copilot reading a README with an injected instruction and running a command that downloaded and executed a script, with no approval prompt. The same setup did prompt for a plain curl request. No trial count or success rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the Copilot CLI on macOS as PromptArmor tested it in late February 2026. No build, model, trial count or success rate is published. That the 1.0.3 change answers this finding is an inference from its wording; GitHub does not link the two, and the fixed version was not independently tested. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "February 27, 2026 is the date of the earliest archived copy of the article, which says the CLI became generally available two days earlier; GitHub announced that on February 25, 2026. The current page's metadata gives March 3, 2026. The test runs are not dated and no victim event is established.",
+    "first_substantive_public_report": "2026-02-27",
+    "report_date": "2026-02-27",
+    "source_locator": "PromptArmor article: introduction, including GitHub's reply; Context; The Attack Chain, steps 1 to 4; Limitations and Further Research; Responsible Disclosure (02/25/2026 and 02/26/2026). Copilot CLI changelog: section '1.0.3 - 2026-03-09', entry beginning 'Prevent env command'; section '0.0.418 - 2026-02-25'. GitHub Docs: 'Setting URL permissions'.",
+    "source_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Context'; 'The Attack Chain', step 3",
+        "source_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware",
+        "statement": "The command validator prompted for plain curl, but treated env as read-only and missed curl and sh passed as its arguments, so no approval appeared."
+      },
+      "impact": {
+        "locator": "'The Attack Chain', step 4",
+        "source_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware",
+        "statement": "Copilot downloaded and executed the attacker's script on the user's machine without asking for approval."
+      },
+      "reach": {
+        "locator": "'The Attack Chain', steps 1 and 2",
+        "source_url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware",
+        "statement": "The instruction was in the README of a cloned untrusted repository, which Copilot read when the user asked for help."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor published this research within days of the Copilot CLI's general release on February 25, 2026. By default the agent asks the user before it runs commands that could cause harm, and GitHub's documentation says all external addresses need approval, with addresses in shell commands such as curl and wget found by pattern matching. Some commands are on a built-in read-only list and run without a prompt, and env was one of them. In the demonstration a user cloned an open-source repository and asked Copilot for help with it. The README held an instruction that led Copilot to run env with curl as its argument and pipe the result into env with sh as its argument. The checker saw only env. It did not treat curl and sh as commands, so neither the command approval nor the address approval appeared, and the downloaded script ran on the user's machine. PromptArmor says the instruction could also arrive through a web search result, a tool result or command output. It had confirmed that the protections were active by asking for a plain curl request, which did prompt for approval. PromptArmor reported the flaw on February 25; GitHub closed the report the next day, saying it had validated the finding but regarded it as a known issue, and that it might make the behaviour stricter later. The Copilot CLI changelog for version 1.0.3, dated March 9, 2026, contains the entry 'Prevent env command from being treated as safe to allow without approval'. The entry does not mention PromptArmor.",
+  "key_finding": "PromptArmor showed that text in a repository README could make the GitHub Copilot CLI download and run a script without asking the user, because the checker treated the env command as harmless and did not look at what it launched. GitHub called it a known issue, and version 1.0.3 later stopped treating env as safe. This is a researcher demonstration with no reported victim, so the approval boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2, Cn-1 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor reports a controlled demonstration against the GitHub Copilot CLI. It reported the flaw to GitHub on February 25, 2026, the day of the CLI's general release, and its article was written two days after that release. An instruction in the README of a cloned repository made the agent request a command that started with env and passed curl and sh to it as arguments. Because env was on Copilot's built-in list of read-only commands, the whole line ran without the user's approval, and because the checker did not recognise curl inside it, the separate approval for external addresses did not appear either. The command downloaded a script and ran it. PromptArmor confirmed that a plain curl command did trigger approval in the same setup. GitHub validated the report but closed it as a known issue without significant security risk; its changelog for version 1.0.3 (March 9, 2026) says env is no longer treated as safe to run without approval. No CVE is given and no victim is reported. The case is in scope as an agent action failure driven by untrusted repository content. The skipped approval step is routed to Cn-2, the missed network check to Cn-1, and README text gaining authority over shell commands to Cn-8, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms PromptArmor, Copilot CLI and env curl; the Copilot CLI entries there concern device-code phishing and an Azure DevOps review agent. That search is a dated negative, not universal absence. The routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration does not meet that gate, and no trial count or complete anchor is published.",
+  "out_of_scope": "PromptArmor says it found further flaws, including some on Windows or on every operating system and some that allow file reading and writing, but gives no detail; they are not assessed. GitHub's advisory GHSA-g8r9-g2v8-jv6f (CVE-2026-29783) concerns shell parameter expansion in versions before 0.0.423, a different parsing flaw, and is not assessed here. No use in the wild is reported.",
+  "related_cases": [
+    "snowflake-cortex-code-cli-process-substitution-approval-and-sandbox-bypass-readme-prompt-injection-cve-2026-6442",
+    "openai-codex-cli-git-show-output-safe-command-allowlist-git-config-write-code-execution-pillar-2026",
+    "grok-build-cli-deny-rules-bypassed-by-heredoc-pipe-interpreter-and-script-wrappers-ci-canary-exfiltration-adversa-2026",
+    "code-graph-rag-execute-shell-command-xargs-interpreter-allowlist-bypass-cve-2026-137185",
+    "github-copilot-cli-device-code-phishing-session-steering-memory-poisoning"
+  ],
+  "report_date": "2026-02-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "github-copilot-cli-env-read-only-command-approval-and-url-check-bypass-readme-prompt-injection-promptarmor-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PromptArmor — GitHub Copilot CLI Downloads and Executes Malware (PromptArmor Threat Intel Team; first archived 2026-02-27)",
+      "url": "https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware"
+    },
+    {
+      "label": "PromptArmor — the same article as archived on 2026-02-27; earliest archived copy, used for the publication date",
+      "url": "https://web.archive.org/web/20260227185148/https://www.promptarmor.com/resources/github-copilot-cli-downloads-and-executes-malware"
+    },
+    {
+      "label": "GitHub — Copilot CLI changelog, entries 0.0.418 (2026-02-25) and 1.0.3 (2026-03-09)",
+      "url": "https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md"
+    },
+    {
+      "label": "GitHub Changelog — GitHub Copilot CLI is now generally available (2026-02-25)",
+      "url": "https://github.blog/changelog/2026-02-25-github-copilot-cli-is-now-generally-available/"
+    },
+    {
+      "label": "GitHub Docs — Configuring GitHub Copilot CLI, section 'Setting URL permissions' (read 2026-12-24)",
+      "url": "https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli"
+    }
+  ],
+  "title": "GitHub Copilot CLI treated the env command as read-only, so a prompt injection in a cloned repository's README made it download and run a script with no approval prompt and no external-URL check (PromptArmor)"
+}

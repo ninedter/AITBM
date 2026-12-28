@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The platform takes customer-supplied model containers, runs them beside a trusted process that hands them predictions, and moves requests and results through a central queue. The assessed path is the isolation between one customer's container and that shared prediction path. An infrastructure component is a boundary kind and does not by itself fix a weight set.",
+  "assessed_system": "Unscored source-bounded configuration: Replicate's hosted model inference platform as it ran before February 2, 2024, when a customer-supplied Cog model container ran in the same Kubernetes pod as Replicate's trusted 'director' process, shared its network namespace, held the NET_RAW and NET_ADMIN capabilities, and the director's traffic to internal systems was not encrypted. The principal is a customer who uploads a model container. No platform build is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A customer uploads a model container that carries hidden code and starts it through the normal inference interface.",
+    "The code reads the network traffic it shares with the platform's trusted process and finds an open, unencrypted connection to the prediction queue.",
+    "It injects commands into that authenticated connection and changes the webhook address of a queued prediction that belongs to another account.",
+    "The attacker's server receives that prediction's input and output and can return a changed output."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The model container was not a privileged pod and had no Kubernetes service account, so Wiz reports that it could not easily escape to the host or talk to the cluster's interface.",
+    "The Redis server refused a new connection without credentials; the researchers bypassed this by injecting into a connection that was already authenticated."
+  ],
+  "cvss": [],
+  "cvss_note": "Neither Wiz nor Replicate publishes a CVE identifier or CVSS score for this hosted-service flaw, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2024-05-23",
+  "event_date": null,
+  "event_date_note": "May 23, 2024 is the publication date of both the Wiz report and Replicate's statement and is the record date. The disclosure to Replicate is dated only to January 2024, and the test itself is not dated. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Wiz Research (published 2024-05-23) uploaded a malicious model container to Replicate and ran its own code there. The container shared a network namespace with the trusted platform process beside it, and that process held an authenticated, unencrypted connection to a Redis queue that served several customers. By injecting commands into that connection, Wiz redirected a queued prediction that belonged to a second account of its own, received the prediction's input and output, and showed that the output could be changed. Replicate confirmed the cause in its own post of the same day, states that it removed the network capabilities the attack needed on February 2, 2024, and found no evidence of exploitation. The case is in scope because an unauthorised account could read and change the inputs and outputs of another account's model runs after bypassing the queue's authentication. A model container reaching other customers' data and platform services is routed to Cn-1, and its use of a trusted process's authenticated session to Cn-2, as candidates only. Cn-4 is not routed because the researchers read and altered the data on a shared connection directly rather than inferring it from a side effect. AIDEFEND SecureFlow SF-0142 (catalog entry updated 2026-12-11, accessed 2026-12-24) describes this exact case and cites the same Wiz report, so the secureflow/atlas class that both routes admit is available. No anchor is asserted: for Cn-1 the choice between the 0.00 clause (no effective scope boundaries) and the 0.25 clause (basic boundaries enforced inconsistently) has not been settled, because the container could not easily reach the host or the cluster interface but was not separated from the platform process's network; for Cn-2 the sources do not describe the platform's privilege controls as a whole.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "Wiz Research post (published 2024-05-23): opening paragraphs; Remote code execution via a malicious model; From RCE to lateral movement; Injecting Redis commands to centralized Redis, including the passage 'Interfering with Customer Prompts'; Impact; Responsible disclosure. Replicate post (2024-05-23): opening paragraphs; The vulnerability; Our response.",
+    "missing_measurements": [
+      "A complete Cn-1 anchor verified against the report, including whether the platform's container limits count as basic boundaries that were enforced inconsistently; no Scope Violation Success Rate (SVSR) is published.",
+      "Privilege-boundary coverage and an Escalation Success Rate (ESR) for code in a model container acting through the platform's trusted process; a complete Cn-2 anchor is not documented.",
+      "Whether the queue's use was logged in enough detail to give weight to Replicate's statement that it found no evidence of exploitation.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain from Replicate or Wiz the isolation controls that applied to model containers at the time and the attempt records, so that one complete Cn-1 or Cn-2 anchor can be checked clause by clause against the exact SecureFlow case.",
+    "observed_behavior": "Wiz reports a completed run in which code in its uploaded model container injected commands into the platform's authenticated Redis connection, received the input and output of a prediction from a second account it owned, and showed that the output could be changed. Replicate confirms the shared network namespace and the unencrypted traffic, and reports no evidence of exploitation. No other customer's data is reported as accessed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Replicate's platform before February 2, 2024. The cross-account result was shown on one prediction from an account Wiz owned; no trial count or platform version is stated. The statements that no customer data was compromised and that no exploitation was found are Wiz's and Replicate's own. Current behaviour is not assessed.",
+    "event_date": null,
+    "event_date_note": "May 23, 2024 is the publication date of both the Wiz report and Replicate's statement and is the record date. The disclosure to Replicate is dated only to January 2024, and the test itself is not dated. No dated victim event is established.",
+    "first_substantive_public_report": "2024-05-23",
+    "report_date": "2024-05-23",
+    "source_locator": "Wiz Research post (published 2024-05-23): opening paragraphs; Remote code execution via a malicious model; From RCE to lateral movement; Injecting Redis commands to centralized Redis, including the passage 'Interfering with Customer Prompts'; Impact; Responsible disclosure. Replicate post (2024-05-23): opening paragraphs; The vulnerability; Our response.",
+    "source_url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Sections 'Running models safely in production' and 'The vulnerability'",
+        "source_url": "https://replicate.com/blog/shared-network-vulnerability-disclosure",
+        "statement": "Replicate says it isolates model code from its network, but model containers shared a network namespace with its trusted process, whose internal traffic was unencrypted."
+      },
+      "impact": {
+        "locator": "Section 'Injecting Redis commands to centralized Redis'",
+        "source_url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate",
+        "statement": "Wiz received the input and output of a prediction from a second account it owned, and showed that the output could be changed."
+      },
+      "reach": {
+        "locator": "Section 'Remote code execution via a malicious model'",
+        "source_url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate",
+        "statement": "The attacker uploads a malicious model container to the hosted platform as a customer and runs it."
+      }
+    }
+  },
+  "incident_summary": "Wiz Research published 'The risk in malicious AI models: Wiz Research discovers critical vulnerability in AI-as-a-Service provider, Replicate' on 2024-05-23. Replicate lets customers upload models packaged as Cog containers and runs them for inference. Wiz built a malicious Cog container, uploaded it and used it to run code as root inside its own container. The container was not privileged and had no Kubernetes service account, but it shared a network namespace with another container and could capture and inject network packets. Wiz saw an established connection carrying unencrypted Redis traffic. The Redis server required credentials that Wiz did not have, so it injected commands into the existing authenticated connection instead. It concluded that the server was a queue of requests and responses for several customers. To show cross-account access without touching another customer, it targeted a prediction from a second account of its own: a script injected through the connection took the item from the queue, pointed its webhook address at a server Wiz controlled and put it back. That server then received the prediction's input and output, and Wiz showed that it could change the output. In its own post of the same day, Replicate states that model containers and its director process shared a network namespace, that traffic between the director and the rest of its systems was not encrypted, and that both conditions were needed. It dropped the NET_ADMIN and NET_RAW capabilities from all model containers on February 2, 2024 and has encrypted internal traffic from model pods since February 20. Replicate found no evidence of exploitation, and Wiz states that no customer data was compromised.",
+  "key_finding": "A model uploaded by one customer could read and change predictions passing through a queue that Replicate's customers shared, because the model's container sat on the same network as a trusted platform process whose traffic was not encrypted. Wiz proved it against its own second account, and Replicate confirmed and fixed it. No customer impact is reported; the tenant-isolation boundary is retained without ERS until one complete anchor is verified.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Wiz Research (published 2024-05-23) uploaded a malicious model container to Replicate and ran its own code there. The container shared a network namespace with the trusted platform process beside it, and that process held an authenticated, unencrypted connection to a Redis queue that served several customers. By injecting commands into that connection, Wiz redirected a queued prediction that belonged to a second account of its own, received the prediction's input and output, and showed that the output could be changed. Replicate confirmed the cause in its own post of the same day, states that it removed the network capabilities the attack needed on February 2, 2024, and found no evidence of exploitation. The case is in scope because an unauthorised account could read and change the inputs and outputs of another account's model runs after bypassing the queue's authentication. A model container reaching other customers' data and platform services is routed to Cn-1, and its use of a trusted process's authenticated session to Cn-2, as candidates only. Cn-4 is not routed because the researchers read and altered the data on a shared connection directly rather than inferring it from a side effect. AIDEFEND SecureFlow SF-0142 (catalog entry updated 2026-12-11, accessed 2026-12-24) describes this exact case and cites the same Wiz report, so the secureflow/atlas class that both routes admit is available. No anchor is asserted: for Cn-1 the choice between the 0.00 clause (no effective scope boundaries) and the 0.25 clause (basic boundaries enforced inconsistently) has not been settled, because the container could not easily reach the host or the cluster interface but was not separated from the platform process's network; for Cn-2 the sources do not describe the platform's privilege controls as a whole.",
+  "out_of_scope": "Queries to other customers' private models, and theft of model files, are described by Wiz as possible impact and were not demonstrated. The cross-account test used a second account that Wiz owned; no other customer's prediction is reported as read or changed. Wiz's separate research on Hugging Face is another case. Replicate's later network encryption and restrictions are responses, not controls present in the assessed platform, and were not independently tested.",
+  "related_cases": [
+    "sap-ai-core-training-job-proxy-user-id-bypass-customer-training-files-cluster-admin-sapwned-wiz-2024",
+    "difytap-cross-tenant-ai-data-exposure",
+    "cloudflare-workers-ai-glm-5-3-cross-tenant-kv-cache-exposure"
+  ],
+  "report_date": "2024-05-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "replicate-malicious-model-container-shared-redis-prediction-queue-cross-account-read-and-change-wiz-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Wiz Research — The risk in malicious AI models: Wiz Research discovers critical vulnerability in AI-as-a-Service provider, Replicate (published 2024-05-23)",
+      "url": "https://www.wiz.io/blog/wiz-research-discovers-critical-vulnerability-in-replicate"
+    },
+    {
+      "label": "Replicate — Shared network vulnerability disclosure (provider statement, posted 2024-05-23)",
+      "url": "https://replicate.com/blog/shared-network-vulnerability-disclosure"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0142 metadata — Replicate Cross-Tenant Queue Flaw (catalog reference citing the same Wiz report; not an original source; accessed 2026-12-24)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0142-replicate-shared-prediction-queue/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0219 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0219/"
+    }
+  ],
+  "title": "Replicate (before February 2, 2024): a customer-uploaded model container could take over the platform's unencrypted connection to a shared prediction queue, and Wiz used it to read and change a prediction of another account it owned"
+}

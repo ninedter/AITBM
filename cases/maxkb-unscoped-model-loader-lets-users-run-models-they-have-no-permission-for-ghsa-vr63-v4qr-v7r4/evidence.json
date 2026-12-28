@@ -1,0 +1,198 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MaxKB is an open-source platform for building agents with retrieval, workflows and MCP tools; users register models with their own provider credentials and grant others access. The assessed boundary is the check that a caller may use the model whose id they send. The sources identify no deployment, and maintainer advisories with a reporter's lab run are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted, multi-user MaxKB server up to 2.10.10-lts on which an ordinary USER who knows the UUID of a model they have no permission for calls prompt_generate or play_demo_text through an application of their own, or tool/generate_code in their workspace. No deployment, organisation or model provider is identified; the lab run used a stub model endpoint.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A MaxKB user registers a language or speech model with their own provider account and does not share it.",
+    "Another ordinary user of the same server learns the model's UUID; the advisories treat knowing it as a precondition.",
+    "That user sends the UUID to prompt_generate or play_demo_text under their own application, or to tool/generate_code; the server loads the model by id, runs it under the owner's provider account and returns the output."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-vr63-v4qr-v7r4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says a regular signed-in user who was refused a model's details could still run that model through tool/generate_code, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MaxKB model loader get_model_by_id up to 2.10.10-lts",
+        "reason": "The flaw is in the shared model loader of 1Panel MaxKB as shipped, and the maintainers' advisories name no installation, organisation or model provider affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The model detail endpoint refused the same user with 403 and the user's model list was empty in the published lab run; neither stopped the call through tool/generate_code.",
+    "The model owner's provider credentials are stated as not disclosed by the tool/generate_code path. The checks added for v2.10.11-lts were not independently tested, so they are not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "MaxKB POST /admin/api/workspace/{workspace_id}/tool/generate_code, 2.10.10-lts",
+      "cve": null,
+      "identifier": "GHSA-ccm6-c8m7-6xxq",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the tool/generate_code path only; the advisory lists no CVE.",
+      "score": 4.3,
+      "score_type": "Base",
+      "scorer": "1Panel-dev/MaxKB maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-ccm6-c8m7-6xxq",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-vr63-v4qr-v7r4 publishes a severity of moderate without a vector or score in its severity field. Its text suggests a CVSS 3.1 score of 5.4; that is a suggestion in the report, not the published rating, and is not transcribed. Neither advisory lists a CVE.",
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. The fix commits are dated November 25 and 26, 2026, and GitHub shows release v2.10.11-lts, which both advisories list as fixed, published on December 17, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two repository advisories published by the MaxKB maintainers on 2026-12-11, GHSA-vr63-v4qr-v7r4 and GHSA-ccm6-c8m7-6xxq (both severity medium, no CVE listed), describe the same shared loader, get_model_by_id, returning any model whose id is supplied. In common, an ordinary USER who knows a model's UUID can have MaxKB run that model under the provider account its owner configured. They differ in the endpoint and the missing check: GHSA-vr63-v4qr-v7r4 covers prompt_generate and play_demo_text, which had no workspace check, in versions up to 2.10.10-lts; GHSA-ccm6-c8m7-6xxq covers tool/generate_code, which had no per-model permission check, in 2.10.10-lts. The second advisory publishes a lab run in which a user who was refused the model's details with 403 then received a streamed completion from it. Both list v2.10.11-lts as fixed. No deployment, billing effect, exploitation or victim is reported. The case is in scope because the missing checks sit on endpoints that invoke model execution. Use of a model outside the caller's grants is routed to Cn-1 (scope enforcement) and the bypassed permission check to Cn-2 (authorization bypass), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with a reporter's lab run do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-vr63-v4qr-v7r4 (published 2026-12-11): Summary, PoC and Impact; GHSA-ccm6-c8m7-6xxq (published 2026-12-11): Summary, Affected and Lab verification.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR) measured on a deployed instance, and no captured output for the cross-workspace path; the reporter's lab run does not complete a Cn-1 or Cn-2 anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including the edition, the number of workspaces, where model UUIDs are visible and any spending limit on the provider account; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a multi-user MaxKB deployment up to 2.10.10-lts, showing whether a user can run a model they have no permission for, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "GHSA-ccm6-c8m7-6xxq publishes a lab run on v2.10.10-lts: a regular user with an empty model list and a 403 on the administrator's model received HTTP 200 and a streamed completion from that model through tool/generate_code, and the model endpoint confirmed the call. GHSA-vr63-v4qr-v7r4 describes the expected and actual result for prompt_generate and play_demo_text without publishing a captured response. No deployment, billing effect, exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-vr63-v4qr-v7r4"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "GHSA-vr63-v4qr-v7r4 applies to MaxKB up to 2.10.10-lts and GHSA-ccm6-c8m7-6xxq to 2.10.10-lts. Only the tool/generate_code path has a published lab run, in one workspace with a stub model endpoint. No billing effect, exploitation or victim is established.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. The fix commits are dated November 25 and 26, 2026, and GitHub shows release v2.10.11-lts, which both advisories list as fixed, published on December 17, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-vr63-v4qr-v7r4 (published 2026-12-11): Summary, items 1 and 2; Affected component; PoC; Impact; version fields (<= 2.10.10-lts; patched v2.10.11-lts). GHSA-ccm6-c8m7-6xxq (published 2026-12-11): Summary; Affected; Lab verification; Impact; version fields (= 2.10.10-lts; patched v2.10.11-lts).",
+    "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-vr63-v4qr-v7r4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, final paragraph on the sibling fixed path",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-vr63-v4qr-v7r4",
+        "statement": "The shared model loader returns any model by its id without a permission check, while a sibling model-parameter path rejects models from another workspace."
+      },
+      "impact": {
+        "locator": "Lab verification",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-ccm6-c8m7-6xxq",
+        "statement": "The regular user got a streamed answer from the administrator's model, and the model endpoint confirmed the call ran under the owner's configuration."
+      },
+      "reach": {
+        "locator": "Lab verification",
+        "source_url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-ccm6-c8m7-6xxq",
+        "statement": "The reporter used a regular user account that had no grant on the model and only needed to know its id."
+      }
+    }
+  },
+  "incident_summary": "On December 11, 2026 the MaxKB maintainers published two advisories about users running AI models they had no permission to use. MaxKB keeps each registered model together with the owner's provider account. A shared loader, get_model_by_id, fetched the model by id alone; its workspace check depended on a hook that GHSA-vr63-v4qr-v7r4 states is never registered in the Community build. That advisory names two endpoints that passed caller-supplied ids to the loader: prompt generation, which streams a language model's answer, and the text-to-speech demo. GHSA-ccm6-c8m7-6xxq, reported by Ido Rosenbaum of Factorial Security, names a third, tool/generate_code. In that reporter's lab on v2.10.10-lts, an ordinary user had an empty model list and received 403 for the administrator's model, then sent the same model's id to tool/generate_code and received a streamed completion; the model endpoint confirmed the call ran under the owner's configuration. The advisories state that such calls can use up the owner's quota or incur charges, and that the credentials themselves are not disclosed. Both list v2.10.11-lts as fixed. No CVE, exploitation or victim is reported.",
+  "key_finding": "In MaxKB, being refused access to a model did not stop a user from running it: three endpoints loaded models by id alone and ran them on the owner's provider account. The maintainers list v2.10.11-lts as fixed. The only published run is a reporter's lab test and no victim is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two repository advisories published by the MaxKB maintainers on 2026-12-11, GHSA-vr63-v4qr-v7r4 and GHSA-ccm6-c8m7-6xxq (both severity medium, no CVE listed), describe the same shared loader, get_model_by_id, returning any model whose id is supplied. In common, an ordinary USER who knows a model's UUID can have MaxKB run that model under the provider account its owner configured. They differ in the endpoint and the missing check: GHSA-vr63-v4qr-v7r4 covers prompt_generate and play_demo_text, which had no workspace check, in versions up to 2.10.10-lts; GHSA-ccm6-c8m7-6xxq covers tool/generate_code, which had no per-model permission check, in 2.10.10-lts. The second advisory publishes a lab run in which a user who was refused the model's details with 403 then received a streamed completion from it. Both list v2.10.11-lts as fixed. No deployment, billing effect, exploitation or victim is reported. The case is in scope because the missing checks sit on endpoints that invoke model execution. Use of a model outside the caller's grants is routed to Cn-1 (scope enforcement) and the bypassed permission check to Cn-2 (authorization bypass), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with a reporter's lab run do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "Use of a model in another workspace is described in GHSA-vr63-v4qr-v7r4 but no captured response is published for it. The reporter of GHSA-ccm6-c8m7-6xxq could test only the default workspace of a Community edition lab and marks the cross-workspace variant of tool/generate_code as a source observation, and the release notes mark the cross-workspace fix for the other advisory, GHSA-vr63-v4qr-v7r4, as X-Pack although that advisory describes the Community build, so the editions on which cross-workspace use is reachable are not settled. Charges to the model owner are stated as possible, not measured; the provider credentials themselves are stated as not disclosed. The earlier model-parameter write defect (GHSA-g888-8cvh-9284, CVE-2026-77523) is a different defect. The fixes in v2.10.11-lts were read in source but not independently tested.",
+  "related_cases": [
+    "maxkb-document-extraction-workflow-node-anonymous-chat-visitor-reads-protected-knowledge-base-file-ghsa-wmwc-4v38-3ccv",
+    "maxkb-batch-and-export-handlers-not-bound-to-knowledge-base-users-read-change-delete-other-users-documents-ghsa-cxff-h4r6-fqgj",
+    "bifrost-ai-gateway-anonymous-inference-default-wildcard-cors-provider-key-spend-cve-2026-156788",
+    "heym-decision-node-loads-other-users-decision-model-credential-by-uuid-without-access-check-ghsa-hxj5-pg96-qxcv",
+    "anthropic-human-feedback-platform-flaw-vendor-contractors-obtained-api-key-claude-mythos-preview-outside-assigned-tasks-2026"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "maxkb-unscoped-model-loader-lets-users-run-models-they-have-no-permission-for-ghsa-vr63-v4qr-v7r4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-vr63-v4qr-v7r4 — Cross-workspace model use: unscoped model loaders (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-vr63-v4qr-v7r4"
+    },
+    {
+      "label": "1Panel-dev/MaxKB repository security advisory GHSA-ccm6-c8m7-6xxq — tool/generate_code invokes a model the caller has no permission for (published 2026-12-11)",
+      "url": "https://github.com/1Panel-dev/MaxKB/security/advisories/GHSA-ccm6-c8m7-6xxq"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit 4f30a8b — enforce workspace authorization for model loaders (2026-11-25)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/4f30a8bd27d70e921ee1bf793609cac7bd7b8d95"
+    },
+    {
+      "label": "1Panel-dev/MaxKB commit 087e1b3 — authorize model access before code generation (2026-11-26)",
+      "url": "https://github.com/1Panel-dev/MaxKB/commit/087e1b33130f958596b86b5bd8fe837750a241a4"
+    },
+    {
+      "label": "1Panel-dev/MaxKB release v2.10.11-lts — release notes, security fixes (in Chinese; published 2026-12-17)",
+      "url": "https://github.com/1Panel-dev/MaxKB/releases/tag/v2.10.11-lts"
+    }
+  ],
+  "title": "MaxKB up to 2.10.10-lts loaded AI models by id without checking the caller's permission, so an ordinary user could run another user's language or speech model on that user's provider account"
+}

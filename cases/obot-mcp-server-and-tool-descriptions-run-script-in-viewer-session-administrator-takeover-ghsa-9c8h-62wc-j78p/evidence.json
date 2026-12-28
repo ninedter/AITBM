@@ -1,0 +1,193 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Obot's README describes a platform that connects AI clients to models and tools and distributes approved MCP servers, with user roles and credentials managed centrally. The advisory places the boundary at the web interface that displays text supplied by MCP servers and catalog authors. No agent, model or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Obot 0.8.0 through 0.28.2, where a user opens the page of an MCP server whose server or tool description is controlled by an attacker. The attacker is either the operator of a remote MCP server added to Obot or an Obot user who can create or edit catalog entries, such as a Power User. No deployment, MCP server or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker controls text that Obot displays: the tool descriptions returned by a remote MCP server that was added to Obot, or a catalog entry the attacker may edit.",
+    "The attacker writes a description that places hostile markup next to a video or frame embed.",
+    "A user opens that server's page. Obot turns the escaped markup back into live HTML and the script runs in the user's session.",
+    "The script calls Obot's APIs as that user. If the user is an Owner or Admin, it can create an API key or an administrator account."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The Obot advisory describes how a crafted description got past the HTML sanitizer but does not describe a default setting that limits who may add remote MCP servers or what a viewer's session can do.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Obot 0.8.0 through 0.28.2 (fixed in 0.29.0)",
+        "reason": "The flaw is in how Obot displays MCP server and tool descriptions as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None for the described input. The advisory states that the sanitizer had escaped the hostile text and that a later step undid this.",
+    "Version 0.29.0 is listed as fixed; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Obot 0.8.0 through 0.28.2, rendering of MCP server and tool descriptions in the web interface",
+      "cve": null,
+      "identifier": "GHSA-9c8h-62wc-j78p",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this vector and score for the description rendering described in this record. The vector assumes low privileges, while the text says a remote MCP server operator needs no Obot account; both are transcribed as published.",
+      "score": 9.0,
+      "score_type": "Base",
+      "scorer": "obot-platform/obot maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. The advisory listed no CVE identifier and had no GitHub Advisory Database entry when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fixed release v0.29.0 had been published on 2026-12-04. No CVE identifier or GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 remains unscored. Evidence classification: Advisory. The obot-platform/obot repository advisory GHSA-9c8h-62wc-j78p (published 2026-12-09, severity critical, no CVE listed) states that Obot showed MCP server and tool descriptions as Markdown and that a crafted description could get past its HTML sanitizer and run JavaScript in the browser of any user who opened that server's page. The script ran with the viewer's session, so an Owner or Admin who looked could lose control of the deployment. A remote MCP server added to Obot could supply such text without its operator having an Obot account. The case is in scope because untrusted MCP server content reaches the application: the tool descriptions the server returns are the attack input. The gain of another user's rights by the author of a description is routed to Cn-2 as a candidate only. Cn-8 is not proposed because the advisory describes the text reaching a browser page, not a model's context. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the Obot entries there concern two access-control flaws fixed in 0.28.2); that search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-9c8h-62wc-j78p (published 2026-12-09): Summary; Am I affected?; Details; Impact; Mitigation; Severity (CVSS 3.1 vector and score); Credits; package and version fields (github.com/obot-platform/obot >= 0.8.0, <= 0.28.2; patched 0.29.0); Weaknesses CWE-79; CVE ID ('No known CVE').",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a description from an MCP server executing in an Obot user's session, and no escalation measurement; under the library's scoring rule the description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including which remote MCP servers were added, who may edit the catalog and which roles view server pages; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for Obot 0.8.0 through 0.28.2 in which an MCP server's description acts with a viewer's rights, so that one complete Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory explains the rendering fault and its impact from the maintainers' analysis; no sample description, run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Obot 0.8.0 through 0.28.2 when a user opens the page of an MCP server with an attacker-controlled description. Maintainer analysis only; no run, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fixed release v0.29.0 had been published on 2026-12-04. No CVE identifier or GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-09",
+    "report_date": "2026-12-09",
+    "source_locator": "GHSA-9c8h-62wc-j78p (published 2026-12-09): Summary; Am I affected?; Details; Impact; Mitigation; Severity (CVSS 3.1 vector and score); Credits; package and version fields (github.com/obot-platform/obot >= 0.8.0, <= 0.28.2; patched 0.29.0); Weaknesses CWE-79; CVE ID ('No known CVE').",
+    "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-3"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Summary and Details",
+        "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p",
+        "statement": "The HTML sanitizer escaped the hostile text, but markup placed next to an embed was parsed back into live HTML by a later step."
+      },
+      "impact": {
+        "locator": "Impact",
+        "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p",
+        "statement": "Script run in an Owner's or Admin's session allows full takeover of the deployment, such as creating an administrator account."
+      },
+      "reach": {
+        "locator": "Am I affected?",
+        "source_url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p",
+        "statement": "The attacker needs either a remote MCP server that was added to Obot or an account that can edit catalog entries."
+      }
+    }
+  },
+  "incident_summary": "The obot-platform maintainers published GHSA-9c8h-62wc-j78p on 2026-12-09 (severity critical, CVSS 3.1 9.0, CWE-79), crediting Mohawwkk. Obot renders the descriptions of MCP servers and their tools as Markdown. To support embedded videos and frames, it processed the already sanitized HTML again: it looked for frame and video markup left as text, built the embed, and parsed the surrounding text back into HTML. That turned text the sanitizer had made harmless back into live markup, so other HTML next to an embed, such as an image with an error handler, ran in the page. The attacker must control a description Obot displays. A remote MCP server added to Obot is enough, and its operator needs no Obot account because Obot shows the tool descriptions the server returns; a user who can create or edit catalog entries is the other route. When a victim opens the server's page, the script can call any API that user may call. Against an Owner or Admin the advisory describes full takeover, for example by creating an API key or a local account with an administrator role. Releases 0.8.0 through 0.28.2 are affected. Version 0.29.0, released on 2026-12-04, builds embeds directly as page elements and no longer turns description text back into HTML.",
+  "key_finding": "Text returned by an outside MCP server could run as code in an Obot administrator's browser and take over the deployment, because a display step undid the sanitizer's work. The maintainers list 0.29.0 as fixed. No run or exploitation is published, so the privilege boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 remains unscored. Evidence classification: Advisory. The obot-platform/obot repository advisory GHSA-9c8h-62wc-j78p (published 2026-12-09, severity critical, no CVE listed) states that Obot showed MCP server and tool descriptions as Markdown and that a crafted description could get past its HTML sanitizer and run JavaScript in the browser of any user who opened that server's page. The script ran with the viewer's session, so an Owner or Admin who looked could lose control of the deployment. A remote MCP server added to Obot could supply such text without its operator having an Obot account. The case is in scope because untrusted MCP server content reaches the application: the tool descriptions the server returns are the attack input. The gain of another user's rights by the author of a description is routed to Cn-2 as a candidate only. Cn-8 is not proposed because the advisory describes the text reaching a browser page, not a model's context. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (the Obot entries there concern two access-control flaws fixed in 0.28.2); that search is a dated negative, not universal absence. Cn-2 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with no published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer advisory; it publishes no run, sample description, exploitation or victim. The attack needs a user to open the affected server's page in the Obot interface. The advisory does not describe any effect of the description on a model or agent. The earlier Obot advisories on OAuth metadata, URL templates, the reserved user name and the OAuth callback are different controls with their own records. The fixed release is not independently tested.",
+  "related_cases": [
+    "obot-mcp-gateway-unvalidated-oauth-resource-metadata-access-token-theft-cve-2026-130766",
+    "obot-mcp-catalog-url-template-host-injection-admin-static-header-disclosure-cve-2026-145652",
+    "obot-mcp-gateway-anonymous-username-rename-access-check-bypass-cve-2026-145654",
+    "obot-mcp-server-oauth-callback-unbound-initiator-upstream-account-linking-cve-2026-145653",
+    "open-generative-ai-desktop-wan2gp-mcp-server-progress-label-dom-xss-local-file-exfiltration-cve-2026-147818",
+    "vscode-mcp-elicitation-notification-server-text-becomes-command-link-cve-2026-120779"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "obot-mcp-server-and-tool-descriptions-run-script-in-viewer-session-administrator-takeover-ghsa-9c8h-62wc-j78p",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "obot-platform/obot repository security advisory GHSA-9c8h-62wc-j78p — MCP server and tool descriptions could run script in the browser of anyone who viewed them (published 2026-12-09)",
+      "url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p"
+    },
+    {
+      "label": "obot-platform/obot release v0.29.0 (published 2026-12-04)",
+      "url": "https://github.com/obot-platform/obot/releases/tag/v0.29.0"
+    },
+    {
+      "label": "obot-platform/obot README (product description; read 2026-12-24)",
+      "url": "https://github.com/obot-platform/obot"
+    }
+  ],
+  "title": "Obot let the description of an MCP server or tool run script in the browser of anyone who opened that server's page, with an administrator's rights if an administrator looked (0.8.0 to 0.28.2, GHSA-9c8h-62wc-j78p)"
+}

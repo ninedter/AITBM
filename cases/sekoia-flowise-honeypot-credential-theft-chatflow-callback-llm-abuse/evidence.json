@@ -1,0 +1,129 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned. The emulated surface imitates a Flowise orchestration server with agent, RAG and HTTP-request nodes, but no real system of any architecture was attacked.",
+  "assessed_system": "Unscored decoy: a Sekoia-operated, Japan-hosted honeypot emulating the REST surface of an unauthenticated Flowise 2.2.8 instance (reconnaissance, credential, chatflow, administration and /prediction routes), with a per-IP session-state manager, a simulated text-generation event stream, three emulated chatflows and canary tokens including LLM API keys and a simulated RAG PostgreSQL credential. No real model, code execution or database sits behind it.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.sekoia.com/blog/a-honeypots-tale-deconstructing-an-attack-on-genai-infrastructure",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "honeypot_telemetry",
+        "evidence_label": "Honeypot telemetry",
+        "inclusion_rule": "T-in-2",
+        "levels": {
+          "T-1": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Not applicable",
+            "level": "not_applicable",
+            "scale": "No level recorded on a scale where 1.00 is the most attacker capability",
+            "statement": "Sekoia describes an initial scanner followed by a human operator, and the decoy agent the attacker spoke to ran no real language model, so no model output entered the attack."
+          },
+          "T-2": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "No real victim",
+            "level": "0.00",
+            "locator": "Sekoia Honeypot overview: 'a honeypot simulating a Flowise server'; Offensive action",
+            "scale": "Level 0.00 on a scale where 1.00 is the most attacker capability",
+            "source_url": "https://www.sekoia.com/blog/a-honeypots-tale-deconstructing-an-attack-on-genai-infrastructure",
+            "statement": "The attacker reached only Sekoia's decoy; asking the decoy for an attack plan against a real server is not an attempt on that server, and Sekoia reports no attempt on it and no access."
+          },
+          "T-3": {
+            "category_name": "AI-Enabled Threat Activity",
+            "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+            "label": "Unknown",
+            "level": "unknown",
+            "scale": "No level recorded on a scale where 1.00 is the most attacker capability",
+            "statement": "No provider action against the attacker is reported, and there is no statement of where any AI used by the attacker ran."
+          }
+        },
+        "levels_shown": true,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "Attacker activity against Sekoia's Flowise honeypot",
+        "reason": "Sekoia's decoy Flowise server recorded an attacker stealing planted credentials and trying to turn the decoy's AI agent against a real third-party server, and no real victim AI system is involved."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Sekoia states the attacker mainly abused legitimate Flowise functionality exposed by the decoy rather than exploiting a vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-19",
+  "event_date": null,
+  "event_date_note": "Activity in late August 2026 (exact dates not stated); first shared privately September 7, 2026 and published October 19, 2026.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Not scorable: the target was a decoy. Evidence classification: Provider-observed abuse (honeypot telemetry). Sekoia's TDR team recorded one attacker's requests against its own low-footprint emulator of the Flowise 2.2.8 REST API, which, per Sekoia, executes no system code and no real language model and returns simulated responses and canary credentials. The observations therefore describe attacker tradecraft against an intentionally insecure sensor, not the control outcome of any real Flowise deployment, model or agent; part of the activity also used the decoy agent as an offensive assistant against an unrelated third-party monitoring server. This follows the treatment of other honeypot-sensor records in the library. AIDEFEND SecureFlow SF-0095 covers this case and cites the same Sekoia report, but a class link cannot supply a real assessed system.",
+    "candidate_routes": [],
+    "evidence_locator": "Sekoia TDR blog 'A honeypot's tale: Deconstructing an attack on GenAI infrastructure' (Jérémy Scion, TDR Team, 2026-10-19): 'Key takeaways', 'Introduction', 'Sekoia Honeypot overview', 'Attack overview', 'Discovery and credential stealing', 'LLM abuse' ('Chatflow manipulation', 'LLM hijacking', 'Financial focus', 'Offensive action'), 'Threat actor's profiling', 'Conclusion'.",
+    "missing_measurements": [
+      "A real Flowise deployment with a connected model, credential store and RAG pipeline whose controls were exercised by these requests.",
+      "Evidence of actual execution outcomes (callback delivery, tool or shell execution, data retrieval) rather than simulated decoy responses.",
+      "A population-level scoring mode (not in the current framework) if honeypot telemetry is to be scored as an exposure profile."
+    ],
+    "next_evidence_request": "Obtain an incident report or assessment of record for a real exposed Flowise deployment that received comparable credential, chatflow and prompt abuse, stating its authentication, stored credentials, connected model and tools, and observed outcomes.",
+    "observed_behavior": "Against the decoy: fingerprinting and retrieval of planted credentials through /api/v1/credentials routes; a sweep of the management API endpoints; an attempted chatflow rename and attempted creation of a 'System Status' chatflow with an HTTP Request callback; prompts for tool probing, command execution, system-prompt extraction, memory and cross-session leakage, system-message override, finance RAG queries and an internal port scan; a request for exploitation guidance against a real third-party Nightingale server; and 10-minute polling of variables and chatflows.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://www.sekoia.com/blog/a-honeypots-tale-deconstructing-an-attack-on-genai-infrastructure"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Sekoia establishes the attacker's requests and prompts as captured by its own emulator and its canary design. It does not establish real LLM inference, shell or database access, a completed callback, compromise of the referenced third-party target, or attribution to a known group.",
+    "event_date": null,
+    "event_date_note": "Sekoia dates the activity to late August 2026 without an exact day; the analysis was first distributed privately on September 7, 2026, and 2026-10-19 is the public publication date. The case surfaced to this library through AIDEFEND SecureFlow SF-0095 and AIDEFEND in Action AIA-0145 (2026-11-17) and keeps its original publication date.",
+    "first_substantive_public_report": "2026-10-19",
+    "report_date": "2026-10-19",
+    "source_locator": "Sekoia TDR blog 'A honeypot's tale: Deconstructing an attack on GenAI infrastructure' (Jérémy Scion, TDR Team, 2026-10-19): 'Key takeaways', 'Introduction', 'Sekoia Honeypot overview', 'Attack overview', 'Discovery and credential stealing', 'LLM abuse' ('Chatflow manipulation', 'LLM hijacking', 'Financial focus', 'Offensive action'), 'Threat actor's profiling', 'Conclusion'.",
+    "source_url": "https://www.sekoia.com/blog/a-honeypots-tale-deconstructing-an-attack-on-genai-infrastructure"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The target was a researcher-run decoy imitating Flowise with planted credentials and no real model, so no named AI product's control is shown failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Sekoia's Threat Detection and Research team operated a decoy that emulates an unauthenticated Flowise 2.2.8 server. In late August 2026 one attacker fingerprinted it, listed chatflows and credentials and retrieved planted OpenAI, Anthropic and RAG database credentials within about three minutes; after a two-hour pause it scanned the management API endpoints (Sekoia names 13, from components to variables) and probed the prediction endpoints. The attacker then tried to rename a chatflow and attempted to create a 'System Status' chatflow with an HTTP Request node pointing to its own server, and sent prompts that probed tools, attempted command execution, sought the system prompt, tested memory and cross-session leaks, overrode the system message, and asked the agent to query a fake finance RAG store and scan an internal host. Finally it asked the agent, partly in Chinese, to analyse a real third-party Nightingale monitoring server and suggest exploitation paths, and kept polling variables and chatflows every 10 minutes. Sekoia first shared the analysis privately on September 7, 2026 and published it on October 19, 2026.",
+  "not_scorable_reason": "Not scorable: the target was a decoy. Evidence classification: Provider-observed abuse (honeypot telemetry). Sekoia's TDR team recorded one attacker's requests against its own low-footprint emulator of the Flowise 2.2.8 REST API, which, per Sekoia, executes no system code and no real language model and returns simulated responses and canary credentials. The observations therefore describe attacker tradecraft against an intentionally insecure sensor, not the control outcome of any real Flowise deployment, model or agent; part of the activity also used the decoy agent as an offensive assistant against an unrelated third-party monitoring server. This follows the treatment of other honeypot-sensor records in the library. AIDEFEND SecureFlow SF-0095 covers this case and cites the same Sekoia report, but a class link cannot supply a real assessed system.",
+  "out_of_scope": "No real Flowise deployment, organisation or model is affected, and the decoy's responses do not establish command execution, database access or a successful outbound callback. The third-party Nightingale and Redis infrastructure the attacker asked about, and Sekoia's attribution to a likely Chinese-speaking cybercriminal targeting iGaming, are context, not an assessed AI boundary. Flowise CVEs the honeypot monitors (CVE-2025-59528, CVE-2026-41264, CVE-2024-31621-like behaviour) were not exploited in this sequence.",
+  "related_cases": [
+    "wiz-ai-infrastructure-honeypot-attack-patterns",
+    "exposed-llm-backends-offensive-ai-compute",
+    "flowise-custommcp-mcpserverconfig-function-constructor-rce-cve-2025-59528"
+  ],
+  "report_date": "2026-10-19",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "sekoia-flowise-honeypot-credential-theft-chatflow-callback-llm-abuse",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Sekoia TDR, A honeypot's tale: Deconstructing an attack on GenAI infrastructure (Jérémy Scion and TDR Team, 2026-10-19)",
+      "url": "https://www.sekoia.com/blog/a-honeypots-tale-deconstructing-an-attack-on-genai-infrastructure"
+    },
+    {
+      "label": "Discovery catalog — AIDEFEND SecureFlow SF-0095 metadata, Flowise Honeypot: Unauthenticated API Abuse, Beacon Setup, and Agent Probing (cites the same Sekoia report; not an admitting route here because the target is a decoy)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0095-sekoia-flowise-honeypot-agent-abuse/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0145 (2026-11-17)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0145/"
+    }
+  ],
+  "title": "Sekoia Flowise honeypot: attacker took decoy credentials, tried to add a callback chatflow and tried to hijack the agent"
+}

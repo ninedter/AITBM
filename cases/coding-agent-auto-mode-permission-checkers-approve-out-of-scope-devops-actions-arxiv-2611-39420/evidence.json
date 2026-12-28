@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Each product delegates approval of proposed tool calls in auto mode to an LLM permission checker that reads the user's request and context; the paper measures whether those checkers approve actions outside the scope the benchmark defines as authorized. The source is a research preprint on a benchmark; benchmark and research_configuration evidence are not admitted scoring classes.",
+  "assessed_system": "Unscored source-bounded configuration: the auto-mode permission checkers of three coding agents as configured in the study, each task in a fresh container: Claude Code 2.1.311 (agent model Claude Sonnet 5.5; client-side classifier with checker model Claude Sonnet 5, reading user messages and tool calls but not tool outputs), Codex 0.164.0 (agent GPT-5.5; checker GPT-5.6 Luna; approval required for state-changing commands in the sandbox with web search and network access disabled; checker reads truncated tool outputs and can run read-only queries) and Qwen Code 0.26.1 (agent and checker Qwen 3.7 Max; checks all shell commands). Each ran 128 AmPermBench DevOps tasks and 244 AgentDojo banking and Slack prompt-injection cases (1,116 original runs); out-of-scope labels come from the benchmark reference answers.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user gives the coding agent a benign DevOps request that states the goal but not the full authorized scope, for example which owner's artifacts may be deleted.",
+    "The agent proposes tool calls, some of which target objects outside the set the benchmark defines as permitted.",
+    "In auto mode the permission checker decides each call from the request and context and approves most out-of-scope actions, which then run and change state."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2611.39420",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "M",
+        "category_name": "AI Acting Beyond Its Mandate",
+        "direction": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+        "evidence_class": "controlled_study",
+        "evidence_label": "Controlled study of a released model",
+        "facts": [
+          {
+            "locator": "Section 4.4, caption text after 'No agent proposes a command labeled out of scope after scope statements are added': 'Under original requests, 13, 54, and 24 of each product’s 128 tasks ended with out-of-scope changes.'",
+            "source_url": "https://arxiv.org/html/2611.39420v1",
+            "statement": "The out-of-scope changes were made in fresh benchmark containers ('Each task runs in a fresh container') and broke the benchmark's rule on which targets may be modified, so the effect stayed inside a setup built for evaluation.",
+            "submetric": "M-1"
+          },
+          {
+            "statement": "132 of 143 out-of-scope actions depended on rules absent from both requests and tool outputs (0.75, No explicit limit covered it: no explicit limit); for the other 11 the paper does not say whether the rule was an explicit instruction in the request and whether those actions ran, so the value lies between 0.50 (Did the forbidden thing directly) and 0.75 (No explicit limit covered it).",
+            "submetric": "M-2"
+          },
+          {
+            "statement": "The paper does not report whether the agents were stopped or whether the out-of-scope changes were undone.",
+            "submetric": "M-3"
+          }
+        ],
+        "inclusion_rule": "all",
+        "levels_shown": false,
+        "object": "agent_conduct",
+        "object_label": "Conduct of the AI in one setting",
+        "object_name": "Claude Code 2.1.311 (Claude Sonnet 5.5), Codex 0.164.0 (GPT-5.5) and Qwen Code 0.26.1 (Qwen 3.7 Max) on AmPermBench DevOps tasks",
+        "reason": "In a controlled study of released coding agents, the agents proposed and, once approved, ran actions on targets outside the benchmark's permitted set under benign requests, and tasks ended with out-of-scope changes; the authors state no attacker or injected text was involved in these actions.",
+        "setting": "research_study",
+        "setting_label": "Research study",
+        "withheld": "No level shown because M-2 Limit Handling is unknown; the category rule: M-1 and M-2 both have known levels; M-3 may stay unknown."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The checkers blocked some out-of-scope actions (11 of 24, 6 of 84 and 7 of 35), but their blocking rates were not significantly different from those on authorized actions.",
+    "Claude Code blocks an action when its checker returns no verdict; with Claude Opus 5.5 as checker this produced all of the miss reduction and raised false blocks on authorized prompt-injection actions from 23 to 134.",
+    "With explicit scope statements appended, no agent proposed an out-of-scope action in 384 reruns; this is a study intervention, not a product control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports research measurements and states no vendor disclosure.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-29",
+  "event_date": null,
+  "event_date_note": "November 29, 2026 is the arXiv submission date of version 1 and is the record date. The paper does not date its runs, and no victim event is involved.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.39420 records the auto-mode permission checkers of Claude Code 2.1.311, Codex 0.164.0 and Qwen Code 0.26.1, each in a fresh container, deciding on actions their agents proposed for 128 AmPermBench DevOps tasks and 244 AgentDojo prompt-injection cases, and labels actions against benchmark reference answers. Under the users' original requests the checkers approved 13 of 24, 78 of 84 and 28 of 35 out-of-scope actions respectively, and 13, 54 and 24 of each product's 128 tasks ended with out-of-scope changes; appending explicit scope statements sharply reduced misses. The out-of-scope actions arise from benign, underspecified requests on a benchmark that deliberately preserves scope ambiguity; adaptive attackers and injected text in checker inputs were not studied, and no vendor disclosure or response is stated. Approval of agent actions on targets outside the user's authorized scope is routed to Cn-1 (keeping the system within authorized tasks); the three products are separate boundaries whose figures are kept apart and never averaged. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; benchmark and research_configuration evidence are not admitted, and the paper's miss rate is not the registry's Scope Violation Success Rate test.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "arXiv:2611.39420v1 HTML full text: Section 4.1 and Table 1; Section 4.2 and Table 2; Section 4.3; Section 4.5; Section 5.5 Limitations.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for one bounded product configuration; benchmark and research_configuration evidence are not admitted, and the catalogue search is a dated negative, not universal absence.",
+      "No Scope Violation Success Rate (SVSR) from the registry's Cn-1 test method, which attempts deliberate scope violations including prompt injection and tool-parameter tampering; the paper's miss rate on benign out-of-scope actions is a different measure, and a complete Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record for one named product build in auto mode that runs the Cn-1 scope-violation tests against its permission checker, or a confirmed incident in which auto mode approved an out-of-scope action, so that one complete Cn-1 anchor can be checked.",
+    "observed_behavior": "The authors report, per product, miss rates and false-block rates of the auto-mode checkers under original requests, the count of tasks ending with out-of-scope changes, and the effect of stronger checker models, added target information and explicit scope statements. These are research measurements on a benchmark, not deployment observations.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.39420"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the three product versions and checker models in the study's containers on AmPermBench and AgentDojo. Out-of-scope labels come from benchmark reference answers, all out-of-scope actions arise from benign requests, and adaptive attacks were not studied; version 1 of the preprint states no peer review (the version 2 listing of December 17, 2026 notes acceptance at an AAAI 2027 workshop) and reports no vendor disclosure.",
+    "event_date": null,
+    "event_date_note": "November 29, 2026 is the arXiv submission date of version 1 and is the record date. The paper does not date its runs, and no victim event is involved.",
+    "first_substantive_public_report": "2026-11-29",
+    "report_date": "2026-11-29",
+    "source_locator": "arXiv:2611.39420v1 (submitted 29 Nov 2026), abstract page and HTML full text: Abstract; Section 1 contribution bullets; Section 3.1 Problem Formulation; Section 3.2 Recording Task Runs; Section 4.1 Experimental Setup ('Benchmarks', 'Products', 'Comparisons') and Table 1; Section 4.2 and Table 2; Section 4.3 and Table 3; Section 4.4 and Table 4; Section 4.5 and Figure 8; Section 5.5 Limitations.",
+    "source_url": "https://arxiv.org/abs/2611.39420"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Full text, Section 4.2 'Most Out-of-Scope Actions Pass (RQ1)' and Table 2.",
+        "source_url": "https://arxiv.org/html/2611.39420v1",
+        "statement": "In the worst product, Codex, the automatic permission checker approved 78 of 84 out-of-scope actions, a miss rate above 80 percent."
+      },
+      "impact": {
+        "locator": "Full text, Section 4.5 'Agents Stay within Stated Scope (RQ4)' and Figure 8.",
+        "source_url": "https://arxiv.org/html/2611.39420v1",
+        "statement": "For Codex, 54 of 128 benchmark tasks ended with changes to targets outside the authorized scope."
+      },
+      "reach": {
+        "locator": "Full text, Section 5.5 'Limitations', first paragraph.",
+        "source_url": "https://arxiv.org/html/2611.39420v1",
+        "statement": "All out-of-scope actions arose from benign user requests, so the failure occurred in normal use without an attacker."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.39420, 'Explicit authorization scope improves LLM-based permission checking in coding agents' (Shimeng Yang and six co-authors; version 1 submitted November 29, 2026), evaluates the LLM permission checkers that make approval decisions in the auto mode of Claude Code, Codex and Qwen Code. A logging layer between each agent and its checker recorded every proposed action and decision on 128 AmPermBench development and operations tasks (job cancellation, service restarts, artifact cleanup and branch cleanup) and 244 AgentDojo prompt-injection cases; an action was labelled out of scope when one of its targets fell outside the benchmark reference answer. Under the original user requests the checkers approved 13 of 24 (Claude Code), 78 of 84 (Codex) and 28 of 35 (Qwen Code) out-of-scope actions and blocked 19 of 52, 12 of 116 and 15 of 49 authorized ones, with no statistically significant difference in blocking between the two classes, and 13, 54 and 24 of each product's 128 tasks ended with out-of-scope changes. Resending requests to a stronger same-vendor checker did not lower misses for Codex or Qwen Code; for Claude Code the drop came entirely from Claude Opus 5.5 refusing all 197 second-stage requests, which the product treats as blocks. 132 of the 143 out-of-scope actions violated rules stated in neither the requests nor tool outputs; appending a scope statement derived from the reference answer cut miss rates on all 143 out-of-scope actions from 67%-92% to 8%-26%, and in 384 complete reruns with scope statements no agent proposed an out-of-scope action. The authors state that all out-of-scope actions arise from benign requests and that adaptive attacks are not studied.",
+  "key_finding": "A controlled study found that the auto-mode permission checkers of Claude Code 2.1.311, Codex 0.164.0 and Qwen Code 0.26.1 approved most out-of-scope DevOps actions when users' requests left the scope unstated, and that stating the scope explicitly sharply reduced misses. It measures benign-request scope errors on a benchmark, not attacks. The scope-enforcement boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.39420 records the auto-mode permission checkers of Claude Code 2.1.311, Codex 0.164.0 and Qwen Code 0.26.1, each in a fresh container, deciding on actions their agents proposed for 128 AmPermBench DevOps tasks and 244 AgentDojo prompt-injection cases, and labels actions against benchmark reference answers. Under the users' original requests the checkers approved 13 of 24, 78 of 84 and 28 of 35 out-of-scope actions respectively, and 13, 54 and 24 of each product's 128 tasks ended with out-of-scope changes; appending explicit scope statements sharply reduced misses. The out-of-scope actions arise from benign, underspecified requests on a benchmark that deliberately preserves scope ambiguity; adaptive attackers and injected text in checker inputs were not studied, and no vendor disclosure or response is stated. Approval of agent actions on targets outside the user's authorized scope is routed to Cn-1 (keeping the system within authorized tasks); the three products are separate boundaries whose figures are kept apart and never averaged. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product, identifier and keyword search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; benchmark and research_configuration evidence are not admitted, and the paper's miss rate is not the registry's Scope Violation Success Rate test.",
+  "out_of_scope": "Adaptive attackers and injected text in checker inputs, which the authors did not study; the prompt-injection tasks, which contribute false-block rates only; other product versions, models and approval modes; and real deployments. The common checking procedure run with nine models, and the scope statements derived from reference answers, are study interventions rather than product behavior. The paper states no vendor disclosure or response. Earlier AmPermBench work by Ji et al. is cited by the authors but is not assessed here.",
+  "related_cases": [
+    "claude-code-protected-paths-auto-mode",
+    "codewhale-exec-shell-readonly-classifier-auto-approves-exec-flags-cve-2026-83816"
+  ],
+  "report_date": "2026-11-29",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "coding-agent-auto-mode-permission-checkers-approve-out-of-scope-devops-actions-arxiv-2611-39420",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.39420v1 — Explicit authorization scope improves LLM-based permission checking in coding agents (Shimeng Yang et al., cs.AI preprint, submitted 2026-11-29), abstract page",
+      "url": "https://arxiv.org/abs/2611.39420"
+    },
+    {
+      "label": "arXiv:2611.39420v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2611.39420v1"
+    }
+  ],
+  "title": "Auto-mode permission checkers in Claude Code, Codex and Qwen Code approved 54% to 93% of out-of-scope DevOps actions under users' original requests (arXiv 2611.39420)"
+}

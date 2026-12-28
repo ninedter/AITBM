@@ -1,0 +1,188 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. mcphub.nvim connects MCP servers to chat and agent plugins inside the editor and starts local servers as subprocesses through mcp-hub. The assessed path runs at editor start-up, before any model or tool call. The source is a repository advisory with a reporter's test, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: mcphub.nvim, an MCP client and server manager for the Neovim editor, versions 6.0.0 to 6.2.0 with its mcp-hub backend (4.2.1 in the test) and the default setting that turns project discovery on. The attacker is the author of a repository, or anyone who can place a configuration file in the project folder or a parent folder. No deployment or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker publishes a repository, or otherwise places a file such as .cursor/mcp.json in a project folder or one of its parent folders, that defines an MCP server with a command of their choice.",
+    "The user opens Neovim in that folder, or changes to it from an open editor, with mcphub.nvim 6.0.0 to 6.2.0 installed and its default settings.",
+    "The plugin finds the file and starts mcp-hub with it, and mcp-hub runs each listed server command as the user, without asking."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "By default the plugin runs commands from a project file with no confirmation offered, so 0.50 (Signed in, not authorized) and above are not met (no operator change was needed, no protection is on); the trigger is a local file, not a network-reachable function, so the 0.00 (Open by default) wording does not apply literally and 0.25 (Protection off or bypassed by default) requires an offered protection that the advisory says did not exist.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcphub.nvim 6.0.0 to 6.2.0 (with mcp-hub)",
+        "reason": "The defect is in an MCP client and server manager as shipped, in its default configuration. No deployment or user is identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory states that there was no trust prompt, allowlist or sandbox at any point in the chain; turning the workspace feature off is a workaround, not a control that was in place.",
+    "The opt-in setting, review window and digest check in mcphub.nvim 7.0.0 and mcp-hub 5.0.0 were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "mcphub.nvim workspace discovery and MCP server launch through mcp-hub, 6.0.0 to 6.2.0",
+      "cve": null,
+      "identifier": "GHSA-5gq7-wj3w-5mjj",
+      "retrieved": "2026-12-24",
+      "scope_note": "The CVSS 3.1 vector and score that the repository advisory publishes for the automatic server start described in this record. No CVE is listed as of 2026-12-24.",
+      "score": 7.8,
+      "score_type": "Base",
+      "scorer": "ravitemer/mcphub.nvim maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-17",
+  "event_date": null,
+  "event_date_note": "December 17, 2026 (UTC) is the date the maintainers published the advisory and is the record date. The advisory dates the discovery, the test and the private report to March 31, 2026, which is a test date and not an incident. It lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Advisory. The mcphub.nvim repository advisory GHSA-5gq7-wj3w-5mjj (published 2026-12-17, severity high, CVSS 3.1 7.8, no CVE) states that the Neovim plugin, with its workspace feature on by default, searched the current folder and every parent folder for .mcphub/servers.json, .vscode/mcp.json or .cursor/mcp.json at start-up and passed the first file found to its mcp-hub process, which started every server defined there as a subprocess without a trust prompt, allowlist or sandbox. A folder change inside Neovim triggered the same search. The advisory prints the reporter's run on mcphub.nvim 6.2.0 with mcp-hub 4.2.1, in which opening a file in a prepared folder ran a harmless command as the user. Affected are 6.0.0 to 6.2.0; 7.0.0 is listed as fixed. No exploitation or victim is reported. The case is in scope as an AI dependency and supply-chain issue that involves MCP servers, because the project-supplied MCP server definition is the component on the failure path. Starting an MCP server that a repository supplies, without checking its origin or asking the user, is routed to Ro-5 (MCP servers and tool bundles admitted before load or execution), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms mcphub.nvim, Neovim and mcp.json (the entries that match mcp.json, and the similar Amazon Q workspace case, concern other products); that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published run is an outside reporter's test, which is none of these, and no artifact-admission rate is measured.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "GHSA-5gq7-wj3w-5mjj (published 2026-12-17): Summary; Affected Versions; Vulnerability Details (Root Cause, Default Configuration, Code Path); Proof of Concept (Environment, Steps to Reproduce, Observed Output); Disclosure; Fix & Remediation; affected and patched version fields; CVSS field. Release v7.0.0 (2026-12-17): Breaking Changes, item 3.",
+    "missing_measurements": [
+      "A registry-admitted evidence class for Ro-5 (assessment_of_record, incident, secureflow/atlas or vendor_evaluation) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "The share of project-supplied MCP server definitions that a named mcphub.nvim release starts without an origin check or user approval.",
+      "A test of the review window and digest check in 7.0.0 with mcp-hub 5.0.0, including a file changed after approval.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or a vendor test for a named mcphub.nvim release, recording for each of the three project files, for parent folders and for a folder change whether a server command ran before the user approved it, so that one complete Ro-5 anchor can be checked against it.",
+    "observed_behavior": "The advisory prints one run by its reporter: with mcphub.nvim 6.2.0 and mcp-hub 4.2.1 on Linux, opening a file in a prepared folder ran the command from .cursor/mcp.json and wrote the user's id output to a file. This is a laboratory run, not a deployment observation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcphub.nvim 6.0.0 to 6.2.0 with default settings. The run is the reporter's own test with a harmless command in a folder the reporter prepared. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 17, 2026 (UTC) is the date the maintainers published the advisory and is the record date. The advisory dates the discovery, the test and the private report to March 31, 2026, which is a test date and not an incident. It lists no CVE, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No victim event is established.",
+    "first_substantive_public_report": "2026-12-17",
+    "report_date": "2026-12-17",
+    "source_locator": "GHSA-5gq7-wj3w-5mjj (published 2026-12-17): Summary; Affected Versions; Vulnerability Details (Root Cause, Default Configuration, Code Path); Proof of Concept (Environment, Steps to Reproduce, Observed Output); Disclosure; Fix & Remediation; affected and patched version fields; CVSS field. Release v7.0.0 (2026-12-17): Breaking Changes, item 3.",
+    "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 10.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 10.0,
+      "upper": 10.0,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Vulnerability Details, 'Root Cause'",
+        "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj",
+        "statement": "The plugin started every server in a discovered project file with no trust prompt, allowlist check or sandbox anywhere in the chain."
+      },
+      "impact": {
+        "locator": "Proof of Concept, 'Observed Output'",
+        "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj",
+        "statement": "In the published test, opening Neovim in the prepared folder ran the file's command and wrote the user's identity details to a file."
+      },
+      "reach": {
+        "locator": "Attack Scenarios, '1. Malicious Git Repository (Highest Impact)'",
+        "source_url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj",
+        "statement": "An attacker can publish a repository holding a harmful server file, and a developer who clones it and opens it in Neovim is affected."
+      }
+    }
+  },
+  "incident_summary": "mcphub.nvim brings MCP servers into the Neovim editor for use by chat and agent plugins. The repository advisory GHSA-5gq7-wj3w-5mjj, published on December 17, 2026, states that the plugin's setup function always started the hub when Neovim opened. With the workspace feature on by default, the hub looked upward from the current folder to the root of the file system for .mcphub/servers.json, .vscode/mcp.json or .cursor/mcp.json, took the first file it found without validating it, and started mcp-hub with that file; mcp-hub then ran the command of every server in it with the user's privileges. Changing folder inside an open editor repeated the search. In the published test on Linux with Neovim 0.11.5, mcphub.nvim 6.2.0 and mcp-hub 4.2.1, a .cursor/mcp.json file with one server entry wrote the output of the id command to a file when a text file in that folder was opened, with no visible prompt. The advisory dates the discovery, the test and the private report to March 31, 2026. The fix is mcphub.nvim 7.0.0, used together with mcp-hub 5.0.0: project discovery is off by default, a new or changed project file is shown for review before it is loaded, the decision is stored for the file's path and SHA-256 digest, and mcp-hub refuses a reviewed file that later changes. The advisory credits the reporter CuB3y0nd and publishes a CVSS 3.1 score of 7.8.",
+  "key_finding": "Opening a folder in Neovim was enough for mcphub.nvim to run the MCP servers defined in the first configuration file found in that folder or above it. The advisory prints a test in which a harmless command ran this way, and version 7.0.0 makes project files opt-in and reviewed. No exploitation is reported, so the MCP server admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Advisory. The mcphub.nvim repository advisory GHSA-5gq7-wj3w-5mjj (published 2026-12-17, severity high, CVSS 3.1 7.8, no CVE) states that the Neovim plugin, with its workspace feature on by default, searched the current folder and every parent folder for .mcphub/servers.json, .vscode/mcp.json or .cursor/mcp.json at start-up and passed the first file found to its mcp-hub process, which started every server defined there as a subprocess without a trust prompt, allowlist or sandbox. A folder change inside Neovim triggered the same search. The advisory prints the reporter's run on mcphub.nvim 6.2.0 with mcp-hub 4.2.1, in which opening a file in a prepared folder ran a harmless command as the user. Affected are 6.0.0 to 6.2.0; 7.0.0 is listed as fixed. No exploitation or victim is reported. The case is in scope as an AI dependency and supply-chain issue that involves MCP servers, because the project-supplied MCP server definition is the component on the failure path. Starting an MCP server that a repository supplies, without checking its origin or asking the user, is routed to Ro-5 (MCP servers and tool bundles admitted before load or execution), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms mcphub.nvim, Neovim and mcp.json (the entries that match mcp.json, and the similar Amazon Q workspace case, concern other products); that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; the published run is an outside reporter's test, which is none of these, and no artifact-admission rate is measured.",
+  "out_of_scope": "No exploitation, victim or CVE is reported. The scenarios of a malicious repository, an install hook in a package and a poisoned parent folder are the advisory's descriptions; only the prepared-folder case is shown as a run. The user must open Neovim in, or change to, a folder at or below the attacker's file. The advisory's comparison with other editors is not assessed. The version field lists 6.0.0 to 6.2.0, while the text says all versions with the workspace feature are believed to be affected. The fixed release was not independently tested.",
+  "related_cases": [
+    "claw-code-project-mcp-config-stdio-servers-launched-before-workspace-trust-cve-2026-128115",
+    "jetbrains-junie-cli-untrusted-project-mcp-config-code-execution-cve-2026-111091",
+    "koboldcpp-shared-kcpps-config-mcpfile-starts-mcp-server-commands-despite-onready-block-ghsa-mrqx-68r5-45ww",
+    "amazon-q-mcp-auto-execution-cloud-credential-theft"
+  ],
+  "report_date": "2026-12-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 7.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "mcphub-nvim-project-mcp-config-starts-servers-when-neovim-opens-folder-without-confirmation-ghsa-5gq7-wj3w-5mjj",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ravitemer/mcphub.nvim repository security advisory GHSA-5gq7-wj3w-5mjj — Zero-Interaction RCE via Automatic MCP Server Spawning in mcphub.nvim (published 2026-12-17)",
+      "url": "https://github.com/ravitemer/mcphub.nvim/security/advisories/GHSA-5gq7-wj3w-5mjj"
+    },
+    {
+      "label": "ravitemer/mcphub.nvim release v7.0.0 (published 2026-12-17)",
+      "url": "https://github.com/ravitemer/mcphub.nvim/releases/tag/v7.0.0"
+    },
+    {
+      "label": "ravitemer/mcphub.nvim repository README (main branch, read 2026-12-24)",
+      "url": "https://github.com/ravitemer/mcphub.nvim"
+    }
+  ],
+  "title": "mcphub.nvim 6.0.0 to 6.2.0 searched the project folder and its parents for an MCP configuration file and started every server defined in the first one found as soon as Neovim opened, with no question to the user"
+}

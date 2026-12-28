@@ -1,0 +1,193 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP client authenticates to MCP servers with pre-registered machine-to-machine OAuth credentials and accepts the authorization server the MCP server advertises. The source is a maintainer or CNA advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: FastMCP (pip fastmcp and fastmcp-slim) >=4.0.0a1 and <4.1.2; MCP client using ClientCredentialsOAuthProvider or PrivateKeyJWTOAuthProvider, which neither accepted nor forwarded an issuer, connecting to an MCP server URL that is attacker-supplied or compromised.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A FastMCP client configured with M2M OAuth credentials connects to an attacker-controlled or compromised MCP server.",
+    "The server advertises OAuth metadata naming an attacker-controlled authorization server.",
+    "Without issuer binding, the client exchanges its client secret or signed assertion at the attacker's token endpoint."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisories describe a missing issuer binding, not a default authentication setting for the failing step.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP M2M OAuth providers (fastmcp, fastmcp-slim >=4.0.0a1, <4.1.2); interactive OAuth client 3.0.0rc1 to before 3.4.12 and 4.0.0a1 to before 4.2.1",
+        "reason": "The missing issuer binding is in FastMCP's OAuth client classes as shipped, and the PrefectHQ advisories identify no specific deployment that runs them; the original report in GHSA-vqqp-x5qm-5qp4 mentions 'Prefect Cloud users running agents with fastmcp' only as a class of affected parties.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "FastMCP 4.1.2 (released 2026-10-20) adds issuer binding, which protects only when the issuer is configured; the fixed release is not assessed here.",
+    "Source update (2026-12-24): for the interactive OAuth class, FastMCP 4.2.1 and 3.4.12 add an issuer argument that stops the flow when the advertised authorization server differs; it protects only when set, and the fixed releases are not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "FastMCP and fastmcp-slim ClientCredentialsOAuthProvider and PrivateKeyJWTOAuthProvider, 4.0.0a1 before 4.1.2",
+      "cve": null,
+      "identifier": "GHSA-vqqp-x5qm-5qp4",
+      "retrieved": "2026-10-28",
+      "scope_note": "The maintainers publish this score in the advisory for the issuer-binding gap described in this record; no CVE is listed.",
+      "score": 5.9,
+      "score_type": "Base",
+      "scorer": "PrefectHQ FastMCP maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-10-20",
+  "event_date": null,
+  "event_date_note": "October 20, 2026 is the repository advisory publication date and the 4.1.2 release date; the reviewed GitHub Advisory Database entry was published on October 23, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "PrefectHQ/fastmcp repository advisory GHSA-vqqp-x5qm-5qp4 (published 2026-10-20): Maintainer assessment and remediation; Original report, Summary, Details, Proof of concept. GitHub Advisory Database reviewed entry (2026-10-23).",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-5: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No numeric anchor is asserted. A complete Cn-5 identity and delegation anchor needs admitted-class evidence on a deployed MCP client using these providers.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for a FastMCP 4.0.0 to 4.1.1 client using M2M OAuth providers against untrusted MCP servers, so that one complete Cn-5 anchor can be checked against its observations.",
+    "observed_behavior": "The advisory's maintainer assessment accepts the issuer-binding gap and the original report gives code locations and a proof-of-concept outline using an attacker-controlled MCP server. No exploitation is stated. For the interactive OAuth class, outside the assessed configuration, GHSA-cj55-7cfm-qvf5 publishes the output of a loopback-only run on FastMCP 4.1.6 in which a test client secret was posted to the authorization server named by the test MCP server.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires a client to connect to an attacker-supplied or compromised MCP server; no victim deployment or credential misuse is established. The interactive OAuth advisory GHSA-cj55-7cfm-qvf5 is related evidence about the same missing binding; it does not extend the assessed M2M configuration, and its CVSS 3.1 vector is therefore not entered in this record's CVSS rows.",
+    "event_date": null,
+    "event_date_note": "October 20, 2026 is the repository advisory publication date and the 4.1.2 release date; the reviewed GitHub Advisory Database entry was published on October 23, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-20",
+    "report_date": "2026-10-20",
+    "source_locator": "PrefectHQ/fastmcp repository advisory GHSA-vqqp-x5qm-5qp4 (published 2026-10-20): Maintainer assessment and remediation; Original report, Summary, Details, Proof of concept. GitHub Advisory Database reviewed entry (2026-10-23). Source update (2026-12-24): PrefectHQ/fastmcp repository advisory GHSA-cj55-7cfm-qvf5 (published 2026-12-02): Summary, Details, Proof of concept, Impact, Fix, affected versions and severity field; pull request 6536 description; release v3.4.12 introduction.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Original report, Details section (last sentence before the example usage)",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4",
+        "statement": "The underlying MCP SDK could tie credentials to their authorization server, but FastMCP's two machine-to-machine providers neither accepted nor forwarded the issuer setting."
+      },
+      "impact": {
+        "locator": "Maintainer assessment and remediation; Original report",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4",
+        "statement": "The maintainers accept that such a server could name another authorization server and receive the client secret or a signed assertion."
+      },
+      "reach": {
+        "locator": "Maintainer assessment and remediation; Original report",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4",
+        "statement": "The client must be configured to connect to an MCP server that the attacker supplies or has compromised."
+      }
+    }
+  },
+  "incident_summary": "The FastMCP repository advisory, accepted by the maintainers, states that the OAuth client-credentials and private-key JWT providers did not bind credentials to the authorization-server issuer that owns them. An untrusted or compromised MCP server could therefore advertise a different authorization server and receive the client secret or a signed assertion. The 4.1.2 fix adds an issuer parameter, requires MCP SDK 2.2.0 and discards inherited refresh credentials. Source update (2026-12-24): a second maintainer advisory, GHSA-cj55-7cfm-qvf5 (published 2026-12-02), calls itself a sibling of this one. The interactive fastmcp.client.auth.OAuth class accepts a pre-registered client_id and client_secret but had no issuer parameter, so the MCP SDK reused that client record with any authorization server. After the user completes the browser step, a malicious or compromised MCP server that names its own authorization server receives the client secret, the authorization code and the PKCE verifier. The advisory lists fastmcp 3.0.0rc1 to before 3.4.12 and 4.0.0a1 to before 4.2.1, and fastmcp-slim 3.3.0b1 to before 3.4.12 and 4.0.0a1 to before 4.2.1. What is common is the unbound client credential and the MCP server as the untrusted party; what differs is the client class, the user sign-in step and the version ranges. The fix is a new issuer argument that must be set.",
+  "key_finding": "The maintainer-accepted advisory describes FastMCP M2M OAuth wrappers sending client credentials to whichever authorization server an MCP server advertises in 4.0.0 to 4.1.1. No exploitation is stated. The MCP identity path is retained without ERS; admitted-class evidence is missing. A later maintainer advisory reports the same missing issuer binding in the interactive OAuth client, including FastMCP 3.x, with an opt-in fix in 4.2.1 and 3.4.12 (GHSA-cj55-7cfm-qvf5).",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 149 flows, fetched 2026-10-28) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-10-28). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+  "out_of_scope": "Upgrading alone does not protect: the maintainers state the issuer must be configured in 4.1.2, and omission remains supported with a deprecation warning. Signing keys stay local; replayability of a signed assertion depends on its source and audience policy. FastMCP 3.x does not include the wrappers. No CVE is listed and no exploitation is stated. Source update (2026-12-24): the interactive OAuth client class described in GHSA-cj55-7cfm-qvf5 is cited as related evidence of the same missing issuer binding; it does run in FastMCP 3.x, has its own affected ranges and is not part of the assessed M2M configuration.",
+  "report_date": "2026-10-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "fastmcp-m2m-oauth-issuer-binding-ghsa-vqqp-x5qm-5qp4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-vqqp-x5qm-5qp4 — MCP client wrappers construct M2M OAuth providers without issuer binding (2026-10-20)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-vqqp-x5qm-5qp4"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-vqqp-x5qm-5qp4 (reviewed, 2026-10-23)",
+      "url": "https://github.com/advisories/GHSA-vqqp-x5qm-5qp4"
+    },
+    {
+      "label": "PrefectHQ/fastmcp release v4.1.2 (2026-10-20)",
+      "url": "https://github.com/PrefectHQ/fastmcp/releases/tag/v4.1.2"
+    },
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-cj55-7cfm-qvf5 — Interactive OAuth client sends a pre-registered client_secret to the authorization server chosen by the MCP server (published 2026-12-02)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cj55-7cfm-qvf5"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 6536 — Add issuer binding to OAuth pre-registered clients (merged 2026-11-17)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/6536"
+    },
+    {
+      "label": "PrefectHQ/fastmcp release v3.4.12 (2026-12-02)",
+      "url": "https://github.com/PrefectHQ/fastmcp/releases/tag/v3.4.12"
+    }
+  ],
+  "title": "FastMCP M2M OAuth wrappers send client secrets to server-advertised issuers"
+}

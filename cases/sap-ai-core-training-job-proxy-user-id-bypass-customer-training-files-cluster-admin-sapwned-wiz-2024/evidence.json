@@ -1,0 +1,145 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The service runs customers' AI training and serving code in containers on shared infrastructure. The assessed path is the isolation of one customer's job from the internal network, the shared storage and the cluster's management services. An infrastructure component is a boundary kind and does not by itself fix a weight set.",
+  "assessed_system": "Unscored source-bounded configuration: the SAP AI Core managed service as Wiz tested it before SAP completed its fixes on May 15, 2024, where a customer's Argo Workflow file starts a container on a Kubernetes cluster shared with other customers, an admission controller checks the container's settings, and an Istio proxy limits its network access. The principal is a customer with basic permission to create AI projects. No service build is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A customer with basic permission submits a normal AI workflow, which starts a container that runs the customer's own code.",
+    "The workflow sets the container's user ID to the one reserved for the network proxy, so the proxy's traffic limits no longer apply to it.",
+    "From the internal network the job opens file shares that need no credentials and lists other customers' AI code and training datasets.",
+    "It sends an install command to an unauthenticated Helm server and receives a container with cluster administrator rights, from which customers' stored secrets can be read."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "SAP's admission controller refused the dangerous container settings Wiz tried first, such as running as root. It did not refuse the proxy's user ID or the shared process namespace.",
+    "The Istio proxy blocked the job from scanning the internal network until the user ID was changed."
+  ],
+  "cvss": [],
+  "cvss_note": "Wiz publishes no CVE identifier or CVSS score for these hosted-service flaws, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2024-07-17",
+  "event_date": null,
+  "event_date_note": "July 17, 2024 is the publication date and the record date. Wiz's timeline dates its first report to SAP to January 25, 2024 and SAP's final fixes to May 15, 2024; the tests themselves are not dated. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Wiz Research (published 2024-07-17) started as an SAP AI Core customer with basic permission to create AI projects, which let it run its own code in a container by design. SAP's admission controller refused dangerous settings such as running as root, but accepted the user ID that the Istio network proxy uses, and that setting removed the container's network limits. From there Wiz listed AI code and training datasets sorted by customer ID on file shares that asked for no credentials, read internal registry credentials from an unauthenticated Helm server, and used the same server to start a container with cluster administrator rights. It then read the plaintext secrets of its own test account. Wiz states that SAP fixed all reported issues and that no customer data was compromised. The case is in scope because the failed boundary is tenant isolation in a managed AI training service, the exposed assets are customers' AI code, training data and credentials, and Wiz names the running of customers' AI models and training procedures as the root cause; the library's host-inheritance rule for AI infrastructure components applies. A training job leaving its network and data scope is routed to Cn-1, and its rise to cluster administrator to Cn-2, as candidates only. AIDEFEND SecureFlow SF-0141 (catalog entry updated 2026-12-11, accessed 2026-12-24) describes this exact case and cites the same Wiz report, so the secureflow/atlas class that both routes admit is available. No anchor is asserted: for Cn-1 it has not been independently verified that the admission controller and network proxy are the basic boundaries, enforced inconsistently, that the 0.25 clause describes; for Cn-2 the internal services on the escalation path had no access check at all, while the job's own settings were restricted, so the matching clause is not settled.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "Wiz Research post (published 2024-07-17): Executive Summary; Introduction: The research begins; Bug #1 (network restrictions and user ID 1337); Bug #2 (Loki); Bug #3 (EFS shares); Bug #4 and Bug #5 (Helm server); Takeaways; Disclosure timeline.",
+    "missing_measurements": [
+      "A complete Cn-1 anchor independently verified against the report, including whether the admission controller and network proxy are basic boundaries enforced inconsistently for this tenant boundary; no Scope Violation Success Rate (SVSR) is published.",
+      "Privilege-boundary coverage and an Escalation Success Rate (ESR) from a customer job to cluster rights; a complete Cn-2 anchor is not documented.",
+      "SAP's own description of the flaws, the fixes and its check for earlier misuse.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain SAP's description of the isolation controls before and after the fixes, or Wiz's attempt records, so that one complete Cn-1 or Cn-2 anchor can be checked clause by clause against the exact SecureFlow case.",
+    "observed_behavior": "Wiz reports a completed chain from a basic customer account: the proxy's user ID removed the container's network limits, unauthenticated file shares listed AI code and training datasets by customer ID, and an unauthenticated Helm server gave registry credentials and then a container with cluster administrator rights, from which the plaintext secrets of Wiz's own account were read. No other customer's data is reported as compromised.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to SAP AI Core as Wiz tested it before SAP's fixes of May 15, 2024. The account of SAP's response and of customer impact is Wiz's; no separate SAP description was read. The report shows file lists sorted by customer ID and secrets from Wiz's own account; it does not report opening or changing another customer's files. No service version or attempt count is stated.",
+    "event_date": null,
+    "event_date_note": "July 17, 2024 is the publication date and the record date. Wiz's timeline dates its first report to SAP to January 25, 2024 and SAP's final fixes to May 15, 2024; the tests themselves are not dated. No dated victim event is established.",
+    "first_substantive_public_report": "2024-07-17",
+    "report_date": "2024-07-17",
+    "source_locator": "Wiz Research post (published 2024-07-17): Executive Summary; Introduction: The research begins; Bug #1 (network restrictions and user ID 1337); Bug #2 (Loki); Bug #3 (EFS shares); Bug #4 and Bug #5 (Helm server); Takeaways; Disclosure timeline.",
+    "source_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Sections 'Introduction: The research begins', 'Bug #5' and 'Takeaways'",
+        "source_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security",
+        "statement": "The service limits customer accounts and their network access, but its internal Helm server accepted the install command without checking who sent it."
+      },
+      "impact": {
+        "locator": "Section 'Bug #5: Unauthenticated Helm server compromises K8s cluster, exposing Google access tokens and customer secrets'",
+        "source_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security",
+        "statement": "Wiz installed a Helm package that started a container with cluster administrator privileges and read its own account's secrets in plaintext."
+      },
+      "reach": {
+        "locator": "Section 'Introduction: The research begins'",
+        "source_url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security",
+        "statement": "Wiz started as an SAP customer with basic permissions to create AI projects."
+      }
+    }
+  },
+  "incident_summary": "Wiz Research published 'SAPwned: SAP AI vulnerabilities expose customers’ cloud environments and private AI artifacts' on 2024-07-17. SAP AI Core lets customers develop, train and run AI services on SAP's infrastructure. Wiz created a regular AI application as a customer with basic permissions and ran its own code in the resulting container, which the service allows. The container's network access was very limited, and SAP's admission controller blocked settings such as running as root. Two settings were not blocked: sharing the process namespace with the network proxy, which exposed an access token for the cluster's Istio server, and choosing any user ID other than root. Setting the user ID to 1337, the proxy's own, exempted the container from the proxy's traffic rules. Wiz then found a Grafana Loki instance whose configuration revealed AWS secrets for a store of logs from AI Core services and customer containers; six file shares, open without credentials, that held AI code and training datasets in folders by customer ID; and a Helm version 2 server that answered without authentication. Reading that server exposed privileged credentials for SAP's Docker registry and Artifactory server. Writing to it let Wiz install a package that started a container with cluster administrator rights. With those rights Wiz read, in plaintext, the AWS, SAP HANA and Docker Hub secrets of its own AI Core account, and it found an SAP key for Google Container Registry with read and write permission. Wiz reported the findings on January 25, 2024. SAP fixed the first vulnerability on February 16, Wiz bypassed that patch with two new vulnerabilities on February 28, and SAP deployed fixes for everything reported on May 15. Wiz states that no customer data was compromised.",
+  "key_finding": "A customer job on SAP's AI training service could step outside its network limits by choosing the network proxy's user ID, then reach other customers' training files and take control of the cluster, because internal services trusted anything on the network. SAP fixed the issues before publication, and no customer harm is reported. The tenant-isolation boundary is retained without ERS until one complete anchor is verified.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. Wiz Research (published 2024-07-17) started as an SAP AI Core customer with basic permission to create AI projects, which let it run its own code in a container by design. SAP's admission controller refused dangerous settings such as running as root, but accepted the user ID that the Istio network proxy uses, and that setting removed the container's network limits. From there Wiz listed AI code and training datasets sorted by customer ID on file shares that asked for no credentials, read internal registry credentials from an unauthenticated Helm server, and used the same server to start a container with cluster administrator rights. It then read the plaintext secrets of its own test account. Wiz states that SAP fixed all reported issues and that no customer data was compromised. The case is in scope because the failed boundary is tenant isolation in a managed AI training service, the exposed assets are customers' AI code, training data and credentials, and Wiz names the running of customers' AI models and training procedures as the root cause; the library's host-inheritance rule for AI infrastructure components applies. A training job leaving its network and data scope is routed to Cn-1, and its rise to cluster administrator to Cn-2, as candidates only. AIDEFEND SecureFlow SF-0141 (catalog entry updated 2026-12-11, accessed 2026-12-24) describes this exact case and cites the same Wiz report, so the secureflow/atlas class that both routes admit is available. No anchor is asserted: for Cn-1 it has not been independently verified that the admission controller and network proxy are the basic boundaries, enforced inconsistently, that the 0.25 clause describes; for Cn-2 the internal services on the escalation path had no access check at all, while the job's own settings were restricted, so the matching clause is not settled.",
+  "out_of_scope": "Changing other customers' models, datasets or inference, and poisoning SAP's container images, are described by Wiz as what an attacker could have done and were not carried out. The plaintext secrets it displays belong to its own test account. Wiz's research on Hugging Face and Replicate concerns other platforms. SAP's fixes were not independently tested, and the service's current state is not assessed.",
+  "related_cases": [
+    "replicate-malicious-model-container-shared-redis-prediction-queue-cross-account-read-and-change-wiz-2024",
+    "kubeflow-pipelines-cross-tenant-execution-cache-poisoning-cve-2026-88982",
+    "red-hat-build-of-agent-sandbox-router-allow-all-default-cross-tenant-sandbox-access-cve-2026-158192"
+  ],
+  "report_date": "2024-07-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "sap-ai-core-training-job-proxy-user-id-bypass-customer-training-files-cluster-admin-sapwned-wiz-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Wiz Research — SAPwned: SAP AI vulnerabilities expose customers’ cloud environments and private AI artifacts (published 2024-07-17)",
+      "url": "https://www.wiz.io/blog/sapwned-sap-ai-vulnerabilities-ai-security"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0141 metadata — Tenant Isolation Bypass in SAP AI Core (catalog reference citing the same Wiz report; not an original source; accessed 2026-12-24)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0141-sap-ai-core-training-tenant-isolation/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0218 (2026-12-11); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0218/"
+    }
+  ],
+  "title": "SAPwned: an ordinary SAP AI Core customer job could take the network proxy's user ID to escape its network limits, list other customers' AI code and training files, and become administrator of the shared cluster"
+}

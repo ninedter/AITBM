@@ -1,0 +1,192 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. With EMA, the Inspector exchanges an enterprise identity for an assertion (ID-JAG) and redeems it, together with its client credentials, at the authorization server that protects the MCP server; the boundary is that those credentials go only to their legitimate issuer over a protected connection. The source identifies no enterprise deployment, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: @modelcontextprotocol/inspector 2.0.0 to 2.18.0 (web interface, launcher or mcpdo CLI; patched 2.19.0) with Enterprise Managed Authorization (EMA, SEP-990) enabled and either per-server confidential credentials (resourceClientSecret or resourceClientPrivateKey) or an active enterprise identity-provider session, connecting to an MCP server. The enterprise, identity provider, authorization servers and MCP servers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An enterprise user connects MCP Inspector, with EMA enabled and per-server confidential credentials configured, to an MCP server that is malicious or has been compromised.",
+    "The server's metadata names an authorization server the attacker controls and, if the enterprise identity provider will issue an assertion for that audience, the Inspector sends it the client secret or a signed client assertion together with the ID-JAG.",
+    "Separately, if a token endpoint answers with a 307 or 308 redirect to another origin, the Inspector repeats the same credentials to the redirect target."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory describes where the Inspector sent client secrets and identity assertions; it does not describe a default protection for a function reachable over the network, and the enterprise login feature must be turned on by the user.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MCP Inspector (@modelcontextprotocol/inspector) 2.0.0 to 2.18.0, Enterprise Managed Authorization",
+        "reason": "The flaw is in MCP Inspector's enterprise login code as shipped, and the maintainers' advisory names no enterprise, identity provider or installation that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed in the reporter's tests. The advisory notes that the unpinned-server path also depends on the enterprise identity provider agreeing to issue an assertion for the attacker's audience.",
+    "The SDK-based token requests and the optional expected-issuer setting in 2.19.0 are described and tested by the maintainers; pinning applies only when the setting is configured, and none of this was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "@modelcontextprotocol/inspector Enterprise Managed Authorization token exchange and redemption, 2.0.0 to 2.18.0",
+      "cve": null,
+      "identifier": "GHSA-29xf-gpc8-j9v3",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the credential-exposure weaknesses described in this record.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/inspector maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE identifier is listed in the advisory and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5, Cn-8 remain unscored. Evidence classification: Advisory. The modelcontextprotocol/inspector repository advisory GHSA-29xf-gpc8-j9v3 (published 2026-12-11, severity medium) states that Enterprise Managed Authorization in MCP Inspector 2.0.0 to 2.18.0 sent token requests with its own code instead of the MCP SDK's hardened path. Three gaps followed: a 307 or 308 redirect from a token endpoint replayed the request body, including the client secret and identity assertion, to another origin; a non-loopback plain-http token endpoint was accepted; and per-server client credentials were sent to whichever authorization server the MCP server's metadata named. The advisory publishes local test output in which a rogue authorization server and a redirect target received the secret and the assertion. No deployment observation, exploitation or victim is published. The case is in scope because the destination that receives the credential is supplied by an untrusted MCP server to an MCP client, as in the admitted MCP SDK and FastMCP client records. Binding of the client's own identity credential to its issuer is routed to Cn-5, and trust in server-supplied authorization metadata to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The AIDEFEND in Action brief on the official MCP SDKs' client credential misdirection (AIA-0170) concerns different components. The candidate routes (Cn-5, Cn-8) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's local test output does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-29xf-gpc8-j9v3 (published 2026-12-11): Summary items 1 to 3; Proof of concept, 'Observed output'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No assessment of record or incident showing an enterprise credential collected through the Inspector and its use; under the library's scoring rule the advisory and its local tests carry no scored anchor, so a complete Cn-5 or Cn-8 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including the identity provider's audience rules; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for MCP Inspector 2.0.0 to 2.18.0 with EMA enabled, showing an MCP server or redirecting endpoint collecting the client credential, so that one complete Cn-5 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "The reporter's local test output, published in the advisory, shows a rogue authorization server receiving the client secret, the ID-JAG and a signed client assertion, and a cross-origin redirect target receiving the client secret and the ID-JAG, all on 127.0.0.1. No deployment observation or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to MCP Inspector 2.0.0 to 2.18.0 with EMA enabled and confidential credentials or an identity-provider session in use. The tests called the Inspector's functions against servers on 127.0.0.1; the plaintext case shows only that such an address was accepted. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. No CVE identifier is listed in the advisory and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-29xf-gpc8-j9v3 (published 2026-12-11): Summary items 1 to 3; Proof of concept, Tests 1A, 1B, 2 and 3 and 'Observed output'; Impact, 'Who is impacted' and 'Preconditions / scope boundary'; affected >= 2.0.0, <= 2.18.0, patched 2.19.0; CWE-522; CVSS 3.1 severity field. Issue 3245: Affected line, Problem, Fix.",
+    "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, opening sentence and items 1 and 3",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3",
+        "statement": "The enterprise login code used its own token request, which skipped the project SDK's existing refusal of cross-origin redirects and had no setting for the expected issuer."
+      },
+      "impact": {
+        "locator": "Proof of concept, Tests 1A, 1B and 2, and 'Observed output'",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3",
+        "statement": "In local tests a rogue authorization server and a redirect target each received the client secret and the identity assertion."
+      },
+      "reach": {
+        "locator": "GHSA-29xf-gpc8-j9v3, Impact, 'What can happen?' first item and 'Preconditions / scope boundary'; CVSS 3.1 vector AV:N/AC:H/PR:N/UI:R; Proof of concept Test 2",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3",
+        "statement": "The advisory rates the flaw as reachable over the network with no privileges: a token endpoint that redirects to another origin makes the Inspector resend the client secret and identity assertion there."
+      }
+    }
+  },
+  "incident_summary": "GHSA-29xf-gpc8-j9v3, published by the MCP Inspector maintainers on 2026-12-11 and crediting reporter TonyCrane, describes three credential-exposure weaknesses in EMA token handling. First, postOAuthTokenRequest() used fetch with redirects followed, so a cross-origin 307 or 308 from a token endpoint replayed the form body, which can hold client_secret, a signed client assertion, the ID-JAG or a refresh token. Second, a non-loopback http token endpoint named in authorization-server metadata was accepted. Third, the configuration had no expected-issuer field, so credentials configured for one server were sent to the authorization server that the MCP server's protected-resource metadata named. In the reporter's tests against local servers at commit 20660ba (2.18.0), a rogue authorization server received the client secret, the ID-JAG and a freshly signed client assertion, and a redirect target on another port received the client secret and the ID-JAG. The advisory classifies the flaw as CWE-522, publishes CVSS 3.1 5.3 and states that exploitation needs a user to connect with EMA enabled plus a redirecting or plaintext token endpoint or a compromised server's metadata. Maintainer issue 3245 states that the fix, which the advisory lists as version 2.19.0, makes these requests through the SDK, refuses cross-origin redirects and non-loopback plaintext endpoints, and adds an optional expected-issuer setting for each server.",
+  "key_finding": "MCP Inspector's enterprise login code would give a configured client secret and identity assertion to a redirect target or to an authorization server chosen by the MCP server. Local tests are published; no deployment or exploitation is. The client credential boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5, Cn-8 remain unscored. Evidence classification: Advisory. The modelcontextprotocol/inspector repository advisory GHSA-29xf-gpc8-j9v3 (published 2026-12-11, severity medium) states that Enterprise Managed Authorization in MCP Inspector 2.0.0 to 2.18.0 sent token requests with its own code instead of the MCP SDK's hardened path. Three gaps followed: a 307 or 308 redirect from a token endpoint replayed the request body, including the client secret and identity assertion, to another origin; a non-loopback plain-http token endpoint was accepted; and per-server client credentials were sent to whichever authorization server the MCP server's metadata named. The advisory publishes local test output in which a rogue authorization server and a redirect target received the secret and the assertion. No deployment observation, exploitation or victim is published. The case is in scope because the destination that receives the credential is supplied by an untrusted MCP server to an MCP client, as in the admitted MCP SDK and FastMCP client records. Binding of the client's own identity credential to its issuer is routed to Cn-5, and trust in server-supplied authorization metadata to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The AIDEFEND in Action brief on the official MCP SDKs' client credential misdirection (AIA-0170) concerns different components. The candidate routes (Cn-5, Cn-8) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with the reporter's local test output does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with the reporter's local tests; no CVE identifier, deployment, exploitation or victim is stated. Inspector users who have not enabled EMA are outside the stated condition, and the maintainers state that v1 is not affected. The redirect gap in the identity-provider session refresh depends on the enterprise's own token endpoint, not on an MCP server. The earlier NAT64 address-check gap (GHSA-v2gx-m79c-pvxj) and the official SDK records are separate. Version 2.19.0 and later are not assessed.",
+  "related_cases": [
+    "mcp-typescript-sdk-oauth-client-unbound-authorization-server-credential-disclosure-cve-2026-104850",
+    "mcp-python-sdk-oauth-client-unbound-authorization-server-credential-disclosure-cve-2026-115563",
+    "fastmcp-ts-oauth-client-pre-registered-secret-sent-to-mcp-server-advertised-authorization-server-ghsa-c5f5-r5g6-7g35",
+    "mcp-inspector-oauth-nat64-destination-guard-ghsa-v2gx-m79c-pvxj",
+    "mcp-inspector-mcp-app-view-calls-model-only-server-tools-visibility-not-enforced-ghsa-6977-jcvm-w66h",
+    "mcp-inspector-mcp-app-navigates-own-sandbox-frame-attacker-page-receives-tool-results-ghsa-h9j8-vj8g-v3gg"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-inspector-enterprise-managed-authorization-client-secret-follows-redirect-or-server-named-issuer-ghsa-29xf-gpc8-j9v3",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/inspector repository security advisory GHSA-29xf-gpc8-j9v3 — Cross-origin redirect credential forwarding, plaintext HTTP acceptance, and unpinned resource AS discovery in Enterprise Managed Authorization (published 2026-12-11)",
+      "url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-29xf-gpc8-j9v3"
+    },
+    {
+      "label": "modelcontextprotocol/inspector issue 3245 — EMA: make token requests through the SDK and pin the resource AS issuer (opened 2026-12-11)",
+      "url": "https://github.com/modelcontextprotocol/inspector/issues/3245"
+    },
+    {
+      "label": "modelcontextprotocol/inspector pull request 3248 — Make EMA token requests through the SDK; pin the resource AS issuer (merged 2026-12-11)",
+      "url": "https://github.com/modelcontextprotocol/inspector/pull/3248"
+    }
+  ],
+  "title": "MCP Inspector's enterprise-managed login sent client secrets and identity assertions to redirect targets on other origins and to whichever authorization server the MCP server named"
+}

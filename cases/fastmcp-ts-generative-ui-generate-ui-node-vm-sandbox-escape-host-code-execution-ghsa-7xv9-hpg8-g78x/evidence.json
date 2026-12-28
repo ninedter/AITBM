@@ -1,0 +1,184 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The GenerativeUI provider adds a tool whose argument is a component expression evaluated on the MCP server; the boundary is the evaluation sandbox that should keep that expression away from the host Node process. The source identifies no deployment, model or MCP client, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP server built on @prefecthq/fastmcp-ts before 1.19.0 (advisory; patched 1.19.0) that mounts the GenerativeUI provider and so exposes the generate_ui tool to MCP clients, including models acting on untrusted content. The deployment, server privileges, environment contents, models and MCP clients are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An MCP server built on @prefecthq/fastmcp-ts before 1.19.0 mounts GenerativeUI, exposing the generate_ui tool.",
+    "A caller, which the advisory states may be a model steered by prompt injection, passes a component expression that reaches the host Function constructor through the host-function component builders in the node:vm context.",
+    "The expression runs as JavaScript in the server process with its privileges, for example reading its environment variables, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory does not say whether the GenerativeUI provider is mounted by default or whether calling generate_ui requires authentication by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@prefecthq/fastmcp-ts before 1.19.0 (GenerativeUI provider, generate_ui tool)",
+        "reason": "The flaw is in the generate_ui tool of FastMCP for TypeScript as shipped, and the PrefectHQ advisory names no server or service that mounts it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The node:vm context was the intended evaluation boundary; the advisory states it is not a security boundary, and it did not hold.",
+    "QuickJS-in-WebAssembly evaluation with memory, stack and time limits in 1.19.0 is described by the maintainers; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "@prefecthq/fastmcp-ts GenerativeUI generate_ui tool expression evaluation, before 1.19.0",
+      "cve": null,
+      "identifier": "GHSA-7xv9-hpg8-g78x",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; no CVE record exists for it on 2026-12-19.",
+      "score": 7.6,
+      "score_type": "Base",
+      "scorer": "PrefectHQ/fastmcp maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2, Cn-1 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-7xv9-hpg8-g78x (published 2026-12-15) states that the GenerativeUI provider in @prefecthq/fastmcp-ts before 1.19.0 registers a generate_ui tool that evaluates a component expression sent by the caller with node:vm, which is not a security boundary, and that because the component builders in scope were host functions an expression could reach the host's Function constructor and run arbitrary JavaScript in the server process. The advisory states that anyone who can call generate_ui, including a model steered by prompt injection, could run code with the server process's privileges, for example to read its environment variables, and that servers that do not mount GenerativeUI are not affected. No proof of concept, run output, deployment observation, exploitation or victim is published. The MCP tool surface is the AI component on the path, and the advisory itself names a prompt-injected model as a caller. A tool sandbox that a tool argument escapes into the host process is routed to Cn-2, and the loss of the tool's declared scope to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a proof of concept or published run, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-7xv9-hpg8-g78x (published 2026-12-15): Summary and Impact sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a generate_ui expression, from a client or a prompt-injected model, executing in the host process and what it reached; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-2 or Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a fastmcp-ts server before 1.19.0 mounting GenerativeUI, showing a generate_ui call escaping to host code execution and what it reached, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the escape and its impact; no proof of concept, run output, deployment observation or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to MCP servers on @prefecthq/fastmcp-ts before 1.19.0 that mount GenerativeUI. The behavior is stated by the maintainers; no proof of concept, run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-7xv9-hpg8-g78x (published 2026-12-15): Summary; Impact; Fix; Workarounds; Credit; affected @prefecthq/fastmcp-ts < 1.19.0, patched 1.19.0; CWE-94, CWE-693; CVSS 3.1.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-7xv9-hpg8-g78x (published 2026-12-15): Summary.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x",
+        "statement": "Expressions ran inside a node:vm context, but a crafted one could escape through host functions in scope to the host's Function constructor."
+      },
+      "impact": {
+        "locator": "GHSA-7xv9-hpg8-g78x: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x",
+        "statement": "A caller could run arbitrary JavaScript in the server process with that process's privileges."
+      },
+      "reach": {
+        "locator": "GHSA-7xv9-hpg8-g78x: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x",
+        "statement": "The advisory says the caller can be a model steered by prompt injection."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-7xv9-hpg8-g78x, published by the PrefectHQ/fastmcp maintainers on 2026-12-15 and crediting reporter Antoine Gaubil (Konvu), states that the GenerativeUI provider in @prefecthq/fastmcp-ts registers a generate_ui tool that evaluates a component expression sent by the caller, that it ran the expression with node:vm, which is not a security boundary, and that because the component builders in scope were host functions an expression could reach the host's Function constructor through them and run arbitrary JavaScript in the server process. The advisory lists @prefecthq/fastmcp-ts before 1.19.0 as affected and 1.19.0 as patched, classifies the flaw as CWE-94 and CWE-693, and publishes CVSS 3.1 7.6. It states that 1.19.0 (pull request 7364) runs expressions in QuickJS compiled to WebAssembly with its own memory and globals and with memory, stack and time limits, and gives not mounting GenerativeUI as the workaround.",
+  "key_finding": "FastMCP's maintainers confirmed that the TypeScript generate_ui tool evaluated caller-supplied expressions in node:vm, so a caller, including a prompt-injected model, could escape into the server process. No proof of concept, deployment or exploitation is published. The MCP tool sandbox boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2, Cn-1 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-7xv9-hpg8-g78x (published 2026-12-15) states that the GenerativeUI provider in @prefecthq/fastmcp-ts before 1.19.0 registers a generate_ui tool that evaluates a component expression sent by the caller with node:vm, which is not a security boundary, and that because the component builders in scope were host functions an expression could reach the host's Function constructor and run arbitrary JavaScript in the server process. The advisory states that anyone who can call generate_ui, including a model steered by prompt injection, could run code with the server process's privileges, for example to read its environment variables, and that servers that do not mount GenerativeUI are not affected. No proof of concept, run output, deployment observation, exploitation or victim is published. The MCP tool surface is the AI component on the path, and the advisory itself names a prompt-injected model as a caller. A tool sandbox that a tool argument escapes into the host process is routed to Cn-2, and the loss of the tool's declared scope to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2, Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a proof of concept or published run, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory without a proof of concept or run output; no CVE identifier, deployment, exploitation or victim is stated. Servers that do not mount GenerativeUI are not affected per the advisory and are not assessed. The Python fastmcp package, the other fastmcp-ts advisories of 2026-12-15 (separate records) and @prefecthq/fastmcp-ts 1.19.0 and later are not assessed.",
+  "related_cases": [
+    "prefab-ui-generative-ui-pyodide-deno-sandbox-escape-cve-2026-120338",
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "fastmcp-ts-openapi-server-path-parameter-dot-segment-and-encoded-slash-undeclared-endpoints-ghsa-5jqq-p5jq-4ph6"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "fastmcp-ts-generative-ui-generate-ui-node-vm-sandbox-escape-host-code-execution-ghsa-7xv9-hpg8-g78x",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-7xv9-hpg8-g78x — fastmcp-ts: generate_ui sandbox escape runs caller-supplied code in the host Node process (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-7xv9-hpg8-g78x"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7364 — ts: evaluate generate_ui expressions in QuickJS (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7364"
+    }
+  ],
+  "title": "FastMCP for TypeScript evaluated generate_ui component expressions in node:vm, so any caller of the tool, including a model steered by prompt injection, could run code in the server process"
+}

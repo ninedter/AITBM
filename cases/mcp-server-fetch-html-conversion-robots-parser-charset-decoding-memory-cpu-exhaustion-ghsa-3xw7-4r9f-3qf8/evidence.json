@@ -1,0 +1,199 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. mcp-server-fetch is a reference MCP server whose fetch tool retrieves web content for an AI client and converts HTML to Markdown for the model; the failure path runs from content served by a remote site through the robots.txt parser, the charset decoder or the HTML converter in the server. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: PyPI mcp-server-fetch before 2026.12.5, the reference MCP server that fetches URLs and returns Markdown to an AI client, processing a page, a Content-Type charset or a robots.txt served by a site the attacker controls. The AI client, model, host platform and deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An AI client calls the fetch tool on a URL whose site the attacker controls; for a tool call the server also reads that site's robots.txt.",
+    "The site returns a page that is expensive to convert, a robots.txt with large User-agent groups, or a response that declares a punycode charset; from 2026.11.11 the server reads at most 5 MiB of the body.",
+    "Conversion, robots.txt parsing or decoding then consumes memory or time without an effective limit; the advisory titles name an out-of-memory failure, a quadratic memory blowup and a 16-minute hang."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisories publish only titles and fixes for missing resource limits and do not describe whether the server is reachable over the network or protected by authentication in its default installation.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-fetch (PyPI) before 2026.12.5",
+        "reason": "The flaw is in the MCP project's reference fetch server as shipped, which did not limit the memory or time spent on fetched pages, robots.txt files or declared charsets, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "A 5 MiB read limit on the decoded response body exists from 2026.11.11. The advisories still list versions from 2026.11.11 up to, but not including, 2026.12.5 as affected, and earlier versions had no such limit.",
+    "The advisories list 2026.12.5 as patched and release v2.8.0 lists further limits in 2026.12.11; neither was independently tested, and neither is an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisories carry the severity labels Medium, Medium and Low with empty structured CVSS fields and no CVE; no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 is the publication date of all three maintainer advisories and is the record date; the fixed 2026.12.5 package was published the same day. The advisories carry no CVE identifier, and GHSA-3xw7-4r9f-3qf8 had no GitHub Advisory Database entry when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "The case is in scope because the triggering input is web content that the reference fetch MCP server retrieves for an AI client, namely a page, its declared charset or the site's robots.txt, which the server's README says is checked when the request comes from the model through the tool. Cn-7 remains unscored. Evidence classification: Advisory. Three modelcontextprotocol/servers repository advisories published 2026-12-05, all affecting mcp-server-fetch before 2026.12.5, state by title and metadata that a small page runs the server out of memory during HTML-to-Markdown conversion (GHSA-3xw7-4r9f-3qf8, medium, CWE-770), that robots.txt User-agent groups cause quadratic memory growth (GHSA-8hv3-6wmw-hg7m, medium, CWE-770) and that a punycode charset in Content-Type hangs the server for 16 minutes (GHSA-m4f6-xq5r-g74q, low, CWE-407). Each advisory says the technical details and reproducer went to the maintainers, and the fix pull requests publish regression-test inputs, but no measurement of the unfixed server is published. The common boundary is the missing time and memory limit on processing fetched content; the three processing steps differ. A 5 MiB response cap existed only from 2026.11.11 and did not bound that work. Release v2.8.0 states that 2026.12.11 completes the first fix. The boundary is routed to Cn-7, as a candidate only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route (Cn-7) admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with no published reproduction do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "GHSA-3xw7-4r9f-3qf8, GHSA-8hv3-6wmw-hg7m and GHSA-m4f6-xq5r-g74q (published 2026-12-05): titles, severity, CWE and version fields. Release v2.8.0: mcp-server-fetch 2026.12.11, second bullet.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published memory or CPU measurement or worker stall time on an unfixed mcp-server-fetch, and no run in which an agent directed the fetch; under the library's scoring rule advisory titles carry no scored anchor, so no complete Cn-7 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an mcp-server-fetch deployment before 2026.12.5 in which a fetched page, charset or robots.txt exhausted memory or stalled the server, with the measured consumption, so that one complete Cn-7 anchor can be checked against it.",
+    "observed_behavior": "None published beyond the advisory titles, which name an out-of-memory failure, a quadratic memory blowup and a 16-minute hang. The fix pull requests state that their regression tests fail before the fix and pass after it, but publish no measurement of the unfixed server.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-server-fetch before 2026.12.5. The advisories publish titles and metadata only; the fix pull requests show trigger inputs in their regression tests, but the reporter's reproducers and measurements are not public, and no exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 is the publication date of all three maintainer advisories and is the record date; the fixed 2026.12.5 package was published the same day. The advisories carry no CVE identifier, and GHSA-3xw7-4r9f-3qf8 had no GitHub Advisory Database entry when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-3xw7-4r9f-3qf8, GHSA-8hv3-6wmw-hg7m and GHSA-m4f6-xq5r-g74q (all published 2026-12-05): title, severity, CWE, affected range (< 2026.12.5) and patched version (2026.12.5) fields, and the closing sentence of each description. Pull request #5771: src/fetch/src/mcp_server_fetch/server.py, _NOT_WEB_TEXT_CODECS and ROBOTS_MAX_AGENT_RULE_PAIRS, and src/fetch/tests/test_robots_txt_parsing.py. Pull request #5772: src/fetch/tests/test_extraction_limits.py, test_wide_colspans_are_clamped. src/fetch/src/mcp_server_fetch/server.py at v2.3.0 (2026.11.4), which reads response.text without a size limit, and at v2.4.0 (2026.11.11), line 432, MAX_RESPONSE_BYTES. README at v2.7.0: Response size; Customization - robots.txt; Customization - HTML extraction. Release v2.8.0: Security fixes, mcp-server-fetch 2026.12.11, second bullet.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "server.py at tag v2.3.0 (package version 2026.11.4), fetch_url and extract_content_from_html: an HTTP timeout but no size or memory limit; server.py at v2.4.0, MAX_RESPONSE_BYTES; GHSA-3xw7-4r9f-3qf8, affected versions (before 2026.12.5)",
+        "source_url": "https://github.com/modelcontextprotocol/servers/blob/v2.3.0/src/fetch/src/mcp_server_fetch/server.py",
+        "statement": "Affected versions before 2026.11.11 limited neither the size of a page nor the memory used to convert it. The later 5 MiB cap covered only the download, not the conversion."
+      },
+      "impact": {
+        "locator": "GHSA-3xw7-4r9f-3qf8: title",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8",
+        "statement": "The advisory title states that a small page runs the server out of memory during HTML-to-Markdown conversion."
+      },
+      "reach": {
+        "locator": "GHSA-3xw7-4r9f-3qf8: title and summary block",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8",
+        "statement": "The failure starts from a small page that the server fetches; the advisory names no account or privilege."
+      }
+    }
+  },
+  "incident_summary": "On 2026-12-05 the modelcontextprotocol/servers maintainers published three advisories against mcp-server-fetch before 2026.12.5, credited to the reporter account oss-scanner. GHSA-3xw7-4r9f-3qf8 (medium, CWE-770) is titled as a small page that runs the server out of memory during HTML-to-Markdown conversion; GHSA-8hv3-6wmw-hg7m (medium, CWE-770) as robots.txt User-agent groups causing a quadratic memory blowup; and GHSA-m4f6-xq5r-g74q (low, CWE-407) as a punycode charset in Content-Type that hangs the server for 16 minutes. No CVE is listed, and each advisory says the details and a reproducer were given to the maintainers. The public fixes show the limits that were added in 2026.12.5: a robots.txt that would make the parser store more than 500,000 user-agent and rule pairs is refused without parsing, bodies are no longer decoded with punycode and three other non-web codecs, and the conversion runs in a separate process with a 30-second limit, a 2 GiB address-space limit on Linux and a 10 MiB Markdown cap. Release v2.8.0 states that 2026.12.11 completes the conversion fix with one 60-second deadline per page, a memory limit on macOS and Windows as well, and a cap of four pages simplified at once.",
+  "key_finding": "The reference fetch MCP server did not adequately limit the memory or time spent converting pages, parsing robots.txt or decoding text, so a hostile site could exhaust or hang it. The maintainers added limits in 2026.12.5 and completed one of them in 2026.12.11. Only advisory titles and fixes are public, so the resource boundary is retained without ERS.",
+  "not_scorable_reason": "The case is in scope because the triggering input is web content that the reference fetch MCP server retrieves for an AI client, namely a page, its declared charset or the site's robots.txt, which the server's README says is checked when the request comes from the model through the tool. Cn-7 remains unscored. Evidence classification: Advisory. Three modelcontextprotocol/servers repository advisories published 2026-12-05, all affecting mcp-server-fetch before 2026.12.5, state by title and metadata that a small page runs the server out of memory during HTML-to-Markdown conversion (GHSA-3xw7-4r9f-3qf8, medium, CWE-770), that robots.txt User-agent groups cause quadratic memory growth (GHSA-8hv3-6wmw-hg7m, medium, CWE-770) and that a punycode charset in Content-Type hangs the server for 16 minutes (GHSA-m4f6-xq5r-g74q, low, CWE-407). Each advisory says the technical details and reproducer went to the maintainers, and the fix pull requests publish regression-test inputs, but no measurement of the unfixed server is published. The common boundary is the missing time and memory limit on processing fetched content; the three processing steps differ. A 5 MiB response cap existed only from 2026.11.11 and did not bound that work. Release v2.8.0 states that 2026.12.11 completes the first fix. The boundary is routed to Cn-7, as a candidate only. No exact case for these defects was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate route (Cn-7) admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with no published reproduction do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "The three advisories publish only a title, severity, weakness class and version range. The fix pull requests publish regression-test inputs, but no memory figure or run output from the unfixed server, exploitation or victim is published, and the 16-minute figure is the advisory title's. The robots.txt byte-order-mark advisory of the same release (GHSA-ggc4-rvqq-2xjh) concerns crawl rules and is not covered. Unbounded reading of a compressed response (GHSA-hv7x-73r7-c6pf) is a separate record. Versions 2026.12.5 and later are not assessed.",
+  "related_cases": [
+    "mcp-server-fetch-read-capped-zero-output-compressed-stream-bypasses-5-mib-cap-ghsa-hv7x-73r7-c6pf",
+    "mcp-server-filesystem-read-text-file-head-tail-quadratic-time-cpu-exhaustion-ghsa-rppc-7pwm-qf4p",
+    "ckan-mcp-server-unbounded-response-buffering-synchronous-decompression-dos-cve-2026-76813",
+    "mcp-atlassian-markdown-wiki-adf-conversion-no-time-bound-stalls-shared-server-cve-2026-152944"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "mcp-server-fetch-html-conversion-robots-parser-charset-decoding-memory-cpu-exhaustion-ghsa-3xw7-4r9f-3qf8",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-3xw7-4r9f-3qf8 — fetch: small page OOMs the server during HTML-to-Markdown conversion (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3xw7-4r9f-3qf8"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-8hv3-6wmw-hg7m — fetch: robots.txt User-agent groups cause quadratic memory blowup (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-8hv3-6wmw-hg7m"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-m4f6-xq5r-g74q — fetch: punycode charset in Content-Type hangs the server for 16 min (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m4f6-xq5r-g74q"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5771 — fix(fetch): GHSA-8hv3-6wmw-hg7m (merged 2026-12-05), robots.txt and charset limits",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5771"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5772 — fix(fetch): GHSA-3xw7-4r9f-3qf8 (merged 2026-12-05), separate conversion process",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5772"
+    },
+    {
+      "label": "mcp-server-fetch README at tag v2.7.0 (release containing 2026.12.5)",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.7.0/src/fetch/README.md"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-fetch 2026.12.11 release notes",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "mcp-server-fetch source at tag v2.3.0 (package version 2026.11.4) — server.py, no response size limit",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.3.0/src/fetch/src/mcp_server_fetch/server.py"
+    },
+    {
+      "label": "mcp-server-fetch source at tag v2.4.0 (package version 2026.11.11) — server.py, MAX_RESPONSE_BYTES of 5 MiB",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.4.0/src/fetch/src/mcp_server_fetch/server.py"
+    }
+  ],
+  "title": "The MCP reference fetch server did not bound the work done on what it fetched, so small pages, robots.txt files or a declared charset could exhaust memory or hang it (mcp-server-fetch before 2026.12.5)"
+}

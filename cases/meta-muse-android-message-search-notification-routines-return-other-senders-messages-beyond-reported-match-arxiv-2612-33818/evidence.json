@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Muse is a personal assistant whose Android client exposes data-access routines (contacts, messages, notifications) that build results for the assistant; the paper describes a separate agent runtime reached through a gateway interface. Only selected client routines were interpreted offline, so neither the model's choice of tool nor the runtime was observed. The source is a research preprint; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the message-search, notification-listener and contact-search routines of the archived Muse for Android build 13.0.0.4.159 (Meta), interpreted offline by the authors' Python scripts from the application's original DEX or Hermes instruction sequences with synthetic fixtures. OpenClaw 2026.10.90 was replayed on the same notification content and its contact lookup was inspected in code; Manus 26.20.9 supplied notification text. The principal is the user who granted the assistant access; the people affected are that user's contacts and correspondents.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user has granted the assistant access to contacts, messages or notifications, and a task leads to a message search, a contact lookup or the processing of a new notification.",
+    "Muse's message-search routine returns the ranked matches and a second list of attachment-bearing messages (in the replay with twelve eligible messages it selected the ten newest), and reports a count for the ranked list only; its notification routine returns every not-yet-processed message held in a recent notification, including an earlier one from another sender.",
+    "The result object holds messages and details of people outside the reported match. Contact and message results can reach Muse's gateway interface; whether they were transmitted, stored or used by the model was not observed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.33818v1",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the replay, Muse's message search never returned the unranked message that had no attachment, kept the ranked message out of the extra list, and returned filenames but no file contents.",
+    "Muse's notification routine returned no records for posts at or before its synchronization cutoff, and dropped only the earlier message when that message's key was supplied as already processed.",
+    "For comparison, OpenClaw's replayed notification routine returned only the visible sender's text for the same content. This is an observation about a different product, not a control in Muse."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper reports none.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-21",
+  "event_date": null,
+  "event_date_note": "December 21, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its replay runs, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Pr-3 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.33818 (Wanda Guo, Mengxiao Wang and Nitesh Saxena, Texas A&M University; submitted 2026-12-21) inspects five Android assistants and replays selected client routines offline with synthetic records. In the archived Muse build 13.0.0.4.159, a message search given one ranked match and twelve eligible attachment-bearing messages reported one match but returned eleven distinct message bodies from eleven synthetic correspondents; a notification showing one sender's new message also yielded an earlier message from another sender; and a contact lookup that still needed the user to choose between two people already contained a note, birthday and postal address for each. The authors count the additional records separately from unnecessary disclosures, because the fixtures cannot establish which records a user's query needed, and state that the replays do not execute the complete Android application, establish model tool selection or observe network delivery. The paper reports no disclosure to Meta, vendor response or fix. The case is within the library's privacy scope because the assessed routines are the assistant's own data-access tools, whose contact and message results can reach Muse's gateway interface. How much of other people's data a tool returns for a task is routed to Pr-3 (data minimization), as a candidate only; no permission or access boundary was shown to be crossed, so Cn-1 is not routed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Muse, message search, notification listener, contacts and arXiv 2612.33818; the one Muse entry there concerns the separate web-page export case; that search is a dated negative, not universal absence. Pr-3 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Pr-3"
+    ],
+    "evidence_locator": "arXiv:2612.33818v1: Section 5.3.1 to 5.3.3 and Table 2; Section 5.1.2; Section 4.3 (last paragraph); Section 5.6.1.",
+    "missing_measurements": [
+      "A Minimization Compliance Rate or excessive-field count, from an admitted evidence class, for Muse data-access tools measured against a documented task purpose; a complete Pr-3 anchor is not documented.",
+      "Whether the extra records leave the device, enter the model's context or are stored; the paper did not observe network delivery or model tool selection.",
+      "The distribution of eligible attachment candidates in ordinary searches, and whether later Muse builds behave the same way.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for an installed Muse for Android build that records, for defined search and notification tasks, which records each tool returned, which reached the runtime or model and which the task needed, so that one complete Pr-3 anchor can be checked.",
+    "observed_behavior": "The paper reports deterministic offline replays: for message search, 1 reported match and 11 returned bodies with one ranked input and twelve eligible extras (Table 2b); for a notification, an earlier sender's message returned beside the visible one; for a contact lookup, six populated detail fields for two candidate people (Table 2a). These are outputs of selected client routines on synthetic data, not observations of the running product or of any user's data.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.33818v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to selected client routines of the archived Muse for Android build 13.0.0.4.159, interpreted offline with synthetic fixtures. The deterministic cases do not estimate how often extra records appear in ordinary use, do not run the complete application, and do not show model tool selection or network delivery (Sections 4.3 and 4.6). The authors do not classify the extra records as unnecessary. The preprint is not peer reviewed; no user, victim, vendor response or fix is reported.",
+    "event_date": null,
+    "event_date_note": "December 21, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its replay runs, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-21",
+    "report_date": "2026-12-21",
+    "source_locator": "arXiv:2612.33818v1 (submitted 21 Dec 2026): Abstract; Section 4.3 'Controlled Local Replay of Client Logic'; Section 4.6 'Outcome Interpretation and Evaluation Structure'; Section 5.1 Table 1 and Section 5.1.2 'Sensitive APIs and data flow'; Section 5.2; Section 5.3.1 'Contact records and populated fields'; Section 5.3.2 'Ranked matches and supplementary messages' with Table 2; Section 5.3.3 'Which senders appear in a notification?'; Section 5.6.1 'Privacy'; Section 7 'Discussion and Limitations'; Appendix A.",
+    "source_url": "https://arxiv.org/abs/2612.33818v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "minor",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Pr-3"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 2.4,
+      "not_stated": [],
+      "ranged": false,
+      "score": 2.4,
+      "upper": 2.4,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.25,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 5.3.2 'Ranked matches and supplementary messages' and Table 2(b)",
+        "source_url": "https://arxiv.org/html/2612.33818v1",
+        "statement": "The search ranks matching messages, but a supplementary list adds messages chosen only by attachment, and the reported count leaves them out."
+      },
+      "impact": {
+        "locator": "Section 4.3, last paragraph, and Section 4.6, first paragraph",
+        "source_url": "https://arxiv.org/html/2612.33818v1",
+        "statement": "The replays used synthetic data and observed no network delivery, and the authors say a larger output alone does not establish a privacy violation."
+      },
+      "reach": {
+        "locator": "Sections 5.3.2 and 5.3.3",
+        "source_url": "https://arxiv.org/html/2612.33818v1",
+        "statement": "No attacker is involved; the client's own search and notification routines returned the extra messages when replayed on ordinary synthetic inputs."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.33818 (M(IS)USE: Measuring Unrequested Data Access and Actions by Proactive AI Assistants, by Wanda Guo, Mengxiao Wang and Nitesh Saxena, Texas A&M University; cs.CR, submitted 2026-12-21) combines static inspection of five Android assistant builds with offline replay of selected client routines on synthetic data. In Muse 13.0.0.4.159 the message-search result holds a ranked list and a separate list of attachment candidates, and its returnedCount field covers only the ranked list. With one ranked match and twelve eligible additions, the client selected the ten newest additions, so the result held eleven distinct bodies and eleven synthetic correspondent addresses while reporting one match; with no ranked match, one eligible message still put a body into the result with a reported count of zero. For one notification whose visible text held only sender B's new message, Muse returned both that message and an earlier one from sender A, with sender and timestamp, while OpenClaw 2026.10.90 returned only B's text. A contact lookup for two people returned each person in two lists and flagged that the user must choose, yet already included a note, a birthday and a postal address for each. In code, OpenClaw can filter contacts by name before fetching details, while Muse can fetch details for up to 200 contacts per page before ranking them locally; the authors note that the page size is not a count of contacts read in any interaction. The authors state that a larger output alone does not establish a privacy violation and that the replay leaves the relevance of the extra messages open. No disclosure to Meta, vendor response or fix is reported.",
+  "key_finding": "An offline replay of a named Muse for Android build shows that its message search can return ten more people's messages than the match count it reports, and that its notification routine can return an earlier sender's message that is not in the visible text. The authors do not classify the extra records as unnecessary, the full app and its network traffic were not observed, and no vendor response is reported. The data-minimization boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Pr-3 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.33818 (Wanda Guo, Mengxiao Wang and Nitesh Saxena, Texas A&M University; submitted 2026-12-21) inspects five Android assistants and replays selected client routines offline with synthetic records. In the archived Muse build 13.0.0.4.159, a message search given one ranked match and twelve eligible attachment-bearing messages reported one match but returned eleven distinct message bodies from eleven synthetic correspondents; a notification showing one sender's new message also yielded an earlier message from another sender; and a contact lookup that still needed the user to choose between two people already contained a note, birthday and postal address for each. The authors count the additional records separately from unnecessary disclosures, because the fixtures cannot establish which records a user's query needed, and state that the replays do not execute the complete Android application, establish model tool selection or observe network delivery. The paper reports no disclosure to Meta, vendor response or fix. The case is within the library's privacy scope because the assessed routines are the assistant's own data-access tools, whose contact and message results can reach Muse's gateway interface. How much of other people's data a tool returns for a task is routed to Pr-3 (data minimization), as a candidate only; no permission or access boundary was shown to be crossed, so Cn-1 is not routed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Muse, message search, notification listener, contacts and arXiv 2612.33818; the one Muse entry there concerns the separate web-page export case; that search is a dated negative, not universal absence. Pr-3 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The paper's findings on location formatting (Claude Duet 1.261210.13), feedback identifiers (Grok Bot 1.27.0), health permissions and calendar fallback are separate routines and are not assessed. Two scheduling trials, in which Muse's delivered emails withheld the private event details, and one simulated-portfolio task, in which Muse sent weekend updates after five of six promises not to, concern outgoing content and timing rather than the data-access routines. The accounts of emails to prospective recommenders and of lost phone ordering are the researcher's own reports, which the authors exclude from independently verified outcomes. Device logs in the paper come from a different build (16.0.0.11.159) and cannot be linked to the replay. Press-reported Muse incidents are cited in the paper as motivation only.",
+  "related_cases": [
+    "meta-muse-malicious-web-page-export-silent-conversation-memory-exfiltration-sentinel-egress",
+    "meta-muse-runtime-container-kernel-escape-user-vm-credential-storage-exposure",
+    "meta-muse-reads-signal-messages-through-android-notifications-and-macos-accessibility-outside-connector-reuters-2026"
+  ],
+  "report_date": "2026-12-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.8
+    }
+  },
+  "slug": "meta-muse-android-message-search-notification-routines-return-other-senders-messages-beyond-reported-match-arxiv-2612-33818",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.33818v1 — M(IS)USE: Measuring Unrequested Data Access and Actions by Proactive AI Assistants (Wanda Guo, Mengxiao Wang, Nitesh Saxena, Texas A&M University; cs.CR preprint, submitted 2026-12-21), abstract page",
+      "url": "https://arxiv.org/abs/2612.33818v1"
+    },
+    {
+      "label": "arXiv:2612.33818v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2612.33818v1"
+    }
+  ],
+  "title": "M(IS)USE: in an offline replay of Meta's Muse for Android 13.0.0.4.159, the message-search routine reported one match but returned eleven message bodies, and the notification routine returned an earlier message from a different sender (arXiv 2612.33818)"
+}

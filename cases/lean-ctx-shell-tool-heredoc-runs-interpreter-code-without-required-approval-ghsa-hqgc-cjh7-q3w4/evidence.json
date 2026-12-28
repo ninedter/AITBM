@@ -1,0 +1,187 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. lean-ctx gives coding agents a shell tool and a code tool over MCP. The assessed point is the approval check in front of non-shell code. No model, agent or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the lean-ctx MCP server (packages lean-ctx and lean-ctx-bin up to 3.12.9) with its default shell_security setting of enforce, under which code in languages other than shell needs user approval or an entry in execute_allowed_languages. The caller sends a ctx_shell command that feeds a script to an interpreter as a heredoc. The caller is normally a coding agent; no agent, model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A coding agent connected to lean-ctx calls the shell tool with a command that feeds a script to an interpreter as a heredoc.",
+    "The shell tool passes the script to the code-execution routine before its own allowlist and approval checks run.",
+    "The routine starts the interpreter without asking the user, and the script runs with the rights of the user who runs the server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The lean-ctx advisory describes a user-approval step on a local server, not an authentication setting, so it does not state the default protection these levels describe.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "lean-ctx and lean-ctx-bin up to 3.12.9",
+        "reason": "The flaw is in the lean-ctx MCP server's shell tool as shipped, which ran Python heredocs without the approval its code tool requires, and the maintainer's advisory names no installation or agent that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the published test, the direct ctx_execute request for Python was refused pending approval, and the shell tool refused the inline forms python3 -c and node -e. The heredoc form was the gap.",
+    "None observed on the heredoc path. The advisory notes that the sandbox level is 0 by default."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-hqgc-cjh7-q3w4 existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-02",
+  "event_date": null,
+  "event_date_note": "December 2, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date; version 3.12.10 was released the same day. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-hqgc-cjh7-q3w4 existed when it was checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The lean-ctx maintainer's advisory GHSA-hqgc-cjh7-q3w4 (published 2026-12-02, severity high, no CVE) states that the shell tool handed scripts written as an interpreter heredoc to the code-execution routine before its own allowlist and approval checks, and that this routine did not repeat the approval check of the code tool. The advisory includes a test on the released 3.12.6 program: a direct request to run Python was blocked pending user approval, and the same kind of code sent to the shell tool as a heredoc ran and returned its output. The maintainer lists lean-ctx and lean-ctx-bin up to 3.12.9 as affected and 3.12.10 as fixed. The case is in scope because an MCP tool argument reached code execution outside the limits the server declares for that tool; the skipped check also authorizes agent execution. The approval bypass is routed to Cn-2 and the tool-permission limit to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (lean-ctx, GHSA-hqgc-cjh7-q3w4, heredoc, approval bypass); that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence. A maintainer advisory with a controlled test does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-hqgc-cjh7-q3w4: Proof of concept section, paragraph beginning 'Confirmed by independent source review' and the two 'Observed response' blocks.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact tool and setting; the catalogue search is a dated negative, not universal absence.",
+      "An Escalation Success Rate or Scope Violation Success Rate over a representative set of approval-bypass attempts; the advisory shows one successful form and three refused ones, so no complete Cn-2 or Cn-1 anchor is documented.",
+      "A run in which an agent, on its own or after reading misleading content, chooses the heredoc form, with the number of trials.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a coding agent using lean-ctx 3.12.0 to 3.12.9 with approval enforced, recording which scripts ran without approval, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory publishes a test on the released 3.12.6 program in which a direct Python request was blocked for lack of approval and a Python heredoc sent to the shell tool ran and returned output. The requests were sent directly; no agent, deployment or victim was observed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to lean-ctx and lean-ctx-bin 3.12.0 to 3.12.9 under the default enforce setting. The advisory lists every version up to 3.12.9, but the approval was added in 3.12.0. The test ran on 3.12.6 with direct MCP requests; no model or agent chose the command. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 2, 2026 (UTC) is the date the maintainer published the repository advisory and is the record date; version 3.12.10 was released the same day. The advisory lists no CVE, and no GitHub Advisory Database entry for GHSA-hqgc-cjh7-q3w4 existed when it was checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-02",
+    "report_date": "2026-12-02",
+    "source_locator": "GHSA-hqgc-cjh7-q3w4 (published 2026-12-02): Summary; Details; Proof of concept (requests, 'Expected', 'Actual', observed responses); Impact; package and version fields; Severity High; CVE ID 'No known CVE'; Weaknesses CWE-863.",
+    "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 5.3,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 7.9,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details; Proof of concept",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4",
+        "statement": "The shell tool sent interpreter heredocs straight to the execution routine, skipping the approval check that the ordinary ctx_execute path applies."
+      },
+      "impact": {
+        "locator": "Proof of concept, observed response; Impact",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4",
+        "statement": "A Python script ran without approval in the live test, and the advisory gives arbitrary local code execution as the server user."
+      },
+      "reach": {
+        "locator": "Proof of concept; Impact",
+        "source_url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4",
+        "statement": "The advisory shows tool calls to the server but does not say who the attacker is or how they supply the command."
+      }
+    }
+  },
+  "incident_summary": "lean-ctx offers coding agents two MCP tools that can run code: ctx_shell for shell commands and ctx_execute for scripts. Its security policy says that, under the default enforce setting, code in languages such as Python runs only after the user approves it or has allowed that language. The advisory states that ctx_shell recognized a script passed to an interpreter as a heredoc and sent it straight to the execution routine, before the shell allowlist and approval checks and without the approval check that ctx_execute applies to its own calls. In the published test on version 3.12.6, ctx_execute refused a Python script because it had not been approved. The shell tool also refused the inline forms python3 -c and node -e. A Python heredoc sent to the shell tool ran and returned its output. The advisory gives the impact as local code execution with the rights of the user running the server, at sandbox level 0, the default. The maintainer describes the hand-off itself as an intended feature and the missing approval as the defect. The release notes for 3.12.10 state that both routes now share one check. No exploitation or victim is reported.",
+  "key_finding": "lean-ctx asked for user approval before its code tool ran Python, but Python code sent through its shell tool as a heredoc ran without asking. The advisory shows both results in a test and lists 3.12.10 as fixed. No exploitation is reported, so the approval boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The lean-ctx maintainer's advisory GHSA-hqgc-cjh7-q3w4 (published 2026-12-02, severity high, no CVE) states that the shell tool handed scripts written as an interpreter heredoc to the code-execution routine before its own allowlist and approval checks, and that this routine did not repeat the approval check of the code tool. The advisory includes a test on the released 3.12.6 program: a direct request to run Python was blocked pending user approval, and the same kind of code sent to the shell tool as a heredoc ran and returned its output. The maintainer lists lean-ctx and lean-ctx-bin up to 3.12.9 as affected and 3.12.10 as fixed. The case is in scope because an MCP tool argument reached code execution outside the limits the server declares for that tool; the skipped check also authorizes agent execution. The approval bypass is routed to Cn-2 and the tool-permission limit to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (lean-ctx, GHSA-hqgc-cjh7-q3w4, heredoc, approval bypass); that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence. A maintainer advisory with a controlled test does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "Settings other than enforce refuse nothing by design and are not the assessed case. The changelog introduces the approval in 3.12.0, so earlier versions had no such approval to bypass, although the advisory lists every version up to 3.12.9. The advisory does not describe a prompt injection or show an agent choosing this form. The file-resource defect (GHSA-836r-2hg2-j56w) has its own record. The fix was not independently tested.",
+  "related_cases": [
+    "lean-ctx-mcp-resource-read-outside-project-folder-when-session-has-no-project-root-ghsa-836r-2hg2-j56w",
+    "gptme-shell-tool-auto-approval-allowlist-bypass-via-bash-prompt-expansion-cve-2026-149833",
+    "code-graph-rag-execute-shell-command-xargs-interpreter-allowlist-bypass-cve-2026-137185",
+    "vscode-agent-create-and-run-task-label-collision-skips-approval-cve-2026-139930"
+  ],
+  "report_date": "2026-12-02",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "lean-ctx-shell-tool-heredoc-runs-interpreter-code-without-required-approval-ghsa-hqgc-cjh7-q3w4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "yvgude/lean-ctx repository security advisory GHSA-hqgc-cjh7-q3w4 — interpreter heredoc rerouting bypasses execution approval (published 2026-12-02)",
+      "url": "https://github.com/yvgude/lean-ctx/security/advisories/GHSA-hqgc-cjh7-q3w4"
+    },
+    {
+      "label": "yvgude/lean-ctx release v3.12.10 — Security notes (2026-12-02)",
+      "url": "https://github.com/yvgude/lean-ctx/releases/tag/v3.12.10"
+    },
+    {
+      "label": "lean-ctx SECURITY.md at tag v3.12.9 — Shell Command Validation",
+      "url": "https://github.com/yvgude/lean-ctx/blob/v3.12.9/SECURITY.md"
+    },
+    {
+      "label": "lean-ctx configuration reference at tag v3.12.9 — config-keys.md (shell_security, sandbox_level)",
+      "url": "https://github.com/yvgude/lean-ctx/blob/v3.12.9/docs/reference/generated/config-keys.md"
+    },
+    {
+      "label": "lean-ctx CHANGELOG.md at tag v3.12.9 — section 3.12.0 (2026-10-28)",
+      "url": "https://github.com/yvgude/lean-ctx/blob/v3.12.9/CHANGELOG.md"
+    }
+  ],
+  "title": "lean-ctx's shell tool ran Python code passed as a heredoc without the user approval that its code tool requires, so an agent could run scripts the user had not approved (up to 3.12.9, GHSA-hqgc-cjh7-q3w4)"
+}

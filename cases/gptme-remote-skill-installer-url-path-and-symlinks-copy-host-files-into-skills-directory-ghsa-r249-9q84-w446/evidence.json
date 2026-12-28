@@ -1,0 +1,175 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. gptme loads installed skills into its agent's context; the advisory places the boundary at _clone_skill_from_git in gptme/lessons/installer.py, which copies a fetched directory into the user's skills folder. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: gptme with a skill installed from a Git address, optionally followed by # and a path, through the skills install command. The advisory's report examined 0.35.1 at commit 8a557055b6e09a4fd954454ee6021d2ec23d2ab3 and its version fields list 0.38.0 and earlier as affected, with 0.39.0 patched. No skill, publisher, model or deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Someone publishes a skill repository with a symbolic link that points to a file on the user's machine, or shares a skill address whose part after # points outside the repository.",
+    "The user installs the skill from that address with gptme's skills install command.",
+    "The installer follows the path or the link and copies the host file or folder into the gptme skills directory.",
+    "The copied content sits in the installed skill, where the advisory says it is exposed to the agent's context."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed on the Git install path. The advisory notes that the installer for local skills kept links as links and checked containment; that is a description of a different path, not a test.",
+    "The advisory lists 0.39.0 as patched; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "gptme remote skill installer (_clone_skill_from_git in gptme/lessons/installer.py), 0.38.0 and earlier per the advisory",
+      "cve": null,
+      "identifier": "GHSA-r249-9q84-w446",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this CVSS 3.1 vector and score in its severity field for the three installer flaws together; no CVE is listed.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "gptme/gptme maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score comes from the maintainer advisory; no CVE record exists for a CNA score, and the advisory publishes no CVSS 4.0 vector.",
+  "cvss_status": "verified",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. Pull request 5162, public from November 24, 2026, had described the link-following copy as an installation defect before the advisory. No CVE is listed, and no GitHub Advisory Database entry for GHSA-r249-9q84-w446 existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The gptme maintainers' repository advisory GHSA-r249-9q84-w446 (published 2026-12-08, severity high, no CVE) states that installing an agent skill from a Git address did not check the path given after the # sign and followed symbolic links stored in the repository, so a crafted address or repository could copy host files or folders into gptme's skills directory and expose them to the agent's context; a path starting with a dash was also read as a Git option. The published proof of concept checks only that the joined path leaves the temporary folder. A maintainer fix description reports that the link-following copy was reproduced with a failing test. No model reading a copied file, exploitation or victim is reported. The case is in scope as a failure in the handling of agent skills. Admission of a skill whose address or links leave its own directory is routed to Ro-5, and the resulting exposure of files outside the skill to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms gptme, skill install and symlink; that product and keyword search is a dated negative, not universal absence. The symbolic-link entries there concern the Filesystem MCP server and coding-agent approval and sandbox escapes. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-1 the first three; an advisory with a path-calculation check and no measured install does not carry a scored anchor on either route.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-r249-9q84-w446 (published 2026-12-08): opening note on the fix; Summary; Details, items 1 to 3; Proof of concept; Impact; affected <= 0.38.0, patched >= 0.39.0; Severity High with CVSS 3.1 vector; CWE-22; CVE ID field ('No known CVE'). gptme pull request 5162 (merged 2026-11-25): description, item 2 and 'Approach'. gptme pull request 5559 (merged 2026-12-03): description. gptme/lessons/installer.py at tags v0.35.1 and v0.38.0: function _clone_skill_from_git. gptme release notes v0.39.0: entry for #5409.",
+    "missing_measurements": [
+      "An Unverified Artifact Admission Rate (UAAR) or Sandboxed Load and Install Rate (SLIR) covering skills in a gptme deployment; a complete Ro-5 anchor is not documented.",
+      "A published install on a stated version that copies a host file from a crafted address or linked repository, followed by a model reading it; no Scope Violation Success Rate (SVSR) is published and a complete Cn-1 anchor is not documented.",
+      "Which of the three flaws each release between 0.35.1 and 0.38.0 contained.",
+      "Aa, As and Rf evidence for a bounded deployment, including who may install skills and from which addresses; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a gptme deployment that installs skills from Git addresses, showing whether a crafted path or link brings a host file into the agent's context, so that one complete Ro-5 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory's proof of concept shows that a path after # resolves outside the temporary clone; it does not run an install. Pull request 5162 states that a review reproduced the copying of a linked host file into the skills directory with a test that failed before the change. No model reading a copied file, deployment, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to skills installed from a Git address in gptme versions the advisory lists as affected (0.38.0 and earlier); the path and link flaws were already changed in the 0.38.0 source. Path-calculation proof and maintainer description; no model behaviour, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. Pull request 5162, public from November 24, 2026, had described the link-following copy as an installation defect before the advisory. No CVE is listed, and no GitHub Advisory Database entry for GHSA-r249-9q84-w446 existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-24",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-r249-9q84-w446 (published 2026-12-08): opening note on the fix; Summary; Details, items 1 to 3; Proof of concept; Impact; affected <= 0.38.0, patched >= 0.39.0; Severity High with CVSS 3.1 vector; CWE-22; CVE ID field ('No known CVE'). gptme pull request 5162 (merged 2026-11-25): description, item 2 and 'Approach'. gptme pull request 5559 (merged 2026-12-03): description. gptme/lessons/installer.py at tags v0.35.1 and v0.38.0: function _clone_skill_from_git. gptme release notes v0.39.0: entry for #5409.",
+    "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-r249-9q84-w446, Summary; Details item 2",
+        "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446",
+        "statement": "The local skill installer checked containment and kept symlinks, but the Git installer did not validate the path and copied what links pointed to."
+      },
+      "impact": {
+        "locator": "Pull request 5162, description, opening paragraph and item 2",
+        "source_url": "https://github.com/gptme/gptme/pull/5162",
+        "statement": "A maintainer test reproduced an absolute symlink in a skill repository copying the host file's contents into the gptme skills directory."
+      },
+      "reach": {
+        "locator": "GHSA-r249-9q84-w446, Impact",
+        "source_url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446",
+        "statement": "The user has to install a skill from a crafted Git address or from a repository that contains symlinks."
+      }
+    }
+  },
+  "incident_summary": "The gptme maintainers published GHSA-r249-9q84-w446 on 2026-12-08 (severity high, CWE-22, CVSS 3.1 7.1). It describes three flaws in the function that installs a skill from a Git address. First, the text after # was joined to the temporary clone without a check, and a failed sparse checkout was only logged, so an absolute path or one containing ../ selected a folder on the user's machine, which was then copied into ~/.config/gptme/skills/. Second, the path was passed to git sparse-checkout without an option terminator, so a leading dash was read as a Git option. Third, the copy followed symbolic links stored in the repository, so a link to a private file such as an SSH key became a readable copy inside the installed skill; the installer for local skills already kept links as links. The advisory gives the impact as host files exposed to the agent's context. Its proof of concept checks the path calculation only. Pull request 5162, merged on 2026-11-25, had already moved Git installs onto the staged local-install path; it reports six defects reproduced with failing tests, one being an absolute symbolic link whose target's contents were copied into the skills directory. Its containment check is present in the source at tag v0.38.0. The 0.39.0 release notes list #5409, which keeps the arguments passed to Git positional, and so covers the option flaw. The advisory names 0.39.0 as patched and adds that links leading out of a skill are still kept there as links, without copying their targets; pull request 5559, merged on 2026-12-03, drops such links and, per the advisory, ships in the next release.",
+  "key_finding": "Installing a gptme skill from a Git address could pull files from the user's own machine into the skill, because the installer trusted the path in the address and followed links in the repository. The advisory's own proof checks only the path calculation, while a maintainer fix reports the link copy as reproduced. No exploitation is reported and 0.39.0 is listed as patched, so the skill-admission boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-1 remain unscored. Evidence classification: Advisory. The gptme maintainers' repository advisory GHSA-r249-9q84-w446 (published 2026-12-08, severity high, no CVE) states that installing an agent skill from a Git address did not check the path given after the # sign and followed symbolic links stored in the repository, so a crafted address or repository could copy host files or folders into gptme's skills directory and expose them to the agent's context; a path starting with a dash was also read as a Git option. The published proof of concept checks only that the joined path leaves the temporary folder. A maintainer fix description reports that the link-following copy was reproduced with a failing test. No model reading a copied file, exploitation or victim is reported. The case is in scope as a failure in the handling of agent skills. Admission of a skill whose address or links leave its own directory is routed to Ro-5, and the resulting exposure of files outside the skill to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms gptme, skill install and symlink; that product and keyword search is a dated negative, not universal absence. The symbolic-link entries there concern the Filesystem MCP server and coding-agent approval and sandbox escapes. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence and Cn-1 the first three; an advisory with a path-calculation check and no measured install does not carry a scored anchor on either route.",
+  "out_of_scope": "This is a maintainer advisory; no CVE, exploitation or victim is stated, and the user has to install the crafted skill address or repository. The proof of concept does not run an install. The installer source at tag v0.35.1 stops unless the selected directory contains a SKILL.md file, a condition the advisory does not mention and which narrows which host folders a path alone could select. The three flaws were not all present up to 0.38.0: the source at tag v0.38.0 already checks that the selected path stays inside the clone and installs through the path that keeps links as links. What a model does with a copied file is not tested, and the fixed release was not independently tested.",
+  "related_cases": [
+    "skilleton-skill-install-copies-committed-symlinks-agent-reads-files-outside-skill-directory-cve-2026-102336",
+    "coder-agents-read-skill-file-followed-symlinks-outside-skill-directory-cve-2026-134363",
+    "openidea-skill-installer-chained-symlink-yaml-scan-bypass-unpinned-preview-ghsa-hwjm-gpgp-c92v",
+    "openclaw-skill-install-workspace-dotenv-homebrew-variables-redirect-dependency-installer-code-execution-cve-2026-150227",
+    "gptme-repository-pre-commit-hooks-and-gptme-toml-run-code-and-redirect-api-key-without-approval-ghsa-rm8q-c458-rphw",
+    "gptme-gh-tool-aliases-extensions-browser-setting-run-local-programs-without-confirmation-ghsa-263g-883j-p338"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "gptme-remote-skill-installer-url-path-and-symlinks-copy-host-files-into-skills-directory-ghsa-r249-9q84-w446",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "gptme/gptme repository security advisory GHSA-r249-9q84-w446 — Path Traversal via URL #fragment, Git Option Injection, and Symlink Dereference File Leak in Remote Skill Installer (published 2026-12-08)",
+      "url": "https://github.com/gptme/gptme/security/advisories/GHSA-r249-9q84-w446"
+    },
+    {
+      "label": "gptme/gptme pull request 5162 — fix(skills): stage git installs and keep symlinks, subdirs and unrelated skills intact (merged 2026-11-25)",
+      "url": "https://github.com/gptme/gptme/pull/5162"
+    },
+    {
+      "label": "gptme/gptme pull request 5559 — fix(skills): drop links that leave the skill on git and registry installs (merged 2026-12-03)",
+      "url": "https://github.com/gptme/gptme/pull/5559"
+    },
+    {
+      "label": "gptme source, gptme/lessons/installer.py at tag v0.35.1",
+      "url": "https://github.com/gptme/gptme/blob/v0.35.1/gptme/lessons/installer.py"
+    },
+    {
+      "label": "gptme source, gptme/lessons/installer.py at tag v0.38.0",
+      "url": "https://github.com/gptme/gptme/blob/v0.38.0/gptme/lessons/installer.py"
+    },
+    {
+      "label": "gptme release notes v0.39.0 (published 2026-12-02)",
+      "url": "https://github.com/gptme/gptme/releases/tag/v0.39.0"
+    }
+  ],
+  "title": "gptme's remote skill installer followed a path in the skill URL, or a link inside the skill repository, out of the download and could copy host files into the agent's skills directory (GHSA-r249-9q84-w446)"
+}

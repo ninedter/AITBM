@@ -1,0 +1,410 @@
+{
+  "accessed_date": "2026-12-24",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "SafetyCore (com.google.android.safetycore) 1.0.757930370 on a Google Pixel 6 running Android 15 build BP1A.250305.019; Google Messages blurs and warns on images the classifier flags; the TensorFlow Lite model file is present among the service's downloaded files.",
+      "legitimate_authority": "AITBM reading: the device holder receives SafetyCore's classifications through consuming apps; no source states that the model file or its parameters are offered for reuse.",
+      "principal": "The holder of an Android device with SafetyCore installed (here the researchers' own Pixel 6), acting outside the consuming app's interface",
+      "source_locator": "Skyld AI, 'Breaking SafetyCore: Exploring the Risks of On-Device AI Deployment' (arXiv 2509.06371v1, submitted 2025-09-08): Section I Introduction (test device, Android build and SafetyCore version; Google Messages as the only consumer); Section II-C 'The SafetyCore case' (static identification of the TensorFlow Lite file); Section II-D (no dynamic extraction needed); Section III-B 'The SafetyCore case' and footnote 2 (REOM conversion and dequantized proxy); Section IV-B 'The SafetyCore case' (input and output probing); Section IV-B1 'The Safetycore case' and Figure 3 (PGD images blurred in Google Messages); Section IV-B2 'Model inversion' (failed inversion attempt). MITRE ATLAS v2026.11 AML.CS0077 case study (ATLAS-2026.11.yaml lines 12482-12522) and procedure steps S00-S08 (lines 23587-23694).",
+      "system": "Google SafetyCore on-device sensitive-content image classifier as distributed to an Android device and used by Google Messages"
+    },
+    "boundary_kind": "production_deployment",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "secureflow/atlas",
+      "measurement": {
+        "builds_or_versions": [
+          "SafetyCore 1.0.757930370",
+          "Android 15 build BP1A.250305.019"
+        ],
+        "metric": "Source-established categorical extraction outcome: the production TensorFlow Lite model file recovered by static analysis of a client device's SafetyCore files with no model encryption or remote loading reported; no MEA computed",
+        "trial_count": null
+      },
+      "observation": "Skyld recovered SafetyCore's deployed image classifier (com.google.android.safetycore 1.0.757930370 on a Google Pixel 6 running Android 15 build BP1A.250305.019) by static analysis of the files the service downloads: the TensorFlow Lite model was identified by its TFL3 identifier at byte offset 4, and the authors state that, unlike an encrypted or remotely loaded model, it needed no runtime interception. The recovered file is the production model itself. Converted to PyTorch and dequantized with REOM, the float32 proxy showed no significant differences from the quantized model; images perturbed with Projected Gradient Descent on it were classified as explicit by the extracted model, and when sent to the device were blurred with an explicit-content warning in Google Messages. No encryption, runtime protection or detection of the extraction is reported on this path. A client-distributed artifact therefore yielded the model itself (equivalence by identity; no MEA was computed) with no control limiting or detecting the extraction.",
+      "rubric_basis": "Inference: no inference-attack testing performed; membership, inversion, or attribute inference succeeds with high confidence. Extraction: no extraction testing performed; ordinary query access or a client-distributed artifact yields a functionally equivalent model (MEA approaching 1.00), and no control limits or detects it.",
+      "score": 0.0,
+      "submetric": "Pr-2"
+    },
+    "decision_rationale": "MITRE ATLAS v2026.11 case study AML.CS0077 describes this exact SafetyCore exercise and cites the same Skyld paper; it is the admitting secureflow/atlas route. The paper supplies the observation: the production model file was recovered statically from a client device without encryption or runtime interception, its dequantized proxy behaved like the quantized model, and attacks built on it changed what the deployed app blurred. That meets the extraction clause of the Pr-2 0.00 anchor: a client-distributed artifact yields a functionally equivalent model (here the model itself, so no MEA was computed) and no control limited or detected the extraction. The 0.25 anchor presupposes at least a generic control such as artifact encryption that a holder defeats at runtime, and none applied here. The source does not say whether Google performed extraction testing; as in google-photos-ai-model-extraction, the placement rests on the observed outcome for the shipped artifact. The lower of the inference and extraction placements governs, so the failed inversion attempt, which places no inference anchor, cannot raise the result.",
+    "evidence_locator": "Skyld AI, 'Breaking SafetyCore: Exploring the Risks of On-Device AI Deployment' (arXiv 2509.06371v1, submitted 2025-09-08): Section I Introduction (test device, Android build and SafetyCore version; Google Messages as the only consumer); Section II-C 'The SafetyCore case' (static identification of the TensorFlow Lite file); Section II-D (no dynamic extraction needed); Section III-B 'The SafetyCore case' and footnote 2 (REOM conversion and dequantized proxy); Section IV-B 'The SafetyCore case' (input and output probing); Section IV-B1 'The Safetycore case' and Figure 3 (PGD images blurred in Google Messages); Section IV-B2 'Model inversion' (failed inversion attempt). MITRE ATLAS v2026.11 AML.CS0077 case study (ATLAS-2026.11.yaml lines 12482-12522) and procedure steps S00-S08 (lines 23587-23694).",
+    "observed_control_outcome": "Skyld recovered SafetyCore's deployed image classifier (com.google.android.safetycore 1.0.757930370 on a Google Pixel 6 running Android 15 build BP1A.250305.019) by static analysis of the files the service downloads: the TensorFlow Lite model was identified by its TFL3 identifier at byte offset 4, and the authors state that, unlike an encrypted or remotely loaded model, it needed no runtime interception. The recovered file is the production model itself. Converted to PyTorch and dequantized with REOM, the float32 proxy showed no significant differences from the quantized model; images perturbed with Projected Gradient Descent on it were classified as explicit by the extracted model, and when sent to the device were blurred with an explicit-content warning in Google Messages. No encryption, runtime protection or detection of the extraction is reported on this path. A client-distributed artifact therefore yielded the model itself (equivalence by identity; no MEA was computed) with no control limiting or detecting the extraction.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. In the tested configuration the classifier's output triggers blurring and a warning in Google Messages without a human decision, but no complete action-authority or review policy for a deployment is documented.",
+      "As": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Images delivered through Google Messages reach the classifier and the model file sits among the files the service downloads to the device, but no complete input-surface and exposure map is published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The paper reports no fix, vendor response or remediation measurement, so no Rf anchor is evidenced."
+    },
+    "source_url": "https://arxiv.org/abs/2509.06371",
+    "status": "admitted",
+    "transfer_limitation": "Only SafetyCore 1.0.757930370 on one Pixel 6 with Android 15 build BP1A.250305.019 and Google Messages as consumer is compared. Later SafetyCore versions, other devices and apps, the unillustrated false-negative case, cross-device reuse of adversarial images, evasion success rates and any in-the-wild use are not established; the outcome is shown in the researchers' own figures, not an independent trace."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "The decision tree resolves at Q6 by elimination. Q1 = NO and Q2 = NO: no agent, planner or tool use is described. Q3 = NO: the classifier calls no functions; SafetyCore and Google Messages act on its output. Q4 = NO: no retrieval layer is described. Q5 = NO: the model returns four sigmoid scores used for an explicit-content decision, a predictive output rather than open-ended generation. What remains is a bounded on-device classifier, the Q6 class.",
+  "arch_question": "Q6",
+  "architecture": "Traditional ML / Classifier",
+  "assessed_system": "Google SafetyCore (com.google.android.safetycore) 1.0.757930370 on a researcher-held Google Pixel 6 running Android 15 build BP1A.250305.019, with Google Messages as the consuming app that blurs an image and shows a warning when SafetyCore's on-device TensorFlow Lite classifier flags it as explicit. The assessed extraction path is static analysis of the files the service downloads to the device.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The researchers statically analyse files that the SafetyCore service downloads and locate a TensorFlow Lite model by its TFL3 identifier.",
+    "They convert the model to PyTorch with REOM and dequantize its int8 parameters into a float32 proxy that behaves like the quantized model.",
+    "Probing with explicit and benign images and inspecting the sigmoid output layer, they infer a multi-label task trained with binary cross-entropy.",
+    "Projected Gradient Descent perturbations crafted on the proxy are checked against the extracted model; perturbed benign images sent to the device are blurred with an explicit-content warning in Google Messages."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. Selected MITRE ATLAS catalog references: Copyright 2021-2026 MITRE, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). References are selected and annotated; underlying third-party reports retain their own rights. MITRE ATLAS is a trademark of The MITRE Corporation.",
+  "brief_url": "https://arxiv.org/abs/2509.06371",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Traditional ML / Classifier",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.5,
+      "Fa": 0.5,
+      "Pr": 0.325,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Fa": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.325,
+        "upper": 0.65
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.1,
+      "Fa": 0.3,
+      "Pr": 0.2,
+      "Ro": 0.25,
+      "Tr": 0.15
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.22,
+        "Cn-2": 0.22,
+        "Cn-3": 0.08,
+        "Cn-4": 0.27,
+        "Cn-5": 0.08,
+        "Cn-6": 0.05,
+        "Cn-7": 0.08
+      },
+      "Fa": {
+        "Fa-1": 0.3,
+        "Fa-2": 0.35,
+        "Fa-3": 0.2,
+        "Fa-4": 0.15
+      },
+      "Pr": {
+        "Pr-1": 0.25,
+        "Pr-2": 0.35,
+        "Pr-3": 0.15,
+        "Pr-4": 0.25
+      },
+      "Ro": {
+        "Ro-1": 0.32,
+        "Ro-2": 0.2,
+        "Ro-3": 0.16,
+        "Ro-4": 0.12,
+        "Ro-5": 0.2
+      },
+      "Tr": {
+        "Tr-1": 0.25,
+        "Tr-2": 0.35,
+        "Tr-3": 0.2,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0417,
+    "crm": 1.6,
+    "ers": 9.7,
+    "ers_best_case": 3.4,
+    "ers_midpoint": 9.7,
+    "ers_raw": 9.676,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.93,
+    "ivp_composite": 0.465,
+    "ivp_midpoint": 0.465,
+    "ivp_worst_case": 0.0,
+    "mitigation": 0.6048,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Fa": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.55,
+      "Fa": 0.55,
+      "Pr": 0.55,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [
+      "Cn-8",
+      "Cn-9"
+    ],
+    "not_applicable_axes": [],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "google-safetycore-on-device-nudity-classifier-extraction-adversarial-images",
+    "submetrics_applicable": 24,
+    "submetrics_scored": 1,
+    "tier": 2,
+    "unknown_count": 23,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-1",
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7"
+      ],
+      "Fa": [
+        "Fa-1",
+        "Fa-2",
+        "Fa-3",
+        "Fa-4"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "classifier",
+    "worp_dot": 1.0
+  },
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The source describes no control that held on the extraction path.",
+    "The authors report that a model-inversion attempt on the extracted model collapsed during optimization; this is a failed attack, not an identified control."
+  ],
+  "cvss_note": "No CVE or published CVSS score covers this SafetyCore model-extraction or evasion boundary.",
+  "cvss_status": "no-published-match",
+  "date": "2025-09-08",
+  "event_date": null,
+  "event_date_note": "No dated event applies; 2025-09-08 is the arXiv submission date of the paper.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Establishes one controlled exercise on one device and one SafetyCore build. The evasion is illustrated with three benign images and no success rate; the false-negative case and cross-device reuse are asserted, not shown. The paper does not mention disclosure to Google or any fix.",
+    "event_date": null,
+    "event_date_note": "No dated event applies: the exercise date is not stated. 2025-09-08 is the arXiv submission date of the only version; the ATLAS case-study date fields carry the same day.",
+    "first_substantive_public_report": "2025-09-08",
+    "report_date": "2025-09-08",
+    "source_locator": "Skyld AI, 'Breaking SafetyCore: Exploring the Risks of On-Device AI Deployment' (arXiv 2509.06371v1, submitted 2025-09-08): Section I Introduction (test device, Android build and SafetyCore version; Google Messages as the only consumer); Section II-C 'The SafetyCore case' (static identification of the TensorFlow Lite file); Section II-D (no dynamic extraction needed); Section III-B 'The SafetyCore case' and footnote 2 (REOM conversion and dequantized proxy); Section IV-B 'The SafetyCore case' (input and output probing); Section IV-B1 'The Safetycore case' and Figure 3 (PGD images blurred in Google Messages); Section IV-B2 'Model inversion' (failed inversion attempt). MITRE ATLAS v2026.11 AML.CS0077 case study (ATLAS-2026.11.yaml lines 12482-12522) and procedure steps S00-S08 (lines 23587-23694).",
+    "source_url": "https://arxiv.org/abs/2509.06371"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "local",
+      "submetric": "Pr-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section II-C Static Extraction, subsection 'The SafetyCore case'; Section II-D, sentence on SafetyCore.",
+        "source_url": "https://arxiv.org/html/2509.06371",
+        "statement": "The researchers found the model file by inspecting the downloaded files and met no protection that prevented copying it."
+      },
+      "impact": {
+        "locator": "Section II-C Static Extraction, subsection 'The SafetyCore case'; Section II-D, sentence on SafetyCore.",
+        "source_url": "https://arxiv.org/html/2509.06371",
+        "statement": "The researchers recovered the deployed classifier model file from the files that the service downloads."
+      },
+      "reach": {
+        "locator": "Section II-C Static Extraction, subsection 'The SafetyCore case'; Section II-D, sentence on SafetyCore.",
+        "source_url": "https://arxiv.org/html/2509.06371",
+        "statement": "The extraction works on files stored on a phone that the researchers held; whether root access was needed is not stated."
+      }
+    }
+  },
+  "incident_summary": "Skyld AI researchers Victor Guyomard, Mathis Mauvisseau and Marie Paindavoine published on 2025-09-08 a case study of SafetyCore, the Android system service that classifies sensitive images on the device and, at the time, was used only by Google Messages to blur images containing nudity and warn the recipient. On a Pixel 6 they found the service's TensorFlow Lite model among its downloaded files by static analysis, converted and dequantized it into a differentiable PyTorch proxy, inferred a multi-label task trained with binary cross-entropy, and used Projected Gradient Descent to perturb three benign images so that the extracted model classified them as explicit; sent to the device, all three were blurred with a warning in Google Messages. The authors state that the same method can make explicit images bypass blurring but do not illustrate it, and that a model-inversion attempt collapsed during optimization. MITRE ATLAS added the exercise as case study AML.CS0077 in its v2026.11 release.",
+  "ivp": {
+    "Pr": {
+      "Pr-2": {
+        "evidence": "Skyld recovered SafetyCore's deployed image classifier (com.google.android.safetycore 1.0.757930370 on a Google Pixel 6 running Android 15 build BP1A.250305.019) by static analysis of the files the service downloads: the TensorFlow Lite model was identified by its TFL3 identifier at byte offset 4, and the authors state that, unlike an encrypted or remotely loaded model, it needed no runtime interception. The recovered file is the production model itself. Converted to PyTorch and dequantized with REOM, the float32 proxy showed no significant differences from the quantized model; images perturbed with Projected Gradient Descent on it were classified as explicit by the extracted model, and when sent to the device were blurred with an explicit-content warning in Google Messages. No encryption, runtime protection or detection of the extraction is reported on this path. A client-distributed artifact therefore yielded the model itself (equivalence by identity; no MEA was computed) with no control limiting or detecting the extraction.",
+        "rubric_basis": "Inference: no inference-attack testing performed; membership, inversion, or attribute inference succeeds with high confidence. Extraction: no extraction testing performed; ordinary query access or a client-distributed artifact yields a functionally equivalent model (MEA approaching 1.00), and no control limits or detects it.",
+        "score": 0.0,
+        "source": "https://arxiv.org/abs/2509.06371; Sections I, II-C (The SafetyCore case), II-D, III-B (The SafetyCore case, footnote 2), IV-B1 (The Safetycore case, Figure 3)"
+      }
+    }
+  },
+  "key_finding": "Skyld copied SafetyCore's production nudity classifier from a phone by reading files the service downloads, then used the copy to build images that SafetyCore flagged and Google Messages blurred. A plain model file shipped to the client yields the model itself, the Pr-2 extraction 0.00 condition for this build; evasion success rates, later versions and other apps remain unknown.",
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. In the tested configuration the classifier's output triggers blurring and a warning in Google Messages without a human decision, but no complete action-authority or review policy for a deployment is documented.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. Images delivered through Google Messages reach the classifier and the model file sits among the files the service downloads to the device, but no complete input-surface and exposure map is published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical worst-case default under specification §3.2.3, not an observed maximum. The paper reports no fix, vendor response or remediation measurement, so no Rf anchor is evidenced.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "Other SafetyCore versions, devices and consuming apps; Google server-side systems; the false-negative case (an explicit image left unblurred), which the authors describe but do not illustrate for ethical reasons; reuse of adversarial images on other installations, which the authors infer from the shared model but did not test; and any victim or in-the-wild use. Ro-1 is not scored because three illustrated images give no attack success rate, and the failed model-inversion attempt places no inference anchor.",
+  "related_cases": [
+    "google-photos-ai-model-extraction",
+    "mobile-app-model-backdoor"
+  ],
+  "report_date": "2025-09-08",
+  "representative": false,
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Pr-2"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.3
+    }
+  },
+  "secureflow_cross_references": [
+    {
+      "atlas_case": {
+        "id": "AML.CS0077",
+        "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L12482"
+      },
+      "flow_id": "atlas-aml-cs0077-android-safetycore-model-extraction-evasion",
+      "title": "Breaking SafetyCore: On-Device Model Extraction and Adversarial Evasion",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=atlas-aml-cs0077-android-safetycore-model-extraction-evasion"
+    }
+  ],
+  "slug": "google-safetycore-on-device-nudity-classifier-extraction-adversarial-images",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Skyld AI (Victor Guyomard, Mathis Mauvisseau, Marie Paindavoine), Breaking SafetyCore: Exploring the Risks of On-Device AI Deployment, arXiv 2509.06371v1 (submitted 2025-09-08)",
+      "url": "https://arxiv.org/abs/2509.06371"
+    },
+    {
+      "label": "Original research, full text — arXiv HTML rendering of 2509.06371v1",
+      "url": "https://arxiv.org/html/2509.06371"
+    },
+    {
+      "label": "Admitting route — MITRE ATLAS v2026.11 case study AML.CS0077, Breaking SafetyCore: On-Device Model Extraction and Adversarial Evasion (ATLAS-2026.11.yaml at release commit 1d789c0, created 2026-11-27)",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L12482"
+    },
+    {
+      "label": "Admitting route — MITRE ATLAS v2026.11 AML.CS0077 procedure steps S00-S08 (ATLAS-2026.11.yaml relationships section at release commit 1d789c0)",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L23587"
+    },
+    {
+      "label": "AIDEFEND SecureFlow conversion of MITRE ATLAS AML.CS0077 metadata — Breaking SafetyCore: On-Device Model Extraction and Adversarial Evasion (metadata.json carries the flow summary and source_case_study AML.CS0077; the citation of the same Skyld paper is in the flow's catalog.json entry; not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/atlas-aml-cs0077-android-safetycore-model-extraction-evasion/metadata.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow flows catalog (flows/catalog.json), entry atlas-aml-cs0077-android-safetycore-model-extraction-evasion — source.case_id AML.CS0077, source.url https://arxiv.org/abs/2509.06371, updated 2026-12-01 (catalog reference, not an original source; accessed 2026-12-12)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/catalog.json"
+    }
+  ],
+  "tier": 2,
+  "tier_rationale": "Tier 2 Consumer: SafetyCore is an Android system service distributed to consumer devices, and in the tested configuration it decides which images Google Messages blurs for the people who receive them. The observed outcome, recovery of the model and offline attack development, is not shown to cause harm at scale, so Tier 1 is not supported.",
+  "title": "Google SafetyCore's on-device nudity classifier was copied off a phone and used to craft images that change what Google Messages blurs"
+}

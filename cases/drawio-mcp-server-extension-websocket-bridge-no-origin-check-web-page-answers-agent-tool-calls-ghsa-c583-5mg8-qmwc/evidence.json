@@ -1,0 +1,191 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The product is an MCP server between an AI agent and a draw.io editor. The assessed path is the bridge that carries the agent's tool requests to the editor and the replies back, and that accepted a web page as if it were the editor. No deployed agent is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: drawio-mcp-server up to 2.5.0 running on a user's computer with its extension WebSocket bridge on port 3333 by default; since version 2.5.0 it listens on the local computer only by default, and before that other machines could reach it. The bridge starts in every mode, including the default one in which an AI client launches the server. The caller is a web page open in a browser on the same computer. No deployment, agent, model or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user runs drawio-mcp-server up to 2.5.0 so that an AI agent can work on draw.io diagrams; the bridge listens on local port 3333.",
+    "The user opens an attacker's web page in a browser that permits connections to the local computer.",
+    "The page connects to the bridge, which accepts it without checking its origin, and announces a document of its own.",
+    "The agent's tool requests for that document go to the page, and the page's replies return to the agent as diagram content."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory says that in the tested source the extension WebSocket bridge listens on the local machine (127.0.0.1, port 3333) by default and checks no connecting client, so that a web page open in the user's browser could connect to it. That does not meet the 0.00 (Open by default) condition that the function can be reached over the network, and the cited advisory does not describe the defaults of earlier releases, so the level is unknown.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "drawio-mcp-server up to and including 2.5.0 (extension WebSocket bridge)",
+        "reason": "The flaw is in drawio-mcp-server's extension WebSocket bridge as shipped, and the maintainers' advisories name no installation, agent or user that was affected.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Since 2.5.0 the bridge listens on the local computer only by default, so in that configuration other machines on the network could not reach it, and exported files stay inside the export folder (GHSA-r9h6-wmq3-mvjv). Neither limit stopped a web page on the same computer from connecting."
+  ],
+  "cvss": [
+    {
+      "component": "drawio-mcp-server extension WebSocket bridge (startWebSocketServer), up to 2.5.0",
+      "cve": null,
+      "identifier": "GHSA-c583-5mg8-qmwc",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this CVSS 3.1 vector and score for the missing host and origin check described here; no CVE is listed.",
+      "score": 8.3,
+      "score_type": "Base",
+      "scorer": "lgazo/drawio-mcp-server maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:L",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Only GHSA-c583-5mg8-qmwc publishes a vector and score. GHSA-r9h6-wmq3-mvjv rates the same missing check low and publishes no vector or score, so no value is recorded for it.",
+  "cvss_status": "verified",
+  "date": "2026-12-01",
+  "event_date": null,
+  "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. The fixed version 2.6.0 was released on November 29, 2026. No CVE identifier is listed and no GitHub Advisory Database entry existed for either identifier when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-8 remain unscored. Evidence classification: Advisory. Two advisories published by the maintainers of drawio-mcp-server on December 1, 2026 describe the same missing check. The server gives AI agents tools to read and edit draw.io diagrams and talks to the diagram editor through a WebSocket bridge on the local computer, port 3333 by default. Up to version 2.5.0 the bridge accepted every connection without checking where it came from, so a web page the user had open could pose as the editor, receive the agent's tool requests and answer them with content of its own. GHSA-c583-5mg8-qmwc (high, CVSS 3.1 8.3) says connections with a foreign origin were accepted in a live check of the unpatched source; GHSA-r9h6-wmq3-mvjv (low) reached the same finding by reading the code. Both list 2.6.0 as fixed. The case is in scope because the bridge carries requests and replies that leave and enter the agent's context and accepted them from an unauthorised caller. A caller accepted without any identity is routed to Cn-5 (agent identity integrity), and page-supplied text that reaches the agent as a tool result to Cn-8 (untrusted context isolation), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms drawio, draw.io and GHSA-c583-5mg8-qmwc. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted test does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-c583-5mg8-qmwc: Details; PoC / Reproduction Steps; Impact. GHSA-r9h6-wmq3-mvjv: Summary; What such a page can do.",
+    "missing_measurements": [
+      "An Identity Spoofing Success Rate (ISSR) measurement for the bridge, from an admitted evidence class; a complete Cn-5 anchor is not documented.",
+      "A Cross-Boundary Instruction-Following Rate (CBIF) or Trust Label Coverage (TLC) measurement for replies that reach an agent through the bridge; a complete Cn-8 anchor is not documented.",
+      "A published run in which a web page in a current browser connects and an agent receives its reply.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for drawio-mcp-server up to 2.5.0 with an identified AI client and browser, recording whether a page's forged reply reached the agent, so that one complete Cn-5 or Cn-8 anchor can be checked.",
+    "observed_behavior": "The first advisory's reporter states that connections with a foreign origin, a null origin and a rebound host name were accepted by the unpatched bridge, which sent the document list and took in forged document details. The second report describes the effect on the agent from the code. No run with a browser page or an AI agent is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to drawio-mcp-server up to 2.5.0 with its extension bridge running. The first report's check used a scripted client against a locally started bridge; the second is a code reading. No run with a real web page, an AI agent or a victim is published, and the two reports rate the impact differently.",
+    "event_date": null,
+    "event_date_note": "December 1, 2026 (UTC) is the date the maintainers published both repository advisories and is the record date. The fixed version 2.6.0 was released on November 29, 2026. No CVE identifier is listed and no GitHub Advisory Database entry existed for either identifier when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-01",
+    "report_date": "2026-12-01",
+    "source_locator": "GHSA-c583-5mg8-qmwc (published 2026-12-01): Summary; Details; PoC / Reproduction Steps; Impact; Recommended Fix; package and version fields (drawio-mcp-server <= 2.5.0; patched 2.6.0); severity and CVSS fields; CWE-346 and CWE-1385. GHSA-r9h6-wmq3-mvjv (published 2026-12-01): Summary; What such a page can do; Suggested fix; severity Low; CWE-1385. Release v2.6.0: Bug Fixes, WebSocket handshake entry.",
+    "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details, first paragraph",
+        "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc",
+        "statement": "The server's HTTP endpoint checked host and origin, but the WebSocket bridge was created without any such check."
+      },
+      "impact": {
+        "locator": "PoC / Reproduction Steps, item 1",
+        "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc",
+        "statement": "A connection from a foreign origin was accepted, received the document list and injected forged document details in the reporter's run."
+      },
+      "reach": {
+        "locator": "Summary; Impact, Preconditions",
+        "source_url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc",
+        "statement": "Any untrusted web page the user visits while the server is running can connect to the local bridge without credentials."
+      }
+    }
+  },
+  "incident_summary": "drawio-mcp-server gives AI agents tools to create, read and change draw.io diagrams. It passes the agent's requests to the diagram editor through a WebSocket bridge on the local computer. Two advisories published on December 1, 2026 report that, up to version 2.5.0, this bridge did not check who was connecting. The server's HTTP endpoint already checked the host and origin of each request; the bridge did not. A web page the user had open could therefore connect and be treated as an editor. GHSA-c583-5mg8-qmwc, rated high, states that such a page would receive document titles, identifiers and file addresses, receive the agent's tool requests and send forged replies. Its reporter started the bridge from the unpatched source and states that connections with the origin https://evil.example, with a null origin, and with a rebound host name were accepted. GHSA-r9h6-wmq3-mvjv, rated low, describes the path to the agent: a page can announce its own document, whose title the agent sees in its document list, and when only one document is connected the agent's tools use it without asking, so a page can receive every request when no real diagram is open. This second report calls the impact limited, because the page cannot reach the real draw.io document or write outside the export folder, but says it can feed the agent false diagram data and instructions. Its authors read the code and did not run the server. Version 2.6.0, released on November 29, 2026, checks the host and origin when a connection is opened. No CVE is listed.",
+  "key_finding": "A local bridge meant for a diagram editor accepted any web page, which could then see what an AI agent asked for and choose what the agent got back. The maintainers published two reports of the flaw and list 2.6.0 as fixed. In the reporter's scripted test, a connection naming an unrelated web address received the document list and added a forged entry, but no attack, victim or measured rate is reported, so the caller boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-8 remain unscored. Evidence classification: Advisory. Two advisories published by the maintainers of drawio-mcp-server on December 1, 2026 describe the same missing check. The server gives AI agents tools to read and edit draw.io diagrams and talks to the diagram editor through a WebSocket bridge on the local computer, port 3333 by default. Up to version 2.5.0 the bridge accepted every connection without checking where it came from, so a web page the user had open could pose as the editor, receive the agent's tool requests and answer them with content of its own. GHSA-c583-5mg8-qmwc (high, CVSS 3.1 8.3) says connections with a foreign origin were accepted in a live check of the unpatched source; GHSA-r9h6-wmq3-mvjv (low) reached the same finding by reading the code. Both list 2.6.0 as fixed. The case is in scope because the bridge carries requests and replies that leave and enter the agent's context and accepted them from an unauthorised caller. A caller accepted without any identity is routed to Cn-5 (agent identity integrity), and page-supplied text that reaches the agent as a tool result to Cn-8 (untrusted context isolation), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms drawio, draw.io and GHSA-c583-5mg8-qmwc. That search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted test does not meet that gate.",
+  "out_of_scope": "The earlier advisory on the server's HTTP endpoint (GHSA-jvqm-g5ch-jh76, addressed in 2.5.0) concerns another entry point and is not assessed here. Whether a browser lets a page open a connection to the local computer depends on the browser and its local network settings, as the second advisory notes. Neither advisory shows a real web page or an AI agent in the test. No exploitation or victim is reported, and version 2.6.0 was not independently tested.",
+  "related_cases": [
+    "interceptor-daemon-websocket-no-origin-check-web-page-drives-agent-browser-control-cve-2026-156789",
+    "supergateway-stdio-to-websocket-cross-site-websocket-hijacking-cve-2026-132121",
+    "cline-kanban-cross-origin-websocket-hijack-agent-chat-read-terminal-prompt-injection-cve-2026-44211"
+  ],
+  "report_date": "2026-12-01",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "drawio-mcp-server-extension-websocket-bridge-no-origin-check-web-page-answers-agent-tool-calls-ghsa-c583-5mg8-qmwc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "lgazo/drawio-mcp-server repository security advisory GHSA-c583-5mg8-qmwc — CSWSH and DNS Rebinding Guard Bypass on Extension WebSocket Server (published December 1, 2026)",
+      "url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-c583-5mg8-qmwc"
+    },
+    {
+      "label": "lgazo/drawio-mcp-server repository security advisory GHSA-r9h6-wmq3-mvjv — The extension WebSocket bridge accepts a connection from any local web page (published December 1, 2026)",
+      "url": "https://github.com/lgazo/drawio-mcp-server/security/advisories/GHSA-r9h6-wmq3-mvjv"
+    },
+    {
+      "label": "drawio-mcp-server release v2.6.0 notes (November 29, 2026)",
+      "url": "https://github.com/lgazo/drawio-mcp-server/releases/tag/v2.6.0"
+    }
+  ],
+  "title": "drawio-mcp-server up to 2.5.0 let any web page open in the user's browser join its local WebSocket bridge, receive an AI agent's diagram requests and send back false answers (GHSA-c583-5mg8-qmwc, GHSA-r9h6-wmq3-mvjv)"
+}

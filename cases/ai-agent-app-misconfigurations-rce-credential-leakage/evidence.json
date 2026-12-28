@@ -1,0 +1,136 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "The report spans distinct AI application and agent components; no single architecture applies to the aggregate.",
+  "assessed_system": "No aggregate deployment is assigned for scoring. The cited Microsoft report covers separate MCP server, Mage AI, kagent and AutoGen Studio configurations.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-05/004-ai-agent-app-misconfigurations-rce-credential-leakage.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "statement": "For Mage AI the source says that 'the default installation exposed the application through an internet-facing LoadBalancer on port 6789 with no authentication enabled', but it does not say whether an authentication option existed before the fix, which leaves 0.00 (Open by default) or 0.25 (Protection off or bypassed by default).",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Mage AI (official Helm chart, default installation)",
+        "reason": "Microsoft reports, from aggregated and anonymized signals, that the default installation of Mage AI from its official Helm chart exposed a web interface able to run shell commands without authentication and that this default was actively exploited, and it identifies no consuming deployment or victim. The MCP server, kagent and AutoGen Studio paths in the same report are separate configurations and are not placed here.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "date": "2026-05-15",
+  "evidence_profile": {
+    "boundary_status": "Distinct AI application configurations are retained as context; no single assessed system or architecture is established for the aggregate.",
+    "candidate_routes": [],
+    "evidence_locator": "170-194; 176-194; 146-153; 150-176; 146-194; spec Table 42; 170-194,229-248",
+    "missing_measurements": [
+      "One source-identified AI workload in the exploited Mage deployment to resolve architecture",
+      "Separate boundary evidence for each configuration; the Mage AI exploitation is not evidence about MCP, kagent or AutoGen Studio",
+      "Aa evidence for any of the configurations; Rf evidence beyond Microsoft's statement that Mage AI now enables authentication by default; Cp would default to 1.00 without a verified System Dependency Graph"
+    ],
+    "next_evidence_request": "A Mage-only child needs evidence of the exact observed default deployment and its execution boundary, for one complete admissible anchor and all ORP dimensions. The MCP, kagent and AutoGen observations concern separate configurations.",
+    "observed_behavior": "Microsoft reported distinct exposures: unauthenticated MCP tool access; an actively exploited Mage AI Kubernetes default with a public shell and privileged service account (Microsoft says authentication is now enabled by default); and conditional kagent and AutoGen Studio exposure paths. These are separate configurations.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.microsoft.com/en-us/security/blog/2026/05/14/configuration-becomes-vulnerability-exploitable-misconfigurations-ai-apps/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Mage AI': 'with no authentication enabled' and 'authentication is now enabled by default'",
+        "source_url": "https://www.microsoft.com/en-us/security/blog/2026/05/14/configuration-becomes-vulnerability-exploitable-misconfigurations-ai-apps/",
+        "statement": "Microsoft says the official Helm chart's default install exposed Mage AI to the internet with no authentication enabled, and that after its report authentication is now enabled by default."
+      },
+      "impact": {
+        "locator": "Section 'Mage AI', first paragraph and Figure 1",
+        "source_url": "https://www.microsoft.com/en-us/security/blog/2026/05/14/configuration-becomes-vulnerability-exploitable-misconfigurations-ai-apps/",
+        "statement": "The exposed web UI ran shell commands, giving arbitrary code execution with a service account that effectively had cluster-admin rights; Microsoft saw this default setup actively exploited."
+      },
+      "reach": {
+        "locator": "Section 'Mage AI', first paragraph",
+        "source_url": "https://www.microsoft.com/en-us/security/blog/2026/05/14/configuration-becomes-vulnerability-exploitable-misconfigurations-ai-apps/",
+        "statement": "The default installation exposed the application through an internet-facing load balancer on port 6789 with no authentication, so anyone on the internet could reach the shell function."
+      }
+    }
+  },
+  "incident_summary": "Microsoft reported distinct exposures: unauthenticated MCP tool access; an actively exploited Mage AI Kubernetes default with a public shell and privileged service account (Microsoft says authentication is now enabled by default); and conditional kagent and AutoGen Studio exposure paths. These are separate configurations.",
+  "key_finding": "The aggregate remains unscored. Microsoft reported distinct exposure paths, including active exploitation of a Mage AI default; a Mage-only record would require separate boundary and anchor review.",
+  "not_scorable_reason": "This record combines distinct MCP, Mage AI, kagent and AutoGen Studio configurations. Their exposure defaults and observed effects cannot be scored as one system. A Mage-only child could be evaluated from the reported active exploitation after a complete boundary, rubric and ORP review.",
+  "out_of_scope": "The configurations are distinct, no single victim is identified, and the observed Mage exploitation is not evidence about MCP, kagent or AutoGen Studio. No assessment assurance is inferred.",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "ai-agent-app-misconfigurations-rce-credential-leakage",
+  "sources": [
+    {
+      "label": "Primary source — When configuration becomes a vulnerability: Exploitable misconfigurations in AI apps (2026-05-14)",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/05/14/configuration-becomes-vulnerability-exploitable-misconfigurations-ai-apps/"
+    },
+    {
+      "label": "AIDEFEND in Action — AI App Misconfigurations: Public Agent Endpoints as RCE and Credential-Leak Paths",
+      "url": "https://aidefendlabs.com/en/aia/2026-05/004-ai-agent-app-misconfigurations-rce-credential-leakage.html"
+    }
+  ],
+  "title": "AI App Misconfigurations: Public Agent Endpoints as RCE and Credential-Leak Paths"
+}

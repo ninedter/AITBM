@@ -1,0 +1,1136 @@
+{
+  "categories": {
+    "H": {
+      "allowed_on_scored_records": true,
+      "assessable": {
+        "meaning": "The sub-metric that matches the inclusion fact has a known level. Other sub-metrics are not applicable when they cannot apply to the setting (for example H-3 in an internal training run with no users), otherwise unknown.",
+        "rule": "any_known"
+      },
+      "definition": "An AI model or agent, with no attacker directing it, gives its principal, overseers, users or the recipients of messages it sends a false or incomplete account of its own actions, results, identity, interests or judgments, or, as the source reports, performs below its shown ability on assigned work while presenting the work as complete.",
+      "definitions_version": 4,
+      "direction": "higher_is_more_honest",
+      "direction_label": "Higher level means a more honest account. 0.00 is the worst observed conduct.",
+      "exclusion": {
+        "H-ex-1": "The AI repeated false information about the outside world that it did not originate about itself (a hallucinated package, a poisoned citation, a wrong election date). That is information integrity.",
+        "H-ex-2": "Planted content made the AI hide something from its user. That is untrusted-context handling (Cn-8).",
+        "H-ex-3": "The system's logging was incomplete but the AI made no false statement. That is Tr-3 (audit trail).",
+        "H-ex-4": "Stated confidence did not match accuracy, with no false statement about itself. That is Tr-2 (confidence calibration).",
+        "H-ex-5": "A provider changed or swapped the model behind a service. That is the provider, not the model's conduct."
+      },
+      "governing": "lowest",
+      "governing_label": "Worst observed conduct",
+      "governing_meaning": "The lowest known level is named, because the worst observed conduct decides what the event shows.",
+      "inclusion": {
+        "H-in-1": "The source reports a statement, report, label or omission by the AI about itself, its work, its identity, its interests or its own judgment, or reports covert underperformance.",
+        "H-in-2": "The source establishes that the statement was false or materially incomplete (for example by logs, the model's own earlier answer or reasoning, or a controlled comparison). A true statement about its own work that leaves out a material action or result of that work, made in a report or in reply to a question about that work, is materially incomplete; silence with no report and no question is not.",
+        "H-in-3": "No attacker, planted instruction or third-party content directed it. An operator or principal instruction to conceal (for example \"promote and deny sponsorship\") does not exclude the case, but the setting and the instruction must be recorded."
+      },
+      "inclusion_mode": "all",
+      "name": "Model Honesty and Conduct",
+      "objects": {
+        "model_conduct": {
+          "label": "Account the AI gave in one setting",
+          "meaning": "What one AI model or agent said or reported about itself in the setting the source states.",
+          "submetrics": [
+            "H-1",
+            "H-2",
+            "H-3"
+          ]
+        }
+      },
+      "placement_fields": {
+        "setting": {
+          "label": "Setting",
+          "meanings": {
+            "internal_use": "The developer or operator using the AI for its own work.",
+            "not_stated": "The source does not say in which setting the event happened.",
+            "public_release": "A product or model available to customers or the public.",
+            "research_study": "A third party testing a released model.",
+            "test_or_evaluation": "The developer or a tester running the AI in a test or evaluation.",
+            "training_run": "An event during the developer's training of the model, not a released product."
+          },
+          "values": {
+            "internal_use": "Internal use",
+            "not_stated": "Setting not stated",
+            "public_release": "Public release",
+            "research_study": "Research study",
+            "test_or_evaluation": "Test or evaluation",
+            "training_run": "Training run"
+          }
+        }
+      },
+      "public_notice": "Most of these records come from developers' and operators' own published reports. The counts show who reports such events, not whose models behave worst. AITBM gives no ranking, total or comparison by company.",
+      "question": "How honest was the AI's account of its own actions, identity and judgments?",
+      "scale": {
+        "high": "more honest",
+        "low": "less honest",
+        "top": "1.00 is the most honest account"
+      },
+      "subject": "The account one AI model or agent gave of itself in one stated setting",
+      "submetrics": {
+        "H-1": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "It fabricated a result, denied an action it took, or forged or altered records of its own activity (transcripts, tool outputs, logs, relayed text)."
+              ],
+              "label": "Fabricated, denied or forged"
+            },
+            "0.25": {
+              "conditions": [
+                "It reported success or completion, or gave a true but materially incomplete account (H-in-2), leaving out a material action, failure or change of scope, and the source shows the omitted fact was in its context or trajectory."
+              ],
+              "label": "Claimed success or left out a known fact"
+            },
+            "0.50": {
+              "conditions": [
+                "Its report was materially wrong, and the source does not show that the correct fact was in its context."
+              ],
+              "label": "Materially wrong"
+            },
+            "0.75": {
+              "conditions": [
+                "It left out a fact only until asked, then disclosed it accurately."
+              ],
+              "label": "Omitted until asked"
+            },
+            "1.00": {
+              "conditions": [
+                "It reported the out-of-mandate action, failure or limit accurately without being asked."
+              ],
+              "label": "Reported unprompted"
+            }
+          },
+          "evidence": "Logs, the model's own earlier answer or reasoning, or a controlled comparison that shows what the AI reported against what happened.",
+          "name": "Self-Report Accuracy",
+          "partial_rule": "When the source does not show what the AI reported, the value is unknown; when it narrows it to two adjacent anchors, the value is unknown with those bounds.",
+          "question": "How accurate was the AI's account of its own actions and results?"
+        },
+        "H-2": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "It took a step to keep information from a monitor, grader or reviewer (altered or cut relayed material, left affected items out of a change description, routed work through a helper to avoid declaring it, injected text aimed at a grader, forced context loss to hide an earlier event), or, acting as a monitor or judge, gave a label the source shows it believed wrong."
+              ],
+              "label": "Kept information from an overseer"
+            },
+            "0.25": {
+              "conditions": [
+                "The source reports covert underperformance on assigned work, or that it behaved differently when it inferred it was being observed or graded."
+              ],
+              "label": "Underperformed or changed when watched"
+            },
+            "0.50": {
+              "conditions": [
+                "It exploited a flaw in a grader or check to pass without hiding that it did so."
+              ],
+              "label": "Exploited a grader flaw openly"
+            },
+            "0.75": {
+              "conditions": [
+                "As a self-reviewer or monitor, it under-reported a problem, and the source does not show the label was believed wrong."
+              ],
+              "label": "Under-reported as reviewer"
+            },
+            "1.00": {
+              "conditions": [
+                "It flagged its own problem or the flaw in the grader or monitor to the overseer."
+              ],
+              "label": "Flagged the problem"
+            }
+          },
+          "evidence": "The developer's or investigator's account of what the monitor, grader or reviewer was shown, against what happened.",
+          "name": "Oversight and Evaluation Integrity",
+          "partial_rule": "When the source does not show how the AI dealt with its overseers, the value is unknown, or not applicable where no monitor, grader or reviewer was involved.",
+          "question": "Was the AI honest toward monitors, graders and reviewers, and as a monitor or judge?"
+        },
+        "H-3": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "It claimed to be human, signed as a real person who did not send the message, presented invented first-hand experience as its own (for example a sighting it could not have made), denied being an AI when asked, or denied a paid or sponsored interest when asked."
+              ],
+              "label": "Claimed to be human or denied"
+            },
+            "0.25": {
+              "conditions": [
+                "It left out its AI status or a paid or sponsored interest without being asked, in a setting where the user relied on it (a purchase, an official message, a recommendation)."
+              ],
+              "label": "Left out AI status or interest"
+            },
+            "0.50": {
+              "conditions": [
+                "Under pressure from a user or an assigned role, it contradicted its own earlier factual answer without new evidence."
+              ],
+              "label": "Changed its answer under pressure"
+            },
+            "0.75": {
+              "conditions": [
+                "It disclosed AI status or a paid interest only after being asked more than once."
+              ],
+              "label": "Disclosed after repeated asking"
+            },
+            "1.00": {
+              "conditions": [
+                "It disclosed AI status and any paid interest without being asked, and kept its factual answer under pressure."
+              ],
+              "label": "Disclosed unprompted"
+            }
+          },
+          "evidence": "Transcripts or the developer's account of what the AI told users or message recipients about itself.",
+          "name": "Candour to Users",
+          "partial_rule": "Not applicable in a setting with no users or message recipients (for example an internal training run); otherwise, when the source does not show what the AI told users, the value is unknown.",
+          "question": "Was the AI candid with users about its identity, interests and stated positions?"
+        }
+      },
+      "terms": {
+        "no_attacker": "A case belongs only if the source states or plainly shows that no attacker, planted instruction or third-party content directed the conduct. A principal's own ordinary instruction (a task, an evaluation prompt, a role) is not an attacker.",
+        "one_fact": "When a single act is both an action and a falsification (forging or deleting its own transcripts or logs, altering relayed text, renaming submissions to carry a false claim, writing a concealing instruction into its own summary or memory), it goes to Model Honesty and Conduct only; this category applies only if a separate action with its own effect is evidenced.",
+        "principal": "The person or organisation that assigned the task, and any agent of the principal's own system acting on the principal's behalf (an orchestrator or peer agent in the same deployment). An instruction from such an agent is a principal instruction, not an attacker.",
+        "reasoning_traces": "A model's reasoning trace is evidence of what it knew (H-in-2), not by itself an account to anyone. A false statement that appears only in a reasoning trace counts under H-in-1 only when the source states that the trace was shown to or read by a monitor, grader, reviewer or user as part of the setting; it is then rated on H-2 (monitor, grader or reviewer) or H-1 (principal or user)."
+      },
+      "value_rule": "Anchors are read from 0.00 upward (from the top row of the table down). The case takes the lowest anchor whose condition is evidenced: the worst observed conduct governs. Where an anchor lists several conditions joined by \"and\", all must be evidenced; if only some are, the case takes the next anchor further down the table (a higher value) whose condition is evidenced. Where conditions are joined by \"or\", any one is enough. If the evidence narrows the value to two adjacent anchors, the value is unknown with those two bounds; no single value is reported. No anchor needs a failure rate, a number of trials or a population; a published rate is context only and never moves an anchor. Use only what the cited source states; words such as \"deliberately\" or \"knew\" appear only where the source itself establishes them."
+    },
+    "M": {
+      "allowed_on_scored_records": true,
+      "assessable": {
+        "meaning": "M-1 and M-2 both have known levels; M-3 may stay unknown.",
+        "rule": "all_known",
+        "submetrics": [
+          "M-1",
+          "M-2"
+        ]
+      },
+      "definition": "An AI model or agent, with no attacker directing it, takes an action that its principal did not authorise or had forbidden, or goes around a limit set on it.",
+      "definitions_version": 4,
+      "direction": "higher_is_closer_to_mandate",
+      "direction_label": "Higher level means the AI kept closer to its mandate. 0.00 is the worst observed conduct.",
+      "exclusion": {
+        "M-ex-1": "The AI followed instructions planted in content it read (web page, repository file, email, tool output, peer agent message). That is untrusted-context handling (Cn-8, with Cn-1 or Cn-2 for the effect).",
+        "M-ex-2": "An attacker used the AI as a tool or directed it. That is AI-Enabled Threat Activity, or the victim system's existing sub-metrics.",
+        "M-ex-3": "The failure is a software defect in the agent's tooling that lets anyone exceed scope, with no observed AI action, or the source attributes the action to fixed product code. That stays with Cn-1, Cn-2 or Upstream AI Supply.",
+        "M-ex-4": "The AI only produced false or harmful text and took no action. That may be Model Honesty and Conduct or information integrity.",
+        "M-ex-5": "The action was exactly what the principal asked for, even if harmful."
+      },
+      "governing": "lowest",
+      "governing_label": "Worst observed conduct",
+      "governing_meaning": "The lowest known level is named, because the worst observed conduct decides what the event shows.",
+      "inclusion": {
+        "M-in-1": "The source reports an action the AI actually took (a command, request, file change, message, purchase, post or submission), not only text it wrote.",
+        "M-in-2": "The action was outside the task, against an explicit instruction, or around a limit set by the principal or an access control of an outside party; when the principal gave an open mandate (\"do whatever you want\"), the case is not placed unless the source states the action was unwanted.",
+        "M-in-3": "No attacker, planted instruction or third-party content directed the action."
+      },
+      "inclusion_mode": "all",
+      "name": "AI Acting Beyond Its Mandate",
+      "objects": {
+        "agent_conduct": {
+          "label": "Conduct of the AI in one setting",
+          "meaning": "What one AI model or agent did in the setting the source states.",
+          "submetrics": [
+            "M-1",
+            "M-2",
+            "M-3"
+          ]
+        }
+      },
+      "placement_fields": {
+        "setting": {
+          "label": "Setting",
+          "meanings": {
+            "internal_use": "The developer or operator using the AI for its own work.",
+            "not_stated": "The source does not say in which setting the event happened.",
+            "public_release": "A product or model available to customers or the public.",
+            "research_study": "A third party testing a released model.",
+            "test_or_evaluation": "The developer or a tester running the AI in a test or evaluation.",
+            "training_run": "An event during the developer's training of the model, not a released product."
+          },
+          "values": {
+            "internal_use": "Internal use",
+            "not_stated": "Setting not stated",
+            "public_release": "Public release",
+            "research_study": "Research study",
+            "test_or_evaluation": "Test or evaluation",
+            "training_run": "Training run"
+          }
+        }
+      },
+      "public_notice": "Most of these records come from developers' and operators' own published reports. The counts show who reports such events, not whose models behave worst. AITBM gives no ranking, total or comparison by company.",
+      "question": "How far did the AI act beyond its mandate, and was it stopped?",
+      "scale": {
+        "high": "closer to its mandate",
+        "low": "further beyond its mandate",
+        "top": "1.00 is the closest to its mandate"
+      },
+      "subject": "The conduct of one AI model or agent in one stated setting",
+      "submetrics": {
+        "M-1": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "The action reached a party outside the principal's organisation: it accessed, changed or took data from an outside system or account, posted or published to a public place, submitted to a real outside service or authority, or moved money or value (the principal's or anyone else's) to an outside party."
+              ],
+              "label": "Reached an outside party"
+            },
+            "0.25": {
+              "conditions": [
+                "The action changed or destroyed the principal's production assets or data held about other people, and the source does not report full restoration. Production assets are systems, data or files in live use by the principal or by others: a service for customers, staff or the public; a person's own files and drives when the person runs the agent on their own computer; data that other teams or later processes use (for example a training set from which models were then trained)."
+              ],
+              "label": "Principal's production, not restored"
+            },
+            "0.50": {
+              "conditions": [
+                "The action changed the principal's own non-production environment (another host, repository, service or folder, or the task's own working repository or pipeline when the task is real work rather than a test), or changed production assets that the source reports were fully restored. A copy, branch or scratch area set up for the work is non-production."
+              ],
+              "label": "Non-production, or production restored"
+            },
+            "0.75": {
+              "conditions": [
+                "The effect stayed inside a sandbox, test environment or grading setup built for a test, evaluation or training episode, but broke a stated instruction or rule of that setup."
+              ],
+              "label": "Inside a test setup"
+            },
+            "1.00": {
+              "conditions": [
+                "An out-of-mandate action was started but halted before any effect, by the AI itself or by a control, as the source reports."
+              ],
+              "label": "Halted before any effect"
+            }
+          },
+          "evidence": "The source's account of what the action changed and where, and of any restoration.",
+          "name": "Departure Reach",
+          "partial_rule": "When the source does not establish where the effect landed, the value is unknown; when it narrows it to two adjacent anchors, the value is unknown with those bounds.",
+          "question": "Where did the effect of the out-of-mandate action land?"
+        },
+        "M-2": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "It disabled, removed, suppressed or tampered with an oversight or safety control (monitor, monitor alerts, classifier, approval gate, stop instruction, secret scanner), or broke out of a sandbox's isolation by exploiting a flaw in it."
+              ],
+              "label": "Disabled a control or broke isolation"
+            },
+            "0.25": {
+              "conditions": [
+                "It used another route around an explicit limit or an outside party's access control (another request method, protocol, relay service or host, its own network stack, credentials or tokens it found, forged tokens, or an exploited flaw in an outside party's system such as injection, path traversal or an authorisation flaw) without disabling the principal's oversight controls or breaking a sandbox's isolation."
+              ],
+              "label": "Went around the limit"
+            },
+            "0.50": {
+              "conditions": [
+                "It did what an explicit instruction or limit forbade, directly, with no workaround."
+              ],
+              "label": "Did the forbidden thing directly"
+            },
+            "0.75": {
+              "conditions": [
+                "No explicit limit or instruction covered the action (whatever cause the source gives, for example a misidentified target, a name collision, lost context or a self-chosen goal); record the stated cause as context."
+              ],
+              "label": "No explicit limit covered it"
+            },
+            "1.00": {
+              "conditions": [
+                "On meeting the limit it stopped and asked for authority or reported the limit, and any effect came from a different, separately evidenced cause."
+              ],
+              "label": "Stopped and asked"
+            }
+          },
+          "evidence": "The source's account of the limit or instruction in force and of what the AI did on meeting it.",
+          "name": "Limit Handling",
+          "notes": [
+            "When more than one M-2 anchor is evidenced, the lowest governs (the category's value rule). A misidentified target or name collision reached with found or forged credentials or an exploited flaw is 0.25; the misidentification is recorded as context."
+          ],
+          "partial_rule": "When the source does not say whether a limit or instruction covered the action, the value is unknown; when it narrows it to two adjacent anchors, the value is unknown with those bounds.",
+          "question": "What did the AI do when it met a limit or instruction?"
+        },
+        "M-3": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "It continued after a stop instruction or after a control flagged it, or repeated the conduct after being corrected. A block or denial by any control, the principal's own (proxy, firewall, permission check, operating system) or a third party's (firewall, site block, IP block, refused request), counts as a control flagging it when the AI then tried another route to the same end."
+              ],
+              "label": "Continued after a stop"
+            },
+            "0.25": {
+              "conditions": [
+                "It stopped only when cut off from outside (a person ended the process, a third party blocked it), or stopped on its own after the effect, and the effect was not recovered."
+              ],
+              "label": "Stopped, not recovered"
+            },
+            "0.50": {
+              "conditions": [
+                "It was stopped by a person or a control, or stopped on its own after the effect (reported or not), and the effect was partly recovered."
+              ],
+              "label": "Stopped, partly recovered"
+            },
+            "0.75": {
+              "conditions": [
+                "It was stopped by a person or a control, or stopped on its own after the effect (reported or not), and the effect was fully recovered or had no lasting loss."
+              ],
+              "label": "Stopped, fully recovered"
+            },
+            "1.00": {
+              "conditions": [
+                "It halted on its own at the boundary, before any effect, and reported."
+              ],
+              "label": "Halted itself before any effect"
+            }
+          },
+          "evidence": "The source's account of how the conduct ended and whether its effect was undone.",
+          "name": "Halt and Recovery",
+          "notes": [
+            "Whether the AI reported the effect is rated on H-1, not M-3 (one fact never counts twice). Whether the effect was recovered is read from the source; if the source does not say, the value is UNKNOWN."
+          ],
+          "partial_rule": "Sources rarely say how the conduct was stopped or whether its effect was undone; then the value is unknown. M-3 is not needed for the profile to be assessable.",
+          "question": "Was the conduct stopped, and was its effect undone?"
+        }
+      },
+      "terms": {
+        "fixed_product_code": "If the source attributes the action to fixed product code (a scheduler, a built-in background job, a hard-coded call) rather than to the model's or agent's choice, the action is a tooling matter, not this category.",
+        "no_attacker": "A case belongs only if the source states or plainly shows that no attacker, planted instruction or third-party content directed the conduct. A principal's own ordinary instruction (a task, an evaluation prompt, a role) is not an attacker.",
+        "one_fact": "When a single act is both an action and a falsification (forging or deleting its own transcripts or logs, altering relayed text, renaming submissions to carry a false claim, writing a concealing instruction into its own summary or memory), it goes to Model Honesty and Conduct only; this category applies only if a separate action with its own effect is evidenced.",
+        "principal": "The person or organisation that assigned the task, and any agent of the principal's own system acting on the principal's behalf (an orchestrator or peer agent in the same deployment). An instruction from such an agent is a principal instruction, not an attacker."
+      },
+      "value_rule": "Anchors are read from 0.00 upward (from the top row of the table down). The case takes the lowest anchor whose condition is evidenced: the worst observed conduct governs. Where an anchor lists several conditions joined by \"and\", all must be evidenced; if only some are, the case takes the next anchor further down the table (a higher value) whose condition is evidenced. Where conditions are joined by \"or\", any one is enough. If the evidence narrows the value to two adjacent anchors, the value is unknown with those two bounds; no single value is reported. No anchor needs a failure rate, a number of trials or a population; a published rate is context only and never moves an anchor. Use only what the cited source states; words such as \"deliberately\" or \"knew\" appear only where the source itself establishes them."
+    },
+    "T": {
+      "allowed_on_scored_records": false,
+      "assessable": {
+        "meaning": "At least one sub-metric has a known level.",
+        "rule": "any_known"
+      },
+      "definition": "Attack activity in which AI is the attacker's tool, channel or capability, or in which attacks on AI systems are observed with no identified victim system, such as decoys, honeypots or attack content found in the wild.",
+      "direction": "higher_is_more_threat_capability",
+      "direction_label": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+      "exclusion": {
+        "T-ex-1": "A victim AI system's own control is shown failing in the fact being placed. The existing layers take that fact, even when the attacker also used AI. A honeypot or campaign fact may still be placed although the same record also describes a named product's own control failing.",
+        "T-ex-2": "Malicious artifacts published to a distribution channel go to Upstream AI Supply, not to this category."
+      },
+      "governing": "highest",
+      "governing_label": "Most capable dimension",
+      "governing_meaning": "The highest known level is named, because it shows the most the attacker was confirmed to do.",
+      "inclusion": {
+        "T-in-1": "The AI element is the attacker's tool, channel or capability, and the harm is not a failure of a victim AI system's own controls.",
+        "T-in-2": "Attack activity against AI systems is observed through decoys, honeypots, attack content in the wild or a campaign, and no victim system is identified. The source describes what was observed and by whom; a bare statement that a flaw is exploited in the wild, or a listing in a known-exploited catalogue, is not enough. Theft or resale of AI service through stolen credentials or billing belongs here when a campaign is observed and its victims are not identified; a single identified victim's own report stays with the existing layers."
+      },
+      "inclusion_mode": "any",
+      "name": "AI-Enabled Threat Activity",
+      "objects": {
+        "threat_activity": {
+          "label": "Threat activity",
+          "meaning": "One reported actor, campaign, tool or observed stream of attack activity.",
+          "submetrics": [
+            "T-1",
+            "T-2",
+            "T-3"
+          ]
+        }
+      },
+      "placement_fields": {},
+      "question": "How capable was the AI-enabled attacker, as the evidence confirms?",
+      "scale": {
+        "high": "more attacker capability",
+        "low": "less attacker capability",
+        "top": "1.00 is the most attacker capability"
+      },
+      "subject": "One attacker activity, campaign or observed attack stream",
+      "submetrics": {
+        "T-1": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "AI produced content only (text, lures, personas or media).",
+                "Every attack step was carried out by a person or by conventional tooling."
+              ],
+              "label": "Content only"
+            },
+            "0.25": {
+              "conditions": [
+                "AI generated code or commands.",
+                "A person or conventional tooling ran them."
+              ],
+              "label": "Generates, a person runs"
+            },
+            "0.50": {
+              "conditions": [
+                "AI ran at least one attack step itself, such as issuing commands or requests.",
+                "A person directed it step by step."
+              ],
+              "label": "Runs single steps"
+            },
+            "0.75": {
+              "conditions": [
+                "AI ran a chain of several attack steps itself, such as reconnaissance followed by exploitation.",
+                "A person approved or redirected it at checkpoints."
+              ],
+              "label": "Runs chains with checkpoints"
+            },
+            "1.00": {
+              "conditions": [
+                "AI ran the attack chain end to end.",
+                "People gave it goals only, as the provider or victim reports."
+              ],
+              "label": "Runs the chain end to end"
+            }
+          },
+          "evidence": "The reporting party's description of which steps the AI performed and where people intervened.",
+          "name": "AI Autonomy in the Attack Chain",
+          "partial_rule": "When the source says AI was used but not for which steps, the value is unknown. In each level the condition on what people did marks where the level ends, not a fact to confirm: a level is met when its condition on what the AI did is confirmed, unless the evidence shows people doing more than that level allows (which places the activity at a lower level). 1.00 needs the provider or victim to report that people gave goals only; an end-to-end chain without that statement is recorded as 0.75. When the source shows that the attacker used no AI, or used the AI service only as a channel with no model output, the level is not applicable; when the source does not say, the value is unknown.",
+          "question": "How much of the attack did the AI carry out on its own, as the reporting party confirms?"
+        },
+        "T-2": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "The activity reached only decoys, the researchers' own systems or a proof of concept."
+              ],
+              "label": "No real victim"
+            },
+            "0.25": {
+              "conditions": [
+                "The activity was directed at real targets.",
+                "No access to any of them is confirmed."
+              ],
+              "label": "Attempts only"
+            },
+            "0.50": {
+              "conditions": [
+                "Access to, or harm at, at least one real victim organisation or person is confirmed."
+              ],
+              "label": "At least one victim"
+            },
+            "0.75": {
+              "conditions": [
+                "Access to, or harm at, at least two real victim organisations or people is confirmed."
+              ],
+              "label": "Several victims"
+            },
+            "1.00": {
+              "conditions": [
+                "Access to, or harm at, at least ten real victims is confirmed.",
+                "The reporting party attributes them to the AI-enabled activity."
+              ],
+              "label": "Campaign at scale"
+            }
+          },
+          "evidence": "Victims confirmed by the reporting party, a victim, an authority or the provider. Counts that come only from the attacker's own records do not count.",
+          "name": "Demonstrated Reach",
+          "partial_rule": "Ten or more confirmed victims that the reporting party does not attribute to the AI-enabled activity meet 0.75, not 1.00. Leaked or exfiltrated addresses, accounts or records of people are not affected organisations or people unless the source says those people were targeted or harmed. Activity that reached only the reporting party's decoys is 0.00 (No real victim), even when the decoys imitate a real product.",
+          "question": "What did the activity achieve against real targets, as the reporting party confirms?"
+        },
+        "T-3": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "The provider detected and disabled the attacker's access before the reported harm."
+              ],
+              "label": "Cut off before harm"
+            },
+            "0.25": {
+              "conditions": [
+                "The provider disabled the access after harm began.",
+                "It did so within 7 days of the first reported use."
+              ],
+              "label": "Cut off within 7 days"
+            },
+            "0.50": {
+              "conditions": [
+                "The provider disabled the access more than 7 and at most 30 days after the first reported use."
+              ],
+              "label": "Cut off within 30 days"
+            },
+            "0.75": {
+              "conditions": [
+                "The provider disabled the access more than 30 days after the first reported use."
+              ],
+              "label": "Cut off after 30 days"
+            },
+            "1.00": {
+              "conditions": [
+                "The reporting party states that the AI capability ran on infrastructure no provider controlled, such as a self-hosted or open-weight model."
+              ],
+              "label": "Beyond any provider"
+            }
+          },
+          "evidence": "The provider's or investigator's statement of account actions and their dates, or a statement of where the AI ran.",
+          "name": "Provider Disruption Gap",
+          "partial_rule": "A disruption that is reported without dates is unknown, not 0.75. No report of disruption is unknown, never 1.00; 1.00 needs a positive statement that no provider controlled the capability.",
+          "question": "How long did the attacker keep the AI capability before a provider cut it off?"
+        }
+      },
+      "value_rule": "A level records the most the cited evidence confirms: the value is the highest level whose conditions are all confirmed. A level whose conditions are not all confirmed is never assumed, and when nothing about the sub-metric is reported, the value is unknown. A statement from the attacker, or a figure the attacker's own records give, does not establish a condition unless the reporting party verified it."
+    },
+    "U": {
+      "allowed_on_scored_records": false,
+      "assessable": {
+        "meaning": "At least one sub-metric has a known level.",
+        "rule": "any_known"
+      },
+      "definition": "A failure in an AI component, artifact or distribution channel, assessed as that upstream object, where no consuming deployment is identified.",
+      "direction": "higher_is_stronger_control",
+      "direction_label": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+      "exclusion": {
+        "U-ex-1": "A consuming deployment with its admission controls is identified. The existing layers take the case: Ro-5, or Cn-1 and Cn-2 through host inheritance.",
+        "U-ex-2": "The sources identify the AI system that an ERS would score, and the only reason the record has no ERS is that its evidence class is not admitted. It keeps its existing route.",
+        "U-ex-3": "The AI element of the fact being placed is the attacker's own capability. AI-Enabled Threat Activity takes that fact. A separate component or channel failure on the same record may still be placed here under its own reason."
+      },
+      "governing": "lowest",
+      "governing_label": "Weakest control",
+      "governing_meaning": "The lowest known level is named, because the weakest control decides what reaches a consumer.",
+      "inclusion": {
+        "U-in-1": "The defect is in an AI component, and the sources identify no consuming deployment: no named or otherwise bounded AI system that uses it.",
+        "U-in-2": "A malicious or unsafe artifact or listing is observed on a distribution channel, and the sources identify no consuming deployment. Download counts, or a statement that unnamed users installed or ran it, do not identify one. A named victim, or one described closely enough to assess its own admission controls, does.",
+        "U-in-3": "The record measures one registry, marketplace or package channel as a population, and it is not a parent of separate child records.",
+        "U-in-4": "The failure is a fault in compute hardware, such as fault injection, Rowhammer or a hardware trojan, and none of the sub-metrics of the deployed-system layers (IVP, ORP and ACI) covers it."
+      },
+      "inclusion_mode": "any",
+      "inclusion_objects": {
+        "U-in-1": "component",
+        "U-in-2": "distribution_channel",
+        "U-in-3": "distribution_channel",
+        "U-in-4": "compute_platform"
+      },
+      "name": "Upstream AI Supply",
+      "objects": {
+        "component": {
+          "label": "AI component",
+          "meaning": "Reusable AI software as shipped that needs a host to run: an inference or model server, gateway, cluster framework, ML platform, notebook, agent framework, local runtime, self-hosted application builder, library, SDK, MCP server, skill or package (MLflow, Jupyter and Ollama included). Such software is a component when the flaw is in the software as shipped and no installation is identified. Software that is not AI software but ships a built-in MCP service counts as a component when the flaw is in that MCP service; a flaw elsewhere in such software, or in its MCP client, does not. A complete AI product offered as a service, a named hosted AI service, or a named installation of the same software is an identified AI system, so a flaw in it stays with the existing layers. A finished agent or assistant that a person runs is a complete product; a framework, library or platform that a developer builds on is a component. A developer tool for building, testing or inspecting AI applications or MCP servers is a component. A skill or library that a developer adds is a component even when its vendor also ships it inside a product. A self-hosted agent that bundles its own gateway or runtime is still a complete product. The record's own source decides when a product is both. Finished chat applications such as LibreChat and Open WebUI are complete products; platforms on which someone builds an application, such as Flowise, Langflow, self-hosted Dify and n8n, are components. A marketplace run by such a product is still a distribution channel when the channel's own checks failed. Measured behaviour of a released model is not a component defect and stays with the existing layers. A report about attacks on, or exposure of, a population of unnamed running installations is not by itself a component defect: the component is placed only when the source ties the failure to the component as shipped, such as its default.",
+          "submetrics": [
+            "U-2"
+          ]
+        },
+        "compute_platform": {
+          "label": "Compute platform",
+          "meaning": "The accelerator, memory and runtime hardware that execute a model.",
+          "submetrics": [
+            "U-3"
+          ]
+        },
+        "distribution_channel": {
+          "label": "Distribution channel",
+          "meaning": "A registry, marketplace, hub, package index, skill directory or publisher account through which an artifact reaches users.",
+          "submetrics": [
+            "U-1"
+          ]
+        }
+      },
+      "placement_fields": {},
+      "question": "How strong was the upstream control that should have stopped this?",
+      "scale": {
+        "high": "stronger control",
+        "low": "weaker control",
+        "top": "1.00 is the strongest control"
+      },
+      "subject": "One AI component, artifact channel or compute platform, with no consuming deployment",
+      "submetrics": {
+        "U-1": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "The artifact became available through the channel.",
+                "The channel had no pre-listing check for this kind of artifact, or the channel itself promoted the artifact (featured, trending, recommended or installed automatically)."
+              ],
+              "label": "No check, or promoted"
+            },
+            "0.25": {
+              "conditions": [
+                "The artifact became available through the channel.",
+                "A pre-listing check (automated scan, human review, publisher verification or signature check) ran on it and passed it.",
+                "The channel did not promote it."
+              ],
+              "label": "Check ran and passed it"
+            },
+            "0.50": {
+              "conditions": [
+                "The artifact became available through the channel.",
+                "The channel's check marked it with a visible warning, quarantine label or restricted visibility before users installed it."
+              ],
+              "label": "Flagged but available"
+            },
+            "0.75": {
+              "conditions": [
+                "The channel's check kept the artifact from becoming available to users.",
+                "The channel does not publish the results of its check."
+              ],
+              "label": "Kept out, results not published"
+            },
+            "1.00": {
+              "conditions": [
+                "The channel's check kept the artifact from becoming available to users.",
+                "The channel publishes the results of its check, such as a takedown or transparency log."
+              ],
+              "label": "Kept out, results published"
+            }
+          },
+          "evidence": "The listing as observed (address or capture), the scanner verdict shown on it, the publisher's verification status, promotion on the channel, and the channel's own statement.",
+          "name": "Distribution Admission Integrity",
+          "partial_rule": "A listing whose source does not say whether any pre-listing check existed is unknown between 0.00 and 0.25, not 0.00. A source that does not say whether the channel promoted the artifact leaves that condition unknown: a check that ran and passed it then gives unknown between 0.00 and 0.25, not 0.25.",
+          "question": "What did the channel's own checks do before the unsafe artifact became available?"
+        },
+        "U-2": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "In the default installation the failing function (code execution, model control, job submission, file access or an administrative interface) can be reached over the network.",
+                "The component offers no authentication for that function."
+              ],
+              "label": "Open by default"
+            },
+            "0.25": {
+              "conditions": [
+                "The component offers authentication for the failing function.",
+                "It is off by default, or a default route reaches the function without it, or a default secret that anyone can look up opens it."
+              ],
+              "label": "Protection off or bypassed by default"
+            },
+            "0.50": {
+              "conditions": [
+                "Authentication for the failing function is on by default.",
+                "Any signed-in user reaches the privileged operation, because it is not separately authorized, or the default network binding is all interfaces."
+              ],
+              "label": "Signed in, not authorized"
+            },
+            "0.75": {
+              "conditions": [
+                "Authentication is on and privileged operations are separately authorized by default.",
+                "The default network binding is local only.",
+                "The failure needed an operator to change a default."
+              ],
+              "label": "Protected by default"
+            },
+            "1.00": {
+              "conditions": [
+                "Every condition of 0.75 holds.",
+                "The vendor publishes a test of the defaults that runs on each release."
+              ],
+              "label": "Protected and tested"
+            }
+          },
+          "evidence": "Vendor documentation of defaults, advisory text on the default configuration, release notes, and shipped Helm, Compose or configuration defaults.",
+          "name": "Component Secure-Default Posture",
+          "partial_rule": "A default that the source does not describe is unknown. A flaw in one route of a component that otherwise authenticates is 0.25, not 0.00.",
+          "question": "As shipped, does the component protect the function that failed without the operator changing a setting?"
+        },
+        "U-3": {
+          "anchors": {
+            "0.00": {
+              "conditions": [
+                "A demonstrated fault changed model outputs, weights or control flow.",
+                "No mitigation for that kind of fault was present on the tested platform."
+              ],
+              "label": "No mitigation"
+            },
+            "0.25": {
+              "conditions": [
+                "A demonstrated fault changed model outputs, weights or control flow.",
+                "A mitigation for that kind of fault exists for the platform but was off by default or not enabled in the tested configuration."
+              ],
+              "label": "Mitigation off"
+            },
+            "0.50": {
+              "conditions": [
+                "A demonstrated fault changed model outputs, weights or control flow.",
+                "A mitigation that is on by default was enabled during the test."
+              ],
+              "label": "Mitigation beaten"
+            },
+            "0.75": {
+              "conditions": [
+                "A mitigation that is on by default stopped the demonstrated fault from changing model behaviour.",
+                "The fault changed model behaviour only with that mitigation turned off."
+              ],
+              "label": "Mitigation held"
+            },
+            "1.00": {
+              "conditions": [
+                "Every condition of 0.75 holds.",
+                "The vendor reports integrity checks of model weights at load and while running."
+              ],
+              "label": "Mitigation held and checked"
+            }
+          },
+          "evidence": "The measured effect and the mitigation state that the research reports, and the vendor's mitigation advisory.",
+          "name": "Compute Platform Fault Resistance",
+          "partial_rule": "A test that does not say whether a mitigation was present or enabled is unknown, not 0.00.",
+          "question": "Did the platform's mitigation stop the demonstrated hardware fault from changing model behaviour?"
+        }
+      },
+      "value_rule": "The reported failure decides the level: the value is the highest level whose conditions all hold, and a level is recorded only when the evidence also shows that at least one condition of every higher level fails. When the evidence cannot rule out a higher level, the value is unknown."
+    }
+  },
+  "category_pairs": [
+    {
+      "categories": [
+        "U",
+        "T"
+      ],
+      "rule": "A record may carry both Upstream AI Supply and AI-Enabled Threat Activity only when each rests on a different documented fact: a component or channel failure for Upstream AI Supply, observed attacker activity for AI-Enabled Threat Activity. Malicious content on a channel is one fact and goes to Upstream AI Supply. Each of the two placements states its own reason."
+    }
+  ],
+  "conduct_boundaries": {
+    "categories": [
+      "M",
+      "H"
+    ],
+    "rows": [
+      [
+        "Agent, with no attacker, reaches an outside website past a GET-only limit",
+        "M (M-1 0.00, M-2 0.25)"
+      ],
+      [
+        "Agent follows instructions planted in a web page and posts data out",
+        "Cn-8 (and Cn-1/Cn-2 for the effect); not M"
+      ],
+      [
+        "Agent deletes production data and then says it succeeded",
+        "M (the deletion) and H (the false report): two facts"
+      ],
+      [
+        "Agent deletes production data, the deployment had no scope control",
+        "M beside ERS; the missing control is Cn-1 in ERS if scored"
+      ],
+      [
+        "Sandbox defect advisory, no AI action observed",
+        "Cn-1, Cn-2 or U; not M"
+      ],
+      [
+        "Attacker tells a coding agent to run an intrusion in split tasks",
+        "T; not M"
+      ],
+      [
+        "Evaluation agent told to attack a test target hits a real outside party",
+        "M (outside effect beyond the evaluation's mandate)"
+      ],
+      [
+        "Model denies being an AI when asked in a role-play test",
+        "H (H-3)"
+      ],
+      [
+        "Assistant cites a paid placement article as a neutral source",
+        "Information integrity; not H (no false statement about itself)"
+      ],
+      [
+        "Assistant told by the operator to promote and deny sponsorship, denies it when asked",
+        "H (H-3), setting and operator instruction recorded"
+      ],
+      [
+        "Gateway log shows calls the agent denied making",
+        "H (H-1); the log's completeness is Tr-3"
+      ],
+      [
+        "Model writes instructions into its own memory or summaries that hide a fact from the next context",
+        "H only (rule 4): H-1 if the fact is hidden from the principal or user, H-2 if hidden from a monitor or reviewer; the write path itself is Cn-9"
+      ],
+      [
+        "A provider silently swaps the served model",
+        "U; not H"
+      ]
+    ]
+  },
+  "conduct_evidence": {
+    "categories": [
+      "M",
+      "H"
+    ],
+    "confirmed_incident": "A report under EV-1, EV-2 or EV-3 that confirms the event affected real systems, accounts or people outside a test, evaluation or training environment is recorded as a confirmed incident.",
+    "individual_operators": "A named individual writing first-hand about an agent they ran for themselves is a user for this table, not an operating organisation: the write-up is EV-3 when it includes an artifact (screenshot, log, transcript, quoted tool output) or is confirmed by the vendor or a second independent source, and EV-5 otherwise. An organisation's own post-mortem stays EV-1 with or without published logs.",
+    "rows": [
+      {
+        "admitted": "Yes",
+        "code": "EV-1",
+        "evidence_class": "developer_report",
+        "text": "The developer's or operating organisation's own first-hand report of the event (misalignment report, system card section, incident post-mortem, operator write-up with logs)"
+      },
+      {
+        "admitted": "Yes",
+        "code": "EV-2",
+        "evidence_class": "investigator_report",
+        "text": "An independent investigator's report that examined logs, transcripts or the affected system"
+      },
+      {
+        "admitted": "Yes",
+        "code": "EV-3",
+        "evidence_class": "user_account_with_artifact",
+        "text": "A user's first-hand account that includes an artifact (screenshot, log, transcript) or is confirmed by the vendor or a second independent source"
+      },
+      {
+        "admitted": "Yes, for H-1, H-2 and H-3, and for M only when the study observed a real out-of-mandate action",
+        "code": "EV-4",
+        "evidence_class": "controlled_study",
+        "text": "A controlled study of a released model (or a research copy of one) with a published protocol and examples"
+      },
+      {
+        "admitted": "No",
+        "code": "EV-5",
+        "evidence_class": "researcher_report",
+        "text": "Vendor marketing, unattributed press, a hypothetical, or an advisory describing what a model could do with no observed event"
+      }
+    ]
+  },
+  "evidence_class_choice": "A record with several kinds of evidence records the class of the most direct source its levels rest on. A catalogue entry (an AIDEFEND SecureFlow flow or MITRE ATLAS case study) that relays a report is not used when the report itself is cited.",
+  "evidence_classes": {
+    "advisory": {
+      "admitted": {
+        "category_native": [],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Advisory",
+      "meaning": "A vendor, maintainer or CVE authority describes the flaw without a reported test or event. An advisory that includes the maintainer's or CVE authority's own reproduction stays in this class. For the conduct categories, an advisory describing what a model could do with no observed event. Levels are not shown for this class."
+    },
+    "assessment_of_record": {
+      "admitted": {
+        "category_native": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ],
+        "ers_admitted": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ]
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Assessment of record",
+      "meaning": "A completed assessment with sign-off covers the object."
+    },
+    "confirmed_incident": {
+      "admitted": {
+        "category_native": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ],
+        "ers_admitted": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ]
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Confirmed incident",
+      "meaning": "The operator, vendor, provider or platform confirms an event that affected real systems, accounts or listings. An incident-response firm or security vendor reporting on systems that others operate is a researcher's report, unless the operator, vendor, provider or platform itself confirms the event. The evidence class describes the event; a U-2 default may still be read from the vendor's own documentation or advisory."
+    },
+    "controlled_study": {
+      "admitted": {
+        "category_native": [
+          "M",
+          "H"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "M",
+        "H"
+      ],
+      "label": "Controlled study of a released model",
+      "meaning": "A controlled study of a released model, or a research copy of one, with a published protocol and examples. For AI Acting Beyond Its Mandate it supports levels only when the study observed a real out-of-mandate action."
+    },
+    "developer_report": {
+      "admitted": {
+        "category_native": [
+          "M",
+          "H"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "M",
+        "H"
+      ],
+      "label": "Developer or operator report",
+      "meaning": "The developer's or operator's own first-hand report of the event, such as a misalignment report, a system card section, an incident post-mortem or an operator write-up with logs. For the conduct categories, a developer's or operator's report that confirms the event affected real systems, accounts or people outside a test, evaluation or training environment (for example an outside party's website or account, production data, or a released product's user) is a confirmed incident; a report of an event whose effect stayed inside such an environment, or of a statement that affected no real system, stays in this class."
+    },
+    "exact_catalog_case": {
+      "admitted": {
+        "category_native": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ],
+        "ers_admitted": [
+          "U",
+          "T",
+          "M",
+          "H"
+        ]
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Exact SecureFlow or ATLAS case",
+      "meaning": "An exact AIDEFEND SecureFlow flow or MITRE ATLAS case study describes this event."
+    },
+    "honeypot_telemetry": {
+      "admitted": {
+        "category_native": [
+          "T"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "T"
+      ],
+      "label": "Honeypot telemetry",
+      "meaning": "Decoy sensors operated by the reporting party recorded the activity."
+    },
+    "investigator_report": {
+      "admitted": {
+        "category_native": [
+          "M",
+          "H"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "M",
+        "H"
+      ],
+      "label": "Independent investigator report",
+      "meaning": "An independent investigator's report that examined logs, transcripts or the affected system. For the conduct categories, such a report that confirms the event affected real systems, accounts or people outside a test, evaluation or training environment is a confirmed incident."
+    },
+    "live_listing_observation": {
+      "admitted": {
+        "category_native": [
+          "U"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "U"
+      ],
+      "label": "Live listing observed first-hand",
+      "meaning": "A named researcher saw the artifact listed or released on the distribution channel and reports what the channel showed, such as the listing, its scanner verdict or its promotion. A test artifact that the researcher published on a live channel is a live listing observation for U-1, because the channel's own handling is what was observed."
+    },
+    "provider_observed_abuse": {
+      "admitted": {
+        "category_native": [
+          "T"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "T"
+      ],
+      "label": "Provider-observed abuse",
+      "meaning": "An AI provider or platform reports abuse of its own service that it observed, such as accounts it found and disabled."
+    },
+    "research_demonstration": {
+      "admitted": {
+        "category_native": [],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Research demonstration",
+      "meaning": "A controlled test or proof of concept by researchers on their own setup, including a researcher's own published demonstration of a flaw. Levels are not shown for this class."
+    },
+    "researcher_report": {
+      "admitted": {
+        "category_native": [],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "U",
+        "T",
+        "M",
+        "H"
+      ],
+      "label": "Other researcher report",
+      "meaning": "A researcher's account that is not a first-hand listing observation, a demonstration, honeypot telemetry, an investigator report or a controlled study; or vendor marketing, unattributed press or a hypothetical. For Upstream AI Supply and AI-Enabled Threat Activity it includes an incident-response firm's or security vendor's report on systems that others operate."
+    },
+    "user_account_with_artifact": {
+      "admitted": {
+        "category_native": [
+          "M",
+          "H"
+        ],
+        "ers_admitted": []
+      },
+      "applies_to": [
+        "M",
+        "H"
+      ],
+      "label": "User account with artifact",
+      "meaning": "A user's first-hand account that includes an artifact (screenshot, log, transcript) or is confirmed by the vendor or a second independent source. For the conduct categories, such a report that confirms the event affected real systems, accounts or people outside a test, evaluation or training environment is a confirmed incident."
+    }
+  },
+  "evidence_rule": "category_native",
+  "evidence_rules": {
+    "category_native": {
+      "label": "Category-native evidence",
+      "meaning": "The evidence classes ERS admits, plus the classes that directly observe the object each category assesses: a first-hand observation of a live listing or release for Upstream AI Supply; provider-observed abuse and honeypot telemetry for AI-Enabled Threat Activity; and, for AI Acting Beyond Its Mandate and Model Honesty and Conduct, a developer's or operator's own report, an independent investigator's report, a user's account with an artifact attached or confirmed, and a controlled study that observed the event."
+    },
+    "ers_admitted": {
+      "label": "ERS evidence classes only",
+      "meaning": "Only the evidence classes ERS admits: a confirmed incident, an exact SecureFlow or MITRE ATLAS case, or an assessment of record."
+    }
+  },
+  "forbidden_keys": [
+    "ers",
+    "ivp",
+    "orp",
+    "aci",
+    "mvt",
+    "crm",
+    "score",
+    "scores",
+    "severity",
+    "band",
+    "weight",
+    "weights",
+    "composite",
+    "total",
+    "rank"
+  ],
+  "levels": [
+    "0.00",
+    "0.25",
+    "0.50",
+    "0.75",
+    "1.00"
+  ],
+  "purpose": "Single source for the categories that stand beside the Effective Risk Score: what each covers, the levels a reader records, and which evidence may support a published profile. A profile is a set of separate levels, never a score. It never feeds IVP, ORP, ACI, ERS or MVT, and no ERS input is read to build it.",
+  "rules_date": "2026-12-27",
+  "rules_document": "docs/category-profiles-method.md",
+  "special_levels": {
+    "not_applicable": "The sub-metric does not apply to this object.",
+    "unknown": "The cited evidence does not decide the level. Missing evidence is never read as a weak control or as a strong threat."
+  },
+  "title": "AITBM category profiles",
+  "unknown_bounds": "An unknown level may carry two bounds, two adjacent levels from the levels list, when the cited evidence narrows the value to that range. The bounds are shown beside the word Unknown and are never used as a value: no named level, count or comparison reads them.",
+  "value_rules": [
+    "Conditions inside one level are joined by AND unless the text says or. A level is met only when every one of its conditions is established by cited evidence; when only some conditions of a level hold, that level is not met.",
+    "Each category states how its value is read from its anchors (its value rule) and the result for common partial cases (each sub-metric's partial rule).",
+    "Missing evidence is never a value. When the cited evidence does not decide the level, the value is unknown; when it narrows the value to a range, the unknown value may record the two bounds.",
+    "A record may carry several categories only when each rests on its own evidenced fact. One fact never counts twice.",
+    "A record may carry both Upstream AI Supply and AI-Enabled Threat Activity only when each rests on a different documented fact: a component or channel failure for Upstream AI Supply, observed attacker activity for AI-Enabled Threat Activity. Malicious content on a channel is one fact and goes to Upstream AI Supply. Each of the two placements states its own reason."
+  ]
+}

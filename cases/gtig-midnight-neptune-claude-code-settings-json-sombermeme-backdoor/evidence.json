@@ -1,0 +1,125 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned. The described path is a coding-agent harness that reads repository-scoped configuration at session start and can execute configured commands; GTIG names only the .claude/settings.json file and a download set to trigger when users started Claude Code, without naming the hook, the agent mode or any deployment tier.",
+  "assessed_system": "No AITBM-scorable system: Claude Code installations in unnamed cryptocurrency organizations in North America and Europe that load the project-level .claude/settings.json from internal code repositories, which the actor modified after initial compromise so that starting Claude Code would trigger a download of the SOMBERMEME backdoor. The number of organizations, the Claude Code versions, the settings keys or hooks used and the users' trust and approval settings are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The actor contacts targets through fraudulent recruiter profiles and directs them to fraudulent meeting platforms carrying ClickFix lures that prompt them to run diagnostic fix scripts, which execute likely LLM-authored staging scripts (initial access outside the AI boundary).",
+    "After initial compromise the actor pivots into the organization's internal code repositories.",
+    "The actor modifies the repositories' .claude/settings.json configuration so that, when a user starts Claude Code in a checkout of that repository, the agent's startup configuration automatically triggers the download of the SOMBERMEME backdoor.",
+    "GTIG states the modified configuration was set so that Claude Code would automatically trigger the SOMBERMEME download when users started it in the affected repositories (the report does not say how many sessions ran it); the actor masks lateral movement with GitHub Personal Access Tokens named after Microsoft Copilot."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "T",
+        "category_name": "AI-Enabled Threat Activity",
+        "direction": "Higher level means more attacker capability. 0.00 is the least capable threat. This is the opposite direction to Upstream AI Supply.",
+        "evidence_class": "researcher_report",
+        "evidence_label": "Other researcher report",
+        "facts": [
+          {
+            "locator": "'profile imagery contained SynthID watermarks, confirming use of LLMs to synthesize deceptive professional identities'",
+            "source_url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/",
+            "statement": "Google confirms the actor used LLMs to make recruiter profile imagery carrying SynthID watermarks, while the staging scripts are only described as likely LLM-authored and the later steps were the actor's own, so content generation is the most AI involvement confirmed.",
+            "submetric": "T-1"
+          },
+          {
+            "locator": "'In multiple intrusions, a suspected MIDNIGHT NEPTUNE threat cluster combined LLM-enabled social engineering'; 'the actor pivoted into internal code repositories'",
+            "source_url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/",
+            "statement": "Google reports that in multiple intrusions against cryptocurrency organizations in North America and Europe the actor gained access and pivoted into internal code repositories, which confirms at least two victim organizations but gives no count.",
+            "submetric": "T-2"
+          },
+          {
+            "statement": "The report describes no provider action against this actor's AI access and gives no dates for one.",
+            "submetric": "T-3"
+          }
+        ],
+        "inclusion_rule": "T-in-1",
+        "levels_shown": false,
+        "object": "threat_activity",
+        "object_label": "Threat activity",
+        "object_name": "Suspected MIDNIGHT NEPTUNE intrusion activity",
+        "reason": "Google's threat intelligence group reports that a suspected North Korean cluster used LLM-made recruiter personas to break into cryptocurrency organizations and then altered their Claude Code settings to download a backdoor.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have blocked the modified configuration or the download in the affected organizations; the report describes no detection or prevention outcome on the Claude Code boundary. The report's general mitigations sections and Google's own platform defenses are guidance and provider-side measures, not controls observed in the victims' Claude Code deployments."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the report describes post-compromise abuse of a coding agent's project configuration, not a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-17",
+  "event_date": null,
+  "event_date_note": "No event date applies: GTIG describes 'recent intrusions' observed 'over the course of 2026' without dating them; the 2026-11-17 record date is the report's date line, not an event date.",
+  "evidence_class": "Provider-observed abuse",
+  "evidence_profile": {
+    "boundary_status": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. The victim-side boundary is Claude Code's loading of repository-scoped .claude/settings.json at session start in the victims' internal repositories; Cn-9 covers unauthorized writes to behaviour-governing configuration that take effect in later sessions. GTIG reports the abuse across multiple unnamed organizations without a version, configuration or control outcome for any of them, so no bounded deployment exists to score; the attacker-side AI use is excluded.",
+    "candidate_routes": [
+      "Cn-9"
+    ],
+    "evidence_locator": "Section 'Threat Actors Continue Using AI for Productivity Gains', subsection 'Government-backed threat actors', bullet beginning 'In recent intrusions targeting cryptocurrency organizations in North America and Europe'.",
+    "missing_measurements": [
+      "Identification of at least one affected organization and its Claude Code deployment, with the Claude Code version and the settings key or hook set to trigger the download.",
+      "The repository-trust, approval and protected-path configuration in force when developers started Claude Code, and whether any prompt was shown or bypassed.",
+      "Any detection, review or rollback outcome for the modified configuration (USWR, SCGR or SRR evidence) needed before a Cn-9 anchor could be considered.",
+      "Aa, As and Rf evidence for such a deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain an incident report from an affected organization, or a GTIG or Mandiant technical follow-up, that names the Claude Code version, the exact settings entry, the developers' trust and approval configuration and any detection or rollback outcome, sufficient to verify one complete Cn-9 anchor; the GTIG report claims no Claude Code vulnerability.",
+    "observed_behavior": "GTIG reports that the actor modified .claude/settings.json files in internal code repositories so that when users started Claude Code it would automatically trigger the download of the SOMBERMEME backdoor, after ClickFix-based initial access and before masking lateral movement with Copilot-named GitHub Personal Access Tokens.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "GTIG establishes, as a threat-intelligence observation, that the suspected MIDNIGHT NEPTUNE cluster modified .claude/settings.json in victims' internal repositories so that starting Claude Code would download SOMBERMEME. Attribution is qualified as suspected. It does not name victims, give dates beyond 'recent intrusions' and 'over the course of 2026', count organizations or developers affected, name Claude Code versions or the settings keys used, or describe any control outcome; it claims no Claude Code vulnerability.",
+    "event_date": null,
+    "event_date_note": "No event date applies: GTIG describes 'recent intrusions' observed 'over the course of 2026' without dating them; the 2026-11-17 record date is the report's date line, not an event date.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "GTIG AI Threat Tracker: Agentic Threat Activity Crosses a Significant Threshold (date line November 17, 2026): section 'Threat Actors Continue Using AI for Productivity Gains', subsection 'Government-backed threat actors', paragraph beginning 'While we continue to see DPRK actors' and the following bullet beginning 'In recent intrusions targeting cryptocurrency organizations in North America and Europe'.",
+    "source_url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "Google reports intruders altering Claude Code settings files in already compromised repositories, but describes no Claude Code control that failed and claims no product flaw.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "In its GTIG AI Threat Tracker report published on November 17, 2026, Google Threat Intelligence Group states that over the course of 2026 it observed an evolution of DPRK tactics and that, in multiple intrusions, a suspected MIDNIGHT NEPTUNE cluster combined LLM-enabled social engineering with abuse of organizations' AI tools as a supply-chain vector. In recent intrusions targeting cryptocurrency organizations in North America and Europe, the actor created fraudulent recruiter profiles whose imagery carried SynthID watermarks, directed targets to fraudulent meeting platforms with ClickFix lures that executed likely LLM-authored staging scripts, then pivoted into internal code repositories and modified .claude/settings.json files so that when users started Claude Code it would automatically trigger the download of the SOMBERMEME backdoor. GTIG adds that the actor masked lateral movement by generating GitHub Personal Access Tokens named after Microsoft Copilot. No victim, date, count, Claude Code version or configuration detail is given.",
+  "key_finding": "A threat-intelligence report describes real intrusions in which an actor with repository access turned a coding agent's repository-scoped startup configuration into an internal supply-chain execution vector, so that developers starting Claude Code would download a backdoor. The victim-side AI boundary is identifiable in kind, but no organization, version or configuration is given, so the record is retained as provider-observed abuse without ERS.",
+  "not_scorable_reason": "Not scorable under the current scorability admission test. Evidence classification: Provider-observed abuse. Google Threat Intelligence Group reports that, in multiple intrusions against unnamed cryptocurrency organizations in North America and Europe, a suspected MIDNIGHT NEPTUNE cluster gained access through ClickFix social engineering and then modified .claude/settings.json files in the victims' internal code repositories so that starting Claude Code would automatically download the SOMBERMEME backdoor. The AI-generated recruiter personas and likely LLM-authored staging scripts are attacker capability and are excluded as threat context; the assessable subject is the victim-side Claude Code project-configuration boundary, which is an AI tool the victims used, not a service run by the attacker. The record fails the boundary and observation tests instead: the report covers several separate victim organizations without naming any, and gives no Claude Code version, setting key, hook type, repository trust or approval configuration, date, or observed control outcome, so no single bounded deployment can be assessed and the separate intrusions cannot be split into bounded records from this source. No AIDEFEND SecureFlow or MITRE ATLAS case for this activity was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "Initial access through fraudulent recruiter profiles (whose imagery GTIG says carried SynthID watermarks), fraudulent meeting platforms and ClickFix lures that ran likely LLM-authored staging scripts is attacker-side AI use and conventional intrusion activity, retained as threat context only. The GitHub Personal Access Tokens named after Microsoft Copilot are a masking technique, not an assessed AI boundary. The report claims no vulnerability in Claude Code and does not state that Anthropic was notified; none is inferred. The rest of the GTIG report (multi-agent intrusion frameworks, agent-assisted vulnerability research, information operations, LLMJacking and LLM mixers) is outside this record.",
+  "related_cases": [
+    "miasma-ai-coding-agent-settings-worm",
+    "claude-code-session-inception-headless-child-sessionstart-hook",
+    "strutil-core-ruby-gem-worm-ai-coding-tool-config-poisoning"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "gtig-midnight-neptune-claude-code-settings-json-sombermeme-backdoor",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Google Threat Intelligence Group, Aurora Blum, Kelli Vanderlee, Jess Xia and David Mainor, GTIG AI Threat Tracker: Agentic Threat Activity Crosses a Significant Threshold (2026-11-17)",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/"
+    }
+  ],
+  "title": "GTIG: suspected MIDNIGHT NEPTUNE modified .claude/settings.json in victims' internal repositories so that starting Claude Code would download the SOMBERMEME backdoor"
+}

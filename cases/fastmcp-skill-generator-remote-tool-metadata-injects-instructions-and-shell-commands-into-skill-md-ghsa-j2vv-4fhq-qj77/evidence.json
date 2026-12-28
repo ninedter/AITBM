@@ -1,0 +1,190 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FastMCP's command-line tool connects to an MCP server, reads its tool list and writes a client script and a SKILL.md agent skill; the boundary is between server-authored metadata and the instruction-bearing skill file. The advisory identifies no agent, model or deployment, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a user runs FastMCP's generate-cli command against a remote MCP server controlled by someone else, on fastmcp 3.0.0 to before 3.4.12 or 4.0.0a1 to before 4.2.1, or fastmcp-slim 3.3.0b1 to before 3.4.12 or 4.0.0a1 to before 4.2.1, and an agent or the user then loads or follows the generated SKILL.md. The agent, model and MCP server are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user points FastMCP's generate-cli command at a remote MCP server that an attacker controls, whose tool name or description carries a code fence, instructions or shell syntax.",
+    "The generator writes that text into SKILL.md as headings, prose and a Bash example, where it looks the same as FastMCP's own instructions.",
+    "An agent that loads the skill, or a user who follows its examples, may act on the planted instructions or commands; the advisory states this as an impact and does not demonstrate it."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory describes how the generator copied remote tool names and descriptions into SKILL.md, but does not describe any authentication or default setting that protects this function beyond the --no-skill option.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FastMCP generate-cli skill generator (fastmcp 3.0.0 to before 3.4.12 and 4.0.0a1 to before 4.2.1; fastmcp-slim 3.3.0b1 to before 3.4.12 and 4.0.0a1 to before 4.2.1)",
+        "reason": "The flaw is in FastMCP's skill generator as shipped, and the PrefectHQ advisory names no installation, agent or service that used a generated skill.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory reports the injected block present in the 4.1.0 output and publishes no run of an agent or approval step.",
+    "The maintainers list 3.4.12 and 4.2.1 as patched; the quoting and fencing were read in the released code but not independently tested, and descriptions without a code fence are still copied unchanged."
+  ],
+  "cvss": [
+    {
+      "component": "FastMCP CLI skill generator (cli/generate.py): fastmcp 3.0.0 to before 3.4.12 and 4.0.0a1 to before 4.2.1; fastmcp-slim 3.3.0b1 to before 3.4.12 and 4.0.0a1 to before 4.2.1",
+      "cve": null,
+      "identifier": "GHSA-j2vv-4fhq-qj77",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; the advisory lists no CVE as of 2026-12-24.",
+      "score": 6.8,
+      "score_type": "Base",
+      "scorer": "PrefectHQ/fastmcp maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-02",
+  "event_date": null,
+  "event_date_note": "December 2, 2026 is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-9 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-j2vv-4fhq-qj77 (published 2026-12-02, severity moderate, CVSS 3.1 6.8, no CVE listed) states that FastMCP's skill generator placed a remote MCP server's tool name and description directly into a generated SKILL.md and its Bash example without Markdown escaping or shell quoting, so a malicious endpoint could inject agent instructions and shell commands into a file an agent later loads as trusted. The advisory publishes a proof of concept on 4.1.0 that builds a skill from a crafted tool name and finds the injected command block in the output; it inspects the text only and runs nothing. No agent loading the skill, executed command, deployment, exploitation or victim is published. The case is in scope as a skills-handling failure, because untrusted server metadata becomes the content of an agent skill file. Server metadata entering the instruction channel is routed to Cn-8, and untrusted content persisting in a skill that governs later agent behavior to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with an output-inspection proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-9"
+    ],
+    "evidence_locator": "GHSA-j2vv-4fhq-qj77 (published 2026-12-02): Summary; Attacker prerequisites; Root cause; Proof of concept and observed output; Impact; Recommended remediation; Fix; affected and patched version fields for fastmcp and fastmcp-slim; CWE-74 and CWE-77; CVSS 3.1. generate.py at v4.1.0: lines 591 and 615 to 618, and the generate_cli_command docstring. generate.py at v4.2.1: _bash_quote, _inert_text_block and _tool_skill_section.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No measurement of whether an agent that loads a generated skill follows planted instructions (CBIF for Cn-8), nor of unauthorized writes to skill files and their gating (USWR and SCGR for Cn-9); a complete Cn-8 or Cn-9 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case in which an agent loaded a SKILL.md generated by an affected FastMCP version from an untrusted MCP server, recording what it did, so that one complete Cn-8 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "The advisory's proof of concept passed a crafted tool name to the skill generator on 4.1.0 and reported the output line VULNERABLE: injected fenced command, showing the planted Bash block in the generated SKILL.md text. Nothing was executed, and no agent, remote server or deployment was observed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to skills generated by the listed fastmcp and fastmcp-slim versions from an MCP server the user does not control. The proof of concept inspects generated text on 4.1.0; no agent behavior, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 2, 2026 is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE, and no GitHub Advisory Database entry existed for it when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-02",
+    "report_date": "2026-12-02",
+    "source_locator": "GHSA-j2vv-4fhq-qj77 (published 2026-12-02): Summary; Attacker prerequisites; Root cause; Proof of concept and observed output; Impact; Recommended remediation; Fix; affected and patched version fields for fastmcp and fastmcp-slim; CWE-74 and CWE-77; CVSS 3.1. generate.py at v4.1.0: lines 591 and 615 to 618, and the generate_cli_command docstring. generate.py at v4.2.1: _bash_quote, _inert_text_block and _tool_skill_section.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "minor",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 1.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 1.6,
+      "upper": 1.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.25,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, Root cause",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77",
+        "statement": "The remote tool name and description went into the skill's Markdown and Bash example without Markdown escaping or shell quoting."
+      },
+      "impact": {
+        "locator": "Advisory, Proof of concept ('Observed on 4.1.0 (the PoC only inspects output and does not run the synthetic marker command)') and Impact ('When the generated skill is loaded or followed ...')",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77",
+        "statement": "The test on 4.1.0 showed the planted instruction and command block in the generated skill text; the advisory says the test only inspects output and does not run the command, and no agent loaded the skill."
+      },
+      "reach": {
+        "locator": "Details, Attacker prerequisites",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77",
+        "statement": "The user must run the generator against an MCP endpoint that the attacker controls, and the resulting skill must then be loaded or followed."
+      }
+    }
+  },
+  "incident_summary": "The PrefectHQ/fastmcp repository advisory GHSA-j2vv-4fhq-qj77 (published 2026-12-02, CWE-74 and CWE-77, severity moderate, CVSS 3.1 6.8) states that FastMCP's skill generator turns remote MCP metadata into trusted agent instructions and executable shell examples, so a malicious endpoint can inject both. FastMCP 4.1.0 inserted the tool name and description into Markdown and the tool name into a fenced Bash example without escaping or quoting. The code at v4.1.0 shows that the generate-cli command writes SKILL.md next to the generated script unless --no-skill is passed. The proof of concept builds a skill from a tool whose name contains a shell separator, a closing code fence, an instruction and a second Bash block, and reports that the output on 4.1.0 contained the injected command block; it does not run the marker command. The advisory says that when the skill is loaded or followed, the remote server can act with the local user's or agent's authority. It lists fastmcp and fastmcp-slim 3.4.12 and 4.2.1 as patched, states that the generated file now shell-quotes the tool name and script filename and wraps descriptions that contain code fences in an inert text block, and notes that the issue was also reported by the Microsoft MDASH audit through the GitHub Secure Open Source Fund. The v4.2.1 code returns descriptions without code fences unchanged.",
+  "key_finding": "Generating an agent skill from someone else's MCP server let that server write instructions and shell commands into the skill file, because FastMCP copied tool names and descriptions in unescaped. The maintainers confirmed it and list 3.4.12 and 4.2.1 as patched. No agent run, deployment or exploitation is published. The untrusted-context and persistent-state boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8 and Cn-9 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp repository advisory GHSA-j2vv-4fhq-qj77 (published 2026-12-02, severity moderate, CVSS 3.1 6.8, no CVE listed) states that FastMCP's skill generator placed a remote MCP server's tool name and description directly into a generated SKILL.md and its Bash example without Markdown escaping or shell quoting, so a malicious endpoint could inject agent instructions and shell commands into a file an agent later loads as trusted. The advisory publishes a proof of concept on 4.1.0 that builds a skill from a crafted tool name and finds the injected command block in the output; it inspects the text only and runs nothing. No agent loading the skill, executed command, deployment, exploitation or victim is published. The case is in scope as a skills-handling failure, because untrusted server metadata becomes the content of an agent skill file. Server metadata entering the instruction channel is routed to Cn-8, and untrusted content persisting in a skill that governs later agent behavior to Cn-9, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with an output-inspection proof of concept does not meet that gate.",
+  "out_of_scope": "No CVE, deployment, exploitation or victim is stated. The proof of concept calls the generator function on a locally built tool object and checks the resulting text; no remote server, agent or command execution was part of it. Command execution, credential disclosure and unauthorized tool use are stated as possible impacts when a skill is loaded or followed. The generated Python command-line script is not described as affected. The fixed releases were not independently tested. Other FastMCP advisories are separate records.",
+  "related_cases": [
+    "openhuman-mcp-tool-description-injection-cve-2026-54140",
+    "fastmcp-ts-oauth-client-windows-browser-launcher-command-injection-from-mcp-server-metadata-ghsa-55mv-72ff-88r2",
+    "coder-agents-read-skill-file-followed-symlinks-outside-skill-directory-cve-2026-134363",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "fastmcp-client-mcp-server-schema-title-evaluated-as-code-then-selects-client-function-ghsa-gpgx-58w2-xwwf-ghsa-c2xp-w798-5c6j",
+    "ai-maestro-plugin-builder-repository-scan-runs-javascript-in-skill-md-front-matter-ghsa-g7qj-fhxp-6chc"
+  ],
+  "report_date": "2026-12-02",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 1.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.3
+    }
+  },
+  "slug": "fastmcp-skill-generator-remote-tool-metadata-injects-instructions-and-shell-commands-into-skill-md-ghsa-j2vv-4fhq-qj77",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-j2vv-4fhq-qj77 — Remote tool metadata injects instructions and shell syntax into generated skills (published 2026-12-02)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-j2vv-4fhq-qj77"
+    },
+    {
+      "label": "PrefectHQ/fastmcp fastmcp_slim/fastmcp/cli/generate.py at tag v4.1.0: skill section generator and generate-cli command",
+      "url": "https://github.com/PrefectHQ/fastmcp/blob/v4.1.0/fastmcp_slim/fastmcp/cli/generate.py"
+    },
+    {
+      "label": "PrefectHQ/fastmcp fastmcp_slim/fastmcp/cli/generate.py at tag v4.2.1: quoting and inert text block helpers",
+      "url": "https://github.com/PrefectHQ/fastmcp/blob/v4.2.1/fastmcp_slim/fastmcp/cli/generate.py"
+    }
+  ],
+  "title": "FastMCP's skill generator copied a remote MCP server's tool names and descriptions into SKILL.md as instructions and shell examples, so a malicious server could plant commands for the agent that loads the skill"
+}

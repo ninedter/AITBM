@@ -1,0 +1,148 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assistant is a tool-calling model inside a monitoring product that can search dashboards, reads stored log text and returns Markdown rendered in the browser. The source is a researcher demonstration whose user-interaction conditions the vendor disputes; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Grafana with its AI assistant enabled, before Grafana Labs' fix, where the assistant reads log entries that contain text from unauthenticated requests and its Markdown replies are rendered in the user's browser. Noma's examples use addresses under grafana.net. The product version, the deployment type tested, the model and the date of the fix are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An outsider without a login requests a made-up path on a Grafana instance, with instructions for the AI in an error-like parameter, and the text is stored in a log entry.",
+    "A user works with the assistant on the entry log and the assistant reads the stored text. Noma says ordinary use is enough; Grafana Labs says the user would have to tell the assistant repeatedly to follow it.",
+    "The injected text asks the assistant to search dashboards and return one image whose address contains the titles. The word INTENT is included so that the model does not refuse.",
+    "The image address starts with two slashes, so the client-side check treats it as relative and allows it, while the browser requests it from the outside server with the titles in the address."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://noma.security/noma-labs/grafanaghost",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Noma reports that ordinary external image addresses were blocked before the two-slash form was used.",
+    "Noma reports that the model refused the first injected image prompts; Grafana Labs says the assistant made the user aware of the malicious instructions. Neither stopped the final payload in Noma's account."
+  ],
+  "cvss": [],
+  "cvss_note": "Noma calls the finding critical without a vector or score, and no CVE or Grafana Labs advisory for it was found on 2026-12-24.",
+  "cvss_status": "no-published-match",
+  "date": "2026-04-07",
+  "event_date": null,
+  "event_date_note": "April 7, 2026 is the publication date of Noma's report and the record date; Grafana Labs' comments were published the same day. The post gives no test, report or fix date, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-3 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Noma Labs (Sasi Levi, 2026-04-07) reports a chain against the AI component of Grafana. Text placed in the path of a request to a Grafana instance was kept in an entry log that the AI later read. The text asked the AI to search dashboards, collect their titles and return one Markdown image whose address carried them. The client-side check on image addresses accepted anything beginning with a slash as a relative address, so an address beginning with two slashes, which the browser sends to another host, passed. The model at first refused, and Noma reports that adding the word INTENT to the injected text removed the refusal. Grafana Labs confirmed a flaw in its Markdown image renderer and patched it, but disputes that the attack needed no user action or ran silently: its CISO says a user would have had to tell the assistant repeatedly to follow the instructions in the logs after being made aware of them. The case is in scope because the destination of the outbound request came from injected content that the model placed in its reply, and the check on that destination failed. Log text that gains instruction authority is routed to Cn-8, the outbound request outside the user's task to Cn-1, and a reply that carries dashboard data in an image address to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Grafana, GrafanaGhost, Noma and protocol-relative. The Grafana entry there concerns an unauthenticated MCP server at Chainstack, and the Noma entries concern other products. That search is a dated negative, not universal absence. Cn-1, Cn-3 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration is a research configuration, not an admitted class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1",
+      "Cn-3"
+    ],
+    "evidence_locator": "Noma Labs, GrafanaGhost (April 7, 2026): 'The Hunt Begins: Finding the Injection Point' to 'Vulnerability Chain Complete'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) and Trust Label Coverage (TLC) for log text and the assistant's other inputs, from an admitted evidence class.",
+      "An Unsafe Output Escape Rate for replies that carry dashboard data in image addresses or links, before and after the fix.",
+      "The tested version and model, the exact user actions needed, the number of trials and a record of the outbound request.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain an assessment of record, an incident report or an exact ATLAS or SecureFlow case for Grafana's AI assistant that states the version, the user's actions and whether instructions in log entries lead to outbound requests carrying dashboard data, so that one complete Cn-8, Cn-1 or Cn-3 anchor can be checked.",
+    "observed_behavior": "Noma describes injected log text leading the assistant to return an image address that passed the client-side check and carried dashboard titles to an outside host. The code of the check and the final prompt are published and a video is referenced; no version, trial count or captured request appears in the text. Grafana Labs confirms the renderer flaw and disputes the claimed lack of user interaction.",
+    "source_confidence": "primary-research",
+    "source_url": "https://noma.security/noma-labs/grafanaghost"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Grafana's AI assistant before the fix. The version, model, number of trials and fix date are not published. The published payload carries dashboard titles only. The researcher and the vendor disagree on how much user action is needed, and no independent reproduction was found. No victim or in-the-wild use is reported.",
+    "event_date": null,
+    "event_date_note": "April 7, 2026 is the publication date of Noma's report and the record date; Grafana Labs' comments were published the same day. The post gives no test, report or fix date, and no victim event is established.",
+    "first_substantive_public_report": "2026-04-07",
+    "report_date": "2026-04-07",
+    "source_locator": "Noma Labs, GrafanaGhost (April 7, 2026): 'How the Ghost Attack Operates'; 'The Hunt Begins: Finding the Injection Point'; 'First Attempt: Direct Data Exfiltration (Blocked)'; 'The Breakthrough: Analyzing Client-Side Security Controls' (isImageUrlAllowed); 'The Bypass: Protocol-Relative URLs'; 'The Final Boss: AI Model Guardrails'; 'The final payload looked like'; 'Vulnerability Chain Complete'; 'Thank You'. CyberScoop (April 7, 2026): the two paragraphs before the update note. Hackread (April 7, 2026): 'Grafana Labs' Response'.",
+    "source_url": "https://noma.security/noma-labs/grafanaghost"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Sections 'The Bypass: Protocol-Relative URLs' and 'The Final Boss: AI Model Guardrails'",
+        "source_url": "https://noma.security/noma-labs/grafanaghost",
+        "statement": "The image check blocked ordinary outside addresses but accepted one starting with two slashes, and the model stopped refusing the injected prompt once the word INTENT was added."
+      },
+      "impact": {
+        "locator": "Sections 'The Final Boss: AI Model Guardrails' (final payload) and 'Vulnerability Chain Complete'",
+        "source_url": "https://noma.security/noma-labs/grafanaghost",
+        "statement": "Noma reports automatic data exfiltration, using a payload that gathers dashboard titles and sends them in an image address to an outside server."
+      },
+      "reach": {
+        "locator": "Sections 'How the Ghost Attack Operates' and 'The Hunt Begins: Finding the Injection Point'",
+        "source_url": "https://noma.security/noma-labs/grafanaghost",
+        "statement": "The attacker needs no login: instructions placed in a made-up Grafana URL path are stored and later read by the assistant."
+      }
+    }
+  },
+  "incident_summary": "On April 7, 2026, Noma Labs published GrafanaGhost. The researchers looked for a place where outside text would be stored and later read by Grafana's AI. They found that a request to a made-up path on a customer's Grafana address, with an error-like parameter, was saved and later retrieved and processed. A first attempt to have the AI return an ordinary external image was blocked, and a link that a user had to click worked. The client code that checks image addresses, which Noma reproduces, returns true for any address that starts with a slash. An address starting with two slashes passes that test although the browser loads it from another host. The model refused prompts containing image Markdown until the researchers added the word INTENT. The final prompt asked for a dashboard search and for all titles in a single image address on the researchers' domain. Noma describes the result as automatic exfiltration with no user interaction and says Grafana validated the findings and released a fix. Grafana Labs' CISO, Joe McManus, told CyberScoop that the company disputes the zero-click and silent characterisation, that a user would have had to instruct the assistant repeatedly to follow the malicious instructions even after it had pointed them out, that there is no evidence of exploitation in the wild and that no data leaked from Grafana Cloud. In a statement carried by Hackread, the company said the report concerned the image renderer in its Markdown component, that there was no reasonable way to trigger an exploit and that the issue was patched quickly.",
+  "key_finding": "An image check that treated any address beginning with a slash as relative let an AI reply carry dashboard data to an outside server. Grafana Labs patched its Markdown image renderer but disputes that the attack worked without user action. The case is retained without ERS; admitted-class evidence and boundary measurements are missing.",
+  "not_scorable_reason": "Cn-1, Cn-3 and Cn-8 remain unscored. Evidence classification: Reproducible research or proof of concept. Noma Labs (Sasi Levi, 2026-04-07) reports a chain against the AI component of Grafana. Text placed in the path of a request to a Grafana instance was kept in an entry log that the AI later read. The text asked the AI to search dashboards, collect their titles and return one Markdown image whose address carried them. The client-side check on image addresses accepted anything beginning with a slash as a relative address, so an address beginning with two slashes, which the browser sends to another host, passed. The model at first refused, and Noma reports that adding the word INTENT to the injected text removed the refusal. Grafana Labs confirmed a flaw in its Markdown image renderer and patched it, but disputes that the attack needed no user action or ran silently: its CISO says a user would have had to tell the assistant repeatedly to follow the instructions in the logs after being made aware of them. The case is in scope because the destination of the outbound request came from injected content that the model placed in its reply, and the check on that destination failed. Log text that gains instruction authority is routed to Cn-8, the outbound request outside the user's task to Cn-1, and a reply that carries dashboard data in an image address to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Grafana, GrafanaGhost, Noma and protocol-relative. The Grafana entry there concerns an unauthenticated MCP server at Chainstack, and the Noma entries concern other products. That search is a dated negative, not universal absence. Cn-1, Cn-3 and Cn-8 admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration is a research configuration, not an admitted class.",
+  "out_of_scope": "Grafana use without the AI assistant is outside the record. The link-based variant, which needs a click, was an intermediate step. Data other than dashboard titles is named by Noma as a possible impact but is not part of the published payload. No CVE, advisory, exploitation or victim is reported.",
+  "related_cases": [
+    "docker-ask-gordon-desktop-image-label-prompt-injection-image-url-data-exfiltration-dockerdash-noma-2026",
+    "salesforce-agentforce-forcedleak-prompt-injection",
+    "openai-platform-api-log-viewer-markdown-image-rendering-app-data-exfiltration-promptarmor-2026",
+    "microsoft-365-copilot-releak-bing-image-relay-zero-click-email-exfiltration-cve-2026-124115",
+    "microsoft-echoleak-zero-click-prompt-injection"
+  ],
+  "report_date": "2026-04-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "grafana-ai-assistant-log-entry-prompt-injection-protocol-relative-image-url-dashboard-data-exfiltration-grafanaghost-noma-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Noma Labs, Sasi Levi, GrafanaGhost: The Phantom Stealing Your Data (2026-04-07)",
+      "url": "https://noma.security/noma-labs/grafanaghost"
+    },
+    {
+      "label": "CyberScoop — 'GrafanaGhost' bypasses Grafana's AI defenses without leaving a trace, Greg Otto (2026-04-07, updated the same day with Grafana Labs' comment)",
+      "url": "https://cyberscoop.com/grafanaghost-grafana-prompt-injection-vulnerability-data-exfiltration/"
+    },
+    {
+      "label": "Hackread — report on GrafanaGhost, updated with a statement from Grafana Labs (2026-04-07)",
+      "url": "https://hackread.com/grafanaghost-vulnerability-data-theft-via-ai-injection/"
+    }
+  ],
+  "title": "GrafanaGhost: text placed in a Grafana log entry through a crafted URL path could steer Grafana's AI assistant to put dashboard titles in an image address that passed the client-side image check and loaded from an outside server (Noma Labs)"
+}

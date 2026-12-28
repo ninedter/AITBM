@@ -1,0 +1,171 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. The tracking-server webhook weakness is established; a deployed model or inference architecture is not.",
+  "assessed_system": "The tracking-server webhook weakness is established; a deployed model or inference architecture is not.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-08/014-mlflow-ssrf-cloud-metadata-credential-theft.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "locator": "\"Webhook endpoints are unauthenticated on a default server\"; \"With MLflow's built-in basic authentication enabled, requests to this endpoint require valid credentials\"",
+            "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j",
+            "statement": "The maintainers state that the default MLflow tracking server runs with no authentication, so the webhook endpoints are open by default, while its built-in basic authentication, when enabled, protects the vulnerable endpoint.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MLflow Tracking Server webhooks",
+        "reason": "The MLflow maintainers' advisory reproduces an unauthenticated webhook redirect that lets a request read responses from internal addresses, a defect in the tracking server with no AI deployment identified.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "mlflow",
+      "cve": "CVE-2026-64849",
+      "retrieved": "2026-12-24",
+      "scope_note": "The MLflow repository GHSA, the global GHSA and the CNA record all assign 8.6 with I:N to CVE-2026-64849 for >=3.10.0,<3.15.0. Both advisories also describe a distinct 307/308 method-preserving write path; this entry is used here for the 302 follow-read path.",
+      "score": 8.6,
+      "score_type": "Base",
+      "scorer": "MLflow repository GHSA",
+      "severity": "High",
+      "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-08-24",
+  "evidence_profile": {
+    "boundary_status": "The tracking-server webhook weakness is established; a deployed model or inference architecture is not.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Maintainer advisory, “Summary,” affected-version and proof-of-concept sections",
+    "missing_measurements": [
+      "Deployed AI application and model architecture",
+      "Affected webhook exposure in one assessed system"
+    ],
+    "next_evidence_request": "Obtain an actual MLflow-backed AI deployment and its webhook, model and tool boundary.",
+    "observed_behavior": "A public-IP URL guard is bypassed by an unvalidated redirect, enabling a default server test request to read an internal response body.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details; PoC; Redirect variants; Fix",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j",
+        "statement": "The webhook test checked that the address was public, but a redirect that was not checked again led the server to an internal address."
+      },
+      "impact": {
+        "locator": "Summary; Details; PoC; Redirect variants; Fix",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j",
+        "statement": "The reproduction returned the response body of an internal test service, which held substitute secrets, to the caller."
+      },
+      "reach": {
+        "locator": "Summary; Details; PoC; Redirect variants; Fix",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j",
+        "statement": "The advisory reproduces the request without any authentication."
+      }
+    }
+  },
+  "incident_summary": "The MLflow repository advisory reproduces an unauthenticated 302 redirect that returns data from a local test service. The repository advisory, global advisory and CNA record all list >=3.10.0 and <3.15.0. Both advisories identify 3.15.0 as patched and describe a separate method-preserving redirect write path. All three records now score it 8.6 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N). September follow-up hardening addresses IPv6-transition bypasses and recommends 3.16.0 or later on affected networks. The reproduction used substitute local secrets and does not demonstrate theft from a deployed cloud account.",
+  "key_finding": "The source-bounded observation is retained without ERS. Missing for admission: deployed AI application and model architecture, and affected webhook exposure in one assessed system.",
+  "not_scorable_reason": "Retained as unscored context for the disclosed path. Missing for admission: Deployed AI application and model architecture; Affected webhook exposure in one assessed system.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "mlflow-ssrf-cloud-metadata-credential-theft",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action — MLflow Webhook Redirects Turn a Public URL into Full-Read SSRF",
+      "url": "https://aidefendlabs.com/en/aia/2026-08/014-mlflow-ssrf-cloud-metadata-credential-theft.html"
+    },
+    {
+      "label": "Primary source — Unauthenticated full-read SSRF in MLflow webhook delivery (GHSA-7gwp-5pfp-969j), 2026-08-02",
+      "url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-7gwp-5pfp-969j"
+    },
+    {
+      "label": "CISA Known Exploited Vulnerabilities catalog — CVE-2026-64849 added 2026-08-19",
+      "url": "https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.json"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — MLflow Unauthenticated Webhook Redirect to Full-Read SSRF",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0029-mlflow-unauthenticated-ssrf-cloud-credentials"
+    },
+    {
+      "label": "Current global GHSA/CVE-2026-64849 record (updated 2026-12-08)",
+      "url": "https://github.com/advisories/GHSA-7gwp-5pfp-969j"
+    },
+    {
+      "label": "CVE Services CNA record — CVE-2026-64849",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-64849"
+    }
+  ],
+  "title": "MLflow webhook redirect permits unauthenticated full-read SSRF against internal/metadata targets; credential theft is a potential impact."
+}

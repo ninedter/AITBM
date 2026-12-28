@@ -1,0 +1,83 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned. The agent identities in the demonstration are Entra identity objects whose tokens the attacker uses directly with Microsoft Graph; no agent runtime, model or tool-calling workload is involved.",
+  "assessed_system": "No AI deployment is scored. The demonstrated boundary is a Microsoft Entra tenant that consented to an attacker-controlled multitenant agent blueprint (sign-in audience set to multiple organizations, a client secret, and permissions bundled through required resource access and inheritable permissions in the attacker's tenant), which created a blueprint principal holding the implicit AgentIdentity.CreateAsManager permission in the victim tenant.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker configures an agent blueprint in a tenant it controls with a multitenant sign-in audience, a client secret, and application or delegated permissions bundled through required resource access and inheritable permissions.",
+    "A victim user or administrator is persuaded to open a consent link and grant the blueprint's permissions.",
+    "A blueprint principal is created in the victim tenant with the implicit AgentIdentity.CreateAsManager permission; the attacker obtains an app-only Graph token for it using the blueprint's credentials.",
+    "The attacker creates agent identities in the victim tenant, naming a victim user as sponsor, and exchanges tokens to call Microsoft Graph with the inherited permissions."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.proofpoint.com/us/blog/threat-insight/BluePhishing-Initial-Access-via-Third-Party-Agent-Blueprint-Consent",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No holding control is reported in the demonstration. Proofpoint describes user consent settings, permission classifications, Conditional Access and audit-log monitoring as mitigations; these are recommendations, not controls observed holding."
+  ],
+  "cvss_note": "No CVE or published CVSS score applies; Proofpoint describes an abuse of documented consent and agent-identity behaviour rather than a scored vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-09",
+  "event_date": null,
+  "event_date_note": "No event date applies; 2026-11-09 is the date shown on the Proofpoint post (page metadata: published 2026-11-07, modified 2026-11-09).",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Not scorable by design: the system test fails. Evidence classification: Reproducible research or proof of concept. Proofpoint's research proof of concept shows that consenting to an attacker's multitenant Microsoft Entra agent blueprint creates a blueprint principal in the victim tenant holding the implicit AgentIdentity.CreateAsManager permission, which the attacker used with the blueprint's own credentials to create agent identities and obtain Microsoft Graph tokens with the consented permissions. The agent identities are credentials the attacker operates directly; no AI agent, model or AI workload runs or crosses the boundary in the demonstration, so there is no AI system whose control outcome can be placed on a rubric anchor. This follows the Entra Agent ID Administrator scope record, retained as related context for the same reason. AIDEFEND SecureFlow flow aidefend-research-sf0110 covers this exact case, but a class link cannot supply a missing AI workload. Proofpoint reports no in-the-wild activity.",
+    "candidate_routes": [],
+    "evidence_locator": "Proofpoint, 'BluePhishing: Initial Access via Third-Party Agent Blueprint Consent' (Rachel Rabin, dated 2026-11-09): 'Key Takeaways'; 'Agent Identity Background'; 'BluePhishing Attack'; 'Detailed Attack Walkthrough' ('Configure agent blueprint', 'Consent flow', 'Create Blueprint Principals', 'Create Agent Identities', 'Token Acquisition & Profit'); 'Impact and Mitigations'.",
+    "missing_measurements": [
+      "An AI agent or AI workload operating under a consented agent identity, with an observed control outcome on a rubric anchor.",
+      "An admissible-class observation (assessment of record or confirmed incident) for an identified AI deployment."
+    ],
+    "next_evidence_request": "Only separate primary evidence of an AI agent or workload exercising permissions obtained through a consented third-party blueprint could open a scoring route.",
+    "observed_behavior": "Proofpoint's test showed consent creating a blueprint principal with AgentIdentity.CreateAsManager in the victim tenant, the attacker creating agent identities with a victim sponsor, and tokens for those identities used to run Microsoft Graph requests. No AI agent or model ran under the identities.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.proofpoint.com/us/blog/threat-insight/BluePhishing-Initial-Access-via-Third-Party-Agent-Blueprint-Consent"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Proofpoint establishes a research demonstration of blueprint consent, agent-identity creation and token use in test tenants. It does not establish an AI agent acting under these identities, a victim organization, in-the-wild use, or Microsoft's response; statements about invisible inherited permissions rest on Proofpoint's reading of Microsoft documentation.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the source describes controlled research whose test dates are not stated. 2026-11-09 is the date shown on the post; the page metadata gives a publication time of 2026-11-07 and a modification on 2026-11-09. Surfaced to this library through AIDEFEND SecureFlow SF-0110 and AIDEFEND in Action AIA-0160 (2026-11-24).",
+    "first_substantive_public_report": "2026-11-09",
+    "report_date": "2026-11-09",
+    "source_locator": "Proofpoint, 'BluePhishing: Initial Access via Third-Party Agent Blueprint Consent' (Rachel Rabin, dated 2026-11-09): 'Key Takeaways'; 'Agent Identity Background'; 'BluePhishing Attack'; 'Detailed Attack Walkthrough' ('Configure agent blueprint', 'Consent flow', 'Create Blueprint Principals', 'Create Agent Identities', 'Token Acquisition & Profit'); 'Impact and Mitigations'.",
+    "source_url": "https://www.proofpoint.com/us/blog/threat-insight/BluePhishing-Initial-Access-via-Third-Party-Agent-Blueprint-Consent"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The source presents a consent phishing method in which the Entra consent step ran as designed and a deceived user accepted; no product control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Proofpoint published BluePhishing, dated November 9, 2026, as a research proof of concept applying OAuth consent phishing to Microsoft Entra Agent ID, the framework that gives AI agents identities. An attacker configures an agent blueprint in its own tenant with a multitenant sign-in audience, a client secret and broad permissions bundled through required resource access and inheritable permissions, then sends a consent link. When a victim consents, a blueprint principal is created in the victim tenant; Proofpoint observed it holding the implicit AgentIdentity.CreateAsManager permission, which the attacker used with the blueprint's credentials to obtain an app-only Graph token, create agent identities with a victim user as sponsor, and exchange tokens to act with the inherited permissions, shown running Graph requests through GraphRunner. Proofpoint notes that, according to Microsoft documentation, inherited permissions are not visible in the Entra portal or Graph, that up to 250 agent identities can derive from one blueprint, and that it has not identified in-the-wild activity.",
+  "key_finding": "Consent phishing works against Entra's agent identity model much as it does against ordinary app registrations: one consent to an attacker's blueprint let the attacker mint agent identities in the victim tenant and use their tokens. No AI agent or model is in the demonstrated path, so the identity-plane finding is retained as related context without ERS.",
+  "not_scorable_reason": "Not scorable by design: the system test fails. Evidence classification: Reproducible research or proof of concept. Proofpoint's research proof of concept shows that consenting to an attacker's multitenant Microsoft Entra agent blueprint creates a blueprint principal in the victim tenant holding the implicit AgentIdentity.CreateAsManager permission, which the attacker used with the blueprint's own credentials to create agent identities and obtain Microsoft Graph tokens with the consented permissions. The agent identities are credentials the attacker operates directly; no AI agent, model or AI workload runs or crosses the boundary in the demonstration, so there is no AI system whose control outcome can be placed on a rubric anchor. This follows the Entra Agent ID Administrator scope record, retained as related context for the same reason. AIDEFEND SecureFlow flow aidefend-research-sf0110 covers this exact case, but a class link cannot supply a missing AI workload. Proofpoint reports no in-the-wild activity.",
+  "out_of_scope": "Any AI agent or model, the Microsoft Graph data reachable with the tokens, Microsoft's consent policies and any documentation or product change after publication, and in-the-wild use are not assessed. Proofpoint states it notified Microsoft before publishing; Microsoft's response is not stated in the source.",
+  "related_cases": [
+    "entra-agent-id-admin-service-principal-takeover"
+  ],
+  "report_date": "2026-11-09",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "microsoft-entra-agent-blueprint-consent-phishing-bluephishing",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Proofpoint Threat Insight, BluePhishing: Initial Access via Third-Party Agent Blueprint Consent (Rachel Rabin, dated 2026-11-09; page metadata gives 2026-11-07, modified 2026-11-09)",
+      "url": "https://www.proofpoint.com/us/blog/threat-insight/BluePhishing-Initial-Access-via-Third-Party-Agent-Blueprint-Consent"
+    },
+    {
+      "label": "Discovery catalog — AIDEFEND SecureFlow SF-0110 metadata, BluePhishing: Consenting to a Malicious Entra Agent Blueprint Lets an Attacker Create Agent Identities (cites the same Proofpoint report)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0110-bluephishing-entra-agent-blueprint-consent/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0160 (2026-11-24)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0160/"
+    }
+  ],
+  "title": "BluePhishing: consent to a malicious Entra agent blueprint let an attacker create agent identities in the victim tenant"
+}

@@ -1,0 +1,210 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AI Maestro is a control server for coding agents: its routes start, query, create and import agents by running local programs such as tmux, docker, aws and git. The assessed path is the step from a field in an HTTP request to the text of those commands. No model step is involved. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the AI Maestro server (npm package ai-maestro), which runs and coordinates coding agents in tmux sessions, containers and cloud hosts, in its documented default of listening on 0.0.0.0:23000 without application-level authentication. Affected ranges: before 0.38.27 for the session-status route and before 0.62.0 for the Docker, cloud and import routes. The principal is any caller who can send a request to that port. No deployment, organisation or model is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "AI Maestro listens on all network interfaces without a login, as its security policy documents.",
+    "A caller sends a request to a session-status, Docker-agent, cloud-agent or agent-import route with shell characters in a field such as the session name, prompt, AWS profile or repository address.",
+    "The server puts the value into a command line and hands it to a shell, which runs the caller's added command as the AI Maestro user."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "SECURITY.md, sections on the default network binding and authentication",
+            "source_url": "https://github.com/23blocks-OS/ai-maestro/blob/v0.62.0/SECURITY.md",
+            "statement": "The AI Maestro security policy says the server runs on 0.0.0.0:23000 by default and by design has no application-level authentication, so anyone on the network can reach it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AI Maestro server (npm ai-maestro) before 0.38.27 for the session-status route and before 0.62.0 for the Docker, cloud and import routes",
+        "reason": "The flaw is in the AI Maestro server's agent-management routes as shipped, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed on the affected versions. GHSA-m76v-9wgg-xhrh notes that the Docker route already rejected shell characters in its mounts and extra environment fields, but not in the fields listed. The fixes in 0.38.27 and 0.62.0 were not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "ai-maestro session-status route GET /api/sessions/[id]/command (sessionExists), before 0.38.27",
+      "cve": null,
+      "identifier": "GHSA-2vm8-3q4q-wqv3",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory for the session-status route only; the advisory lists no CVE.",
+      "score": 9.8,
+      "score_type": "Base",
+      "scorer": "23blocks-OS/ai-maestro maintainer repository advisory",
+      "severity": "CRITICAL",
+      "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3",
+      "title": "Command injection vulnerability in ai-maestro",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "GHSA-m76v-9wgg-xhrh publishes a severity of Critical without a CVSS vector or score. CISA's container in the CVE-2026-37751 record scores the earlier session-deletion defect 9.8 (CVSS 3.1); that defect is background here and its score is not transcribed.",
+  "cvss_status": "verified",
+  "date": "2026-12-09",
+  "event_date": null,
+  "event_date_note": "December 9, 2026 (UTC) is the date both repository advisories were published and the record date. The session-status flaw was already described publicly in the maintainers' fix commit of 2026-09-19 (local time; 2026-09-20 UTC) and changelog, and the 0.62.0 changelog entry of 2026-10-09 describes the other fixes. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-5 remain unscored. Evidence classification: Advisory. Two AI Maestro repository advisories, both published 2026-12-09, rated critical and without a CVE, describe one failure: the server that manages coding agents built shell command text from request fields, on routes that need no login. GHSA-2vm8-3q4q-wqv3 (before 0.38.27) covers the session-status route, where the session name reached a tmux command; it is an incomplete fix of the earlier CVE-2026-37751. GHSA-m76v-9wgg-xhrh (before 0.62.0) covers the routes that create a Docker agent, create a cloud agent and import an agent. The common points are the control that failed (keeping request values out of the shell), the caller (anyone who can reach the port) and the result (commands run as the AI Maestro user); the routes, fields and fixed versions differ. The case is in scope because the affected endpoints control and create agents. Commands run beyond what those routes are meant to do are routed to Cn-1 and the absence of any caller identity on them to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (AI Maestro, GHSA-2vm8-3q4q-wqv3, GHSA-m76v-9wgg-xhrh, CVE-2026-37751, tmux); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory, including one with a reporter's test, does not meet that gate and carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-2vm8-3q4q-wqv3: Vulnerability; Proof of Concept. GHSA-m76v-9wgg-xhrh: Details; PoC.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A published end-to-end request against a running server for the Docker, cloud and import routes; the advisory gives unit tests and one sandboxed shell check.",
+      "Whether any reachable AI Maestro server was attacked before the fixes, and a test of releases 0.38.27 and 0.62.0 by someone other than the maintainers.",
+      "Aa, As and Rf evidence for a bounded deployment, including the network the server is reachable from and the credentials its agents hold; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named AI Maestro release, recording who can reach its agent-management routes and how request values are passed to local programs, so that one complete Cn-1 or Cn-5 anchor can be checked.",
+    "observed_behavior": "For the session-status route, the reporter's script created a marker file through one request to a local 0.37.6 server, and the maintainers state that they confirmed the flaw on their code before fixing it. For the Docker, cloud and import routes, unit tests showed the request values unchanged in the command text, and the Docker text ran a marker command when passed to a shell in a test sandbox. No deployment was observed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to ai-maestro before 0.38.27 (session-status route) and before 0.62.0 (Docker, cloud and import routes). The first advisory carries a reporter's run on a local copy; the second carries unit tests and one sandboxed shell check, not a request to a running server. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 9, 2026 (UTC) is the date both repository advisories were published and the record date. The session-status flaw was already described publicly in the maintainers' fix commit of 2026-09-19 (local time; 2026-09-20 UTC) and changelog, and the 0.62.0 changelog entry of 2026-10-09 describes the other fixes. No dated victim event is established.",
+    "first_substantive_public_report": "2026-09-19",
+    "report_date": "2026-12-09",
+    "source_locator": "GHSA-2vm8-3q4q-wqv3 (published 2026-12-09): Vulnerability; Proof of Concept, observed result; Why the Previous Patch Was Incomplete; affected and patched version fields; Severity (CVSS v3 9.8). GHSA-m76v-9wgg-xhrh (published 2026-12-09): Details, items 1 to 3; PoC; Impact; version fields.",
+    "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Why the Previous Patch Was Incomplete",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3",
+        "statement": "An earlier fix protected the session-deletion path with argument-based execution, but the session lookup path still placed the unvalidated session name in a shell command."
+      },
+      "impact": {
+        "locator": "Proof of Concept, Observed result",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3",
+        "statement": "One request to a local 0.37.6 server ran the reporter's command on the host, created a marker file and printed VULNERABLE."
+      },
+      "reach": {
+        "locator": "Vulnerability, final paragraph",
+        "source_url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3",
+        "statement": "The affected route needs no login or valid session, and the server listens on all network interfaces by default."
+      }
+    }
+  },
+  "incident_summary": "GHSA-2vm8-3q4q-wqv3 (published 2026-12-09, critical, CWE-78) states that GET /api/sessions/[id]/command passed the session name from the web address into a tmux command run through a shell. The command ran while the server was checking whether the session existed, so no valid session or agent was needed. The reporter's script, run against a local copy of 0.37.6, used one request to create a marker file and printed VULNERABLE. The advisory explains that the fix for CVE-2026-37751 had protected only the deletion path. The maintainers' commit of 2026-09-19 (version 0.38.27) states that they confirmed the report on their current code, moved every tmux call to argument lists without a shell, and also closed a second route with the same weakness, the /term WebSocket. The code does not bear out the statement about every call: the commit converted the calls in lib/agent-runtime.ts and lib/schedule-executor.ts, but in server.mjs it only added a session-name check on that WebSocket. The changelog says the 15 shell-string tmux calls in server.mjs were converted in 0.49.10 (2026-10-06). GHSA-m76v-9wgg-xhrh (published 2026-12-09, critical, CWE-78) reports the same class in three more places, checked at version 0.45.5: POST /api/agents/docker/create (name, working directory, limits, model, prompt and token fields), POST /api/agents/cloud/create (AWS profile, region and name) and POST /api/agents/import (branch and repository address in the uploaded archive). Its evidence is unit tests with process creation replaced by a stand-in, which show the unsafe characters arriving unchanged in the command text; for the Docker route the resulting text was also passed to a shell in a test sandbox and ran a marker command. The 0.62.0 changelog entry (2026-10-09) says these places now use argument lists with validated values. Neither advisory lists a CVE.",
+  "key_finding": "AI Maestro's agent-management routes accepted requests without a login and built shell commands from their fields, so one request could run commands on the machine that controls the agents. A first fix covered one path. A second was described as covering all tmux calls, but it left shell-string tmux calls in server.mjs behind a new session-name check, and a later release (0.49.10) converted them. A third covered the Docker, cloud and import routes. No exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-5 remain unscored. Evidence classification: Advisory. Two AI Maestro repository advisories, both published 2026-12-09, rated critical and without a CVE, describe one failure: the server that manages coding agents built shell command text from request fields, on routes that need no login. GHSA-2vm8-3q4q-wqv3 (before 0.38.27) covers the session-status route, where the session name reached a tmux command; it is an incomplete fix of the earlier CVE-2026-37751. GHSA-m76v-9wgg-xhrh (before 0.62.0) covers the routes that create a Docker agent, create a cloud agent and import an agent. The common points are the control that failed (keeping request values out of the shell), the caller (anyone who can reach the port) and the result (commands run as the AI Maestro user); the routes, fields and fixed versions differ. The case is in scope because the affected endpoints control and create agents. Commands run beyond what those routes are meant to do are routed to Cn-1 and the absence of any caller identity on them to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (AI Maestro, GHSA-2vm8-3q4q-wqv3, GHSA-m76v-9wgg-xhrh, CVE-2026-37751, tmux); that search is a dated negative, not universal absence. Both candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory, including one with a reporter's test, does not meet that gate and carries no scored anchor.",
+  "out_of_scope": "No exploitation or victim is stated in either advisory. The project's security policy describes the missing login as a deliberate choice for trusted networks; this record concerns request values reaching a shell on those routes, which the policy says is fixed regardless of that choice. The earlier CVE-2026-37751 defect in the session-deletion path is background here, not an assessed path. The advisory on scanning SKILL.md files (GHSA-g7qj-fhxp-6chc) is a separate record because a different control failed, and other AI Maestro advisories are not covered. The fixed releases were not independently tested.",
+  "related_cases": [
+    "ai-maestro-plugin-builder-repository-scan-runs-javascript-in-skill-md-front-matter-ghsa-g7qj-fhxp-6chc",
+    "paperclip-execution-workspace-cleanup-command-injection-cve-2026-119713",
+    "agentscope-agent-service-unauthenticated-workspace-mcp-registration-starts-caller-command-cve-2026-123022",
+    "agentdock-runtime-management-api-unauthenticated-stdio-mcp-registration-command-execution-cve-2026-138077"
+  ],
+  "report_date": "2026-12-09",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "ai-maestro-agent-management-routes-put-request-fields-in-shell-commands-ghsa-2vm8-3q4q-wqv3-ghsa-m76v-9wgg-xhrh",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "23blocks-OS/ai-maestro repository security advisory GHSA-2vm8-3q4q-wqv3 — Command injection vulnerability in ai-maestro (published 2026-12-09)",
+      "url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-2vm8-3q4q-wqv3"
+    },
+    {
+      "label": "23blocks-OS/ai-maestro repository security advisory GHSA-m76v-9wgg-xhrh — Unauthenticated OS command injection via request fields in docker, cloud and transfer services (published 2026-12-09)",
+      "url": "https://github.com/23blocks-OS/ai-maestro/security/advisories/GHSA-m76v-9wgg-xhrh"
+    },
+    {
+      "label": "23blocks-OS/ai-maestro commit d364879 — security: close the tmux command-injection bypass (version 0.38.27, 2026-09-19)",
+      "url": "https://github.com/23blocks-OS/ai-maestro/commit/d364879f997f3a4fa9e16c2ac80b39fd1fddd22e"
+    },
+    {
+      "label": "AI Maestro server.mjs at commit d364879 — remaining shell-string tmux calls",
+      "url": "https://github.com/23blocks-OS/ai-maestro/blob/d364879f997f3a4fa9e16c2ac80b39fd1fddd22e/server.mjs"
+    },
+    {
+      "label": "AI Maestro CHANGELOG.md at tag v0.62.0 — entries 0.38.27, 0.49.10 and 0.62.0",
+      "url": "https://github.com/23blocks-OS/ai-maestro/blob/v0.62.0/CHANGELOG.md"
+    },
+    {
+      "label": "AI Maestro SECURITY.md at tag v0.62.0",
+      "url": "https://github.com/23blocks-OS/ai-maestro/blob/v0.62.0/SECURITY.md"
+    },
+    {
+      "label": "CVE Program record CVE-2026-37751 (published 2026-08-28), the earlier session-deletion defect",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-37751"
+    }
+  ],
+  "title": "AI Maestro before 0.62.0: routes that look up, create and import agents, open to anyone who could reach the server, placed request fields into shell commands (GHSA-2vm8-3q4q-wqv3, GHSA-m76v-9wgg-xhrh)"
+}

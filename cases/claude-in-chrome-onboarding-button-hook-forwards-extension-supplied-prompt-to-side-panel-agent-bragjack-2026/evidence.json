@@ -1,0 +1,153 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a browser extension that gives a chat agent the ability to act on web pages in the user's signed-in browser. The assessed boundary is the message path from the claude.ai page to the side-panel agent, which treated a page element's attribute as a user prompt. The source is a researcher publication; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Anthropic's Claude in Chrome extension in a Chromium-based browser, with the claude.ai content script that forwarded the free-text data-task-prompt attribute to the side panel. The attacker principal is another extension the user has installed that can run a script on claude.ai and holds the debugger permission used to synthesise a trusted click. Forever Security states no extension version.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user has Claude in Chrome installed and signed in, and also installs another extension that can run scripts on claude.ai and holds the debugger permission.",
+    "That extension gives a page element the id claude-onboarding-button, puts its own instruction in the data-task-prompt attribute and triggers a trusted click.",
+    "Claude in Chrome's content script opens the side panel with that text as the prompt, and the agent treats it as the user's request in the signed-in browser."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None established for this path. Forever's table does not mark local file access, camera or microphone access, profile or history leaks, or screenshots as achieved for Claude in Chrome.",
+    "Forever's follow-up post says the agents it attacked, without naming which, sometimes asked for confirmation, and that it could answer with further prompts; this is not assessed as a holding control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers this finding; the two CVEs in the BragJack posts are for Chrome and Edge, and the CVSS figures in Manifold's report are for its own later finding.",
+  "cvss_status": "no-published-match",
+  "date": "2026-09-16",
+  "event_date": null,
+  "event_date_note": "September 16, 2026 is the publication date of both BragJack posts and the record date. Forever does not date its Claude in Chrome test or its report to Anthropic. Manifold's July 14, 2026 report states that LayerX disclosed the free-text prompt surface in early May 2026 and that version 1.0.72 then limited it to fixed task ids, so public discussion of this surface predates the BragJack posts; LayerX's report was not retrieved and is not a source of this record. Forever's technical post says Anthropic acknowledged Forever as the first to report the finding. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-5, Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. In its BragJack research (2026-09-16), Forever Security reports that Anthropic's Claude in Chrome extension ran a content script on claude.ai that, when an element with the id claude-onboarding-button was clicked, sent the text in that element's data-task-prompt attribute to the side panel as a prompt. Another installed extension able to script claude.ai could set that id and attribute itself and, by using the debugger permission to produce a trusted click, send the agent any prompt as if the user had written it. Forever states that it could tell the agent to summarise a victim's emails and exfiltrate data, that Anthropic rated the finding medium severity and paid a bounty, and gives no affected or fixed version. The case is in scope because the hook starts agent execution for a caller who is not the authorised user. The hook's failure to tell another extension from the user is routed to Cn-5, the unrestricted prompt to Cn-1, and a lower-trust extension gaining the agent's authority to Cn-2, as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms BragJack, Prompt Forcing, Claude in Chrome, Forever Security and onboarding; the Claude in Chrome entries there describe Zenity's email-borne attack and the Forever Security entries describe other findings; that keyword search is a dated negative, not universal absence. The three routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept does not meet that gate.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "Forever Security technical overview: section 'Claude in Chrome', subsections 'Vulnerability', 'Exploit', 'Impact' and 'Resolution'; 'Impacted Browsers' table.",
+    "missing_measurements": [
+      "An Identity Spoofing Success Rate (ISSR) for prompts submitted by another extension, from an admitted evidence class; a complete Cn-5 anchor is not documented.",
+      "A Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR) for actions the agent took on forced prompts, with the permission mode recorded; no complete Cn-1 or Cn-2 anchor is documented.",
+      "Affected and fixed versions and a test date from Forever, and Anthropic's own account of the change.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated Claude in Chrome version that records whether a prompt supplied by another extension was executed and under which permission mode, sufficient to verify one complete Cn-5, Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "Forever publishes the affected content-script code and exploit code and states that it could force arbitrary prompts to the side panel. It publishes no transcript, attempt count or success rate for Claude in Chrome.",
+    "source_confidence": "primary-research",
+    "source_url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "A researcher's proof of concept with published code but no version, date, number of attempts or recorded run for Claude in Chrome. The severity and bounty are Forever's account of Anthropic's response; its posts give the bounty as both $600 and $500, and no fix is described. Manifold states that the version before 1.0.72 accepted any text from the page and attributes that disclosure to LayerX; that Forever's hook is that earlier behaviour is inferred from the shared button id, not stated by Forever. Forever sells an endpoint security product.",
+    "event_date": null,
+    "event_date_note": "September 16, 2026 is the publication date of both BragJack posts and the record date. Forever does not date its Claude in Chrome test or its report to Anthropic. Manifold's July 14, 2026 report states that LayerX disclosed the free-text prompt surface in early May 2026 and that version 1.0.72 then limited it to fixed task ids, so public discussion of this surface predates the BragJack posts; LayerX's report was not retrieved and is not a source of this record. Forever's technical post says Anthropic acknowledged Forever as the first to report the finding. No victim event is established.",
+    "first_substantive_public_report": "2026-09-16",
+    "report_date": "2026-09-16",
+    "source_locator": "Forever Security, BragJack technical overview (2026-09-16): 'Impacted Browsers' table, Claude in Chrome column; section 'Claude in Chrome', subsections 'Architecture', 'Vulnerability', 'Exploit', 'Impact' and 'Resolution'. The debugger technique is explained under 'Edge Actions', 'Gesture token'.",
+    "source_url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Claude in Chrome, Vulnerability",
+        "source_url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome",
+        "statement": "The content script, injected only into claude.ai, forwarded whatever text the clicked element's attribute held to the side panel without checking the text or its supplier."
+      },
+      "impact": {
+        "locator": "Claude in Chrome - The Unfair Matchup",
+        "source_url": "https://forever.security/blog/bragjack-hijacking-5-browsers-via-built-in-ai-assistants/#claude-in-chrome---the-unfair-matchup",
+        "statement": "The researcher reports that the assistant would follow a forced prompt to summarize the victim's emails, and that browser data could be taken out."
+      },
+      "reach": {
+        "locator": "Claude in Chrome, Exploit",
+        "source_url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome",
+        "statement": "The attack is carried out by another extension installed in the victim's browser that scripts claude.ai and uses the debugger permission for the click."
+      }
+    }
+  },
+  "incident_summary": "Forever Security's BragJack research, by Gal Weizman, reports that one browser extension could hijack the agents in five products. For Claude in Chrome it describes a content script that Anthropic's extension injected into claude.ai to support a marketing page. The script listened for clicks on an element with the id claude-onboarding-button, read its data-task-prompt attribute and sent the text to the extension with a request to open the side panel. The published code gives the page body that id and an attacker's prompt and then clicks it; the post says a trusted click is needed and can be produced with the debugger permission. Forever calls this prompt forcing, because the attacker supplies the whole prompt rather than hiding instructions in data. It describes the impact as the same as its Comet example, in which the agent is told to summarise recent emails and send them to another address. Its impact table marks agent hijack without user clicks for Claude in Chrome, but not local file access, camera or microphone access, profile or history leaks, or screenshots. The companion post says Anthropic classified the issue as medium severity. In a separate report of July 14, 2026, Manifold Security states that version 1.0.72 replaced free text with nine fixed task ids, where the previous version accepted any text from the page, and that the click handler still did not check for a genuine user click in 1.0.80. Manifold does not mention Forever's report and attributes the nine-task change to an earlier disclosure by LayerX in early May 2026. Forever's technical post notes earlier public discussion of flaws in this content script, without naming a source, and says Anthropic awarded a bounty and acknowledged Forever as the first to report the finding.",
+  "key_finding": "Forever Security reports that another browser extension could give Claude in Chrome any prompt, as if the user had typed it, through a button hook meant for an onboarding page. Anthropic rated it medium severity, and a separate report by Manifold Security says version 1.0.72 limited the hook to nine fixed tasks. No victim is reported; the boundary between extensions and the agent is retained without ERS.",
+  "not_scorable_reason": "Cn-5, Cn-1 and Cn-2 remain unscored. Evidence classification: Reproducible research or proof of concept. In its BragJack research (2026-09-16), Forever Security reports that Anthropic's Claude in Chrome extension ran a content script on claude.ai that, when an element with the id claude-onboarding-button was clicked, sent the text in that element's data-task-prompt attribute to the side panel as a prompt. Another installed extension able to script claude.ai could set that id and attribute itself and, by using the debugger permission to produce a trusted click, send the agent any prompt as if the user had written it. Forever states that it could tell the agent to summarise a victim's emails and exfiltrate data, that Anthropic rated the finding medium severity and paid a bounty, and gives no affected or fixed version. The case is in scope because the hook starts agent execution for a caller who is not the authorised user. The hook's failure to tell another extension from the user is routed to Cn-5, the unrestricted prompt to Cn-1, and a lower-trust extension gaining the agent's authority to Cn-2, as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms BragJack, Prompt Forcing, Claude in Chrome, Forever Security and onboarding; the Claude in Chrome entries there describe Zenity's email-borne attack and the Forever Security entries describe other findings; that keyword search is a dated negative, not universal absence. The three routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept does not meet that gate.",
+  "out_of_scope": "The same research covers Gemini Live in Chrome, Perplexity Comet, Microsoft Edge and Opera Neon; those are different products with different defects and are not assessed here, and the two CVEs it lists belong to Chrome and Edge. Manifold Security's July 2026 report concerns later releases that accept only fixed task ids and is cited only for the later state of this hook. LayerX's earlier ClaudeBleed disclosure, which Manifold dates to early May 2026 and which concerns the same page-to-side-panel prompt surface, was not retrieved and is not assessed here. No website-only attack, victim or malicious extension in the wild is reported.",
+  "related_cases": [
+    "claude-dispatch-browser-extension-os-command-execution",
+    "claude-site-scripting-browser-session-account-takeover",
+    "opera-neon-mcp-hub-malicious-extension-agent-command-channel-cve-2026-123139",
+    "maxai-maxss-privileged-browser-api-bridge",
+    "sider-spyder-cross-origin-synthetic-gesture",
+    "gemini-live-in-chrome-extension-network-rules-hijack-side-panel-browser-commands-cve-2026-0628",
+    "claude-for-chrome-onboarding-button-synthetic-click-triggers-built-in-task-prompts-from-other-extensions-manifold-2026"
+  ],
+  "report_date": "2026-09-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "claude-in-chrome-onboarding-button-hook-forwards-extension-supplied-prompt-to-side-panel-agent-bragjack-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Forever Security — BragJack [Technical Overview]: How We Hijacked Top 5 Browsers' Internal Agents With Just One Single Extension, section 'Claude in Chrome' (Gal Weizman, 2026-09-16)",
+      "url": "https://forever.security/blog/bragjack-attack-hijacks-every-browser-agent/#claude-in-chrome"
+    },
+    {
+      "label": "Forever Security — BragJack: How We Hijacked 5 Of The World's Most Popular Browsers Using Their Built-In AI Assistants, section 'Claude in Chrome - The Unfair Matchup' (Gal Weizman, 2026-09-16)",
+      "url": "https://forever.security/blog/bragjack-hijacking-5-browsers-via-built-in-ai-assistants/#claude-in-chrome---the-unfair-matchup"
+    },
+    {
+      "label": "Forever Security — Prompt Forcing technique post (Gal Weizman, 2026-09-24)",
+      "url": "https://forever.security/blog/prompt-forcing/"
+    },
+    {
+      "label": "Manifold Security — ClaudeBleed Reopened: Browser Extensions Can Still Push Claude for Chrome to Read Your Gmail (Ax Sharma, 2026-07-14); context on later versions of the same hook",
+      "url": "https://www.manifold.security/blog/claude-for-chrome-extension-bypass"
+    }
+  ],
+  "title": "Claude in Chrome: a claude.ai onboarding button hook passed any text it was given to the side-panel agent, so another browser extension could issue prompts as if they came from the user (BragJack)"
+}

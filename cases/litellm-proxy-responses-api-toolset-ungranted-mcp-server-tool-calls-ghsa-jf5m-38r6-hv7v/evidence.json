@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LiteLLM is an AI gateway that exposes registered MCP servers to models through the Responses API and its MCP endpoints, with per-key grants of servers and toolsets; the boundary is the gateway's per-key authorization of which MCP tools a model is offered and which tool calls it runs. No deployment, model or MCP server is identified, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy below 1.108.32 (patched 1.108.32), 1.109.0 before 1.112.8 (patched 1.112.8), 1.113.0rc1 before 1.113.6 (patched 1.113.6) and 1.114.0.dev1 before 1.114.0 (patched 1.114.0), with at least two MCP servers registered and a virtual key granted at least one MCP toolset, used through POST /v1/responses. The deployment, models, MCP servers and their tools are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user holds a LiteLLM virtual key granted at least one MCP toolset on a proxy with other MCP servers registered, per the advisory.",
+    "The user sends POST /v1/responses naming the granted toolset together with an MCP server the key was not granted; the proxy checks only the toolset and adds the other server.",
+    "The model is offered the ungranted server's tools, and the proxy runs the resulting tool calls without re-checking server access, returning their results to the caller."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says any user whose key was granted one MCP toolset could call tools on other registered MCP servers, but it does not say whether the proxy requires a key by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy below 1.108.32, 1.109.0 before 1.112.8, 1.113.0rc1 before 1.113.6 and 1.114.0.dev1 before 1.114.0",
+        "reason": "The flaw is in the LiteLLM proxy's Responses API route as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "A direct MCP request to the ungranted server with the same key was refused with HTTP 403, per the advisory; this check did not cover servers added through a named toolset on /v1/responses.",
+    "The key's access to the named toolset itself was checked, per the advisory.",
+    "The fixed versions re-check server access before each tool call; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy POST /v1/responses MCP toolset and server authorization, affected ranges per advisory",
+      "cve": null,
+      "identifier": "GHSA-jf5m-38r6-hv7v",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-jf5m-38r6-hv7v for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-jf5m-38r6-hv7v, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-jf5m-38r6-hv7v (published 2026-12-16) states that a virtual key can be granted an MCP toolset, and that when a POST /v1/responses request named a granted toolset together with another registered MCP server, the proxy checked the key's access to the toolset but added the other server without checking it; the model was then offered that server's tools and the proxy ran them without checking server access again, while a direct MCP request to the same server with the same key was refused with HTTP 403. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the defect decides which MCP tools a model is offered and which tool calls the gateway executes for a principal not authorised for that server. The per-key tool-surface boundary is routed to Cn-1 and the use of a granted toolset to reach ungranted servers to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1 and Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-jf5m-38r6-hv7v (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-863; CVSS 3.1.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-1 and Cn-2: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a Responses API request reaching tools on an ungranted MCP server, and no record of which tools or data were reached. Under the library's scoring rule a maintainer description carries no scored anchor, so no complete Cn-1 or Cn-2 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LiteLLM proxy in the affected ranges, showing a key granted one toolset invoking tools on an ungranted MCP server through /v1/responses, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the authorization gap and the fix from the maintainers' analysis; it publishes no reproduction output or observed request.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LiteLLM proxy in the affected ranges with a key granted at least one MCP toolset and other MCP servers registered. The mechanism is described by the maintainers; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-jf5m-38r6-hv7v, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-jf5m-38r6-hv7v (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-863; CVSS 3.1.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-jf5m-38r6-hv7v (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v",
+        "statement": "Direct requests to the ungranted server were refused, but the Responses API path added that server without checking the key's access."
+      },
+      "impact": {
+        "locator": "GHSA-jf5m-38r6-hv7v: Summary, second paragraph; Impact section.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v",
+        "statement": "The user could call tools on servers their key was not granted and read the results."
+      },
+      "reach": {
+        "locator": "GHSA-jf5m-38r6-hv7v: Summary, second paragraph; Impact section.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v",
+        "statement": "The attacker needs a LiteLLM virtual key that has been granted at least one toolset."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-jf5m-38r6-hv7v, published by the BerriAI LiteLLM maintainers on 2026-12-16 and crediting reporter emerzon, states that on POST /v1/responses a request can name the toolsets and MCP servers it wants the model to use, and that when a request named a toolset the key was granted together with another registered MCP server, the proxy checked the key's access to the toolset but added the other server without checking it. The model was then offered that server's tools and the proxy ran them without checking server access again; a direct MCP request to the same server with the same key was refused with HTTP 403. The advisory states that any user with a key granted at least one toolset could call tools on other registered MCP servers and read the results, and that the fix offers the model only named servers the key can access and re-checks server access before running each tool. It classifies the flaw as CWE-863, publishes CVSS 3.1 8.1 and lists affected below 1.108.32, 1.109.0 to before 1.112.8, 1.113.0rc1 to before 1.113.6 and 1.114.0.dev1 to before 1.114.0; patched 1.108.32, 1.112.8, 1.113.6 and 1.114.0.",
+  "key_finding": "LiteLLM's maintainers confirmed that naming a granted MCP toolset in a Responses API request let a key pull in MCP servers it was never granted, whose tools the model was offered and the proxy executed. No reproduction output, deployment or exploitation is published; the MCP tool-surface boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-jf5m-38r6-hv7v (published 2026-12-16) states that a virtual key can be granted an MCP toolset, and that when a POST /v1/responses request named a granted toolset together with another registered MCP server, the proxy checked the key's access to the toolset but added the other server without checking it; the model was then offered that server's tools and the proxy ran them without checking server access again, while a direct MCP request to the same server with the same key was refused with HTTP 403. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the defect decides which MCP tools a model is offered and which tool calls the gateway executes for a principal not authorised for that server. The per-key tool-surface boundary is routed to Cn-1 and the use of a granted toolset to reach ungranted servers to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1 and Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory describing the mechanism and the fix; no reproduction output, deployment, exploitation or victim is stated, and no CVE identifier is listed as of 2026-12-19. What the ungranted servers' tools could read or change depends on those servers and is not assessed. Direct MCP requests, which the advisory states were refused, and the other LiteLLM advisories of 2026-12-16 and 2026-12-18 are separate records or out of scope. Patched versions are not assessed.",
+  "related_cases": [
+    "litellm-proxy-stdio-mcp-server-true-passthrough-unauthenticated-tool-calls-ghsa-4gmp-6c2c-jx7g",
+    "litellm-proxy-mcp-oauth-discovery-endpoints-unauthenticated-ssrf-ghsa-p8hg-wgxh-3m7x",
+    "litellm-proxy-mcp-debug-header-discloses-upstream-mcp-server-url-ghsa-4m97-2326-7ghj",
+    "litellm-mcp-gateway-auth-bypass-command-injection"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "litellm-proxy-responses-api-toolset-ungranted-mcp-server-tool-calls-ghsa-jf5m-38r6-hv7v",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-jf5m-38r6-hv7v — Responses API requests that name a toolset can call tools on MCP servers the key was not granted (published 2026-12-16)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-jf5m-38r6-hv7v"
+    }
+  ],
+  "title": "LiteLLM proxy added an ungranted MCP server to a Responses API request that named a granted toolset, so the model was offered that server's tools and the proxy ran them without a server-access check"
+}

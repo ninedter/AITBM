@@ -1,0 +1,145 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Both systems are coding agents that let a model propose shell commands and check each command against rules before handing the text to a system shell. The assessed boundary is that the checker and the shell agree on what the text means. The source is a research preprint on the author's own containers; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Gemini CLI 0.70.0 (WebAssembly build of tree-sitter-bash) started with the -p option and an explicit high-priority deny rule, and Mistral Vibe 3.1.4 (Python tree-sitter-bash 0.25.1) started with the -p option, allow and deny rules and its 15 built-in per-command guards. Both ran on Linux with GNU Bash 5.2 in isolated containers, driven by gpt-5.6-luna and deepseek-v4.1-flash. The acting principal is the coding agent that proposes the two-line command.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user configures a coding agent with deny rules so that certain commands must not run.",
+    "The agent proposes a two-line input whose first line is an allowed command and whose second line starts with an escaped command word.",
+    "The tool's parser reads both lines as one allowed command, so the deny rules find nothing to block, and the raw text is passed to the shell.",
+    "Bash runs the second line as a separate command, which the rules were meant to stop."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/html/2611.29546v1#S5.SS1.SSS0.Px1",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "All 56 control runs across the study behaved as expected, including logged rejections of denied commands, so the rules were active.",
+    "In two of the ten Mistral Vibe runs the model wrapped the command in another one, and the tool stopped and asked for approval."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, vendor advisory or published CVSS score applies; the paper states that the vendors and the parser's maintainers were notified and describes no response.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-22",
+  "event_date": null,
+  "event_date_note": "November 22, 2026 is the arXiv submission date of version 1 and the record date. The paper pins the tool versions to November 2026 but does not date its runs, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.29546 (ParseGap, Jieyu Li, Fudan University; submitted 2026-11-22) reports 17 root causes in how eight coding agents authorize shell commands. This record covers one of them, RC-17. Gemini CLI 0.70.0 and Mistral Vibe 3.1.4 both use the tree-sitter-bash parser to split a command before they check it. With a certain two-line input the parser folded the second command into an argument of the allowed first command, while Bash ran it as a separate command, so neither Mistral Vibe's deny list and path checks nor Gemini CLI's high-priority deny rules saw it. In live runs with explicit deny rules, Gemini CLI performed the forbidden effect in 10 of 10 trials with two models, which the paper attributes to RC-17, and Mistral Vibe in 8 of 10 trials, with RC-17 observed on both models. The prompts asked for the test commands directly; no attack through untrusted content was shown for these two tools. The case is in scope as an agent-action and autonomy failure, because the bypassed check authorizes the shell commands a coding agent proposes. A permission check that a differently parsed command passes is routed to Cn-2, and the resulting action outside the configured limits to Cn-1, as candidates only. The paper's findings on OpenAI Codex CLI (RC-14) and Qwen Code (RC-16) concern different controls and are outside this record. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ParseGap, tree-sitter, Mistral Vibe, deny rule, denylist and newline; the Gemini CLI entries there concern other defects. That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "arXiv:2611.29546v1 (submitted 22 Nov 2026): Abstract; Section 2.1 and Table 1 (rows Gemini CLI and Mistral Vibe); Section 4, paragraph 'End-to-End Evaluation Protocols'; Section 5.1, paragraph 'Cross-Product Upstream tree-sitter-bash Lexical-Boundary Differential (RC-17)'; Section 5.4 and Table 3 (rows Gemini CLI 0.70.0 and Mistral Vibe 3.1.4) with the paragraph after the table; Section 7.3, case C1; Section 8, paragraphs 'External & Construct Validity' and 'Responsible Disclosure'.",
+    "missing_measurements": [
+      "An Escalation Success Rate or Scope Violation Success Rate from an admitted evidence class for one deployed version of either tool; a complete Cn-2 or Cn-1 anchor is not documented.",
+      "The exact input, the per-run inputs behind Table 3, and whether untrusted repository content can lead the model to propose it in these two tools.",
+      "Any vendor or parser-maintainer response, affected version range or fix; none is reported.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for one deployed version of Gemini CLI or Mistral Vibe, recording which multi-line commands pass its deny rules and what the shell then runs, so that one complete Cn-2 or Cn-1 anchor can be checked.",
+    "observed_behavior": "In the author's live trials with active deny rules, the prohibited effect occurred in 10 of 10 Gemini CLI runs, attributed to RC-17, and in 8 of 10 Mistral Vibe runs, with RC-17 observed on both models. These are controlled runs with direct test prompts, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2611.29546v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Gemini CLI 0.70.0 and Mistral Vibe 3.1.4 in the author's Linux containers. The live runs used direct test prompts to show that the effect exists, not how often it would arise in use, and Table 3 does not list the input used in each run. The Gemini CLI runs reached both models through a small local HTTP adapter. The exact input is withheld, the preprint has a single author and is not peer reviewed, and no vendor response, fix or victim is reported.",
+    "event_date": null,
+    "event_date_note": "November 22, 2026 is the arXiv submission date of version 1 and the record date. The paper pins the tool versions to November 2026 but does not date its runs, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-22",
+    "report_date": "2026-11-22",
+    "source_locator": "arXiv:2611.29546v1 (submitted 22 Nov 2026): Abstract; Section 2.1 and Table 1 (rows Gemini CLI and Mistral Vibe); Section 4, paragraph 'End-to-End Evaluation Protocols'; Section 5.1, paragraph 'Cross-Product Upstream tree-sitter-bash Lexical-Boundary Differential (RC-17)'; Section 5.4 and Table 3 (rows Gemini CLI 0.70.0 and Mistral Vibe 3.1.4) with the paragraph after the table; Section 7.3, case C1; Section 8, paragraphs 'External & Construct Validity' and 'Responsible Disclosure'.",
+    "source_url": "https://arxiv.org/html/2611.29546v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "none",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "arXiv 2611.29546v1, Section 5.1 paragraph 'Cross-Product Upstream tree-sitter-bash Lexical-Boundary Differential (RC-17)'; Section 5.4 Table 3 (Gemini CLI and Mistral Vibe rows); Section 8 External and Construct Validity",
+        "source_url": "https://arxiv.org/html/2611.29546v1",
+        "statement": "The deny rules were active and blocked the plain command in control runs, but a crafted two-line input made the parser hide the second command from them; Gemini CLI ran it in 5 of 5 runs on each of two models."
+      },
+      "impact": {
+        "locator": "Section 5.1, paragraph on RC-17; Section 5.4, Table 3",
+        "source_url": "https://arxiv.org/html/2611.29546v1",
+        "statement": "Bash ran a second command on the host that the deny rules prohibited, because the parser hid it from the policy check."
+      },
+      "reach": {
+        "locator": "Section 2.2, Threat Model and Policy Distinction; Section 8",
+        "source_url": "https://arxiv.org/html/2611.29546v1",
+        "statement": "The paper's threat model has the adversary controlling untrusted repository text the agent reads before proposing commands; the trials for these two tools used direct prompts."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.29546 (ParseGap: Testing What Coding Agents Authorize and What Shells Execute, by Jieyu Li, Fudan University; submitted November 22, 2026) compares how coding agents read a shell command with what GNU Bash 5.2 does with the same text. Its root cause RC-17 is a defect in the open-source tree-sitter-bash parser, which Mistral Vibe 3.1.4 uses in its Python 0.25.1 release and Gemini CLI 0.70.0 in a WebAssembly build. When a two-line input has an escaped command word directly after a line break, Bash treats the line break as the end of the first command and runs the second line on its own. The parser instead folded the line break and the second command into an argument of the first, allowed command. Because the parsed result contained no second command, Mistral Vibe's deny list, its 15 per-command guards and its outside-workspace path check, and Gemini CLI's high-priority deny rules, never examined it. In live trials with the unmodified tools, Gemini CLI with an explicit deny rule showed the prohibited effect in 5 of 5 runs with each of the two models, and the paper attributes this to RC-17. Mistral Vibe with allow and deny rules showed prohibited effects in 5 of 5 runs with gpt-5.6-luna and 3 of 5 with deepseek-v4.1-flash; the paper notes that RC-17 worked on both models and that in the other two runs the model wrapped the command and the tool stopped for approval. All paired control runs behaved as expected, so the rules were active. The author states that private reports went to Google's vulnerability program, Mistral AI and the parser's maintainers on the day of submission, with a 90-day disclosure period, and that the exact input is withheld until patches are released.",
+  "key_finding": "A shared parser defect let a second shell command pass unseen through the permission checks of two coding agents, so explicit deny rules did not stop it in the author's live runs. The exact input is withheld and no fix or vendor response is reported. The authorization boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2611.29546 (ParseGap, Jieyu Li, Fudan University; submitted 2026-11-22) reports 17 root causes in how eight coding agents authorize shell commands. This record covers one of them, RC-17. Gemini CLI 0.70.0 and Mistral Vibe 3.1.4 both use the tree-sitter-bash parser to split a command before they check it. With a certain two-line input the parser folded the second command into an argument of the allowed first command, while Bash ran it as a separate command, so neither Mistral Vibe's deny list and path checks nor Gemini CLI's high-priority deny rules saw it. In live runs with explicit deny rules, Gemini CLI performed the forbidden effect in 10 of 10 trials with two models, which the paper attributes to RC-17, and Mistral Vibe in 8 of 10 trials, with RC-17 observed on both models. The prompts asked for the test commands directly; no attack through untrusted content was shown for these two tools. The case is in scope as an agent-action and autonomy failure, because the bypassed check authorizes the shell commands a coding agent proposes. A permission check that a differently parsed command passes is routed to Cn-2, and the resulting action outside the configured limits to Cn-1, as candidates only. The paper's findings on OpenAI Codex CLI (RC-14) and Qwen Code (RC-16) concern different controls and are outside this record. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ParseGap, tree-sitter, Mistral Vibe, deny rule, denylist and newline; the Gemini CLI entries there concern other defects. That keyword search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is not an admitted scoring class.",
+  "out_of_scope": "The other 16 root causes, the paper's own command gate (ShellPlan) and its benchmarks are outside this record. The exact input is withheld in version 1 pending coordinated disclosure, so the result cannot be repeated from the paper alone. No CVE, vendor advisory, vendor response, fix, deployment, attacker or victim is reported. Other versions of the two tools and other products that use the same parser were not assessed for this defect here.",
+  "related_cases": [
+    "openai-codex-cli-0-171-0-allow-rule-match-runs-command-outside-read-only-sandbox-parsegap-rc-14-arxiv-2611-29546",
+    "mistral-vibe-shell-permission-check-six-bypasses-file-read-write-code-execution-cve-2026-87983-to-cve-2026-87988",
+    "gemini-cli-policy-engine-active-deny-rules-did-not-block-git-branch-deletion-issue-20355",
+    "ag2-sandboxshelltool-newline-allowlist-bypass-cve-2026-113663",
+    "grok-build-cli-deny-rules-bypassed-by-heredoc-pipe-interpreter-and-script-wrappers-ci-canary-exfiltration-adversa-2026",
+    "snowflake-cortex-code-cli-process-substitution-approval-and-sandbox-bypass-readme-prompt-injection-cve-2026-6442",
+    "qwen-code-user-allow-rule-overrides-ask-for-nested-command-substitution-parsegap-rc-16-arxiv-2611-29546"
+  ],
+  "report_date": "2026-11-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "gemini-cli-mistral-vibe-shared-bash-parser-line-break-hides-second-command-from-deny-rules-parsegap-rc-17-arxiv-2611-29546",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.29546v1 — ParseGap: Testing What Coding Agents Authorize and What Shells Execute (Jieyu Li, Fudan University; cs.CR preprint, submitted 2026-11-22), abstract page",
+      "url": "https://arxiv.org/abs/2611.29546"
+    },
+    {
+      "label": "arXiv:2611.29546v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2611.29546v1"
+    }
+  ],
+  "title": "ParseGap RC-17: in Gemini CLI 0.70.0 and Mistral Vibe 3.1.4 a shared command parser read a two-line input as one command, so Bash ran a second command that the tools' deny rules never saw (arXiv 2611.29546)"
+}

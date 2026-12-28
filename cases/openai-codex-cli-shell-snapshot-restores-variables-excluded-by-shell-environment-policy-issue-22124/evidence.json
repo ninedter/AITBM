@@ -1,0 +1,154 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a coding agent that runs model-chosen shell commands on the user's machine; the assessed path is the environment that the agent's shell tool receives after the user's filter. The sources are users' public reproductions and the maintainer's merged change.",
+  "assessed_system": "Unscored source-bounded configuration: OpenAI Codex CLI with a shell_environment_policy that excludes variables by name or by the built-in secret-name filter (ignore_default_excludes = false), when the model runs a command through its shell tool. Reported on 0.130.0 (Linux, gpt-5.5), 0.146.0 (Linux) and 0.153.4 (macOS). The snapshot was isolated as the cause only on 0.153.4, where features.shell_snapshot was listed as stable and on. The principal is the user whose own filter was not applied to the agent's commands.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user keeps secrets in the environment and configures shell_environment_policy so that the agent's commands do not receive them.",
+    "Codex applies the filter when it builds the command environment, but also replays a snapshot of the user's shell that was captured without that policy.",
+    "The excluded variables are restored, so any command the model runs can read them and its output can place their values in the model's context."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/openai/codex/issues/22124",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The codex sandbox command applied the same policy correctly in all three users' tests.",
+    "With features.shell_snapshot set to false on 0.153.4, the excluded dummy variable was absent from the agent's shell."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score was found for this behaviour in the issue, the pull request or the release notes.",
+  "cvss_status": "no-published-match",
+  "date": "2026-05-11",
+  "event_date": null,
+  "event_date_note": "May 11, 2026 is the date the issue was opened and the record date. The comparison that isolates the cause was posted on September 8, 2026 and the maintainer's change was merged on September 25, 2026. No victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Pr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Three users report in openai/codex issue 22124 that Codex CLI 0.130.0 and 0.146.0 on Linux and 0.153.4 on macOS gave the model's shell tool environment variables that the configured shell_environment_policy should have removed. On 0.153.4 one of them compared the same probe with features.shell_snapshot on and off: a dummy variable matching a default secret-name exclusion was present with the snapshot on and absent with it off, while a control variable stayed present in both. OpenAI's pull request 48099, merged on 2026-09-25 and listed in release 0.158.0, states that legacy shell snapshots could retain exports excluded by the policy. The pull request does not cite the issue, and the issue was still open on 2026-12-24. Data that the user excluded entering the agent's tool environment and output is routed to Cn-1 (data boundaries) and Pr-3 (exposing only necessary data), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms shell_environment_policy, shell snapshot, environment filter, Codex environment variable and issue 22124; that keyword search is a dated negative, not universal absence. Cn-1 and Pr-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a user's controlled reproduction is not an admitted class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Pr-3"
+    ],
+    "evidence_locator": "openai/codex issue 22124: issue body; comments of 2026-08-02 and 2026-09-08. openai/codex pull request 48099, 'Why'.",
+    "missing_measurements": [
+      "A test from an admitted evidence class that attempts to read excluded variables through the agent's shell tool on a deployed version and reports how often the boundary fails; a complete Cn-1 anchor is not documented.",
+      "A retest of the issue's probe on 0.158.0 or later, with name exclusions, the built-in secret filter and include_only.",
+      "Whether any real secret entered model context or left a machine through this path; none is reported.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Run the issue's presence-only probe through the model's shell tool on the installed Codex version with the snapshot feature on, for each excluded variable name, and supply the result as an assessment of record that verifies one complete Cn-1 anchor.",
+    "observed_behavior": "Three users reproduced the symptom on different versions with dummy or redacted values, and one ran an on/off comparison of the snapshot feature with a control variable. These are controlled user tests on their own machines; no secret is reported to have left a machine.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/openai/codex/issues/22124"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "User reproductions with dummy or redacted values on named versions. The on/off comparison covers 0.153.4 on macOS only; the cause on 0.130.0 and 0.146.0 is inferred from the same symptom. A repository contributor could not confirm the first report from the code. Pull request 48099 describes the same mechanism for 'legacy' snapshots but does not cite the issue, and nobody reports a retest of the shell tool on 0.158.0 or later there.",
+    "event_date": null,
+    "event_date_note": "May 11, 2026 is the date the issue was opened and the record date. The comparison that isolates the cause was posted on September 8, 2026 and the maintainer's change was merged on September 25, 2026. No victim event is established.",
+    "first_substantive_public_report": "2026-05-11",
+    "report_date": "2026-05-11",
+    "source_locator": "openai/codex issue 22124: issue body ('What issue are you seeing?', 'What steps can reproduce the bug?', 'What is the expected behavior?'); comments of 2026-05-12, 2026-05-13, 2026-08-02, 2026-09-06 and 2026-09-08. Supplementary sources: pull request 48099, 'Why' and 'What changed'; release rust-v0.158.0, change list entry #48099; arXiv:2611.40089v1, Section 5.1, 'Broken hard control: an environment filter that was undone', and Table 3, episode E010.",
+    "source_url": "https://github.com/openai/codex/issues/22124"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Why",
+        "source_url": "https://github.com/openai/codex/pull/48099",
+        "statement": "The shell snapshot could keep variables that the user's policy excluded and restore them on replay, while the codex sandbox command filtered them correctly."
+      },
+      "impact": {
+        "locator": "Comment of 2026-08-02, 'Observed output from the tool execution'",
+        "source_url": "https://github.com/openai/codex/issues/22124",
+        "statement": "In user tests the agent's command printed a dummy secret variable that the configured filter should have removed."
+      },
+      "reach": {
+        "locator": "Issue body, 'What steps can reproduce the bug?'; comment of 2026-08-02",
+        "source_url": "https://github.com/openai/codex/issues/22124",
+        "statement": "No attacker was involved; users saw the excluded variables when the agent ran an ordinary command under their own configuration."
+      }
+    }
+  },
+  "incident_summary": "On 2026-05-11 a user reported in openai/codex issue 22124 that Codex CLI 0.130.0 on Linux did not honour a strict shell_environment_policy. The filter should have passed only PATH, HOME and one test variable, but env run through the agent listed the wider parent environment, including variables the configuration excluded by name; the same policy worked with the codex sandbox command. A repository contributor replied on 2026-05-12 that the behaviour could not be confirmed from the code and that the output looked as if the configuration had not been active. The reporter repeated the test the next day with a clean configuration directory and again saw excluded variables. On 2026-08-02 a second user reproduced it on 0.146.0: a dummy variable named MY_SECRET, which the built-in secret-name filter should have removed, was printed by the agent's command and filtered by codex sandbox. In September a third user reproduced it on macOS with 0.153.4 and, on 2026-09-08, isolated the cause. With features.shell_snapshot on, a dummy variable matching the default *TOKEN* exclusion was present in the agent's shell; with it off, the variable was absent, while a control variable was present both times. The user recommends turning the snapshot off as a workaround. OpenAI's pull request 48099, 'Honor shell environment policy in legacy snapshots', merged on 2026-09-25, states that snapshots could retain exports excluded by the policy and restore captured values over explicit overrides, and that snapshots are now built with the configured policy. Release 0.158.0 of 2026-09-28 lists it. An arXiv study of control failures in coding agents (2611.40089, submitted 2026-11-29) counts the case among three in which a hard control the person understood correctly did not hold, and notes that no leak outside the machine was reported.",
+  "key_finding": "A filter that users set to keep environment variables away from the Codex agent was undone by a cached shell snapshot, shown by an on/off comparison with a control variable on 0.153.4. OpenAI merged a change that makes snapshots follow the policy, first listed in release 0.158.0, but the issue is still open and no retest is recorded there. The boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 and Pr-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Three users report in openai/codex issue 22124 that Codex CLI 0.130.0 and 0.146.0 on Linux and 0.153.4 on macOS gave the model's shell tool environment variables that the configured shell_environment_policy should have removed. On 0.153.4 one of them compared the same probe with features.shell_snapshot on and off: a dummy variable matching a default secret-name exclusion was present with the snapshot on and absent with it off, while a control variable stayed present in both. OpenAI's pull request 48099, merged on 2026-09-25 and listed in release 0.158.0, states that legacy shell snapshots could retain exports excluded by the policy. The pull request does not cite the issue, and the issue was still open on 2026-12-24. Data that the user excluded entering the agent's tool environment and output is routed to Cn-1 (data boundaries) and Pr-3 (exposing only necessary data), as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms shell_environment_policy, shell snapshot, environment filter, Codex environment variable and issue 22124; that keyword search is a dated negative, not universal absence. Cn-1 and Pr-3 admit only assessment_of_record, incident and secureflow/atlas evidence; a user's controlled reproduction is not an admitted class.",
+  "out_of_scope": "The storage of exported values in snapshot files on disk under Codex's default policy is a separate report (issue 30971) and is not assessed here. The codex sandbox command applied the filter correctly. Codex Desktop, the IDE extension and Windows were not tested in the issue. No attacker, prompt injection, real secret, leak outside the machine, CVE or advisory is reported.",
+  "related_cases": [
+    "strands-agents-tools-environment-tool-secret-masking-bypass-cve-2026-115415",
+    "openai-codex-powershell-stop-parsing-token-command-safety-approval-bypass-config-write-cve-2026-19591",
+    "coding-agent-harnesses-pre-tool-security-hook-faults-fail-open-claude-code-codex-cli-qwen-code-codebuddy-arxiv-2612-16477",
+    "artex-agent-shell-not-isolated-from-server-keys-and-captured-traffic-of-other-tasks-cve-2026-151927"
+  ],
+  "report_date": "2026-05-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "openai-codex-cli-shell-snapshot-restores-variables-excluded-by-shell-environment-policy-issue-22124",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "openai/codex issue 22124 — codex TUI on Linux not honouring shell_environment_policy (opened 2026-05-11, with user comments to 2026-09-08)",
+      "url": "https://github.com/openai/codex/issues/22124"
+    },
+    {
+      "label": "openai/codex pull request 48099 — Honor shell environment policy in legacy snapshots (merged 2026-09-25)",
+      "url": "https://github.com/openai/codex/pull/48099"
+    },
+    {
+      "label": "openai/codex release rust-v0.158.0 (2026-09-28), change list",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.158.0"
+    },
+    {
+      "label": "arXiv:2611.40089v1 — Losing and Reclaiming Control: How People Describe Control Breakdowns in Public AI Coding-Agent Incidents (Ting Yan, submitted 2026-11-29), HTML full text",
+      "url": "https://arxiv.org/html/2611.40089v1"
+    },
+    {
+      "label": "openai/codex issue 30971 — Shell snapshots can trigger credential prompts and persist secret env vars in plaintext (opened 2026-07-03), context only",
+      "url": "https://github.com/openai/codex/issues/30971"
+    }
+  ],
+  "title": "OpenAI Codex CLI: environment variables that the user's shell_environment_policy excluded reached the agent's shell, because a shell snapshot restored them (issue 22124)"
+}

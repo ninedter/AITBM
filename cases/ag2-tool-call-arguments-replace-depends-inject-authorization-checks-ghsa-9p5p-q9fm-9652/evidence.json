@@ -1,0 +1,190 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AG2 is a Python agent framework whose tools can declare dependencies that the framework is meant to supply; its documentation offers Depends() for authentication and permission checks. The advisory places the boundary where caller-supplied tool arguments are merged into the dependency resolver without filtering. No deployment or model is identified, and a reproduction in a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an AG2 application (pip ag2 1.0.0 to 1.4.0 as listed) with a tool whose authorization check is a Depends() dependency or an Inject() value that is neither set nor given a default, where the tool's arguments come from a remote MCP client, an A2UI action, an agent using the ACP tool gateway, or the model. The reproduction used ag2 1.4.0 with a delete_user tool written for the test. No deployment, model or organisation is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer protects an AG2 tool with a Depends() permission check, as the framework's documentation suggests, and exposes the tool to callers, for example over MCP.",
+    "A caller invokes the tool and adds an argument with the same name as the dependency parameter; the published schema does not list the name but does not reject it.",
+    "AG2 merges the argument into the dependency resolver, which finds a value already present and does not run the check.",
+    "The tool performs the protected action with the caller's arguments, as delete_user did in the reporter's test."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The AG2 advisory says a caller who names a Depends() permission check in the tool arguments stops it from running and that AG2's streamable-HTTP MCP server is unauthenticated by default, but it does not say whether AG2 offers authentication for that server.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AG2 (pip ag2) 1.0.0 to 1.4.0, tool dependency resolver",
+        "reason": "The flaw is in AG2's tool dependency handling as shipped, and the AG2 maintainers' advisory names no application or deployment that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Without the added argument the permission check ran and refused the call on both tested paths.",
+    "The advisory states that the approval_required middleware is unaffected because it decides on the tool name, and that AG2's built-in injected tools set defaults and are not exploitable; no test of either statement is published."
+  ],
+  "cvss": [
+    {
+      "component": "AG2 tool-argument merge into Depends() and Inject() resolution, ag2 1.0.0 to 1.4.0",
+      "cve": null,
+      "identifier": "GHSA-9p5p-q9fm-9652",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "ag2ai/ag2 maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is the maintainers' own advisory rating; no CVE identifier is listed for this advisory as of 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-07",
+  "event_date": null,
+  "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-9p5p-q9fm-9652 (published 2026-12-07, severity high, no CVE listed), written from a reporter's report, states that a caller who supplies a tool's arguments can skip an in-tool Depends() or unset Inject() dependency by passing an argument with that parameter's name. When the dependency is the tool's authorization check, the check does not run and the tool executes. On ag2 1.4.0 the reporter showed this on the agent path and with a remote MCP client over an in-process transport. The case is in scope because the skipped check gates tool execution, and because the bypass arrives through MCP tool arguments. Bypass of an authorization check is routed to Cn-2, and tool use outside the caller's permissions to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-9p5p-q9fm-9652: Summary; Proof of concept; Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "An escalation or scope-violation measurement over a deployed application's own tools; two example calls do not document a complete Cn-2 or Cn-1 anchor.",
+      "Runs over a networked MCP server and on the A2UI, ACP, A2A and NLIP paths, and an independent test of release 1.4.1, which contains the maintainers' fix and their own tests.",
+      "Aa, As and Rf evidence for a bounded deployment, including which tools rely on Depends() for authorization and who can call them; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an AG2 application at 1.4.0 or earlier whose tools use Depends() for authorization, recording whether calls that name the dependency are refused, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "On ag2 1.4.0 a test delete_user tool refused the call with only a user ID, and performed the deletion when the call also contained an argument named after its permission dependency; the reporter saw this on the agent path and from an MCP client over an in-process transport. These are single published examples with a test tool, not a rate or a deployment observation.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Reproduced on ag2 1.4.0 on the agent path and over an in-process MCP transport with a tool written for the test; other paths are code analysis. Only tools that rely on Depends() or an unset Inject() for authorization are affected. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 7, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-07",
+    "report_date": "2026-12-07",
+    "source_locator": "GHSA-9p5p-q9fm-9652 (published 2026-12-07): Summary; Details; Proof of concept (agent path and remote MCP client); Impact; affected and patched version fields (ag2 >= 1.0.0, <= 1.4.0; none); severity, CVSS and CWE fields.",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details; Proof of concept, 'Agent path'",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652",
+        "statement": "A permission check written as a dependency refused the normal call, but it did not run at all when the caller supplied an argument with the dependency's name."
+      },
+      "impact": {
+        "locator": "Proof of concept, 'Agent path' and 'Remote MCP client'",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652",
+        "statement": "In the test the protected delete_user tool deleted a user after the permission check was skipped, on the agent path and from an MCP client."
+      },
+      "reach": {
+        "locator": "Impact, paragraph beginning 'Reproduced at runtime'",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652",
+        "statement": "A remote MCP client can supply the argument, and the advisory says the framework's HTTP server for MCP is unauthenticated by default."
+      }
+    }
+  },
+  "incident_summary": "The ag2ai/ag2 repository security advisory GHSA-9p5p-q9fm-9652 (published 2026-12-07, severity high, CWE-639 and CWE-862, no CVE listed) states that AG2 merges a tool call's arguments into its dependency resolver without filtering, and that the resolver computes a dependency only when no argument with its name is present. A caller who adds that name therefore supplies the value, and the dependency's code does not run. The same applies to nested dependencies, so a caller can set inputs such as a tenant or role that a dependency would otherwise compute. The published tool schema leaves dependency parameters out but does not forbid extra keys, so MCP validation lets the added argument pass; the ACP tool gateway validates nothing. The advisory notes that AG2's documentation presents Depends() as a gatekeeper for authentication and permission checks. In the reporter's test on ag2 1.4.0, a delete_user tool with a Depends() permission check refused the call with only a user ID, but deleted the user when the call also contained auth set to null. The same happened from a remote MCP client using mcp 2.3.0 over an in-process transport. The advisory also names A2UI clicks, the ACP gateway and a remote delegate's model selecting a client-side tool over A2A or NLIP as paths to the same code; these were not run. It says that AG2's streamable-HTTP MCP server is unauthenticated by default. It states that the approval_required middleware decides on the tool name and is not affected, and recommends it, or an Inject() value that is always set, until arguments that match dependency names are rejected. The affected versions are listed as 1.0.0 to 1.4.0, and no patched version is listed as of 2026-12-24.",
+  "key_finding": "In AG2, a permission check written as a tool dependency could be replaced by the caller simply by naming it in the tool's arguments. The reporter showed a refused deletion going through on the agent path and from an MCP client on 1.4.0. The advisory lists no patched version, but release 1.4.1 contains the maintainers' fix (commit 6f2b66c). No exploitation is reported, so the authorization boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-9p5p-q9fm-9652 (published 2026-12-07, severity high, no CVE listed), written from a reporter's report, states that a caller who supplies a tool's arguments can skip an in-tool Depends() or unset Inject() dependency by passing an argument with that parameter's name. When the dependency is the tool's authorization check, the check does not run and the tool executes. On ag2 1.4.0 the reporter showed this on the agent path and with a remote MCP client over an in-process transport. The case is in scope because the skipped check gates tool execution, and because the bypass arrives through MCP tool arguments. Bypass of an authorization check is routed to Cn-2, and tool use outside the caller's permissions to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's reproduction does not meet that gate.",
+  "out_of_scope": "No affected deployment, exploitation or victim is reported. The A2UI, ACP, A2A and NLIP paths were identified from code and not run, and the MCP run used an in-process transport, not a network connection. Tools that do not rely on Depends() or an unset Inject() for authorization, and AG2's built-in injected tools, which set defaults, are stated as not exploitable. The advisory lists no patched version and does not say whether releases after 1.4.0 are affected. Release 1.4.1 (2026-12-06) contains commit 6f2b66c, which rejects tool arguments named after a dependency; the release was not independently tested. Other AG2 advisories are separate records.",
+  "related_cases": [
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "ag-ui-adk-agents-state-route-skips-endpoint-auth-dependencies-session-history-cve-2026-145258",
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "ag2-a2a-nlip-remote-peer-overrides-and-reads-scoped-context-variables-ghsa-qx72-7w9p-9qrf",
+    "ag2-event-log-resume-imports-module-named-in-model-writable-conversation-log-code-execution-ghsa-34v4-p4jg-836w"
+  ],
+  "report_date": "2026-12-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "ag2-tool-call-arguments-replace-depends-inject-authorization-checks-ghsa-9p5p-q9fm-9652",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ag2ai/ag2 repository security advisory GHSA-9p5p-q9fm-9652 — tool-call arguments can skip Depends()/Inject() dependency gates (published 2026-12-07)",
+      "url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-9p5p-q9fm-9652"
+    },
+    {
+      "label": "ag2ai/ag2 commit 6f2b66c — fix that keeps tool arguments separate from injected dependencies (2026-12-06)",
+      "url": "https://github.com/ag2ai/ag2/commit/6f2b66c68b626cabc80723346c84c6f8dff1c225"
+    }
+  ],
+  "title": "AG2 let a tool caller pass an argument named after a tool's internal dependency, which replaced the permission check that dependency was meant to run, so a refused action went through"
+}

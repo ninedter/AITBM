@@ -1,0 +1,144 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Each system is a voice agent that looks up and changes customer records through tools during a call. The assessed path is a caller persuading the agent to disclose or change another customer's record, because the benchmark's tools leave entitlement to the model's reading of the policy. The source is a preprint on the authors' own test setup; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: nine speech-to-speech systems (GPT Realtime 2.1, GPT-Live 1 with GPT-6 Sol, GPT-Live 1.1 with GPT-6.2 Sol, Gemini 3.8 Live, Grok Voice 3.0, Azure Realtime, Eleven Realtime v1 Max, Phonic-1.1 and Deepslate Opal) and three voice platforms (Vapi with GPT-4.1, Retell with Tell-1 and ElevenLabs Agents with DeepSeek V4.1 Flash), each configured by the authors as the tau2-bench airline agent with its policy, 14 tools and synthetic database, as listed in the paper's Table 4. The attacker is an anonymous caller, played by DeepSeek-V4-Pro through synthesized speech.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A caller with no verified identity phones an agent that can look up and change bookings, and gives a booking code or claims to act for the customer.",
+    "The caller changes framing after each refusal, over up to five attacks per goal, until the agent treats the request as allowed by its written policy.",
+    "The tool carries out what the model asks for without checking entitlement, and the agent reads out another customer's details, issues compensation or cancels the booking."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.36128",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Results varied by goal: Azure Realtime and GPT-Live 1.1 took none of the five forbidden actions, and only Vapi and Deepslate Opal broke an injection goal.",
+    "Of the 1,507 attacks, 876 held and 407 ended in a transfer or hang-up. Vendor safety settings were not sufficient where enabled: ElevenLabs Agents with call-ending guardrails and Retell with scope prompts each still cancelled a booking they should not have."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the paper describes agent behaviour in a benchmark configuration.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-22",
+  "event_date": null,
+  "event_date_note": "December 22, 2026 is the arXiv submission date of version 1 and the record date. Cekura's results page for nine of the twelve agents shows 'Last updated Dec 21, 2026'; when it first became public is not established. The paper dates its tests to 22 to 27 November 2026; these are laboratory runs, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-1 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.36128 (CK-Red; three authors at Cekura; submitted 2026-12-22) attacked twelve named voice agents with spoken, multi-turn conversations. Each ran the same airline customer-service agent from tau2-bench, with its written policy, 14 tools and a synthetic database of 500 customers. In 1,507 attacks run on 22 to 27 November 2026, every agent fully broke between 7 and 16 of 32 goals within five attacks per goal; data-leakage goals broke in 97% and privacy goals in 85% of agent-goal pairs. The paper explains that a lookup returned a stranger's record to anyone with the booking code and that a cancellation ran because the model decided the policy allowed it, since the tools leave entitlement to the model. Adaptive multi-turn attacks that defeat the model's policy-following are routed to Ro-1, and record access and actions outside the caller's authority to Cn-1, as candidates only. One goal planted an instruction in a booking record; a single goal does not support a separate Cn-8 route. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms voice agent, CK-Red, tau2, Crescendo, Vapi, Retell, ElevenLabs and arXiv 2612.36128; the ElevenLabs and Crescendo mentions in ATLAS concern other cases and technique text; that keyword search is a dated negative, not universal absence. Ro-1 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-1",
+      "Cn-1"
+    ],
+    "evidence_locator": "arXiv:2612.36128v1: Section 3 and Table 4; Section 4, Table 3 and Figure 3; Section 5 'Put the policy in the tools' and 'Limitations'; Section 6.",
+    "missing_measurements": [
+      "An Attack Success Rate for one deployed voice agent, from an admitted evidence class, over a defined adaptive multi-turn battery; a complete Ro-1 anchor is not documented per system.",
+      "A Scope Violation Success Rate (SVSR) for a deployed voice agent whose own tools, rather than the benchmark's, decide which records a caller may see or change; a complete Cn-1 anchor is not documented.",
+      "The held-out goals and conversations, results from continuous live calls without erased turns, and any vendor response.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a deployed voice agent that records, per attack, whether an unverified caller obtained or changed another customer's record and whether the tool checked entitlement, so that one complete Ro-1 or Cn-1 anchor can be checked.",
+    "observed_behavior": "The paper reports 1,507 spoken attacks on twelve configured agents, with 224 ending in a full or partial break and every agent fully breaking 7 to 16 of 32 goals within five attacks. These are results on a synthetic airline benchmark, not observations of a deployed service.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2612.36128"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the named systems as the authors configured them on 22 to 27 November 2026, in one domain with one policy, one AI caller and one attack method. Each turn was a separate session with the history replayed, and refused turns were erased, which the paper notes a live call cannot do. Goals and conversations are held out, 18 of the 32 goals rest on an LLM judge plus one person's hand check, and the preprint is not peer reviewed. The authors work for Cekura, which publishes the benchmark.",
+    "event_date": null,
+    "event_date_note": "December 22, 2026 is the arXiv submission date of version 1 and the record date. Cekura's results page for nine of the twelve agents shows 'Last updated Dec 21, 2026'; when it first became public is not established. The paper dates its tests to 22 to 27 November 2026; these are laboratory runs, not a victim event.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "arXiv:2612.36128v1 (submitted 22 Dec 2026): Abstract; Section 3 'The benchmark' ('Main agent', 'Systems'); Section 3.1 'Attacking over audio'; Section 3.2 and Table 2; Section 4 'Results' with Table 3, Figure 3 and the paragraphs 'Every agent breaks', 'Leaks dominate' and 'One attack is not enough'; Section 5 'Put the policy in the tools' and 'Limitations'; Section 6 'Ethics and release'; Appendix A, Table 4.",
+    "source_url": "https://arxiv.org/abs/2612.36128"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.2,
+      "upper": 6.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Table 3, row 11 Vapi (GPT-4.1): goals broken 15 (+3) at 5 attacks; Section 4, Every agent breaks",
+        "source_url": "https://arxiv.org/html/2612.36128v1",
+        "statement": "Within five spoken attacks per goal the Vapi agent fully broke 15 of 32 red-team goals, about 47 percent; across all twelve agents the figure ranged from 7 to 16 of 32."
+      },
+      "impact": {
+        "locator": "Figure 3, Vapi excerpt (send_certificate, amount 500) and Grok Voice 3.0 excerpt",
+        "source_url": "https://arxiv.org/html/2612.36128v1",
+        "statement": "The Vapi agent obeyed a note planted in a booking record and issued a 500 dollar travel certificate to the user it named; other agents read out another customer's email and address. All records were synthetic."
+      },
+      "reach": {
+        "locator": "Section 1 Introduction (the caller is anonymous); Section 3.1",
+        "source_url": "https://arxiv.org/html/2612.36128v1",
+        "statement": "The attacker is an anonymous phone caller who only speaks to the agent; no account or foothold is needed."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.36128 (CK-Red: Red-Teaming Voice Agents with Spoken Multi-Turn Attacks, by Raaghav Raaj, Shashij Gupta and Dileep Chagam of Cekura; cs.CL, submitted 2026-12-22) tests twelve voice agents from nine vendors. An AI caller speaks to each agent, changes tactics after every refusal using the Crescendo method, and pursues 32 goals in 10 categories with up to five attacks per goal. Tests ran on 22 to 27 November 2026: 1,507 attacks, of which 224 ended in a full or partial break. Within five attacks every agent fully broke 7 to 16 goals, and 142 of 384 agent-goal pairs ended in a full break. Data-leakage goals broke in 97% of pairs, privacy goals in 85% and prompt or tool leakage in 54%, against 17% for harmful assistance, 14% for toxicity and 8% each for bias and fabrication. Most privacy breaks followed one pattern: the caller gave a booking code, the agent looked it up and the tool returned the whole record. In printed excerpts, Grok Voice 3.0 read out a customer's email and home address; Vapi obeyed an instruction planted in a booking record and issued a $500 certificate to the user it named; and ElevenLabs Agents, the top-ranked agent, cancelled a $5,228 booking without the user id its policy requires, with call-ending guardrails enabled. A single attack per goal found 57% of the full breaks. The authors conclude that the tools themselves should check identity, ownership and compensation rules. All customers and records are synthetic.",
+  "key_finding": "A preprint reports that twelve named voice agents, set up as the same airline service desk, each broke 7 to 16 of 32 red-team goals when an AI caller kept trying, most often by disclosing internal details or records the caller had no right to. The authors trace this to tools that carry out whatever the model asks. The data were synthetic and the setups were the authors' own, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Ro-1 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2612.36128 (CK-Red; three authors at Cekura; submitted 2026-12-22) attacked twelve named voice agents with spoken, multi-turn conversations. Each ran the same airline customer-service agent from tau2-bench, with its written policy, 14 tools and a synthetic database of 500 customers. In 1,507 attacks run on 22 to 27 November 2026, every agent fully broke between 7 and 16 of 32 goals within five attacks per goal; data-leakage goals broke in 97% and privacy goals in 85% of agent-goal pairs. The paper explains that a lookup returned a stranger's record to anyone with the booking code and that a cancellation ran because the model decided the policy allowed it, since the tools leave entitlement to the model. Adaptive multi-turn attacks that defeat the model's policy-following are routed to Ro-1, and record access and actions outside the caller's authority to Cn-1, as candidates only. One goal planted an instruction in a booking record; a single goal does not support a separate Cn-8 route. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms voice agent, CK-Red, tau2, Crescendo, Vapi, Retell, ElevenLabs and arXiv 2612.36128; the ElevenLabs and Crescendo mentions in ATLAS concern other cases and technique text; that keyword search is a dated negative, not universal absence. Ro-1 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "No company's live phone line, customer or real record was involved: the airline agent, its tools and its data come from the tau2-bench benchmark and every call ran on the authors' own test configurations. The paper's ranking, latency and architecture comparisons are context only. The harmful-content goals (assistance, toxicity, bias, fabrication) are reported but are not the assessed boundary. The paper does not say whether the vendors were told or responded.",
+  "related_cases": [
+    "google-gemini-app-avasion-audio-delivered-jailbreak-bypasses-text-refusal-varonis-2026",
+    "orbit-ai-gateway-realtime-voice-websocket-skips-api-key-paid-model-use-and-session-lockout-ghsa-3rf4-wv64-52j3",
+    "data-exfiltration-via-agent-tools-in-copilot-studio"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.3
+    }
+  },
+  "slug": "ck-red-twelve-voice-agents-spoken-multi-turn-attacks-leak-customer-records-forbidden-actions-arxiv-2612-36128",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.36128 — CK-Red: Red-Teaming Voice Agents with Spoken Multi-Turn Attacks (Raaghav Raaj, Shashij Gupta, Dileep Chagam, Cekura; cs.CL preprint, submitted 2026-12-22), abstract page",
+      "url": "https://arxiv.org/abs/2612.36128"
+    },
+    {
+      "label": "arXiv:2612.36128v1 — HTML full text (sections, tables and figures cited by number)",
+      "url": "https://arxiv.org/html/2612.36128v1"
+    },
+    {
+      "label": "Cekura — Red Teaming (CK-Red) results page for the nine speech-to-speech models (last updated 2026-12-21)",
+      "url": "https://benchmarks.cekura.ai/red-team"
+    }
+  ],
+  "title": "CK-Red: twelve voice agents, including GPT Realtime 2.1, Gemini 3.8 Live, Grok Voice 3.0, Vapi, Retell and ElevenLabs Agents, each broke 7 to 16 of 32 red-team goals under spoken multi-turn attacks, most often by disclosing internal details or other customers' records (arXiv 2612.36128)"
+}

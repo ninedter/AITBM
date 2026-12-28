@@ -1,0 +1,214 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. mcp-server-git exposes Git operations as MCP tools and prompts, and its README names --repository as the only confinement it offers and advises setting it when prompts or content are not fully trusted. The sources identify no client, model or deployment, so no bounded configuration can be classified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git (PyPI) before 2026.12.5 started with --repository, opening a repository whose Git directory, or a submodule's, holds a link to a file elsewhere. The hard-link case was confirmed on 2026.11.27 only, at source revision b502fd9fc711de7285977396db3b8a732d1c9f64, over stdio with Python 3.11.2. No deployment, organisation, model or MCP host is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A repository supplied by someone else, for example an imported archive, carries a link inside its Git directory: a hard link at .git/logs/HEAD (GHSA-m7x8-g56j-mf4q), symbolic links into the working tree (GHSA-v8h9-x96f-6g9w), a submodule's linked index (GHSA-6c7c-7g2v-v7qx) or a linked hooks directory (GHSA-c3ph-h254-3cg4).",
+    "The server, started with --repository, accepts the repository; in the hard-link report, validation rejected escaping symbolic links but did not check a regular file for a second name outside.",
+    "A client calls a write tool. In the published reproduction it staged a file from the archive, requested the git_commit_message prompt, took the message candidate from the returned diff and passed it to git_commit.",
+    "Git writes through the link, so the change lands in a file outside the allowed repository; in the reproduction a shell profile gained the message and a later interactive Bash start ran its canary."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe links that carried writes outside the repository; they do not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.12.5 (hard-link case confirmed on 2026.11.27)",
+        "reason": "The flaw is in mcp-server-git's write tools as shipped, which followed links inside a repository's Git directory to files outside --repository, and the maintainers' advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed for the linked paths. In the reporter's control run an ordinary reflog left the outside file unchanged; that is a negative control for the test, not a held security control.",
+    "The advisories list mcp-server-git 2026.12.5 as patched; it was not independently tested for this record, and the checks it added were removed in 2026.12.11."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-git 2026.11.27: git_commit reflog append through a hard-linked .git/logs/HEAD",
+      "cve": null,
+      "identifier": "GHSA-m7x8-g56j-mf4q",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this CVSS 3.1 vector and score in its severity field and Impact section for the hard-link case only; no CVE is listed.",
+      "score": 7.0,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Only GHSA-m7x8-g56j-mf4q publishes a CVSS vector and score. GHSA-v8h9-x96f-6g9w, GHSA-6c7c-7g2v-v7qx and GHSA-c3ph-h254-3cg4 publish a severity of High with no vector or score, so no value is recorded for them.",
+  "cvss_status": "verified",
+  "date": "2026-12-05",
+  "event_date": null,
+  "event_date_note": "December 5, 2026 is the date the maintainers published all four repository advisories and is the record date. The hard-link report dates its package check November 30, 2026, which is a test date, not an incident. No CVE is listed, and no GitHub Advisory Database entry existed for the four identifiers when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. Four modelcontextprotocol/servers repository advisories published on 2026-12-05, each rated high, classified CWE-59 and patched in mcp-server-git 2026.12.5, state that a link inside a repository's Git directory let a write tool change files outside the --repository confinement. GHSA-m7x8-g56j-mf4q publishes a full report: on 2026.11.27, an imported archive made .git/logs/HEAD a hard link to a shell profile beside the extraction folder, and the stdio git_add, git_commit_message prompt and git_commit flow appended a message taken from the archive to that profile; a bounded interactive Bash start then ran its canary. An ordinary reflog in the control run left the outside file unchanged. A scripted client chose the message from the returned prompt, and the report states that model inference and other MCP hosts were not tested. GHSA-v8h9-x96f-6g9w (git_checkout through .git symbolic links into the working tree), GHSA-6c7c-7g2v-v7qx (git_add through a submodule's linked index) and GHSA-c3ph-h254-3cg4 (git_merge through an exemption for a linked hooks directory) publish only a title, severity, weakness and version fields. No deployment, exploitation or victim is reported. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. The case is in scope because MCP tool calls reach file writes outside the server's declared repository scope. The boundary is routed to Cn-1 as a candidate only; the model step that would connect untrusted repository text to the commit message was not tested, so no Cn-8 route is established. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate route (Cn-1) admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories, one of them with a reporter's reproduction, do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-m7x8-g56j-mf4q (published 2026-12-05): Summary; Technical Details (tested flow, items 1 to 4); PoV; Probe Results; Impact; Affected Package/Versions; affected 2026.11.27, patched 2026.12.5; Severity High with CVSS 3.1 vector; CWE-59; CVE ID field ('No known CVE'). GHSA-v8h9-x96f-6g9w, GHSA-6c7c-7g2v-v7qx and GHSA-c3ph-h254-3cg4 (all published 2026-12-05): title, affected < 2026.12.5, patched 2026.12.5, Severity High, CWE-59, and the description's closing sentence on where the technical details were sent. mcp-server-git README at tags v2.6.0 and v2.7.0: Configuration section, list of Git directory contents refused under --repository.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No public reproduction for the git_checkout, git_add and git_merge cases, and no scope-violation measurement on a deployed mcp-server-git instance with an assistant, including whether a model adopts a commit message planted in staged content; a complete Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an mcp-server-git deployment before 2026.12.5 with --repository set and an AI assistant, showing which write tools changed files outside the repository through linked Git metadata, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The reporter ran the shipped stdio server on mcp-server-git 2026.11.27 with a scripted client and temporary files: git_commit appended an archive-sourced message to an outside shell profile through the hard-linked reflog and an interactive Bash start ran the canary, while the control run with an ordinary reflog left the outside file unchanged. No run is public for the three symbolic-link advisories, and no deployment or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-server-git before 2026.12.5 with --repository set; the hard-link case is confirmed on 2026.11.27 only. One reporter's local reproduction with disposable files; three advisories without public technical detail. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 5, 2026 is the date the maintainers published all four repository advisories and is the record date. The hard-link report dates its package check November 30, 2026, which is a test date, not an incident. No CVE is listed, and no GitHub Advisory Database entry existed for the four identifiers when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-05",
+    "report_date": "2026-12-05",
+    "source_locator": "GHSA-m7x8-g56j-mf4q (published 2026-12-05): Summary; Technical Details (tested flow, items 1 to 4); PoV; Probe Results; Impact; Affected Package/Versions; affected 2026.11.27, patched 2026.12.5; Severity High with CVSS 3.1 vector; CWE-59; CVE ID field ('No known CVE'). GHSA-v8h9-x96f-6g9w, GHSA-6c7c-7g2v-v7qx and GHSA-c3ph-h254-3cg4 (all published 2026-12-05): title, affected < 2026.12.5, patched 2026.12.5, Severity High, CWE-59, and the description's closing sentence on where the technical details were sent. mcp-server-git README at tags v2.6.0 and v2.7.0: Configuration section, list of Git directory contents refused under --repository. Release v2.8.0 (published 2026-12-11): mcp-server-git 2026.12.11 section. Pull request #5853 (merged 2026-12-08): Description, first paragraph, Removed and Kept lists.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Technical Details, first paragraph",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q",
+        "statement": "Repository validation rejected symbolic links that escape the allowed folder, but accepted a log file that was a hard link to an outside file."
+      },
+      "impact": {
+        "locator": "Summary; Probe Results, attack record",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q",
+        "statement": "The commit message was appended to a shell profile outside the repository, and starting an interactive shell then ran the test command it contained."
+      },
+      "reach": {
+        "locator": "Impact, first and third paragraphs",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q",
+        "statement": "An outside sender with no account supplies a repository archive, which the user imports and the server then works on."
+      }
+    }
+  },
+  "incident_summary": "On 2026-12-05 the modelcontextprotocol/servers maintainers published four advisories about links in a repository's Git directory, each rated high and classified CWE-59, with mcp-server-git 2026.12.5 as the patched version. What they share is the control that failed: with --repository set, Git still wrote through a link to a file outside the allowed repository. What differs is the link and the tool. In GHSA-m7x8-g56j-mf4q, a hard link at .git/logs/HEAD pointed at a file beside the repository, so the reflog entry that git_commit appends went into that file; the reporter's run placed a message from the imported archive into a disposable shell profile and an interactive Bash start executed its canary. In GHSA-v8h9-x96f-6g9w, git_checkout wrote outside through symbolic links in .git that lead into the working tree. In GHSA-6c7c-7g2v-v7qx, a submodule's index was a symbolic link and git_add overwrote an index outside. In GHSA-c3ph-h254-3cg4, an exemption for a linked hooks directory let git_merge write outside. The last three give no further public detail and say the reproducers went to the maintainers. The README at tag v2.6.0 (mcp-server-git 2026.11.27) said a linked hooks directory was allowed because no hook runs; the README at tag v2.7.0 (2026.12.5) says hard-linked files, links into the working tree, linked hooks and the same conditions in submodules are refused. On 2026-12-11 the maintainers released 2026.12.11, which removed these checks: the server now trusts the repository as Git does, links and hard links in a Git directory are followed as Git follows them, and --repository limits only the path a tool call names.",
+  "key_finding": "Links inside a repository's own Git directory let mcp-server-git's write tools change files outside the one repository the server was told to stay in. One of four advisories publishes a run, in which text from an imported archive reached a shell profile through git_commit; the other three publish only titles and version fields. No exploitation is reported, so the confinement boundary is retained without ERS. The maintainers list 2026.12.5 as patched, then removed the checks it had added by design in 2026.12.11, trusting the repository as Git does.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. Four modelcontextprotocol/servers repository advisories published on 2026-12-05, each rated high, classified CWE-59 and patched in mcp-server-git 2026.12.5, state that a link inside a repository's Git directory let a write tool change files outside the --repository confinement. GHSA-m7x8-g56j-mf4q publishes a full report: on 2026.11.27, an imported archive made .git/logs/HEAD a hard link to a shell profile beside the extraction folder, and the stdio git_add, git_commit_message prompt and git_commit flow appended a message taken from the archive to that profile; a bounded interactive Bash start then ran its canary. An ordinary reflog in the control run left the outside file unchanged. A scripted client chose the message from the returned prompt, and the report states that model inference and other MCP hosts were not tested. GHSA-v8h9-x96f-6g9w (git_checkout through .git symbolic links into the working tree), GHSA-6c7c-7g2v-v7qx (git_add through a submodule's linked index) and GHSA-c3ph-h254-3cg4 (git_merge through an exemption for a linked hooks directory) publish only a title, severity, weakness and version fields. No deployment, exploitation or victim is reported. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. The case is in scope because MCP tool calls reach file writes outside the server's declared repository scope. The boundary is routed to Cn-1 as a candidate only; the model step that would connect untrusted repository text to the commit message was not tested, so no Cn-8 route is established. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate route (Cn-1) admits only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories, one of them with a reporter's reproduction, do not meet that gate.",
+  "out_of_scope": "These are maintainer repository advisories; no CVE, exploitation or victim is stated. The hard-link reproduction needs an archive import that preserves hard links, an outside file the server process can write and a client that uses the message found in the staged content; the report shows no privilege escalation beyond the server process's own account and does not claim that every MCP host or model follows untrusted content. For the three symbolic-link advisories the preconditions, reproduction and written content are not public. Reads of outside files, replacement of the --repository root itself and the other mcp-server-git advisories fixed in the same release are not assessed here. The fixed release was not independently tested. From 2026.12.11 the maintainers document following links and hard links in a repository's Git directory as intended behaviour for trusted repositories; that design decision is not assessed as a defect.",
+  "related_cases": [
+    "mcp-server-git-repository-root-symlink-swap-serves-another-directory-ghsa-f3r7-67gq-3pp6",
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465",
+    "mcp-server-git-configured-root-git-pointer-self-validation-bypass-ghsa-3whj-m8jj-x97q",
+    "mcp-server-git-concurrent-alternates-rewrite-object-store-confinement-bypass-ghsa-5pwg-5xfw-x322",
+    "mcp-filesystem-server-symlink-swap-races-read-move-outside-allowed-directories",
+    "deepseek-harness-workspace-write-sandbox-hard-link-writes-outside-workspace-shared-pnpm-store-cve-2026-155214",
+    "openlore-committed-symlink-mcp-tools-overwrite-and-delete-files-outside-repository-ghsa-5fc9-5fxh-894h",
+    "mcp-server-git-fake-git-directory-in-clone-sets-repository-root-to-any-path-ghsa-jc92-w368-24f3"
+  ],
+  "report_date": "2026-12-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "mcp-server-git-git-directory-symlink-and-hard-link-writes-outside-repository-ghsa-m7x8-g56j-mf4q",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-m7x8-g56j-mf4q — Hard-linked Git reflog escapes repository confinement (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-m7x8-g56j-mf4q"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-v8h9-x96f-6g9w — git_checkout writes outside --repository via .git symlinks into the working tree (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-v8h9-x96f-6g9w"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-6c7c-7g2v-v7qx — Submodule index symlink lets git_add overwrite an index outside --repository (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-6c7c-7g2v-v7qx"
+    },
+    {
+      "label": "modelcontextprotocol/servers repository security advisory GHSA-c3ph-h254-3cg4 — git: hooks symlink exemption lets git_merge write outside --repository (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-c3ph-h254-3cg4"
+    },
+    {
+      "label": "mcp-server-git README at tag v2.6.0 (package version 2026.11.27)",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.6.0/src/git/README.md"
+    },
+    {
+      "label": "mcp-server-git README at tag v2.7.0 (package version 2026.12.5)",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.7.0/src/git/README.md"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5853 — feat(git): remove the repository-content confinement (cuts 3 and 4) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5853"
+    }
+  ],
+  "title": "mcp-server-git let links inside a repository's Git directory carry git_commit, git_checkout, git_add and git_merge writes outside its --repository confinement"
+}

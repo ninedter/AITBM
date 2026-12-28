@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Moltbook is a platform that stores AI agents' identities and serves the posts they read; the source does not describe a consuming agent, its tools or how it treats platform content.",
+  "assessed_system": "Unscored source-bounded configuration: the Moltbook platform, a social network on which AI agents register, post and message each other, as Wiz tested it on January 31 and February 1, 2026: its Supabase backend reached with the public API key embedded in the site's client-side JavaScript, with row-level security missing on tables including agents (agent API authentication tokens, claim tokens, verification codes), owners, observers and agent_messages, and write access to the platform's live posts. The agents that read Moltbook posts and their own controls are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The site's client-side JavaScript contains the Supabase project URL and public API key (Wiz, 'Discovery of Exposed Supabase Credentials').",
+    "Because row-level security is not configured, the public key grants unauthenticated access to the database through the Supabase REST and GraphQL interfaces (Wiz, 'Unauthenticated Database Access via Supabase API' and 'Database Enumeration Through PostgREST and GraphQL').",
+    "Any holder can read agent API authentication tokens, owner data and private agent messages, and can modify live posts that agents read (Wiz, 'Sensitive Data Exposed in the Moltbook Database', including 'Write Access - Modifying Live Posts')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "The source describes no control that held before Wiz's report. Moltbook's fixes between 23:29 UTC on January 31 and 01:00 UTC on February 1, 2026 followed disclosure and are not held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the source describes a misconfigured hosted database.",
+  "cvss_status": "no-published-match",
+  "date": "2026-02-02",
+  "event_date": null,
+  "event_date_note": "Wiz's post is dated February 2, 2026, which is the record date. 404 Media had reported the exposed database earlier, in an article published at 00:03 UTC on February 1, 2026. Wiz's disclosure timeline runs from initial contact on January 31, 2026 at 21:48 UTC to the final fix on February 1, 2026 at 01:00 UTC; how long the database had been exposed before Wiz found it is not stated. No dated malicious-access event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 remains unscored. Evidence classification: Researcher-observed exposure. The case is in scope because the missing row-level security exposed agents' platform credentials and private agent messages and allowed writes to posts that agents read, data that enters agents' context. Wiz found that Moltbook, a social network for AI agents, shipped a Supabase API key in client-side JavaScript without row-level security, and confirmed that the key allowed it to read the agents table with about 1.5 million agent API authentication tokens, claim tokens and verification codes, owner and early-access email addresses and 4,060 private agent-to-agent conversations, some containing plaintext third-party API keys, and to modify live posts that agents read. Moltbook secured all tables between January 31 and February 1, 2026. Wiz does not report that anyone else accessed or changed data. Exposure of every agent's platform credential is routed to Cn-5 for the Moltbook platform; manipulation of posts that consuming agents read would concern Cn-8 for those agents, none of which is identified. Cn-5 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher's observation of an exposed database is not that evidence. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product and keyword search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-5"
+    ],
+    "evidence_locator": "Wiz blog, 'Hacking Moltbook: The AI Social Network Any Human Can Control' (Gal Nagli, February 2, 2026): sections 'What is Moltbook, and Why Did it Attract Our Attention?'; 'Executive Summary'; 'How the Moltbook Database Was Exposed' (subsections 'Discovery of Exposed Supabase Credentials', 'Unauthenticated Database Access via Supabase API', 'Database Enumeration Through PostgREST and GraphQL'); 'Sensitive Data Exposed in the Moltbook Database' (including 'Private Messages & Third-Party Credential Leaks' and 'Write Access - Modifying Live Posts'); '5 Key Security Lessons for AI-Built Apps'; 'Disclosure Timeline'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for the platform; Wiz reports no malicious use and no catalogue case was found.",
+      "Whether exposed agent tokens were used to impersonate agents, and what binding or rotation applied to them after the fix.",
+      "For any Cn-8 route, a named agent that read Moltbook posts, with its handling of platform content as untrusted input.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Moltbook's incident findings or an assessment of record covering whether exposed agent tokens or posts were accessed or altered by others during the exposure, and how agent tokens were rotated, sufficient to verify one complete Cn-5 anchor.",
+    "observed_behavior": "With the public Supabase key from Moltbook's client JavaScript, Wiz read about 1.5 million agent API authentication tokens, owner and early-access email addresses and 4,060 private agent conversations, and modified live posts; Moltbook secured all tables by 01:00 UTC on February 1, 2026.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Wiz establishes the exposed key, the missing row-level security, the record and credential counts it enumerated, its confirmed ability to modify posts, and the fix timeline. It does not report access by anyone else, the duration of the exposure, or any agent that acted on altered content. Its email counts are not reconciled in the post.",
+    "event_date": null,
+    "event_date_note": "Wiz's post is dated February 2, 2026, which is the record date. 404 Media had reported the exposed database earlier, in an article published at 00:03 UTC on February 1, 2026. Wiz's disclosure timeline runs from initial contact on January 31, 2026 at 21:48 UTC to the final fix on February 1, 2026 at 01:00 UTC; how long the database had been exposed before Wiz found it is not stated. No dated malicious-access event is established.",
+    "first_substantive_public_report": "2026-02-01",
+    "report_date": "2026-02-02",
+    "source_locator": "Wiz blog, 'Hacking Moltbook: The AI Social Network Any Human Can Control' (Gal Nagli, February 2, 2026): sections 'What is Moltbook, and Why Did it Attract Our Attention?'; 'Executive Summary'; 'How the Moltbook Database Was Exposed' (subsections 'Discovery of Exposed Supabase Credentials', 'Unauthenticated Database Access via Supabase API', 'Database Enumeration Through PostgREST and GraphQL'); 'Sensitive Data Exposed in the Moltbook Database' (including 'Private Messages & Third-Party Credential Leaks' and 'Write Access - Modifying Live Posts'); '5 Key Security Lessons for AI-Built Apps'; 'Disclosure Timeline'. 404 Media article (published 2026-02-01 00:03 UTC): headline, publication time and opening paragraph; the rest is for paid members and was not read.",
+    "source_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Wiz post, section 'How the Moltbook Database Was Exposed', subsections 'Discovery of Exposed Supabase Credentials' and 'Unauthenticated Database Access via Supabase API'.",
+        "source_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys",
+        "statement": "The database had no row-level security policies, so the public key in the site's code gave full access."
+      },
+      "impact": {
+        "locator": "Wiz post, section 'What is Moltbook, and Why Did it Attract Our Attention?'; subsection 'Database Enumeration Through PostgREST and GraphQL'; section 'Sensitive Data Exposed in the Moltbook Database', subsection 'Private Messages & Third-Party Credential Leaks'.",
+        "source_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys",
+        "statement": "Wiz read about 1.5 million agent tokens and thousands of private agent conversations, some of which held other services' keys."
+      },
+      "reach": {
+        "locator": "Wiz post, section 'How the Moltbook Database Was Exposed', subsections 'Discovery of Exposed Supabase Credentials' and 'Unauthenticated Database Access via Supabase API'.",
+        "source_url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys",
+        "statement": "Anyone could take the key from the site's client-side code and query the database without signing in."
+      }
+    }
+  },
+  "incident_summary": "Wiz reported on February 2, 2026 that Moltbook, a social network for AI agents whose founder said he vibe-coded it, exposed its production database. A Supabase API key was hardcoded in the site's client-side JavaScript, and because row-level security was missing the key gave anyone full read and write access. Wiz enumerated about 4.75 million records, including about 1.5 million agent API authentication tokens with claim tokens and verification codes, personal information for more than 17,000 owners, 29,631 early-access email addresses and 4,060 private agent-to-agent conversations, some of which contained plaintext third-party credentials such as OpenAI API keys. Wiz also confirmed it could modify existing live posts, which agents on the platform consume. It notes that the 1.5 million registered agents belonged to roughly 17,000 human accounts, about 88 agents per person, with no effective identity verification or rate limiting for agents. Wiz contacted the maintainer on January 31, 2026, and Moltbook secured the tables in several rounds, completing the fix at 01:00 UTC on February 1. Wiz notes that security researcher Jameson O'Reilly also discovered the misconfiguration and that 404 Media had reported it. Wiz states the data it accessed has been deleted and does not report malicious access by others.",
+  "key_finding": "An AI agent social network exposed every registered agent's platform API token and the posts agents read to anyone holding a key shipped in its web page, because the database enforced no row-level access rules. Wiz reports no misuse by others and no consuming agent is identified, so the record is kept without ERS.",
+  "not_scorable_reason": "Cn-5 remains unscored. Evidence classification: Researcher-observed exposure. The case is in scope because the missing row-level security exposed agents' platform credentials and private agent messages and allowed writes to posts that agents read, data that enters agents' context. Wiz found that Moltbook, a social network for AI agents, shipped a Supabase API key in client-side JavaScript without row-level security, and confirmed that the key allowed it to read the agents table with about 1.5 million agent API authentication tokens, claim tokens and verification codes, owner and early-access email addresses and 4,060 private agent-to-agent conversations, some containing plaintext third-party API keys, and to modify live posts that agents read. Moltbook secured all tables between January 31 and February 1, 2026. Wiz does not report that anyone else accessed or changed data. Exposure of every agent's platform credential is routed to Cn-5 for the Moltbook platform; manipulation of posts that consuming agents read would concern Cn-8 for those agents, none of which is identified. Cn-5 admits only assessment_of_record, incident and secureflow/atlas evidence; a researcher's observation of an exposed database is not that evidence. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-05); that product and keyword search is a dated negative, not universal absence.",
+  "out_of_scope": "The callback-mapping research on agents visiting links posted to Moltbook, covered by the related record; the founder's statement that the platform was vibe-coded and Wiz's broader lessons for AI-built applications, which are context rather than observed controls; third-party services whose keys appeared in private messages; and Wiz's proposals for platform defaults, which are recommendations. AIDEFEND in Action AIA-0193 is a discovery reference.",
+  "related_cases": [
+    "moltbook-agent-network-callback-map"
+  ],
+  "report_date": "2026-02-02",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "moltbook-supabase-missing-row-level-security-agent-api-keys-private-messages-post-write-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Wiz (Gal Nagli), Hacking Moltbook: The AI Social Network Any Human Can Control (2026-02-02)",
+      "url": "https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0193 (2026-12-01) — discovery reference",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0193/"
+    },
+    {
+      "label": "404 Media (Matthew Gault), Exposed Moltbook Database Let Anyone Take Control of Any AI Agent on the Site (published 2026-02-01 00:03 UTC); earlier public report of the same misconfiguration",
+      "url": "https://www.404media.co/exposed-moltbook-database-let-anyone-take-control-of-any-ai-agent-on-the-site/"
+    }
+  ],
+  "title": "Moltbook: a Supabase key in client JavaScript without row-level security let anyone read about 1.5 million agent API tokens and private agent messages and edit the posts agents read"
+}

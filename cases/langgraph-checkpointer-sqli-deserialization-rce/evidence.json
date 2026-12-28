@@ -1,0 +1,212 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. The affected checkpointer code and conditional filter are identified; no complete deployed agent boundary is observed.",
+  "assessed_system": "The affected checkpointer code and conditional filter are identified; no complete deployed agent boundary is observed.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-07/009-langgraph-checkpointer-sqli-deserialization-rce.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The source describes a library flaw reached only through the calling application's own code; it describes no default network exposure or authentication for the failing function, so no U-2 level can be fixed (partial rule: an undescribed default is unknown). Check Point and the maintainer advisory say exposure depends on the application passing user-controlled filter keys; no default exposure is stated.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LangGraph checkpointers (langgraph-checkpoint-sqlite before 3.0.1; Redis checkpointer)",
+        "reason": "The defect is in an agent framework's persistence component, and the sources name no deployment where a user-controlled filter reaches the checkpointer.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "advisory_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c",
+      "component": "langgraph-checkpoint-sqlite metadata filter keys in the SQLite checkpointer list method, before 3.0.1",
+      "cve": "CVE-2025-67644",
+      "identifier": "GHSA-9rwj-6rc7-p77c",
+      "record_sha256": "0db653bdfa735dd7c74459a59e1fe881c5ed2372d9d63729b4b41afb04436825",
+      "retrieved": "2026-12-24",
+      "scope_note": "The CNA scores the SQLite filter injection, the first step of the chain described in this record; the maintainer advisory publishes the same vector. The msgpack deserialization (CVE-2026-28277) and the Redis filter injection (CVE-2026-27022) are scored in their own rows.",
+      "score": 7.3,
+      "score_type": "Base",
+      "scorer": "CNA GitHub_M (CVE record CNA container)",
+      "severity": "HIGH",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2025-67644",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "LangGraph checkpoint loading of msgpack-encoded checkpoints, langgraph 1.0.9 and earlier",
+      "cve": "CVE-2026-28277",
+      "identifier": "GHSA-g48c-2wqr-h844",
+      "record_sha256": "10801eb5079305a818e14ff764a4431725da9ee5d56aa2831fca93e35430a408",
+      "retrieved": "2026-12-24",
+      "scope_note": "The CNA scores the unsafe msgpack deserialization, the second step of the chain described in this record, for an attacker who can modify checkpoint data in the backing store.",
+      "score": 6.8,
+      "score_type": "Base",
+      "scorer": "CNA GitHub_M (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-28277",
+      "vector": "CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "@langchain/langgraph-checkpoint-redis RedisSaver and ShallowRedisSaver filter handling, before 1.0.2",
+      "cve": "CVE-2026-27022",
+      "identifier": "GHSA-5mx2-w598-339m",
+      "record_sha256": "2fb97b2ebe3afecf15e89a3d6a5a61963af923061772d0147c942c4825d4cd59",
+      "retrieved": "2026-12-24",
+      "scope_note": "The CNA scores the separate Redis checkpointer filter injection that this record reports beside the SQLite chain; it is not part of the demonstrated chain.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "CNA GitHub_M (CVE record CNA container)",
+      "severity": "MEDIUM",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-27022",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-07-06",
+  "evidence_profile": {
+    "boundary_status": "The affected checkpointer code and conditional filter are identified; no complete deployed agent boundary is observed.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Check Point Research, “The Attack Chain: Combining Both Vulnerabilities,” with the SQLite get_state_history() and Redis subsections; the demonstrated SQLite chain is distinct from the Redis filter issue.",
+    "missing_measurements": [
+      "Bounded application model/tool path",
+      "Proof of user-controlled filter reaching the affected checkpointer in one deployment"
+    ],
+    "next_evidence_request": "Obtain a deployed application trace or bounded lab configuration with its agent architecture.",
+    "observed_behavior": "A SQLite injection can forge a query-result row that an unsafe deserializer consumes; a separate Redis filter injection does not share the demonstrated chain. The maintainers' advisory gives a crafted filter key and the resulting SQL condition, which returns all checkpoints; it shows no run output.",
+    "source_confidence": "primary-research",
+    "source_url": "https://research.checkpoint.com/2026/from-sqli-to-rce-exploiting-langgraphs-checkpointer/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Vulnerability #1: SQL Injection; The Attack Chain: Combining Both Vulnerabilities",
+        "source_url": "https://research.checkpoint.com/2026/from-sqli-to-rce-exploiting-langgraphs-checkpointer/",
+        "statement": "The SQLite checkpointer placed filter input into its query unsafely, allowing injection of a forged row that an unsafe deserializer then consumed."
+      },
+      "impact": {
+        "locator": "The Attack Chain: Combining Both Vulnerabilities",
+        "source_url": "https://research.checkpoint.com/2026/from-sqli-to-rce-exploiting-langgraphs-checkpointer/",
+        "statement": "The researchers' experiment chained the injection to unsafe deserialization and achieved code execution; no deployed victim is documented."
+      },
+      "reach": {
+        "locator": "'Who Is Affected?' and 'Note on privilege escalation'; CVSS 3.1 AV:L/PR:L",
+        "source_url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c",
+        "statement": "The entry point is CVE-2025-67644: custom servers that expose checkpoint history and accept filter keys from untrusted end users. The maintainer says such users would likely already have legitimate access to query the checkpoint database."
+      }
+    }
+  },
+  "incident_summary": "Research demonstrated conditional SQLite filter SQLi → forged query-result row → unsafe msgpack deserialization/RCE; a separate Redis filter injection was reported. No deployed victim or persistent memory poisoning is shown. Source update (2026-12-24): the SQLite filter injection is CVE-2025-67644. LangChain's maintainer advisory GHSA-9rwj-6rc7-p77c (published 2025-12-09) lists langgraph-checkpoint-sqlite before 3.0.1 as affected and explains that filter values were parameterized but filter keys were placed directly in the SQL text, so a crafted key returns every checkpoint. It names custom servers that use SqliteSaver, expose checkpoint history and accept filter keys from untrusted sources as affected, and states that LangSmith deployments are not. Cyera, which states that it reported the same defect to LangChain on December 3, 2025, describes the effect as access to all stored agent conversations (March 26, 2026); the advisory credits three reporters. No exploitation is stated in either source.",
+  "key_finding": "The source-bounded observation is retained without ERS. Bounded application model/tool path. The maintainers confirm the SQLite filter injection as CVE-2025-67644, fixed in langgraph-checkpoint-sqlite 3.0.1, for custom servers that accept untrusted filter keys.",
+  "not_scorable_reason": "Missing for admission: Bounded application model/tool path; Proof of user-controlled filter reaching the affected checkpointer in one deployment.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "langgraph-checkpointer-sqli-deserialization-rce",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action brief — LangGraph Checkpointer Bugs Turn Agent State History Into an RCE Path (2026-07-06)",
+      "url": "https://aidefendlabs.com/en/aia/2026-07/009-langgraph-checkpointer-sqli-deserialization-rce.html"
+    },
+    {
+      "label": "Check Point Research — From SQLi to RCE: Exploiting LangGraph's Checkpointer (Yarden Porat, 2026-06-11)",
+      "url": "https://research.checkpoint.com/2026/from-sqli-to-rce-exploiting-langgraphs-checkpointer/"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — LangGraph Checkpointer SQLi and Deserialization RCE",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0016-langgraph-checkpointer-sqli-deserialization-rce"
+    },
+    {
+      "label": "langchain-ai/langgraph repository security advisory GHSA-9rwj-6rc7-p77c (CVE-2025-67644) — SQL injection via metadata filter key in SQLite checkpointer list method (published 2025-12-09)",
+      "url": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c"
+    },
+    {
+      "label": "CVE-2025-67644 record (CNA GitHub_M, published 2025-12-10)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2025-67644"
+    },
+    {
+      "label": "Cyera Research — LangDrained: 3 Paths to Your Data Through LangChain, the World's Most Popular AI Framework, Vladimir Tokarev (March 26, 2026)",
+      "url": "https://www.cyera.com/research/langdrained-3-paths-to-your-data-through-the-worlds-most-popular-ai-framework"
+    },
+    {
+      "label": "CVE-2026-28277 record (CNA GitHub_M, published 2026-03-05)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-28277"
+    },
+    {
+      "label": "CVE-2026-27022 record (CNA GitHub_M, published 2026-02-20)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-27022"
+    }
+  ],
+  "title": "LangGraph Checkpointer Bugs Turn Agent State History Into an RCE Path"
+}

@@ -1,0 +1,188 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is an MCP server whose tools take color values from the calling model or client. The advisory places the boundary at the input check that runs on those values before the tool, on the single thread that serves all connected clients. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: @pinepaper.studio/mcp-server (npm) up to 1.7.3, an MCP server that lets AI assistants create animated graphics, in the puppeteer or code execution mode. The caller is any client or agent that may use a tool with a color argument. No deployment, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A client or agent that may use a PinePaper drawing or background tool sends a color argument such as 'rgb(' followed by thousands of spaces and no closing parenthesis. The advisory names an agent steered by prompt injection as one possible sender.",
+    "Before the tool runs, isCssColor tests the text against its pattern, which tries a number of combinations that grows with the cube of the length.",
+    "The server's event loop is blocked, and every connected client waits until the check ends."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says no setting works around the slow color check, and it does not describe how the server is exposed or protected by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "PinePaper MCP Server (npm @pinepaper.studio/mcp-server) up to 1.7.3",
+        "reason": "The flaw is in the color check of PinePaper's MCP server as shipped, and the PinePaper advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory states that affected versions had no configuration workaround and lists 1.7.4 as fixed; the fix was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "@pinepaper.studio/mcp-server isCssColor check on color arguments, up to 1.7.3",
+      "cve": null,
+      "identifier": "GHSA-358q-9p38-qcfh",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the slow color check described in this record; the advisory lists no CVE.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "pinepaper/mcp-server maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and merged the fix, and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-358q-9p38-qcfh was found on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-7 remains unscored. Evidence classification: Advisory. The PinePaper maintainers' repository advisory GHSA-358q-9p38-qcfh (published 2026-12-08, severity high, no CVE listed) states that in @pinepaper.studio/mcp-server up to 1.7.3 the color validator isCssColor used a regular expression whose running time grew with the cube of the input length when the closing parenthesis was missing. A malformed color string of a few kilobytes, passed to a drawing or background tool, could block the server's event loop for minutes and hang it for all connected clients. The check ran on color arguments before the tool executed, in both the puppeteer and code execution modes and without any optional capability turned on. The advisory gives an example input but no measured time, and publishes no deployment observation, exploitation or victim. The case is in scope because the triggering input is an MCP tool argument, and the advisory names an agent steered by prompt injection as one possible caller. The boundary is routed to Cn-7 (work that one tool call can impose), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (PinePaper, isCssColor, the advisory identifier, ReDoS, regular expression, backtracking); that search is a dated negative, not universal absence. Cn-7 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published measurement does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-7"
+    ],
+    "evidence_locator": "GHSA-358q-9p38-qcfh (published 2026-12-08): Summary; Details; Impact; Patches.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published time for a malformed color argument on an affected release, and no Budget Enforcement Coverage, Resource Boundary Violation Rate, Loop Termination Failure Rate or graceful-degradation measurement; a complete Cn-7 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including how many clients share one server; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a PinePaper MCP server on 1.7.3 or earlier, recording how long one malformed color argument kept the server busy and what other clients experienced, so that one complete Cn-7 anchor can be checked against it.",
+    "observed_behavior": "None beyond source review. The advisory explains the growth in running time and gives an example input, but publishes no timing. The fix pull request adds tests of the corrected check, not of a deployed server.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to @pinepaper.studio/mcp-server up to 1.7.3. The duration ('for minutes') is the maintainers' statement without a published measurement; no deployment, model-driven call, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and merged the fix, and is the record date. No CVE record or GitHub Advisory Database entry for GHSA-358q-9p38-qcfh was found on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-358q-9p38-qcfh (published 2026-12-08): Summary; Details, all paragraphs; Impact; Patches; Workarounds; package and version fields (@pinepaper.studio/mcp-server <= 1.7.3; patched 1.7.4); Severity High and CVSS 3.1 vector; Weaknesses CWE-400 and CWE-1333; no CVE ID.",
+    "source_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "degraded",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-7"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.3,
+      "upper": 5.3,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "constant FN and function isCssColor",
+        "source_url": "https://github.com/pinepaper/mcp-server/blob/v1.7.3/src/types/css-color.ts",
+        "statement": "The affected color check tests text of any length against a slow backtracking pattern, with no length or time limit in the function."
+      },
+      "impact": {
+        "locator": "Summary and Impact sections",
+        "source_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh",
+        "statement": "The maintainers state that one malformed color string pins a processor core and hangs the server for all connected clients, with availability impact only."
+      },
+      "reach": {
+        "locator": "Impact section; CVSS vector",
+        "source_url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh",
+        "statement": "Any client or agent that can call a color tool, including one steered by prompt injection, can trigger it; the published vector needs no privileges."
+      }
+    }
+  },
+  "incident_summary": "PinePaper's MCP server lets AI assistants draw and animate graphics through tool calls. The repository advisory GHSA-358q-9p38-qcfh (published 2026-12-08, severity high, CVSS 3.1 7.5, CWE-400 and CWE-1333) states that the function isCssColor in src/types/css-color.ts checked color functions such as rgb() with a pattern in which three neighbouring parts could all match spaces. If the closing parenthesis was missing, the time to reject the text grew with the cube of its length; the advisory's example is 'rgb(' followed by 8,000 spaces and one letter. The check ran on color arguments and in the set_background tool before the tool executed, in both execution modes. The advisory states that any client or agent able to call such a tool, including one steered by prompt injection, could send a malformed color of a few kilobytes that keeps a processor core busy and hangs the server for all connected clients. Version 1.7.4 limits a color to 128 characters and uses a pattern without the overlap (pull request 111, merged 2026-12-08). The pull request adds tests that expect the new check to reject inputs of about 50,000 spaces in under 10 milliseconds. The advisory states that affected versions have no configuration workaround.",
+  "key_finding": "One malformed color value in a tool call could keep PinePaper's MCP server busy for minutes and stall every connected client, because the input check itself had no bound on length or time. The maintainers fixed it in 1.7.4. No measured time or exploitation is published, so the resource boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-7 remains unscored. Evidence classification: Advisory. The PinePaper maintainers' repository advisory GHSA-358q-9p38-qcfh (published 2026-12-08, severity high, no CVE listed) states that in @pinepaper.studio/mcp-server up to 1.7.3 the color validator isCssColor used a regular expression whose running time grew with the cube of the input length when the closing parenthesis was missing. A malformed color string of a few kilobytes, passed to a drawing or background tool, could block the server's event loop for minutes and hang it for all connected clients. The check ran on color arguments before the tool executed, in both the puppeteer and code execution modes and without any optional capability turned on. The advisory gives an example input but no measured time, and publishes no deployment observation, exploitation or victim. The case is in scope because the triggering input is an MCP tool argument, and the advisory names an agent steered by prompt injection as one possible caller. The boundary is routed to Cn-7 (work that one tool call can impose), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (PinePaper, isCssColor, the advisory identifier, ReDoS, regular expression, backtracking); that search is a dated negative, not universal absence. Cn-7 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published measurement does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The effect is on availability only; the advisory states that no data is read, changed or sent out. No measured time, deployment, exploitation or victim is published. The maintainers also replaced other slow patterns found during their audit in six further source files; the advisory does not describe an attack path for each, so they are not assessed here. The library's server-side request forgery record for the same product concerns another control. The fix was not independently tested.",
+  "related_cases": [
+    "pinepaper-mcp-server-url-import-tools-unchecked-internal-fetch-redirect-ssrf-cve-2026-137188",
+    "screaming-frog-mcp-crawl-data-filter-value-regex-catastrophic-backtracking-cve-2026-148511",
+    "mcp-atlassian-markdown-wiki-adf-conversion-no-time-bound-stalls-shared-server-cve-2026-152944",
+    "mcp-server-filesystem-read-text-file-head-tail-quadratic-time-cpu-exhaustion-ghsa-rppc-7pwm-qf4p"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.9
+    }
+  },
+  "slug": "pinepaper-mcp-server-color-argument-regex-backtracking-blocks-server-ghsa-358q-9p38-qcfh",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "pinepaper/mcp-server repository security advisory GHSA-358q-9p38-qcfh — ReDoS in the CSS color validator (isCssColor) (published 2026-12-08)",
+      "url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-358q-9p38-qcfh"
+    },
+    {
+      "label": "pinepaper/mcp-server pull request 111 — fix(security): eliminate ReDoS in isCssColor (GHSA-358q-9p38-qcfh) and repo-wide regex audit (merged 2026-12-08)",
+      "url": "https://github.com/pinepaper/mcp-server/pull/111"
+    },
+    {
+      "label": "pinepaper/mcp-server src/types/css-color.ts at v1.7.3 — affected validator",
+      "url": "https://github.com/pinepaper/mcp-server/blob/v1.7.3/src/types/css-color.ts"
+    }
+  ],
+  "title": "PinePaper's MCP server up to 1.7.3 checked color arguments with a slow backtracking pattern, so one malformed color string in a tool call could block the server for minutes"
+}

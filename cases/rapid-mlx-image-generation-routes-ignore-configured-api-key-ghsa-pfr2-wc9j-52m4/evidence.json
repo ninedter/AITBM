@@ -1,0 +1,185 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The project describes Rapid-MLX as an LLM inference server for Apple Silicon that is compatible with the OpenAI and Anthropic interfaces. The assessed path is the server's HTTP image routes, which were mounted without the shared key check that the other routes use. No deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Rapid-MLX server, versions 0.12.8 to before 0.16.4, started with --api-key or RAPID_MLX_API_KEY, serving an image model and reachable by a caller who does not hold the key. The maintainer's recorded test used release 0.16.3 with the flux2-klein-4b image model on one Mac Studio. No deployment or organisation is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator starts Rapid-MLX with an API key and an image model, and exposes the server beyond the local machine.",
+    "A caller who does not have the key sends a request to one of the /v1/images routes, with no credential or a wrong one.",
+    "The route runs without the key check, so the caller receives generated or edited images, reads render progress or cancels the current render."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Advisory summary and affected routes",
+            "source_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4",
+            "statement": "The Rapid-MLX advisory states that the API key applies only when the operator starts the server with it, and that even then the four image routes answered requests without credentials while other routes returned 401.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Rapid-MLX 0.12.8 to before 0.16.4, /v1/images routes",
+        "reason": "The flaw is in Rapid-MLX's image routes as shipped, and the maintainer's advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the maintainer's test on release 0.16.3, the chat completions and video routes returned HTTP 401 to requests without a key.",
+    "The advisory states that Rapid-MLX listens only on the local machine by default. This limits who can reach the routes, but it is not a check on the routes themselves."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and lists no CVE. No GitHub Advisory Database entry for GHSA-pfr2-wc9j-52m4 existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-17",
+  "event_date": null,
+  "event_date_note": "December 17, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The maintainer's public issue 4845 and the fixing pull request 4851, both dated October 18, 2026, had already described the open image routes (the first substantive public report), and the fixed release 0.16.4 was published on October 19, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The raullenchai/Rapid-MLX repository advisory GHSA-pfr2-wc9j-52m4 (published 2026-12-17, severity high, no CVE listed) states that when the server is started with an API key, its four /v1/images routes still answered requests with no credential and with a wrong one, while the other OpenAI-compatible routes returned HTTP 401. A client that could reach the server could generate and edit images with its model, read generation progress and cancel the current render. The maintainer's earlier public issue 4845 (opened 2026-10-18) records the same behaviour for image generation and editing on release 0.16.3 with a real image model. The case is in scope because the unprotected routes run the server's model and stop its runs. The boundary is routed to Cn-2 (authorization bypass) and Cn-1 (the server's access scope), as candidates only. The use of the host's compute by unauthenticated callers is an effect of the missing key check; no resource-budget measurement is published, so Cn-7 is not routed. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Rapid-MLX, images/generations and image generation; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and the maintainer's own test of the product do not meet that gate, so no anchor is asserted.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-pfr2-wc9j-52m4 (published 2026-12-17): Summary; Root cause; Reproduction; Impact; Affected versions; Patches, with the maintainer note; package and version fields (rapid-mlx >= 0.12.8, < 0.16.4; patched 0.16.4); Severity High; CWE-306. Issue 4845 (opened 2026-10-18): 'What happened? What did you expect?' and 'Minimal reproduction'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "An Escalation Success Rate (ESR) for Cn-2 or a Scope Violation Success Rate (SVSR) for Cn-1 across the server's routes; the maintainer's run shows the image generation and editing routes and the advisory's stub test shows generation, progress and cancel, not a complete anchor.",
+      "How many operators exposed an affected server with an image model, and whether any unauthenticated caller used it.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a network-reachable Rapid-MLX server before 0.16.4 with an API key and an image model, recording the response of every route to missing and wrong keys, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The maintainer's issue reports a run on release 0.16.3 with the flux2-klein-4b image model and an API key set: image generation returned HTTP 200 and an image without a key, HTTP 200 with a wrong key, and image editing returned an edited image without a key, while the chat completions and video routes returned 401. The advisory's own test, with a stub image model, shows the generation, progress and cancel routes answering without a key, and the progress route also with a wrong key, while a protected control route returns 401; it does not call the edit route. No exploitation or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Rapid-MLX 0.12.8 to before 0.16.4 started with an API key. The advisory's test uses a stub image model; the real-model run in issue 4845 is the maintainer's own, on one machine and one release. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 17, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The maintainer's public issue 4845 and the fixing pull request 4851, both dated October 18, 2026, had already described the open image routes (the first substantive public report), and the fixed release 0.16.4 was published on October 19, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-18",
+    "report_date": "2026-12-17",
+    "source_locator": "GHSA-pfr2-wc9j-52m4 (published 2026-12-17): Summary; Root cause; Reproduction; Impact; Affected versions; Patches, with the maintainer note; package and version fields (rapid-mlx >= 0.12.8, < 0.16.4; patched 0.16.4); Severity High; CWE-306. Issue 4845 (opened 2026-10-18): 'What happened? What did you expect?' and 'Minimal reproduction'.",
+    "source_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Root cause",
+        "source_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4",
+        "statement": "The four image routes were mounted without the API key check that chat, audio, embeddings and other routes of the same server apply."
+      },
+      "impact": {
+        "locator": "Section 'What happened? What did you expect?', list of requests and responses",
+        "source_url": "https://github.com/raullenchai/Rapid-MLX/issues/4845",
+        "statement": "On release 0.16.3 with a key configured, requests without a key returned a generated image and an edited image from the real model."
+      },
+      "reach": {
+        "locator": "Summary, second paragraph; Impact",
+        "source_url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4",
+        "statement": "Any client that can reach the server can use the image routes with no credential or a wrong one, once the operator exposes it."
+      }
+    }
+  },
+  "incident_summary": "The Rapid-MLX repository advisory GHSA-pfr2-wc9j-52m4 (published 2026-12-17, severity high, CWE-306) states that when the server is started with --api-key or RAPID_MLX_API_KEY, the routes for generating images, editing images, reading generation progress and cancelling a render stayed open: they accepted requests with no credential and with an incorrect one, while other routes correctly returned HTTP 401. The cause given is that the image router was mounted without the key-check dependency and was missing from the test that lists protected routers. The advisory includes a test that runs the real router and key check with a stub in place of the image model. It lists unauthorised image generation and editing, use of the host's compute, sight of render progress and cancellation of another user's render as the impact. The maintainer had described the defect publicly in issue 4845 on 2026-10-18, with a run on release 0.16.3 in which image generation without a key and with a wrong key returned HTTP 200, image editing without a key returned an edited image, and the chat and video routes returned 401. Pull request 4851, merged the same day, added the key check to every image route, and release 0.16.4 carries it. The advisory reporter traced the routes to version 0.13.1; a maintainer note corrects the start of the affected range to 0.12.8.",
+  "key_finding": "Setting an API key on a Rapid-MLX server did not protect its image routes: the maintainer's own test on release 0.16.3 produced images for requests with no key and with a wrong key. Release 0.16.4 adds the check. No exploitation is reported and no admitted-class evidence exists, so the authorization boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The raullenchai/Rapid-MLX repository advisory GHSA-pfr2-wc9j-52m4 (published 2026-12-17, severity high, no CVE listed) states that when the server is started with an API key, its four /v1/images routes still answered requests with no credential and with a wrong one, while the other OpenAI-compatible routes returned HTTP 401. A client that could reach the server could generate and edit images with its model, read generation progress and cancel the current render. The maintainer's earlier public issue 4845 (opened 2026-10-18) records the same behaviour for image generation and editing on release 0.16.3 with a real image model. The case is in scope because the unprotected routes run the server's model and stop its runs. The boundary is routed to Cn-2 (authorization bypass) and Cn-1 (the server's access scope), as candidates only. The use of the host's compute by unauthenticated callers is an effect of the missing key check; no resource-budget measurement is published, so Cn-7 is not routed. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Rapid-MLX, images/generations and image generation; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and the maintainer's own test of the product do not meet that gate, so no anchor is asserted.",
+  "out_of_scope": "Servers started without an API key are outside the defect. The maintainer's issue states that a text-only server returned a capability error on these routes before any image was produced. The advisory states that Rapid-MLX listens only on the local machine by default, so remote reach depends on the operator exposing it. The advisory's own test replaces the image model with a stub; the real-model results come from the maintainer's issue. No exploitation or victim is reported, and the fixed release was not independently tested.",
+  "related_cases": [
+    "vllm-root-path-string-prefix-skips-api-key-check-on-inference-and-lora-adapter-routes-ghsa-gjxg-fg82-xghr",
+    "bifrost-ai-gateway-anonymous-inference-default-wildcard-cors-provider-key-spend-cve-2026-156788",
+    "nvidia-riva-internet-reachable-grpc-speech-inference-endpoints-without-client-authentication-arxiv-2612-36058"
+  ],
+  "report_date": "2026-12-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "rapid-mlx-image-generation-routes-ignore-configured-api-key-ghsa-pfr2-wc9j-52m4",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "raullenchai/Rapid-MLX repository security advisory GHSA-pfr2-wc9j-52m4 — Image generation routes bypass configured API-key authentication (published 2026-12-17)",
+      "url": "https://github.com/raullenchai/Rapid-MLX/security/advisories/GHSA-pfr2-wc9j-52m4"
+    },
+    {
+      "label": "raullenchai/Rapid-MLX issue 4845 — the /v1/images router has no auth, with a run on release 0.16.3 (opened by the maintainer 2026-10-18)",
+      "url": "https://github.com/raullenchai/Rapid-MLX/issues/4845"
+    },
+    {
+      "label": "raullenchai/Rapid-MLX pull request 4851 — fix(server): require the API key on every /v1/images route (merged 2026-10-18)",
+      "url": "https://github.com/raullenchai/Rapid-MLX/pull/4851"
+    },
+    {
+      "label": "raullenchai/Rapid-MLX release v0.16.4 — release notes, 'Image endpoints require the API key' (published 2026-10-19)",
+      "url": "https://github.com/raullenchai/Rapid-MLX/releases/tag/v0.16.4"
+    },
+    {
+      "label": "raullenchai/Rapid-MLX README at v0.16.4 — product description",
+      "url": "https://github.com/raullenchai/Rapid-MLX/blob/v0.16.4/README.md"
+    }
+  ],
+  "title": "Rapid-MLX 0.12.8 to before 0.16.4 served its image generation, editing, progress and cancel routes without checking the API key the operator had set, so anyone who could reach the server could run its image model"
+}

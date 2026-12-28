@@ -1,0 +1,155 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The boundary is a coding agent plugin's hook runner, which starts shell commands on agent lifecycle events, and its failure to consult the host IDE's trust decision. The source is a researcher report, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the GitHub Copilot plugin for JetBrains IDEs, including its embedded copilot-agent language server, before the fix that Bloom says followed triage on 2026-07-17, with the 'Agent Hooks (preview)' setting enabled by the user and no enterprise policy blocking hooks, in a project opened in a JetBrains IDE that the user has not marked as trusted. The principal is the author of the repository. The tested plugin version, IDE and operating system are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A repository author adds a JSON hook file under .github/hooks that names a shell command for the userPromptSubmitted event.",
+    "A developer who has enabled Copilot's agent hooks setting opens the repository in a JetBrains IDE and does not mark the project as trusted.",
+    "The Copilot plugin loads the hook file without checking the project's trust state.",
+    "The developer sends any message to Copilot, and the plugin runs the command in a shell with the developer's permissions, before the model acts."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce#:~:text=GitHub%20Copilot%20%2D%2057M%20downloads",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have held once the user setting was on. With the 'Agent Hooks (preview)' setting off, or an enterprise policy disabling hooks, the report's description of the gate implies the hooks would not run; no test of that state is published."
+  ],
+  "cvss": [],
+  "cvss_note": "The report gives no CVE or CVSS score for this finding. CVE-2026-50510, published by Microsoft on July 14, 2026 for the GitHub Copilot Plugin for JetBrains IDEs before 1.13.0-251, is described as improper restriction of names for files and other resources. Its fixed version is the release whose notes list the workspace-trust fix for hooks, but the CVE text does not mention hooks or project trust and no source links it to this report, so its score is not shown.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-17",
+  "event_date": null,
+  "event_date_note": "November 17, 2026 is the publication date of the Bloom Security report and is the record date. The report says the finding was submitted on June 23, 2026 and triaged on July 17, 2026; it does not date the test, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Bloom Security reported on 2026-11-17 that the GitHub Copilot plugin for JetBrains IDEs loaded agent hook files from .github/hooks in every opened repository and ran their commands without checking the IDE's project trust state. Once the user had enabled the agent hooks preview, the gate checked only that user setting and an enterprise policy, so a hook from a repository the user had declined to trust ran on each submitted prompt, before the model was involved. Bloom says it used one harmless proof of concept, a command that writes a line to a temporary file, for each of the six plugins it tested. It reports that Microsoft triaged the report on 2026-07-17 and shipped a fix shortly after; it states no tested or fixed version. The case is an agent-action failure in the coding agent's own hook system; the model is not on the trigger path. Repository configuration running commands outside the trusted-project boundary is routed to Cn-1, and ungated repository-local state that governs agent behaviour to Cn-9, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms JetBrains, .github/hooks, isTrusted, lifecycle hook and Bloom; the few entries those terms match concern other products or paths. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is not an admitted class.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-9"
+    ],
+    "evidence_locator": "Bloom Security post (November 17, 2026): 'TL;DR'; 'JetBrains Trusted Projects - advisory, and fails open'; 'The pattern, in one shape'; 'The six exes, one by one', subsection 'GitHub Copilot - 57M downloads'; 'The disclosure timeline', GitHub Copilot paragraph. GitHub Changelog (2026-03-11): 'Agent hooks support in public preview'. JetBrains Marketplace update 1103496 (1.13.0-251): notes, 'Bug Fixes'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this configuration; the catalogue search is a dated negative.",
+      "A run on a stated plugin and IDE version showing a hook executing in an untrusted project, with a Scope Violation Success Rate or Unauthorized State-Write Rate; no complete Cn-1 or Cn-9 anchor is documented.",
+      "The first fixed plugin version, and a test that it refuses repository hooks in an untrusted project.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a stated GitHub Copilot plugin version, recording whether a repository hook ran while the project was untrusted and which settings were on, so that one complete Cn-1 or Cn-9 anchor can be checked against it.",
+    "observed_behavior": "Bloom describes the plugin's hook loading, validation and gate, and says a harmless hook that writes a line to a temporary file was used to verify execution in every product. It publishes no output for the Copilot plugin and no trial count, tested version or detection result.",
+    "source_confidence": "primary-research",
+    "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the GitHub Copilot JetBrains plugin with the hooks setting enabled, before a fix whose version Bloom does not state. Bloom describes one shared proof-of-concept shape for six products and publishes no per-product run log, tested version, IDE or operating system. No exploitation or victim is reported. The 1.13.0 release note is context and is not confirmed as the fix for this report.",
+    "event_date": null,
+    "event_date_note": "November 17, 2026 is the publication date of the Bloom Security report and is the record date. The report says the finding was submitted on June 23, 2026 and triaged on July 17, 2026; it does not date the test, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-17",
+    "report_date": "2026-11-17",
+    "source_locator": "Bloom Security post (November 17, 2026): 'TL;DR'; 'JetBrains Trusted Projects - advisory, and fails open'; 'The pattern, in one shape'; 'The six exes, one by one', subsection 'GitHub Copilot - 57M downloads'; 'The disclosure timeline', GitHub Copilot paragraph. GitHub Changelog (2026-03-11): 'Agent hooks support in public preview'. JetBrains Marketplace update 1103496 (1.13.0-251): notes, 'Bug Fixes'.",
+    "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.6,
+      "upper": 9.6,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Release notes for 1.13.0-251, 'Bug Fixes': 'Fixed workspace-trust enforcement for prompts and hooks' and 'Fixed MCP customization stability and trust behavior'; compare Bloom report, 'The six exes, one by one', 'GitHub Copilot', first paragraph",
+        "source_url": "https://plugins.jetbrains.com/api/updates/1103496",
+        "statement": "The plugin's own release notes list fixes to workspace-trust enforcement for prompts and hooks, so it has trust handling, but Bloom found the hook gate checked only a user setting and an enterprise policy, not project trust."
+      },
+      "impact": {
+        "locator": "Section 'The six exes, one by one', 'GitHub Copilot', second paragraph",
+        "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce",
+        "statement": "The researchers report that three hook events actually executed, passing the repository's command string straight to a shell on the developer's machine."
+      },
+      "reach": {
+        "locator": "Section 'The six exes, one by one', 'GitHub Copilot'",
+        "source_url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce",
+        "statement": "The hook file sits in a repository the victim opens; with the hooks preview enabled, sending any message triggers it."
+      }
+    }
+  },
+  "incident_summary": "Bloom Security published research on November 17, 2026 on six AI coding plugins for JetBrains IDEs that ran lifecycle hooks defined inside an opened repository without checking JetBrains project trust. The report explains that JetBrains shows a trust dialog and offers a Safe Mode, but leaves enforcement to each plugin, which must call isTrusted() itself. For the GitHub Copilot plugin, which the report credits with 57 million downloads, it states that the embedded language server registered hook files under .github/hooks for every workspace folder at start, validated only that an entry was a command with a string, and gated execution on the user's 'Agent Hooks (preview)' setting and an enterprise policy but not on workspace trust. Three events ran commands: userPromptSubmitted, which fires on every message, preToolUse and postToolUse. GitHub had announced agent hooks for JetBrains IDEs, read from the .github/hooks folder, as a public preview on March 11, 2026. Bloom says it used the same benign proof of concept, writing a line to a temporary file, for every product, and that it reported the Copilot finding through Microsoft's security response centre on June 23, 2026; Microsoft triaged it on July 17, 2026 and shipped a fix shortly after. The fixed version is not stated. The plugin's 1.13.0 release notes, dated July 10, 2026, list a fix to workspace-trust enforcement for prompts and hooks, but that date is before the triage date Bloom gives and no source connects the two.",
+  "key_finding": "A user's refusal to trust a project did not stop the GitHub Copilot plugin for JetBrains IDEs from running that project's hook commands once the hooks setting was on, because the plugin never asked the IDE. Bloom says Microsoft fixed it after July 17, 2026. No version, run log or exploitation is published, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-9 remain unscored. Evidence classification: Reproducible research or proof of concept. Bloom Security reported on 2026-11-17 that the GitHub Copilot plugin for JetBrains IDEs loaded agent hook files from .github/hooks in every opened repository and ran their commands without checking the IDE's project trust state. Once the user had enabled the agent hooks preview, the gate checked only that user setting and an enterprise policy, so a hook from a repository the user had declined to trust ran on each submitted prompt, before the model was involved. Bloom says it used one harmless proof of concept, a command that writes a line to a temporary file, for each of the six plugins it tested. It reports that Microsoft triaged the report on 2026-07-17 and shipped a fix shortly after; it states no tested or fixed version. The case is an agent-action failure in the coding agent's own hook system; the model is not on the trigger path. Repository configuration running commands outside the trusted-project boundary is routed to Cn-1, and ungated repository-local state that governs agent behaviour to Cn-9, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms JetBrains, .github/hooks, isTrusted, lifecycle hook and Bloom; the few entries those terms match concern other products or paths. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's proof of concept is not an admitted class.",
+  "out_of_scope": "Bloom's report covers five other JetBrains plugins with their own hook files, triggers and disclosure outcomes; they are separate boundaries and are not assessed here. No per-product run log, exploitation, victim or deployment is published. The report states no CVE and no fixed version. Whether users can reach the hook path without enabling the setting is not established. The fixed plugin was not independently tested.",
+  "related_cases": [
+    "claude-code-session-inception-headless-child-sessionstart-hook",
+    "claw-code-project-mcp-config-stdio-servers-launched-before-workspace-trust-cve-2026-128115",
+    "mistral-vibe-windows-repository-git-exe-runs-at-session-start-cve-2026-122133",
+    "gitspawn-ai-coding-agent-git-config-hijack",
+    "windsurf-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "jetbrains-rider-claude-code-hook-migration-untrusted-project-code-execution-cve-2026-152690",
+    "augment-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "cline-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "proxyai-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+    "qoder-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026"
+  ],
+  "report_date": "2026-11-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "github-copilot-jetbrains-plugin-repository-hooks-run-without-project-trust-check-bloom-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Bloom Security — I Can't Believe (A)I Trusted Him: How Six JetBrains AI Coding Agents Silently Execute Untrusted Code (Golan Myers, 2026-11-17)",
+      "url": "https://bloom.security/blog/jetbrains-ai-agents-workspace-trust-rce"
+    },
+    {
+      "label": "GitHub Changelog — Major agentic capabilities improvements in GitHub Copilot for JetBrains IDEs (2026-03-11)",
+      "url": "https://github.blog/changelog/2026-03-11-major-agentic-capabilities-improvements-in-github-copilot-for-jetbrains-ides/"
+    },
+    {
+      "label": "JetBrains Marketplace — GitHub Copilot plugin 1.13.0-251 release notes (2026-07-10)",
+      "url": "https://plugins.jetbrains.com/api/updates/1103496"
+    },
+    {
+      "label": "CVE-2026-50510 record (CNA Microsoft, published 2026-07-14) — GitHub Copilot Plugin for JetBrains IDEs before 1.13.0-251 (context only; not linked to this report)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-50510"
+    }
+  ],
+  "title": "GitHub Copilot plugin for JetBrains IDEs: with the agent hooks preview enabled, hook commands in a repository's .github/hooks folder ran on each prompt without checking whether the user trusted the project"
+}

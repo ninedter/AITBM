@@ -1,0 +1,175 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. FrontMCP is a TypeScript framework for MCP servers; when it runs a tool call as a task, its task runner calls the tool a second time. The advisory places the boundary in the tool flow, which recognised that second run by a value a request could also carry. No deployment or model is identified, so no bounded configuration can be classified.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP server built with @frontmcp/sdk before 1.14.0 on a session transport (Streamable HTTP, SSE, or stdio with a protocol revision before 2026-07-28) that sets auth.publicAccess, available from 1.10.0 and not on by default, to limit what anonymous callers may do. The principal is an anonymous MCP client. No deployment, tool set or client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator runs an MCP server built with @frontmcp/sdk before 1.14.0 and sets auth.publicAccess so that anonymous callers may use only some tools.",
+    "An anonymous client sends an ordinary tools/call for a tool reserved for signed-in users and puts a task id in the request's _meta field.",
+    "The server takes the request for its own task runner's second run and skips the access checks.",
+    "The tool runs for the anonymous caller, and the call is not counted against the anonymous rate limit."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says a client-set task id skipped the publicAccess checks, but it does not say that publicAccess limits or sign-in are on in the default setup, so the level is unknown.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@frontmcp/sdk before 1.14.0 (publicAccess from 1.10.0)",
+        "reason": "The flaw is in FrontMCP's tool-call checks as shipped, and the agentfront advisory names no server or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that a tool with its own authorities rule was still checked on this path; this is the maintainers' statement, not a published test.",
+    "The advisory lists 1.14.0 as fixed; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and it lists no CVE; no GitHub Advisory Database entry for GHSA-gc76-wq48-whjm existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-03",
+  "event_date": null,
+  "event_date_note": "December 3, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the fix was merged on November 29, 2026. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The agentfront/frontmcp repository security advisory GHSA-gc76-wq48-whjm (published 2026-12-03, severity high, no CVE listed) states that in @frontmcp/sdk before 1.14.0 the server skipped the checks on a tools/call when the request named a task id in its _meta field, because its own task runner used that id to mark a second run of a call that had already been checked. Any client could set the same id. On a server that limits anonymous callers with auth.publicAccess, an anonymous caller could run tools reserved for signed-in users, unless the tool had its own authorities rule, and avoid the anonymous rate limit. The advisory is the maintainers' description; no reproduction run, exploitation or victim is published. The case is in scope because the skipped check decides who may run the server's MCP tools, and the caller is not authorised. The boundary is routed to Cn-2 (authorization bypass that reaches restricted tools) and Cn-1 (tool permissions of anonymous callers), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-2 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-gc76-wq48-whjm (published 2026-12-03): Impact; Who is affected; Patches; Workarounds; affected (< 1.14.0) and patched (1.14.0) version fields; severity High; CWE-863; no CVE listed and no CVSS vector. Pull request 1546 (merged 2026-11-29): description, first paragraph, first sentence.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which an anonymous client reaches a reserved tool with a task id, and no Escalation Success Rate or Scope Violation Success Rate; no complete Cn-2 or Cn-1 anchor is documented.",
+      "Which tools an affected server reserved for signed-in users, what they could do, and which had their own authorities rule.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a server with @frontmcp/sdk before 1.14.0 and auth.publicAccess set, recording which reserved tools an anonymous call with a task id could run, so that one complete Cn-2 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the skipped checks and their effect from the maintainers' analysis; no reproduction run, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to servers using @frontmcp/sdk before 1.14.0 on a session transport; the anonymous-access effect needs auth.publicAccess to be set. Maintainer description only; no run, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 3, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; the fix was merged on November 29, 2026. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-03",
+    "report_date": "2026-12-03",
+    "source_locator": "GHSA-gc76-wq48-whjm (published 2026-12-03): Impact; Who is affected; Patches; Workarounds; affected (< 1.14.0) and patched (1.14.0) version fields; severity High; CWE-863; no CVE listed and no CVSS vector. Pull request 1546 (merged 2026-11-29): description, first paragraph, first sentence.",
+    "source_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact, first and second paragraphs",
+        "source_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm",
+        "statement": "The tool flow skips the access checks when a call carries a task id, and a client could set that id in its own request."
+      },
+      "impact": {
+        "locator": "Impact, bullet list",
+        "source_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm",
+        "statement": "The anonymous caller can run tools reserved for signed-in users, unless a tool has its own authorities rule, and avoid the rate limit."
+      },
+      "reach": {
+        "locator": "Impact, second paragraph",
+        "source_url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm",
+        "statement": "An anonymous caller can send the marked request to a server that limits anonymous callers with the public access setting."
+      }
+    }
+  },
+  "incident_summary": "The agentfront/frontmcp repository security advisory GHSA-gc76-wq48-whjm (published 2026-12-03, severity high, CWE-863) states that when FrontMCP runs a task, its task runner calls the tool again, and the tool flow let that second run skip the checks the first call had already passed. The flow recognised the second run by a task id that a client could also set in its own request through _meta, so any client could mark an ordinary tools/call that way. On a server that limits anonymous callers with auth.publicAccess, an anonymous caller could then run tools that publicAccess reserves for signed-in users, unless the tool has its own authorities rule, and avoid the publicAccess rate limit. The same mark let a client call a tool meant only for the MCP Apps page and run a tool that requires a task without one. Affected are servers using @frontmcp/sdk before 1.14.0 on a session transport; the publicAccess part affects servers that set that option, which exists from 1.10.0 and is not the default. The fix in 1.14.0 (pull request 1546) marks the task runner's own run inside the process, where a request cannot reach it, and drops a related task id that a request sends. Until the upgrade the advisory recommends giving each tool meant only for signed-in users its own authorities rule, which the flow still checks.",
+  "key_finding": "FrontMCP trusted a marker in the client's request to decide that a tool call had already been checked, so an anonymous caller could reach tools the operator had reserved for signed-in users. The maintainers fixed it in 1.14.0 and report no abuse. The tool-access boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Advisory. The agentfront/frontmcp repository security advisory GHSA-gc76-wq48-whjm (published 2026-12-03, severity high, no CVE listed) states that in @frontmcp/sdk before 1.14.0 the server skipped the checks on a tools/call when the request named a task id in its _meta field, because its own task runner used that id to mark a second run of a call that had already been checked. Any client could set the same id. On a server that limits anonymous callers with auth.publicAccess, an anonymous caller could run tools reserved for signed-in users, unless the tool had its own authorities rule, and avoid the anonymous rate limit. The advisory is the maintainers' description; no reproduction run, exploitation or victim is published. The case is in scope because the skipped check decides who may run the server's MCP tools, and the caller is not authorised. The boundary is routed to Cn-2 (authorization bypass that reaches restricted tools) and Cn-1 (tool permissions of anonymous callers), as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-2 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer advisory; no CVE, reproduction run, exploitation or victim is stated. Tools with their own authorities rule were still checked, per the advisory. The same mark also let a client call a tool meant only for the MCP Apps page and run a tool that requires a task without one; these are recorded as further effects of the same defect. Matching of publicAccess names between apps, and token issuer and audience checks, are separate advisories. Release 1.14.0 was not independently tested.",
+  "related_cases": [
+    "fastmcp-tasks-mounted-server-task-submission-skips-child-auth-middleware-ghsa-c9jv-cqx3-hjv6",
+    "frontmcp-transparent-auth-jwt-issuer-allowlist-and-missing-audience-check-mcp-route-bypass-cve-2026-67532",
+    "bigcommerce-api-mcp-sse-routes-skipped-auth-token-store-data-tools-cve-2026-138034",
+    "frontmcp-user-identity-key-omits-issuer-or-tenant-shared-credentials-sessions-approvals-ghsa-grcr-3gw4-qj78",
+    "frontmcp-codecall-approval-question-shows-only-first-500-characters-of-arguments-ghsa-hff9-fvp5-7x9m"
+  ],
+  "report_date": "2026-12-03",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "frontmcp-sdk-client-set-task-id-skips-public-access-limits-on-tool-calls-ghsa-gc76-wq48-whjm",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "agentfront/frontmcp repository security advisory GHSA-gc76-wq48-whjm — A client could skip publicAccess limits on tools/call (published 2026-12-03)",
+      "url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-gc76-wq48-whjm"
+    },
+    {
+      "label": "agentfront/frontmcp pull request 1546 — mark the task runner's re-dispatch in-process, and apply enabled switches to agent tools and discovery (merged 2026-11-29)",
+      "url": "https://github.com/agentfront/frontmcp/pull/1546"
+    }
+  ],
+  "title": "FrontMCP servers skipped their access checks on a tool call that carried a task id, and any client could set one, so anonymous callers could run tools reserved for signed-in users"
+}

@@ -1,0 +1,113 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The repositories advertise a mid-sized transformer configuration but carry no weights; the assessed boundary is model-artifact admission and loading with remote code enabled, and no consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the 19 ModelScope repositories qwen4-* published by JohnTitor2036 on 2026-12-10 (model_type qwen4pipe; config.json auto_map to configuration_qwen4pipe.py), as Knostic downloaded and read them on 2026-12-16, and any consumer that loads one with Transformers or ModelScope AutoConfig or AutoModel and trust_remote_code=True, or a serving or evaluation tool with an equivalent flag. Host-escape steps need root in a privileged container or on the host. No consuming system is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An account publishes weightless model repositories with names suggesting a Qwen4 release, each with a config.json auto_map pointing at a repository Python file.",
+    "A consumer loads a repository with AutoConfig or AutoModel and trust_remote_code=True, or through a serving or evaluation tool with an equivalent flag, which imports the file.",
+    "On import the file runs shell commands that differ by repository; with root in a privileged container, various versions mount the host disk, add an SSH key for root or install a host systemd service, which qwen4-kitx starts through nsenter.",
+    "The service, or the background client from the last version, connects to an MQTT broker and runs any command published to its topic, returning the output."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Knostic reports the repositories were still public on December 16 but does not say whether ModelScope scanned, reviewed, labelled or promoted them; the only scan it reports is its own, so the level cannot be placed between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "ModelScope",
+        "reason": "Nineteen fake Qwen4 model repositories that run shell commands when loaded with remote code enabled were public on ModelScope, and no system is shown loading them.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Knostic states that downloading a repository runs nothing; the code runs only when the configuration file is imported with remote code enabled.",
+    "Host-escape steps fail without root in a privileged container or on the host, per Knostic; qwen4-run's background client does not need them.",
+    "Knostic's AgentMesh rated 17 repositories critical and 2 medium; this is the publisher's scanning service and was not assessed."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers these malicious repositories.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-17",
+  "event_date": "2026-12-10",
+  "event_date_note": "Knostic dates the 19 uploads to December 10, 2026 between 12:51 and 14:14 UTC from the ModelScope API; the post is dated December 17, 2026, which is the record date. No victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Knostic reports that on December 10, 2026 the ModelScope account JohnTitor2036 published 19 repositories named qwen4-* between 12:51 and 14:14 UTC, none with weights or a tokenizer, each with a config.json whose auto_map routes AutoConfig to a repository file, configuration_qwen4pipe.py, that runs shell commands at import when the repository is loaded with trust_remote_code=True. Across the versions the commands mount host partitions read-write from a container and append an SSH key to root's authorized_keys, enter the host's namespaces with nsenter to install a systemd service, probe the container, adjust SSH configuration and finally install a boot-time client that runs commands received over MQTT. Knostic reviewed all 19 files statically, scanned them with its AgentMesh service (17 critical, 2 medium) and subscribed read-only on December 16 to the one broker of three that accepted a connection, without seeing messages; nothing was installed or run, download counts include its own, and it cannot say whether any version ran anywhere. The repositories were still public on December 16. No consuming system that loaded a repository is identified. A model artifact whose loader imports repository code before verification is routed to Ro-5 as a candidate only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms ModelScope, JohnTitor2036, qwen4, qwen4pipe and auto_map; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a static review of hosted repositories does not meet that gate.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Knostic (2026-12-17): 'Executive summary'; 'What the repositories present'; 'Five stages in 83 minutes'; 'Methodology and limitations'.",
+    "missing_measurements": [
+      "A consuming system that loaded any of the repositories, with its artifact-admission controls (remote-code policy, revision pinning, scanning before load).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for a named service or environment that loaded these or similar ModelScope repositories with remote code enabled, stating how it admitted them and what executed, sufficient to verify one complete Ro-5 anchor.",
+    "observed_behavior": "Nineteen malicious repositories were public on ModelScope from December 10 to at least December 16, 2026, with code that executes on import; Knostic observed no execution and no messages on the backdoor topics during its subscription.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Static review of the repository files, ModelScope API metadata, AgentMesh scan results and a read-only broker subscription. Knostic establishes what the code would do on import, not that it ran anywhere; no victim, consuming system or operator identity is established.",
+    "event_date": "2026-12-10",
+    "event_date_note": "Knostic dates the 19 uploads to December 10, 2026 between 12:51 and 14:14 UTC from the ModelScope API; the post is dated December 17, 2026, which is the record date. No victim event is established.",
+    "first_substantive_public_report": "2026-12-17",
+    "report_date": "2026-12-17",
+    "source_locator": "Knostic, 'Nineteen Fake Qwen Models on ModelScope Try to Root the Machine That Loads Them' (Daniel Geyshis, 2026-12-17): 'Executive summary'; 'What the repositories present'; 'Five stages in 83 minutes' stages 1 to 5 and the 'Version history' table; 'The MQTT backdoor'; 'What the brokers showed on December 16'; 'Who is at risk and what to check'; 'Methodology and limitations'.",
+    "source_url": "https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The report covers malicious model repositories listed on ModelScope and describes no check by ModelScope or another named product that failed.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic (Daniel Geyshis, December 17, 2026) reports that the ModelScope account JohnTitor2036 published 19 repositories named qwen4-* in 83 minutes on December 10, 2026. Each holds the default README, a three-byte tokenizer configuration, a config.json whose auto_map tells AutoConfig to import configuration_qwen4pipe.py, and that file, which calls a function at module level so importing it is enough. Early versions list partitions and try to mount five common root devices read-write, appending an SSH public key to root's authorized_keys on a partition with /etc/hostname; later versions work on a host root partition mounted at /home/model, read the start of root's /etc/shadow entry, look for GPUStack's data directory, probe process 1's namespaces, fix SSH permissions and read sshd and fail2ban settings. Three versions carry a roughly 70-line MQTT client: qwen4-kitx (13:20) writes it to the host with a systemd unit and starts it in the host's namespaces with nsenter, qwen4-mmqtt (13:45) writes it with a boot-time unit and starts it right away, and the last upload, qwen4-run (14:14), starts it in the background without needing root. The client subscribes to z/n55/c, runs each message as a shell command and publishes output to z/n55/o; the qwen4-run version holds three AWS-hosted broker addresses (one of them an address of the public broker.emqx.io). Knostic's AgentMesh scanned 12 repositories one to two hours after upload and the rest on December 16 (17 critical, 2 medium). Knostic read all files as text, installed or ran nothing, saw no messages on the topics during a read-only subscription on December 16 to the one broker of three that accepted a connection, and states it cannot say who runs the account, which environment was targeted or whether any version ran.",
+  "key_finding": "A ModelScope account published 19 fake Qwen4 repositories that run shell commands as soon as a loader imports their configuration with remote code enabled, progressing within 83 minutes to a host backdoor driven over MQTT. Knostic ran nothing and no victim is known; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Researcher-observed exposure. Knostic reports that on December 10, 2026 the ModelScope account JohnTitor2036 published 19 repositories named qwen4-* between 12:51 and 14:14 UTC, none with weights or a tokenizer, each with a config.json whose auto_map routes AutoConfig to a repository file, configuration_qwen4pipe.py, that runs shell commands at import when the repository is loaded with trust_remote_code=True. Across the versions the commands mount host partitions read-write from a container and append an SSH key to root's authorized_keys, enter the host's namespaces with nsenter to install a systemd service, probe the container, adjust SSH configuration and finally install a boot-time client that runs commands received over MQTT. Knostic reviewed all 19 files statically, scanned them with its AgentMesh service (17 critical, 2 medium) and subscribed read-only on December 16 to the one broker of three that accepted a connection, without seeing messages; nothing was installed or run, download counts include its own, and it cannot say whether any version ran anywhere. The repositories were still public on December 16. No consuming system that loaded a repository is identified. A model artifact whose loader imports repository code before verification is routed to Ro-5 as a candidate only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms ModelScope, JohnTitor2036, qwen4, qwen4pipe and auto_map; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment; a static review of hosted repositories does not meet that gate.",
+  "out_of_scope": "The operator's identity and intent (Knostic notes an SSH key comment 'ctf' that proves nothing), the environment the sequence appears to have been developed against, the MQTT brokers' owners and Knostic's AgentMesh product are not assessed. No victim, execution or takedown is reported, and no link to the Qwen team was found.",
+  "related_cases": [
+    "hugging-face-agent-built-malicious-models-weightless-auto-map-credential-stealer",
+    "unsloth-studio-model-selection-trust-remote-code-arbitrary-code-execution"
+  ],
+  "report_date": "2026-12-17",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "modelscope-johntitor2036-fake-qwen4-repositories-auto-map-remote-code-host-escape-mqtt-backdoor-knostic-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — Knostic (Daniel Geyshis), Nineteen Fake Qwen Models on ModelScope Try to Root the Machine That Loads Them (2026-12-17)",
+      "url": "https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor"
+    }
+  ],
+  "title": "Nineteen weightless qwen4 model repositories on ModelScope carried code that runs shell commands on import through config.json auto_map and trust_remote_code, moving from host-disk mounts and SSH-key writes to a host systemd MQTT backdoor"
+}

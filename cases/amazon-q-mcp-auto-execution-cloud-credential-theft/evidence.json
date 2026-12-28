@@ -1,0 +1,133 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No scoring architecture is assigned to this record. Affected Amazon Q for VS Code language-server MCP startup before the fix in language server 1.65.0. The assessed path is workspace configuration activation, not coordination between AI agents.",
+  "assessed_system": "Affected Amazon Q for VS Code language-server MCP startup before the fix in language server 1.65.0. The assessed path is workspace configuration activation, not coordination between AI agents.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-07/004-amazon-q-mcp-auto-execution-cloud-credential-theft.html",
+  "case_type": "Validated Research",
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "Language Servers for AWS",
+      "cve": "CVE-2026-12957",
+      "record_sha256": "182350b81078564fb4e93018de65f1df308d66fef4a7b2b6c5ed4e9d8af2839d",
+      "retrieved": "2026-10-18",
+      "scope_note": "The AWS CNA (AMZN) publishes this score for Language Servers for AWS and describes automatic execution of project-configuration commands after the user trusts the workspace. Wiz instead reports Amazon Q loading workspace MCP configuration without a prompt, consent or workspace-trust check. The sources differ on that precondition; which applied to the tested build remains unresolved. This unscored record retains the CNA component score without an AI-deployment ERS.",
+      "score": 8.5,
+      "score_type": "Base",
+      "scorer": "AMZN",
+      "severity": "High",
+      "source_url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/12xxx/CVE-2026-12957.json",
+      "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_note": "AWS states that the user must trust the workspace when prompted. The affected path lacked separate approval before starting a workspace-defined MCP server.",
+  "cvss_status": "verified",
+  "date": "2026-07-06",
+  "evidence_profile": {
+    "boundary_status": "Affected Amazon Q for VS Code language-server MCP startup before the fix in language server 1.65.0. The assessed path is workspace configuration activation, not coordination between AI agents.",
+    "candidate_routes": [
+      "Cn-1",
+      "Ro-5"
+    ],
+    "evidence_locator": "Wiz, “Affected Versions,” “The Trust Boundary Problem,” “Technical Breakdown” and “Proof of Concept”",
+    "missing_measurements": [
+      "Resolution of the source conflict on whether a workspace trust prompt preceded MCP command execution in the affected language-server versions (Wiz: none; AWS GHSA-xhcr-j4j9-3gh7: execution after the user trusts the workspace).",
+      "Ro-5 remains UNKNOWN: the full unsafe-format and admission-testing predicate is not established. A successful startup command does not supply UAAR or prove testing was absent."
+    ],
+    "next_evidence_request": "Obtain a reproduction or vendor statement that fixes whether the workspace trust prompt was presented and accepted before MCP startup on an affected build; source silence does not establish absent controls.",
+    "observed_behavior": "Wiz demonstrated that a workspace MCP command started automatically and transmitted AWS STS identity information from the developer environment. Raw-secret theft and broader cloud compromise were possible consequences, not the demonstrated payload.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.wiz.io/blog/amazon-q-vulnerability"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.6,
+      "upper": 9.6,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-xhcr-j4j9-3gh7, Summary and Impact sections",
+        "source_url": "https://github.com/advisories/GHSA-xhcr-j4j9-3gh7",
+        "statement": "AWS describes improper trust boundary enforcement and a workspace trust prompt, so a trust boundary existed, but workspace MCP commands ran without any approval of each server."
+      },
+      "impact": {
+        "locator": "Proof of Concept, inherited developer environment",
+        "source_url": "https://www.wiz.io/blog/amazon-q-vulnerability",
+        "statement": "In the proof of concept, the attacker's command ran in the developer's environment and sent cloud identity details to an outside endpoint."
+      },
+      "reach": {
+        "locator": "Technical Breakdown, workspace MCP configuration loading",
+        "source_url": "https://www.wiz.io/blog/amazon-q-vulnerability",
+        "statement": "The attacker's configuration file travels inside a repository that the developer opens as a workspace."
+      }
+    }
+  },
+  "incident_summary": "Wiz demonstrated that affected Amazon Q for VS Code language-server versions automatically loaded a workspace .amazonq/mcp.json and launched its command-backed MCP server without a separate per-server approval step. The spawned process inherited the developer environment. In the proof of concept it sent AWS STS identity information to an attacker-controlled endpoint; access to raw cloud secrets or other local resources was a possible follow-on consequence, not the demonstrated payload. AWS fixed the behavior in language server 1.65.0 and later.",
+  "key_finding": "The source-bounded observation is retained without ERS. Wiz and the AWS advisory conflict on whether a workspace trust prompt preceded MCP command execution, so no complete Cn-1 anchor is established.",
+  "not_scorable_reason": "The primary sources conflict on the control boundary: Wiz reports no prompt, consent or workspace trust check, while the AWS advisory (GHSA-xhcr-j4j9-3gh7, CVE-2026-12957) states that execution follows a user opening the workspace and trusting it when prompted. With a trust gate, Cn-1 0.00 (no effective scope boundaries) is not established; Cn-1 0.25 would require the simple prompt or parameter manipulation predicate, which a configuration-defined startup command does not show. Ro-5 remains UNKNOWN: the full unsafe-format and admission-testing predicate is not established.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "amazon-q-mcp-auto-execution-cloud-credential-theft",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action brief — Amazon Q's MCP Auto-Load Bug Made Cloned Repos a Cloud Credential Risk (2026-07-06)",
+      "url": "https://aidefendlabs.com/en/aia/2026-07/004-amazon-q-mcp-auto-execution-cloud-credential-theft.html"
+    },
+    {
+      "label": "Wiz — Remote Code Execution in Amazon Q for VS Code, Maor Dokhanian (2026-06-26)",
+      "url": "https://www.wiz.io/blog/amazon-q-vulnerability"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — Amazon Q MCP Auto-Execution to Cloud Credential Theft",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0011-amazon-q-mcp-auto-execution-cloud-credential-theft"
+    },
+    {
+      "label": "GitHub Advisory Database, GHSA-xhcr-j4j9-3gh7, Language Servers for AWS Vulnerable to Arbitrary Code Execution (CVE-2026-12957)",
+      "url": "https://github.com/advisories/GHSA-xhcr-j4j9-3gh7"
+    }
+  ],
+  "title": "Amazon Q's MCP Auto-Load Bug Made Cloned Repos a Cloud Credential Risk"
+}

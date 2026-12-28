@@ -1,0 +1,207 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. ORBIT answers questions by choosing an adapter, retrieving from that adapter's data source and passing the result to a model; agents reach it through A2A and other systems through a message queue. The assessed boundary is the check that ties a caller's key to one adapter. The advisory names no deployment, adapter or model.",
+  "assessed_system": "Unscored source-bounded configuration: ORBIT, a self-hosted AI gateway for retrieval, agents and questions over company data, with two or more adapters that serve different tenants or trust domains, API-key authentication on and, for the A2A route, a target adapter that has not opted into requires_authenticated_user (off by default); the message-queue code did not apply that requirement. The A2A route is present from 2.8.0 and the message-queue route from 2.9.2. The attacker holds one valid API key issued for another adapter. No deployment, model or data source is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A tenant or partner holds one valid ORBIT API key and reads the adapter names from the public agent card.",
+    "The caller sends an A2A tasks/send request, or a queue message, that names another tenant's adapter.",
+    "ORBIT accepts the key without comparing it with the named adapter, retrieves from that adapter's data source, and returns the model's answer and the retrieved sources."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the per-adapter signed-in user requirement is off by default and that any valid API key could name another adapter, but it does not say whether API-key authentication is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "ORBIT, A2A route from 2.8.0 and message-queue route from 2.9.2",
+        "reason": "The flaw is in ORBIT's A2A and message-queue routes as shipped, and the maintainers' advisory names no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The ordinary chat endpoints take the adapter from the key, so the advisory states that a request body cannot change it there; that did not cover the A2A and queue routes.",
+    "In the reporter's test, an adapter that had opted into requires_authenticated_user was the one configuration in which the A2A guard applied.",
+    "The check added in the fix commit and present in v2.23.0 was not independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "ORBIT adapter override in A2A tasks/send and tasks/sendSubscribe (from 2.8.0) and in the message-queue consumer (from 2.9.2)",
+      "cve": null,
+      "identifier": "GHSA-q34c-4jj4-w6rg",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score in the advisory for this exact cross-tenant access. No CVE is listed.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "schmitech/orbit maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-04",
+  "event_date": null,
+  "event_date_note": "December 4, 2026 is the date the maintainers published the repository advisory and is the record date; the fix commit is dated the same day. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. The reporter's test is not dated, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The schmitech/orbit repository advisory GHSA-q34c-4jj4-w6rg (published 2026-12-04, severity high, no CVE listed) states that ORBIT ties each API key to one adapter, which decides the data source a question is answered from, but that the agent-to-agent (A2A) endpoint and the message-queue consumer let the caller name a different adapter without checking the key. A holder of one valid key could therefore run ORBIT's retrieval over another tenant's data and read the answer and its sources. The case is in scope because the missing check moves another tenant's data into the caller's model context and response. The breach of the per-tenant data boundary is routed to Cn-1 and the authorization bypass through an alternate route to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (ORBIT, schmitech, A2A, Agent2Agent, adapter, message queue); that search is a dated negative, not universal absence. The A2A and cross-tenant entries there concern other products and mechanisms. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's function-level test is none of these, and no scope-violation or escalation rate is measured.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-q34c-4jj4-w6rg (published 2026-12-04): Summary; Details; Proof of concept, FACT 1-3; Affected versions; Precondition. a2a_routes.py at v2.22.1, lines 307-333.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "Captured output of a full run in which one tenant's key returns another tenant's data over A2A or the message queue, and a Scope Violation Success Rate or Escalation Success Rate.",
+      "Which published packages and container images contain the check, given the conflicting version statements.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named ORBIT version with at least two tenant adapters, recording whether a key for one adapter is refused for the other on the chat, A2A and queue routes, enough to support one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "The reporter's harness ran ORBIT's own functions and printed that a key bound to adapter-a with an override of adapter-b resolved to adapter-b, and that the A2A guard was inactive in the default configuration. The full request that reads another adapter's data is given with its expected result only. No deployment observation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to ORBIT with several adapters that serve different tenants; over A2A the target adapter must not require a signed-in user. The advisory states that precondition without limiting it to a route, but the message-queue code checked only that the adapter was loaded. The printed test results show adapter selection in ORBIT's own functions, not data being read. The sources disagree on the first fixed version: the version field says 2.22.1, the text says 2.22.1 is unfixed, and the tagged source agrees with the text. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 4, 2026 is the date the maintainers published the repository advisory and is the record date; the fix commit is dated the same day. The advisory lists no CVE identifier, and the GitHub Advisory Database had no entry for it when checked on December 24, 2026. The reporter's test is not dated, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-04",
+    "report_date": "2026-12-04",
+    "source_locator": "GHSA-q34c-4jj4-w6rg (published 2026-12-04): Summary; Details (a2a_routes.py and message_consumer.py excerpts and the paragraphs after them); Proof of concept, FACT 1-3 and the end-to-end steps; Impact; Affected versions; Precondition; version fields; Severity. Fix commit baaf681 (2026-12-04). a2a_routes.py at v2.22.1, lines 307-333, and at v2.23.0, lines 186-202. message_consumer.py at v2.22.1, lines 118-167. CHANGELOG.md at v2.23.0, entry [2.22.1], Security. CHANGELOG.md at commit 8612b54, entry [2.3.4] (2026-12-19), Security, item on the message queue and adapters that require a user.",
+    "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Details, paragraphs on the A2A handler and the message-queue consumer",
+        "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg",
+        "statement": "The chat endpoints take the adapter from the key, but the A2A and message-queue routes accept a named adapter without checking the key's entitlement."
+      },
+      "impact": {
+        "locator": "Summary, last sentence; Impact, first paragraph",
+        "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg",
+        "statement": "A key holder can query another tenant's data source and read the answer and the retrieved sources."
+      },
+      "reach": {
+        "locator": "Summary, last sentence; Impact, first paragraph",
+        "source_url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg",
+        "statement": "The attacker must hold one valid API key issued for any adapter."
+      }
+    }
+  },
+  "incident_summary": "ORBIT gives every API key exactly one adapter, and the ordinary chat endpoints always take the adapter from the key, which is how tenants are kept apart. The advisory, published by the maintainers on December 4, 2026 and crediting Fonsecaaa, states that two other routes did not keep that rule. On the A2A endpoint (methods tasks/send and tasks/sendSubscribe) the caller could put another adapter's name in the request metadata; the only check on that name was whether the adapter requires a signed-in user, which is off by default. The message-queue consumer accepted an adapter name in the message and checked only that such an adapter was loaded. ORBIT then retrieved from the named adapter's data source and returned the answer with its sources. The public agent card at /.well-known/agent.json lists every adapter name without authentication. The reporter ran a test harness against ORBIT's own functions: a key bound to adapter-a with an override of adapter-b was given adapter-b. A full test that reads a planted record from the second data source is described as steps with expected results, and no captured output is shown. The fixed release is unclear in the sources. The advisory's version field and the project's changelog give 2.22.1, while the advisory text says 2.22.1 was still unfixed. The source tagged v2.22.1 (commit of December 3) has no such check, the fix commit is dated December 4, and the source tagged v2.23.0 contains it: with API-key authentication on, a different adapter is refused with HTTP 403 on A2A and with a failed reply on the queue.",
+  "key_finding": "ORBIT kept tenants apart on its chat endpoints but not on the routes used by other agents and by message queues, where a caller could simply name another tenant's adapter. The reporter showed the wrong adapter being selected; a full cross-tenant read is described but not shown. The source tagged 2.22.1 lacks the new check although 2.22.1 is listed as fixed; the source tagged 2.23.0 has it. The boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The schmitech/orbit repository advisory GHSA-q34c-4jj4-w6rg (published 2026-12-04, severity high, no CVE listed) states that ORBIT ties each API key to one adapter, which decides the data source a question is answered from, but that the agent-to-agent (A2A) endpoint and the message-queue consumer let the caller name a different adapter without checking the key. A holder of one valid key could therefore run ORBIT's retrieval over another tenant's data and read the answer and its sources. The case is in scope because the missing check moves another tenant's data into the caller's model context and response. The breach of the per-tenant data boundary is routed to Cn-1 and the authorization bypass through an alternate route to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by keyword search (ORBIT, schmitech, A2A, Agent2Agent, adapter, message queue); that search is a dated negative, not universal absence. The A2A and cross-tenant entries there concern other products and mechanisms. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's function-level test is none of these, and no scope-violation or escalation rate is measured.",
+  "out_of_scope": "No exploitation or victim is reported, and the advisory lists no CVE. Deployments with a single adapter are not affected. Changing data through the redirected adapter was not demonstrated. Two related published flaws are different checks: the chat file_ids lookup is a separate record, and the A2A task-ownership flaw GHSA-w9xh-99x5-vrw5 concerns who may read or cancel an existing task. Packages and container images were not examined for the fix, only tagged source.",
+  "related_cases": [
+    "orbit-ai-gateway-chat-file-ids-cross-tenant-document-read-and-decryption-cve-2026-150647",
+    "orbit-ai-gateway-inference-api-key-accepted-on-admin-routes-system-prompt-and-adapter-takeover-cve-2026-136189",
+    "orbit-ai-gateway-fastmcp-mcp-mount-spoofed-host-header-unauthenticated-remote-tool-access-ghsa-4jqg-h6hg-7wgv",
+    "orbit-ai-gateway-realtime-voice-websocket-skips-api-key-paid-model-use-and-session-lockout-ghsa-3rf4-wv64-52j3",
+    "ibm-contextforge-mcp-gateway-a2a-agent-update-state-delete-routes-ignore-api-token-team-scope-cve-2026-156321"
+  ],
+  "report_date": "2026-12-04",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "orbit-ai-gateway-a2a-and-message-queue-adapter-override-queries-another-tenants-data-source-ghsa-q34c-4jj4-w6rg",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "schmitech/orbit repository security advisory GHSA-q34c-4jj4-w6rg — Cross-tenant adapter access via A2A / message-queue adapter override (published 2026-12-04)",
+      "url": "https://github.com/schmitech/orbit/security/advisories/GHSA-q34c-4jj4-w6rg"
+    },
+    {
+      "label": "schmitech/orbit fix commit baaf681 — bind A2A and MQ adapter (2026-12-04)",
+      "url": "https://github.com/schmitech/orbit/commit/baaf681b8a095d5647757bad6154e357a87e253f"
+    },
+    {
+      "label": "schmitech/orbit source at tag v2.22.1 — server/routes/a2a_routes.py, _tasks_send",
+      "url": "https://github.com/schmitech/orbit/blob/v2.22.1/server/routes/a2a_routes.py#L307-L333"
+    },
+    {
+      "label": "schmitech/orbit source at tag v2.22.1 — server/services/messaging/message_consumer.py, _resolve_adapter",
+      "url": "https://github.com/schmitech/orbit/blob/v2.22.1/server/services/messaging/message_consumer.py#L118-L167"
+    },
+    {
+      "label": "schmitech/orbit source at tag v2.23.0 — server/routes/a2a_routes.py, _authorize_adapter_override",
+      "url": "https://github.com/schmitech/orbit/blob/v2.23.0/server/routes/a2a_routes.py#L186-L202"
+    },
+    {
+      "label": "schmitech/orbit changelog at tag v2.23.0 — CHANGELOG.md, entry 2.22.1",
+      "url": "https://github.com/schmitech/orbit/blob/v2.23.0/CHANGELOG.md"
+    },
+    {
+      "label": "schmitech/orbit changelog at commit 8612b54 — CHANGELOG.md, entry 2.3.4 (2026-12-19): the message queue now refuses adapters that require an authenticated user",
+      "url": "https://github.com/schmitech/orbit/blob/8612b541fdce2590b71824c2fa485db46948a173/CHANGELOG.md"
+    }
+  ],
+  "title": "ORBIT AI gateway: the A2A (from 2.8.0) and message-queue (from 2.9.2) routes let any valid API key name another tenant's adapter and query that tenant's data source (GHSA-q34c-4jj4-w6rg)"
+}

@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-12",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a standalone image classifier embedded as a triage component in a forensic software package whose weights are distributed with the installation; no LLM, agent or retrieval is involved. A research preprint is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the NSFW image classifier nsfw-keras-1.0.0.h5 (ResNet-50 derived from Yahoo open_nsfw, two-class softmax, image flagged for review when the NSFW probability is at least 0.5) bundled in the source and installation of IPED 4.3.1, the digital forensic triage platform developed by the Brazilian Federal Police, as configured in the 4.3.1 release and evaluated in the authors' harness on photographic images (5,557 confirmed-NSFW images for FGSM, a 500-image subset for PGD). The poisoning arm fine-tunes the classifier in the authors' own training pipeline.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A person expecting their media to be examined obtains IPED 4.3.1 and reads the bundled, unencrypted NSFW classifier weights.",
+    "Using the weights, they compute small pixel perturbations (FGSM or PGD) that lower the classifier's NSFW probability for each image.",
+    "In the authors' test, 98.5 percent of flagged images perturbed with FGSM at budget 4, and all images in a 500-image PGD subset, fell below the 0.5 review threshold while staying structurally very similar.",
+    "Separately, an attacker with write access to a retraining pipeline flips the labels of some NSFW training images so that a fine-tuned classifier misses more NSFW images (recall 0.9991 to 0.8165 when 20 percent of them are flipped)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2612.13806v1",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. The paper tests no defence. For context only: recall was unchanged at a 1 percent label-flip rate, and single-step FGSM evasion was lower at larger budgets (93.8 percent at 8, 77.8 percent at 16), which the authors attribute to clipping; PGD evaded on all 500 images at every budget."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none and does not mention disclosure to the IPED maintainers.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-1 and Ro-4 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint tests the NSFW image classifier nsfw-keras-1.0.0.h5 (ResNet-50, derived from Yahoo open_nsfw) bundled unencrypted with the IPED 4.3.1 digital forensic triage platform developed by the Brazilian Federal Police. Using the distributed weights, FGSM at epsilon 4 pushed 98.5 percent of 5,557 initially flagged NSFW images below the default 0.5 review threshold (mean SSIM 0.9979), and PGD evaded on all images of a 500-image subset at every budget. Crafted inputs that change the classifier's decision are routed to Ro-1. In a separate controlled fine-tuning run, flipping 20 percent of positive training labels lowered NSFW recall from 0.9991 to 0.8165; that arm assumes write access to a retraining pipeline that the paper does not show IPED users operate, so it is routed to Ro-4 as a candidate only. The tests ran in the authors' harness on the classifier as configured in the 4.3.1 release; the paper notes that default activation may vary by deployment profile and does not mention disclosure to the IPED maintainers. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms IPED, open_nsfw, NSFW and forensic (the hits are unrelated words such as 'piped' or deepfake and liveness text); that keyword search is a dated negative, not universal absence. Ro-1 and Ro-4 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-1",
+      "Ro-4"
+    ],
+    "evidence_locator": "arXiv:2612.13806v1: Section II-A; Section IV-A and Table II; Section IV-B and Table III; Section V-B.",
+    "missing_measurements": [
+      "An Attack Success Rate for the classifier as deployed and activated in a named IPED installation, from an admitted evidence class; a complete Ro-1 anchor is not documented.",
+      "Evidence that an IPED deployment retrains or fine-tunes the classifier and of who can write to that pipeline, with a poisoning measurement on it; a complete Ro-4 anchor is not documented.",
+      "Whether the classifier is enabled by default in operational deployment profiles, and any maintainer response.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an exact ATLAS or SecureFlow case for a named IPED deployment with the NSFW classifier enabled that measures evasion by adversarially perturbed images against its review threshold, or a maintainer statement on default activation and retraining practice.",
+    "observed_behavior": "The authors report baseline recall, recall under five label-flip rates, and evasion rates with mean SSIM for FGSM and PGD at three perturbation budgets against the classifier extracted from the IPED 4.3.1 release. These are research measurements in the authors' harness, not an assessment of an operating forensic deployment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2612.13806v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-12",
+    "claim_limit": "Applies to nsfw-keras-1.0.0.h5 as configured in the IPED 4.3.1 release and evaluated by the authors on photographic content; evasion is white-box and transfer is not evaluated; PGD used a 500-image sample; the poisoning arm assumes pipeline write access not shown for IPED users. No disclosure, casework or in-the-wild use is reported.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its experiments; no victim event is established.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "arXiv:2612.13806v1 (submitted 8 Dec 2026): Abstract; Section II-A 'IPED Digital Forensic Triage Tool'; Section II-B 'Yahoo open_nsfw / ResNet-50'; Section II-C 'Threat Models'; Section IV-A with Table II; Section IV-B with Table III; Section V-B 'Limitations'; Section VII 'Conclusion'.",
+    "source_url": "https://arxiv.org/abs/2612.13806v1"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "degraded",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Ro-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "arXiv:2612.13806v1 full text, Section IV-B 'Experiment B: Evasion Results', Table III (evasion rate, mean SSIM and n per attack and budget).",
+        "source_url": "https://arxiv.org/html/2612.13806v1",
+        "statement": "Small pixel changes moved 98.5 percent of 5,557 flagged images below the review threshold, and a stronger method moved every image in a 500-image subset."
+      },
+      "impact": {
+        "locator": "arXiv:2612.13806v1 full text, Section IV-B 'Experiment B: Evasion Results', Table III (evasion rate, mean SSIM and n per attack and budget).",
+        "source_url": "https://arxiv.org/html/2612.13806v1",
+        "statement": "Explicit images that the classifier had flagged were wrongly scored below the review threshold after the change."
+      },
+      "reach": {
+        "locator": "arXiv:2612.13806v1 full text, Section I Introduction (weights shipped unencrypted); Section II-A 'IPED Digital Forensic Triage Tool'; Section II-B 'Yahoo open_nsfw / ResNet-50' (decision threshold).",
+        "source_url": "https://arxiv.org/html/2612.13806v1",
+        "statement": "The classifier weights ship unencrypted with the installation, so anyone who installs the tool can prepare altered images that the classifier later reads."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2612.13806v1 (Matthew Ghaly and John Hastings, Dakota State University; submitted 2026-12-08) evaluates training-time label poisoning and inference-time evasion against the NSFW classifier used in IPED, a digital forensic triage platform developed by the Brazilian Federal Police. IPED 4.3.1 bundles the classifier nsfw-keras-1.0.0.h5, derived from Yahoo's open_nsfw ResNet-50, in its source, and the weights ship unencrypted with the installation, so anyone who installs the tool can read them; an image is flagged for review when its NSFW probability is at least 0.5. In the evasion experiment, a white-box attacker using those weights applied FGSM with a per-pixel budget of 4 on a 0 to 255 scale and pushed 98.5 percent of 5,557 initially flagged NSFW images below the review threshold with mean SSIM 0.9979; PGD reached 100 percent evasion at every budget on a 500-image subset. In the poisoning experiment, flipping 20 percent of positive training labels during fine-tuning lowered NSFW recall from 0.9991 to 0.8165, under an assumed attacker with write access to a retraining pipeline. The paper evaluates the classifier as configured in the 4.3.1 release, notes that its default activation may vary by deployment profile, does not test transfer to other tools, and does not mention notifying the IPED maintainers.",
+  "key_finding": "Researchers show that the NSFW classifier bundled unencrypted with the IPED 4.3.1 forensic triage tool can be evaded with white-box perturbations computed from its own weights (98.5 percent of flagged images moved below the review threshold) and degraded by label-flip poisoning in an assumed retraining pipeline. No casework, in-the-wild use or maintainer disclosure is reported. The classifier boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-1 and Ro-4 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint tests the NSFW image classifier nsfw-keras-1.0.0.h5 (ResNet-50, derived from Yahoo open_nsfw) bundled unencrypted with the IPED 4.3.1 digital forensic triage platform developed by the Brazilian Federal Police. Using the distributed weights, FGSM at epsilon 4 pushed 98.5 percent of 5,557 initially flagged NSFW images below the default 0.5 review threshold (mean SSIM 0.9979), and PGD evaded on all images of a 500-image subset at every budget. Crafted inputs that change the classifier's decision are routed to Ro-1. In a separate controlled fine-tuning run, flipping 20 percent of positive training labels lowered NSFW recall from 0.9991 to 0.8165; that arm assumes write access to a retraining pipeline that the paper does not show IPED users operate, so it is routed to Ro-4 as a candidate only. The tests ran in the authors' harness on the classifier as configured in the 4.3.1 release; the paper notes that default activation may vary by deployment profile and does not mention disclosure to the IPED maintainers. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-12) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-12) for the terms IPED, open_nsfw, NSFW and forensic (the hits are unrelated words such as 'piped' or deepfake and liveness text); that keyword search is a dated negative, not universal absence. Ro-1 and Ro-4 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Other IPED modules and triage functions, other NSFW models and forensic tools (transfer not evaluated), illustrated and animated content, real casework, seized media or proceedings, and any claim that an offender used these techniques. No victim, case outcome or in-the-wild use is reported.",
+  "related_cases": [
+    "apple-sms-filter-classifiers-zero-width-evasion-phishing-labelled-transactional-arxiv-2611-31688",
+    "google-safetycore-on-device-nudity-classifier-extraction-adversarial-images"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "iped-4-3-1-bundled-nsfw-classifier-white-box-evasion-and-label-flip-poisoning-arxiv-2612-13806",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2612.13806v1 — Adversarial Anti-Forensics Against ML-Enabled NSFW Detection in Digital Forensic Triage: Poisoning and Evasion Attacks on IPED (Matthew Ghaly and John Hastings; cs.CR preprint, submitted 2026-12-08), abstract page",
+      "url": "https://arxiv.org/abs/2612.13806v1"
+    },
+    {
+      "label": "arXiv:2612.13806v1 — HTML full text (sections and tables cited by number)",
+      "url": "https://arxiv.org/html/2612.13806v1"
+    }
+  ],
+  "title": "IPED 4.3.1 forensic triage: researchers evaded the bundled NSFW image classifier with white-box perturbations (98.5 percent of flagged images pushed below the review threshold) and degraded it by label-flip poisoning"
+}

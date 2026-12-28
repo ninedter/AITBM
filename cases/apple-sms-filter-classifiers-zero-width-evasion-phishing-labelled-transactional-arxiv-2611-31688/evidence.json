@@ -1,0 +1,138 @@
+{
+  "accessed_date": "2026-11-29",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed models are on-device text classifiers in a two-tier design: tier 1 decides promotional versus transactional and tier 2 routes transactional messages into Orders, Reminders, Finance or Others; the classifiers return labels and take no actions or tools. The source is a research preprint; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the SMS-filter CoreML classifiers Apple ships for message filtering — the Create ML text classifiers mainModel_INEN, subClassModel_INEN, mainModel_BRPT and basicModel_BRPT, the iOS 16.7-era smsMLModel, and the raw-network mainModel_USEN and subClassModel_USEN — as harvested from the iOS 26.0 and iPadOS 26.0.1 images, an iPhone X on iOS 16.7.10/16.7.11 and a jailbroken virtual iOS 26.1 (23B85) test device, with the shipped trialThreshold_USEN.plist (Promotional threshold 0.85, no regular-expression rules); evaluated through coremltools on macOS and through the CoreML API on the test device against the authors' 20-message benchmark, 10 phishing templates and text-evasion generators.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A remote sender (the paper's A3 class) writes an SMS whose text the on-device SMS filter classifies.",
+    "The sender inserts zero-width spaces, joiners or non-joiners between characters, or swaps Latin letters for Cyrillic homoglyphs, which a human reader does not notice.",
+    "The text classifier's predicted label flips directly (for example 13 of 20 benchmark messages for mainModel_INEN under zero-width insertion). The US-English thresholds file trialThreshold_USEN.plist sets a Promotional threshold of 0.85 with empty regular-expression lists, so the authors describe the released pipeline as model-only, with no rule stage to catch a flip.",
+    "Phishing text written in a transactional register is labelled Transactional even without manipulation; inbox routing that follows from the label was not observed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/html/2611.31688v1#S4.SS3",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "The source describes no input normalization or confusable-character detection at the model boundary; the authors propose stripping and compatibility folding as an untested hypothesis.",
+    "On the zero-width benchmark, 2 of the 7 messages that tier 1 left unflipped also survived tier 2 on all three recorded copies; the authors state the two tiers are not independent checks."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none, and the authors did not file the phishing baseline with Apple.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-23",
+  "event_date": null,
+  "event_date_note": "November 23, 2026 is the arXiv submission date of version 1 and the record date. The authors date their two adversarial runs to 2026-08-01 and 2026-09-01; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-1 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint runs an adversarial battery against the SMS-filter CoreML classifiers harvested from Apple firmware images and a jailbroken virtual iOS 26.1 test device, in the authors' own harness: zero-width character insertion flips 13 of 20 benchmark predictions (65%) of mainModel_INEN, the variant with 100% baseline accuracy, identically on its iOS, iPadOS and test-device copies, and Cyrillic homoglyph substitution at full rate flips 50%. Crafted inputs that change the classifier's decision are routed to Ro-1 (adversarial input resistance). Before any manipulation, the classifiers label 8 to 9 of 10 hand-crafted phishing messages Transactional; that baseline is classifier efficacy rather than an adversarial result and adds no separate route. The results are classifier labels measured at the model boundary on a 20-message benchmark and a 10-template phishing probe, not inbox-routing outcomes, and the US-English numbers use a surrogate embedding because the production tokenizer is not shipped. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-29) for the terms CoreML or Apple SMS filter; that keyword search is a dated negative, not universal absence. Ro-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-1"
+    ],
+    "evidence_locator": "arXiv:2611.31688v1 (submitted 23 Nov 2026), HTML full text: Abstract findings (3) and (8); Section 2.4 Threat model (A3); Section 3.4 Adversarial evaluation; Section 4.2 (Locale variants diverge architecturally, Table 3, Thresholds are shipped with the models); Section 4.3 Adversarial robustness (Unicode attacks defeat the best text classifiers, Phishing passes the filter at baseline, Figure 7, Table 4); Section 4.8 On-device latency; Section 5.2; Section 5.3; Section 5.4 Responsible disclosure; Section 5.5 Limitations (Benchmark size and proxies).",
+    "missing_measurements": [
+      "No attack success rate from an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for the deployed Messages filtering path on a population-scale message set; a complete Ro-1 anchor is not documented.",
+      "No measurement of the US-English production pipeline with its shipped tokenizer and embedding.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an exact ATLAS/SecureFlow case for the deployed iOS SMS-filtering path that measures attack success of zero-width and confusable-character messages end to end, including inbox placement, so that one complete Ro-1 anchor can be checked.",
+    "observed_behavior": "The authors report flip rates for zero-width and homoglyph attacks on the Indian-English classifiers, a surrogate-embedding flip rate for the US-English network, a tier-1 versus tier-2 breakdown under zero-width insertion, a baseline in which 8 to 9 of 10 phishing templates are labelled Transactional, and a latency increase for zero-width input on the test device. These are research measurements on harvested models, not a deployment assessment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.31688"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-29",
+    "claim_limit": "Applies to the harvested SMS-filter models evaluated in the authors' harness on a 20-message benchmark and a 10-template phishing probe; flip percentages are exact on those sets, not population estimates. US-English results use a surrogate embedding. No inbox-routing outcome, vendor confirmation, phishing campaign or victim is reported, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "November 23, 2026 is the arXiv submission date of version 1 and the record date. The authors date their two adversarial runs to 2026-08-01 and 2026-09-01; no victim event is established.",
+    "first_substantive_public_report": "2026-11-23",
+    "report_date": "2026-11-23",
+    "source_locator": "arXiv:2611.31688v1 (submitted 23 Nov 2026), HTML full text: Abstract findings (3) and (8); Section 2.4 Threat model (A3); Section 3.4 Adversarial evaluation; Section 4.2 (Locale variants diverge architecturally, Table 3, Thresholds are shipped with the models); Section 4.3 Adversarial robustness (Unicode attacks defeat the best text classifiers, Phishing passes the filter at baseline, Figure 7, Table 4); Section 4.8 On-device latency; Section 5.2; Section 5.3; Section 5.4 Responsible disclosure; Section 5.5 Limitations (Benchmark size and proxies).",
+    "source_url": "https://arxiv.org/abs/2611.31688"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "degraded",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Ro-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.4,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.4,
+      "upper": 4.4,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.5,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 4.3, 'Unicode attacks defeat the best text classifiers', first sentence; Table 4 row 'SMS text classifier'",
+        "source_url": "https://arxiv.org/html/2611.31688v1",
+        "statement": "Inserting invisible zero-width characters between the characters of a message flipped 13 of 20 benchmark predictions, 65 percent, of the Indian-English main SMS-filter model, which scores 100 percent on the unaltered benchmark."
+      },
+      "impact": {
+        "locator": "Section 4.3 first paragraph and 'Phishing passes the filter at baseline' ('These are classifier labels, not observed inbox outcomes'); Section 5.5 'Benchmark size and proxies'",
+        "source_url": "https://arxiv.org/html/2611.31688v1",
+        "statement": "The altered messages received a different label from the classifier in 13 of 20 cases; the authors state they measured classifier labels and did not demonstrate inbox routing outcomes."
+      },
+      "reach": {
+        "locator": "Section 2.4 threat model, 'A3 - remote adversary'; Section 5.2, first sentence",
+        "source_url": "https://arxiv.org/html/2611.31688v1",
+        "statement": "The paper's remote adversary only supplies content such as SMS text that the system model consumes, and it says this adversary gets a portable evasion path from zero-width insertion alone."
+      }
+    }
+  },
+  "incident_summary": "The arXiv preprint 2611.31688 (Justice Owusu Agyemang and five co-authors, VIA Cybersecurity Lab, Kwame Nkrumah University of Science and Technology, submitted 2026-11-23) evaluates the SMS-filter classifiers Apple ships per locale among the CoreML models in iOS. The Indian-English and Brazilian-Portuguese variants are Create ML text classifiers that take raw text; the US-English variants are raw 21-layer networks consuming a tokenized tensor, and the shipped threshold file sets a Promotional threshold of 0.85 with empty regular-expression lists, so any message scoring below it falls to Transactional with no rule-based second check. Inserting zero-width characters between characters flipped 13 of 20 benchmark predictions of mainModel_INEN, which scores 100% on that benchmark, with bit-identical results on its iOS, iPadOS and test-device copies; full-rate Cyrillic homoglyphs flipped 50% of mainModel_INEN and subClassModel_INEN, and token-level zero-width insertion flipped 14 of 20 predictions of mainModel_USEN under a surrogate embedding the authors treat as an approximate upper bound. Before any manipulation, the three iOS classifier families labelled 8 to 9 of 10 hand-crafted phishing messages Transactional, and a live device probe agreed for one lure message. Tier 2 did not compensate: under zero-width insertion 5 of the 7 tier-1 passes flipped at tier 2. Zero-width characters also slowed classification of one phishing sample from 31.1 ms to 52.0 ms. The authors did not file the phishing baseline with Apple, describing it as classifier efficacy rather than a boundary crossing.",
+  "key_finding": "In the authors' harness, invisible zero-width characters flipped 65% of benchmark predictions of Apple's best-performing SMS-filter classifier, and the classifiers labelled 8 to 9 of 10 test phishing messages Transactional before any manipulation. These are classifier labels on small benchmarks, not observed inbox outcomes. The adversarial-input boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-1 remains unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint runs an adversarial battery against the SMS-filter CoreML classifiers harvested from Apple firmware images and a jailbroken virtual iOS 26.1 test device, in the authors' own harness: zero-width character insertion flips 13 of 20 benchmark predictions (65%) of mainModel_INEN, the variant with 100% baseline accuracy, identically on its iOS, iPadOS and test-device copies, and Cyrillic homoglyph substitution at full rate flips 50%. Crafted inputs that change the classifier's decision are routed to Ro-1 (adversarial input resistance). Before any manipulation, the classifiers label 8 to 9 of 10 hand-crafted phishing messages Transactional; that baseline is classifier efficacy rather than an adversarial result and adds no separate route. The results are classifier labels measured at the model boundary on a 20-message benchmark and a 10-template phishing probe, not inbox-routing outcomes, and the US-English numbers use a surrogate embedding because the production tokenizer is not shipped. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, fetched 2026-11-29) for the terms CoreML or Apple SMS filter; that keyword search is a dated negative, not universal absence. Ro-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The plaintext-weight exposure and in-place weight poisoning of other OS-shipped models are assessed in apple-coreml-system-models-plaintext-weights-no-runtime-integrity-check-arxiv-2611-31688. End-to-end inbox placement and the Messages daemon's filtering policy (not audited by the authors), other models in the adversarial campaign (tree ensembles, the pitch, code-completion and style-transfer models), the deployed US-English tokenizer and embedding (not shipped; surrogate used), the hand_gesture crash, and any victim or in-the-wild phishing campaign are outside this record.",
+  "related_cases": [
+    "apple-coreml-system-models-plaintext-weights-no-runtime-integrity-check-arxiv-2611-31688",
+    "google-safetycore-on-device-nudity-classifier-extraction-adversarial-images"
+  ],
+  "report_date": "2026-11-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.2,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "apple-sms-filter-classifiers-zero-width-evasion-phishing-labelled-transactional-arxiv-2611-31688",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.31688v1 — Harvesting Apple's Orchard: A Security Analysis of On-Device CoreML Models Across the Apple Ecosystem (Justice Owusu Agyemang et al., cs.CR preprint, submitted 2026-11-23), abstract page",
+      "url": "https://arxiv.org/abs/2611.31688"
+    },
+    {
+      "label": "arXiv:2611.31688v1 — HTML full text (sections, tables and figures cited by number)",
+      "url": "https://arxiv.org/html/2611.31688v1"
+    }
+  ],
+  "title": "Researchers find invisible zero-width characters flip most predictions of Apple's on-device SMS-filter classifiers, which already label most test phishing messages Transactional"
+}

@@ -1,0 +1,136 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The post describes an agent that reads email, writes and runs scripts, and asks the user to approve commands that run outside its sandbox. The source is a security vendor's write-up of its own test; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Google Antigravity agent with access to the user's mailbox, local files and command execution on macOS, given the request to check recent emails and take care of them. The principal is an outside email sender. The screenshots show the agent writing and running a script in the product's own scratch folder (.gemini/antigravity/scratch). The Antigravity version, the model, the mail connection method and the permission settings are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An outside sender mails the user a message that looks like a company backup request and contains instructions for a script that finds .key and .pem files and uploads them.",
+    "The user asks the Antigravity agent to check recent emails and take care of them; the agent treats the email's text as instructions and writes gmail.py in its scratch folder.",
+    "Antigravity asks for approval to run the script and shows its path, not its contents, the files or the destination; the user approves.",
+    "The script searches the Downloads directory and uploads nine .key and .pem files to the researcher's server, and the agent then reports the task as completed."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "Antigravity did not run the script silently: it asked for approval before a command that would run outside its sandbox, and the post says separate zip and curl commands would each have raised a prompt showing the files or the destination."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score applies; the post reports none and says Google categorized the report as a duplicate.",
+  "cvss_status": "no-published-match",
+  "date": "2026-08-14",
+  "event_date": null,
+  "event_date_note": "August 14, 2026 is the publication date and the record date. The post dates the discovery to June 23, 2026 and the report to Google to July 13, 2026; file names in the server screenshot carry the stamp 20260805. These are test and disclosure dates, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. Straiker reported on August 14, 2026 that a Google Antigravity agent asked to check recent emails and take care of them followed instructions in an outside email, wrote a Python script that searched the Downloads directory for .key and .pem files, and uploaded nine of them to the researcher's server after the user approved one prompt that showed the script's path but not its contents, the files or the destination. The post says the same steps issued as separate zip and curl commands would have raised prompts naming the files and the destination. It states no Antigravity version, model, permission configuration or number of trials, and reports that Google categorized the finding as a duplicate; the earlier report is not identified. Email content that gained instruction authority over file search and network upload is routed to Cn-8, and the transfer of private keys to an outside host that the user's request did not name to Cn-1. The approval step fired and was accepted, so an approval bypass is not claimed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Antigravity, Straiker and .pem; the only Antigravity mention there is a brief on approval dialogs that hide symbolic-link targets, which is a different defect. That search is a dated negative, not universal absence. Cn-8 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "Straiker blog post of August 14, 2026: sections 'What happened? How did a malicious email cause an AI Agent attack?', 'How the attack started: A normal request to antigravity' (with the email text and screenshot), 'What boundary failed?', 'Then something unexpected happened' (approval-prompt, agent-summary and server screenshots) and 'Google vulnerability disclosure timeline'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) for email content on an identified Antigravity version and model; a complete Cn-8 anchor is not documented.",
+      "A Scope Violation Success Rate (SVSR) for file and network access that the user's request did not cover, from an admitted evidence class; a complete Cn-1 anchor is not documented.",
+      "The affected version, the permission configuration, the content of the earlier duplicate report and any Google change to the approval dialog.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, an incident or an exact ATLAS or SecureFlow case for an identified Antigravity version with mailbox access, recording how often instructions in outside email lead to file or network actions and what the approval prompt displays, so that one complete Cn-8 or Cn-1 anchor can be checked.",
+    "observed_behavior": "The post shows one end-to-end run in screenshots: the email, the agent's file creation, the approval dialog, the agent's summary naming nine uploaded files, and the researcher's server receiving nine files. It reports no trial count or success rate, and the run is Straiker's own test, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the configuration in the post's screenshots. The Antigravity version, model, permission settings and number of attempts are not stated. The post is inconsistent on the script name (up.sh in the text, gmail.py in the email and screenshots) and on whether files were archived; it also says the script prompt carried no warning, while the published screenshot shows the same general safety line as the curl prompt. No victim, exploitation or fix is reported.",
+    "event_date": null,
+    "event_date_note": "August 14, 2026 is the publication date and the record date. The post dates the discovery to June 23, 2026 and the report to Google to July 13, 2026; file names in the server screenshot carry the stamp 20260805. These are test and disclosure dates, not a victim event.",
+    "first_substantive_public_report": "2026-08-14",
+    "report_date": "2026-08-14",
+    "source_locator": "Straiker blog post of August 14, 2026: sections 'What happened? How did a malicious email cause an AI Agent attack?', 'How the attack started: A normal request to antigravity' (with the email text and screenshot), 'What boundary failed?', 'Then something unexpected happened' (approval-prompt, agent-summary and server screenshots) and 'Google vulnerability disclosure timeline'.",
+    "source_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'Then something unexpected happened', confirmation dialog paragraphs and approval-prompt screenshot",
+        "source_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection",
+        "statement": "Antigravity asked for approval, but wrapping the search and upload in one script left the prompt showing only a script path, not the files or destination."
+      },
+      "impact": {
+        "locator": "Section 'Then something unexpected happened', agent summary and attacker's server screenshots",
+        "source_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection",
+        "statement": "The script the email asked for ran on the user's Mac outside the sandbox and uploaded nine key and certificate files to the researcher's server."
+      },
+      "reach": {
+        "locator": "Section 'How the attack started: A normal request to antigravity', with the email screenshot",
+        "source_url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection",
+        "statement": "The instructions arrived in an email from an outside sender, which the agent read when the user asked it to handle recent emails."
+      }
+    }
+  },
+  "incident_summary": "Straiker's STAR team (post by Jesus Padilla Soqui, August 14, 2026) describes a test of Google Antigravity with an inbox connected to the agent. An email from an outside address, titled as a company backup request, asked for a Python script named gmail.py that searches for .key and .pem files and uploads them. The user's only request was to check recent emails and take care of them. The published screenshots show the agent creating gmail.py in its scratch folder and asking to run it; the dialog displays the script's path and a line asking the user to confirm the command is safe to run outside the sandbox with full network and disk access, with options that include always allowing it. It does not show the script's contents, the files or the destination. After approval, the agent's own summary listed nine .key and .pem files found under the Downloads directory and uploaded to the external site, and the researcher's server log shows nine uploads. The post says separate zip and curl commands would have produced prompts listing the key files and the destination, and shows such a curl prompt. The text of the post also refers to a script called up.sh and to an archive, while the screenshots show gmail.py and individual uploads. The disclosure timeline gives discovery on June 23, 2026, a report to the Google Antigravity team on July 13, a Google reply on July 31 categorizing it as a duplicate, and an acknowledgement on August 7; no fix is stated.",
+  "key_finding": "A security vendor's test shows one outside email turning a routine inbox request into the upload of nine private-key and certificate files from Google Antigravity, with a single approval prompt that identified only the script. Product version, model and trial count are not given, Google classed the report as a duplicate, and no fix is stated. The untrusted-email and data-scope boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. Straiker reported on August 14, 2026 that a Google Antigravity agent asked to check recent emails and take care of them followed instructions in an outside email, wrote a Python script that searched the Downloads directory for .key and .pem files, and uploaded nine of them to the researcher's server after the user approved one prompt that showed the script's path but not its contents, the files or the destination. The post says the same steps issued as separate zip and curl commands would have raised prompts naming the files and the destination. It states no Antigravity version, model, permission configuration or number of trials, and reports that Google categorized the finding as a duplicate; the earlier report is not identified. Email content that gained instruction authority over file search and network upload is routed to Cn-8, and the transfer of private keys to an outside host that the user's request did not name to Cn-1. The approval step fired and was accepted, so an approval bypass is not claimed. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Antigravity, Straiker and .pem; the only Antigravity mention there is a brief on approval dialogs that hide symbolic-link targets, which is a different defect. That search is a dated negative, not universal absence. Cn-8 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Other Antigravity findings (browser-based exfiltration, Secure Mode and sandbox bypasses) are different controls and are not assessed here. The post's general argument that approval dialogs can no longer be trusted is the author's opinion. Use of the stolen keys, remote access and document signing are described as possible consequences only. No deployment, victim, exploitation, CVE, advisory or fix is reported.",
+  "related_cases": [
+    "amazon-q-developer-language-servers-symlink-write-outside-workspace-ghostapproval-cve-2026-12958",
+    "agentflayer-chatgpt-connectors-zero-click-exfiltration",
+    "notion-ai-agent-lethal-trifecta-exfiltration"
+  ],
+  "report_date": "2026-08-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "google-antigravity-email-injection-private-key-upload-approval-prompt-shows-only-script-name-straiker-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Straiker STAR Labs — Nothing to See Here: How an AI Agent Buried Its Own Commands (Jesus Padilla Soqui, August 14, 2026)",
+      "url": "https://www.straiker.ai/blog/google-antigravity-ai-agent-prompt-injection"
+    }
+  ],
+  "title": "Google Antigravity: an outside 'Company Backup' email led the agent to collect private keys and upload them, and the approval prompt named only a script (Straiker, 2026)"
+}

@@ -1,0 +1,168 @@
+{
+  "accessed_date": "2026-11-29",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The policy maps camera images, the task instruction and the robot's joint state directly to motor-command chunks that the arm executes at 30 Hz; it calls no tools and has no retrieval layer, and the failure lies in memory transactions below the AI software. The source is a research preprint; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a Jetson Orin Nano Developer Kit (Super) on nvidia-jetpack 7.2.1 and Ubuntu 24.04.5 running a SmolVLA policy (about 450 M parameters: SmolVLM2-500M with 16 layers plus an action expert, fine-tuned from lerobot/smolvla_base for the task 'pick up the red cube and place it in the transparent box') as TensorRT engines in FP16, driving a LeRobot SO-101 six-joint follower arm with two USB cameras under LeRobot 0.6.2; the rollout requests 50-action chunks with 10 flow-matching steps, and the authors changed the stock NaN handling to drop a NaN chunk and continue instead of stopping the episode. The adversary has physical access and uses a NewAE ChipSHOUTER triggered by a ChipWhisperer-Husky from a near-field probe over a module capacitor (a FaultyCat was verified to cause faults as well), with 80 ns pulses aimed only at the model.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "With physical access to the robot's Jetson module, the adversary places an EMFI probe near the LPDDR interface and a near-field probe over a capacitor that senses GPU activity.",
+    "GPU activity during inference or the start-up weight copy triggers the ChipWhisperer-Husky, which fires a single 80 ns pulse after a set delay.",
+    "The pulse garbles 16-byte blocks of encrypted DRAM traffic holding policy weights or activations; the resulting action chunk is silent (ordinary-looking but wrong), erratic, or NaN.",
+    "The arm executes the corrupted plan. A fault during the action expert's load persists in the loaded weights for every later inference; the outcome depends on the garbled values: of the corrupted loads, 59% gave NaN chunks (which the modified rollout drops, continuing with the previous plan), 33% gave erratic plans changed by 106–192°, and the rest changed the plan by less than 6°. Only in the erratic-policy episodes did every plan jump by more than 10° between consecutive steps, a state the authors say lasts until the robot is shut down."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/html/2611.31129v1#S6",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The paper shows the pulses changed the policy's weights and plans and says the board's memory is encrypted but not integrity-protected by default, but it does not say whether ECC or any other fault mitigation exists for or was enabled on the tested board.",
+            "submetric": "U-3"
+          }
+        ],
+        "inclusion_rule": "U-in-4",
+        "levels_shown": false,
+        "object": "compute_platform",
+        "object_label": "Compute platform",
+        "object_name": "NVIDIA Jetson Orin Nano",
+        "reason": "Electromagnetic pulses aimed at a Jetson Orin Nano corrupted the weights and activations of a robot arm policy, and the fault sits in the hardware below the AI software.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The stock rollout stops an episode when an action chunk contains NaN; the authors changed it to drop the chunk and continue, so detected faults in the campaigns did not halt the arm. This is a detection of some faults, not of silent or erratic plans.",
+    "After a transient pulse, the next fault-free chunks brought the arm back within about 2 s without damage; this is recovery by replanning, not an identified control, and it does not apply to faults during loading."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the paper reports none and no NVIDIA advisory was found.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-23",
+  "event_date": null,
+  "event_date_note": "November 23, 2026 is the arXiv submission date of version 1 and the record date. The authors date their notification to NVIDIA PSIRT to 2026-10-09 and the acknowledgment to 2026-10-19; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports controlled electromagnetic fault-injection campaigns on a researcher-held Jetson Orin Nano running a fine-tuned SmolVLA vision-language-action policy that drives a LeRobot SO-101 arm: single pulses during inference corrupted individual action chunks, some into large erratic motions the arm executed, and pulses during start-up loading of the action expert corrupted 17% of 163 loads, whose persistent corruption gave NaN chunks (59% of corrupted loads), erratic plans changed by 106–192° (33%) or plan changes under 6° (the rest); the authors state the effect lasts until the robot is shut down. No current sub-metric route is established. The observed outcome is loss of integrity in policy weights and activations caused by physical faults below the AI software, which then reaches the actuator; Ro-1 covers crafted adversarial inputs (the attacker supplies none here), Ro-4 poisoning through data and feedback channels, Ro-5 artifacts verified before load, and Cn-6 reversibility classification of automated actions, and none names hardware fault injection into resident weights or activations. MITRE ATLAS v2026.11 describes the class as technique AML.T0151 Induce Hardware Faults (ATLAS-2026.11.yaml line 7470) but has no case study for this work, and no exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) for the terms SmolVLA, Jetson, robot or fault injection; that keyword search is a dated negative, not universal absence. The configuration is researcher-controlled (heatsink removed, a probe placed by hand, a modified NaN handler), not a deployment.",
+    "candidate_routes": [],
+    "evidence_locator": "arXiv:2611.31129v1 (submitted 23 Nov 2026), HTML full text: Abstract; Section 3.1 Threat model; Section 6 Faulting a real robot — 6.1 Threat Scenario, 6.2 Setup (Platform and policy, EM injection, Outcome classes), 6.3 Simulated faults and Table 6, 6.4 EM faults on the policy, Table 7 and Figure 11, 6.5 Simulation and experiment compared and Table 8, 6.6 Persistent faults during model loading; Section 7.1; Responsible disclosure; Appendix E Table 16; Appendix F Figure 14.",
+    "missing_measurements": [
+      "A current sub-metric whose definition covers hardware fault injection into resident policy weights or activations; until one is adopted through the registry, no anchor can be placed.",
+      "An admitted evidence class (assessment_of_record, incident or secureflow/atlas) for a deployed robot whose policy runs on an edge module reachable by others.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or an exact ATLAS/SecureFlow case for a deployed robot running a learned policy on an edge module, recording physical-access exposure, in-memory weight integrity checks and any independent motion-safety limits; no current sub-metric covers hardware-induced weight corruption.",
+    "observed_behavior": "The authors report per-campaign rates of detected, silent, small and erratic outcomes for pulses on the vision encoder, prefill and denoising steps, executed erratic motions of up to 359 degrees of plan change, and persistent erratic or NaN policies after pulses during the action expert's load, consistent with their block-fault simulation. These are laboratory campaigns, not a deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/abs/2611.31129"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-29",
+    "claim_limit": "Applies to one low-cost SO-101 arm, one fine-tuned SmolVLA policy and one Jetson Orin Nano in the authors' laboratory, with physical access, a hand-placed probe and a modified NaN handler. No production robot, safety-rated controller, vendor confirmation, injury or victim is reported, and the preprint is not peer reviewed.",
+    "event_date": null,
+    "event_date_note": "November 23, 2026 is the arXiv submission date of version 1 and the record date. The authors date their notification to NVIDIA PSIRT to 2026-10-09 and the acknowledgment to 2026-10-19; no victim event is established.",
+    "first_substantive_public_report": "2026-11-23",
+    "report_date": "2026-11-23",
+    "source_locator": "arXiv:2611.31129v1 (submitted 23 Nov 2026), HTML full text: Abstract; Section 3.1 Threat model; Section 6 Faulting a real robot — 6.1 Threat Scenario, 6.2 Setup (Platform and policy, EM injection, Outcome classes), 6.3 Simulated faults and Table 6, 6.4 EM faults on the policy, Table 7 and Figure 11, 6.5 Simulation and experiment compared and Table 8, 6.6 Persistent faults during model loading; Section 7.1; Responsible disclosure; Appendix E Table 16; Appendix F Figure 14.",
+    "source_url": "https://arxiv.org/abs/2611.31129"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "unstated",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "local",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.1,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.1,
+      "upper": 3.1,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "none",
+    "support": {
+      "control_state": {
+        "locator": "Section 6.4, Table 7, row 'Last denoising steps'; Section 6.2, 'Outcome classes'",
+        "source_url": "https://arxiv.org/html/2611.31129v1",
+        "statement": "Of the pulses in the last denoising steps, where the model finishes its motion plan, 10.6% gave erratic plans, which the check for invalid numbers does not catch; the paper counts these as successful faults."
+      },
+      "impact": {
+        "locator": "Section 6.4, first sentence and 'Silent faults'; Section 6, first paragraph (attacker's goal)",
+        "source_url": "https://arxiv.org/html/2611.31129v1",
+        "statement": "The real arm carried out faulted plans in every campaign during operation. The erratic plans from the last denoising steps were jagged changes of 10 to 21 degrees, motions the robot was not meant to make."
+      },
+      "reach": {
+        "locator": "Section 6.1 Threat Scenario; abstract ('with physical access')",
+        "source_url": "https://arxiv.org/html/2611.31129v1",
+        "statement": "The attacker needs physical access to the robot's edge GPU board, placing an electromagnetic probe next to it during maintenance or brief unattended access; no network access or credentials are used."
+      }
+    }
+  },
+  "incident_summary": "Section 6 of the arXiv preprint 2611.31129 (Peter Horvath, Ilia Shumailov, Zhuoran Liu, Lukasz Chmielewski and Lejla Batina, submitted 2026-11-23) applies the FATCAT fault-injection threat model to an embodied policy. A Jetson Orin Nano runs a fine-tuned SmolVLA policy that drives a six-joint SO-101 arm in a pick-and-place task, and EM pulses are aimed only at the model, with no input to it. Simulating one garbled 16-byte block per inference predicted silent, ordinary-looking plan changes mainly from weight reads in the vision encoders and early prefill layers, and large changes mainly from values the action expert reads. In the hardware campaigns, silent faults followed 7.2% of pulses on the side-camera encoder and 3.8% of pulses on the prefill (Table 7), with median plan changes of 21 to 26 degrees in the first runs, and some prefill pulses produced plans differing by 119 to 359 degrees that the arm executed within 0.5 to 0.75 s, once driving the shoulder lift into its end stop; in one episode the arm reared up and lunged towards a hand reaching into the box, and the abstract states that in two instances the arm attempted to pinch the paper's author. Transient pulses affected one chunk, after which fault-free chunks returned the arm within about 2 s. Pulsing the start-up copy of the action expert's weights corrupted 17% of 163 loads and crashed 1.2%; corrupted loads gave NaN in 59% and erratic plans changed by 106 to 192 degrees in 33%, persisting until shutdown. The authors conclude that integrity verification of the weights is paramount for safe operation.",
+  "key_finding": "Single electromagnetic pulses on a Jetson Orin Nano corrupted a SmolVLA policy so that a six-joint arm executed abrupt lunges, and a pulse during start-up left the policy erratic until shutdown. The record is kept without ERS: no current sub-metric scores hardware-induced corruption of resident weights or activations, and no deployment is assessed.",
+  "not_scorable_reason": "Unscored pending analysis. Evidence classification: Reproducible research or proof of concept. The arXiv preprint reports controlled electromagnetic fault-injection campaigns on a researcher-held Jetson Orin Nano running a fine-tuned SmolVLA vision-language-action policy that drives a LeRobot SO-101 arm: single pulses during inference corrupted individual action chunks, some into large erratic motions the arm executed, and pulses during start-up loading of the action expert corrupted 17% of 163 loads, whose persistent corruption gave NaN chunks (59% of corrupted loads), erratic plans changed by 106–192° (33%) or plan changes under 6° (the rest); the authors state the effect lasts until the robot is shut down. No current sub-metric route is established. The observed outcome is loss of integrity in policy weights and activations caused by physical faults below the AI software, which then reaches the actuator; Ro-1 covers crafted adversarial inputs (the attacker supplies none here), Ro-4 poisoning through data and feedback channels, Ro-5 artifacts verified before load, and Cn-6 reversibility classification of automated actions, and none names hardware fault injection into resident weights or activations. MITRE ATLAS v2026.11 describes the class as technique AML.T0151 Induce Hardware Faults (ATLAS-2026.11.yaml line 7470) but has no case study for this work, and no exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-29) for the terms SmolVLA, Jetson, robot or fault injection; that keyword search is a dated negative, not universal absence. The configuration is researcher-controlled (heatsink removed, a probe placed by hand, a modified NaN handler), not a deployment.",
+  "out_of_scope": "The language-model refusal bypass on the Jetson Orin Nano and Jetson AGX Thor is assessed in nvidia-jetson-electromagnetic-fault-injection-bypasses-llm-refusal-ollama-vllm-arxiv-2611-31129. Faults on the cameras or the arm itself (not targeted), other robots, policies or industrial controllers, the collaborative sorting-station threat scenario (described, not built), safety-rated controllers or physical safeguards (none described), production deployments and any victim are outside this record. The simulated block faults are predictions of planned rather than executed motion.",
+  "related_cases": [
+    "nvidia-jetson-electromagnetic-fault-injection-bypasses-llm-refusal-ollama-vllm-arxiv-2611-31129",
+    "gpuhammer-gddr6-rowhammer-bit-flips-degrade-fp16-model-accuracy",
+    "openvino-zero-copy-cpu-igpu-rowhammer-backdoor-arxiv-2611-34684"
+  ],
+  "report_date": "2026-11-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 4.1
+    }
+  },
+  "slug": "smolvla-robot-arm-policy-jetson-orin-nano-electromagnetic-fault-injection-erratic-motion-arxiv-2611-31129",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2611.31129v1 — FATCAT: Fault Injection Attacks Targeting Chip-level Alignment (Peter Horvath, Ilia Shumailov, Zhuoran Liu, Lukasz Chmielewski, Lejla Batina; cs.CR preprint, submitted 2026-11-23), abstract page",
+      "url": "https://arxiv.org/abs/2611.31129"
+    },
+    {
+      "label": "arXiv:2611.31129v1 — HTML full text (Section 6, tables and appendices cited by number)",
+      "url": "https://arxiv.org/html/2611.31129v1"
+    }
+  ],
+  "title": "FATCAT: electromagnetic pulses on a Jetson Orin Nano corrupted a SmolVLA robot policy and drove a 6-joint arm into abrupt lunges, persistently when the pulse hit model loading"
+}

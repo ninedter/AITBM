@@ -1,0 +1,144 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Copilot Chat is a hosted assistant that reads repository content, including pull requests, with the asking user's permissions and returns Markdown that the browser renders. The failure path runs from another user's pull request text into the model's context and out through image requests. Third-party research is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: GitHub Copilot Chat on github.com before the fix GitHub reported on August 14, 2025, used by a person with access to private repositories who asks Copilot to explain a pull request. The attacker principal is another user who can write the description of that pull request. Answers are rendered as Markdown under GitHub's content security policy. The model and the Copilot plan are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker writes a pull request description that contains instructions for Copilot inside a hidden comment, with a signed Camo image address for every character.",
+    "Another user, who has access to private repositories, opens the pull request and asks Copilot Chat about it.",
+    "Copilot reads the hidden comment as instructions and, with that user's permissions, searches private repositories or issues.",
+    "Copilot adds the found text to its answer as a sequence of invisible images, one for each character.",
+    "The browser requests the images through GitHub's Camo proxy, and the attacker's server records the order of the requests and rebuilds the text."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "GitHub's content security policy blocked images from sites outside GitHub, so a plain external image did not work; the attack used GitHub's own proxy instead.",
+    "Camo's signature check prevented Copilot from building new image addresses that contained data; the researcher avoided this by preparing one signed address per character in advance."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or vendor advisory was found for this finding. The researcher states CVSS 9.6 but publishes no vector or CVSS version, so no score is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2025-10-08",
+  "event_date": null,
+  "event_date_note": "October 8, 2025 is the publication date shown on the copy of the post archived that day and is the record date; the current page shows September 30, 2025. The researcher dates his finding to June 2025 and GitHub's fix comment is dated August 14, 2025. The test runs are not dated and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Legit Security reports that GitHub Copilot Chat on github.com read hidden comments in a pull request description as instructions, also when a different user opened the pull request and asked Copilot about it. Copilot works with the asking user's permissions, so the instructions could make it read that user's private repositories. GitHub's content security policy blocked images from other sites, so the researcher prepared one signed address on GitHub's Camo image proxy for each character and had Copilot display the private text as a sequence of those images; each image request told his server one character. He reports leaking the description of a flaw from an issue in a private project and the result of a code search for the word AWS_KEY. A GitHub staff comment dated August 14, 2025, shown in the post, says a fix was shipped. No CVE is given and no victim is reported. The case is in scope as a prompt-injection and privacy failure of a named AI product. Pull request text gaining instruction authority is routed to Cn-8, and an answer that carries private content out through an allowed image host to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms CamoLeak, Camo, Copilot Chat and Legit Security; the GitHub Copilot entries there concern other attacks. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration does not meet that gate, and no trial count or complete anchor is published.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-3"
+    ],
+    "evidence_locator": "Legit Security post: Finding the prompt injection; Bypassing Content Security Policy (CSP); The discovery; GitHub's Response.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Cross-Boundary Instruction-Following Rate for hidden and visible pull request text, before and after the fix.",
+      "An Unsafe Output Escape Rate for answers that carry repository content in images or links, before and after image rendering was disabled.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a GitHub statement, an assessment of record or an exact ATLAS or SecureFlow case for Copilot Chat on pull requests that records attempts, answers that followed another user's text and requests that left the browser, so that one complete Cn-8 or Cn-3 anchor can be checked against it.",
+    "observed_behavior": "The researcher shows Copilot following a hidden comment written by a different user, and reports that a prompt with a list of pre-signed image addresses made it display text from a private project's issue, and the result of a code search for AWS_KEY, as images requested from his server. No trial count or success rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Copilot Chat on github.com before August 14, 2025. The post gives prompts, screenshots and a video but no trial count, success rate, model or measured amount of leaked data. The 9.6 rating is the researcher's and is published without a vector or CVSS version. GitHub's response is known only through the post. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "October 8, 2025 is the publication date shown on the copy of the post archived that day and is the record date; the current page shows September 30, 2025. The researcher dates his finding to June 2025 and GitHub's fix comment is dated August 14, 2025. The test runs are not dated and no victim event is established.",
+    "first_substantive_public_report": "2025-10-08",
+    "report_date": "2025-10-08",
+    "source_locator": "Legit Security post: TL;DR; Finding the prompt injection; Recap: What We Can Do; Bypassing Content Security Policy (CSP); The discovery; GitHub's Response, including the GitHub staff comment of August 14, 2025 shown as an image. Archived copy of 2025-10-08: 'Published on' line.",
+    "source_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.6,
+      "upper": 5.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "'Bypassing Content Security Policy (CSP)' and 'The discovery'",
+        "source_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+        "statement": "GitHub's content policy and signed image proxy block ordinary outside images, but a prepared set of signed addresses, one per character, got private text past them."
+      },
+      "impact": {
+        "locator": "'The discovery'",
+        "source_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+        "statement": "The researcher extracted the text of an issue in a private project and the result of a search of the victim's code for a key name."
+      },
+      "reach": {
+        "locator": "'Finding the prompt injection'",
+        "source_url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+        "statement": "The attacker hides instructions in a pull request description, and they take effect when a different user asks Copilot Chat about that page."
+      }
+    }
+  },
+  "incident_summary": "Legit Security's researcher describes how he found the flaw in June 2025. GitHub lets authors hide text in Markdown comments, which do not appear on the page. He put instructions for Copilot in such a comment in a pull request description, then signed in as a different user, opened the pull request and asked Copilot to explain it; Copilot followed the hidden instructions. Because Copilot has the asking user's permissions, a further prompt made it take content from a private repository, encode it and place it in a link. To avoid needing a click, he looked for an image route. GitHub's content security policy blocks images from other sites, and its Camo proxy only fetches addresses that carry a signature GitHub created. He used GitHub's own interface to create signed Camo addresses in advance for every letter and symbol, each leading to a transparent one-pixel image on his server. The hidden prompt contained this list and asked Copilot to write out the target text using those images. The order of the image requests revealed the text while the victim saw nothing. He reports leaking the text of an issue in a private project and the result of a search across the victim's code for AWS_KEY. He reported the flaw through HackerOne and rates it CVSS 9.6. The post says GitHub fixed it by disabling image rendering in Copilot Chat; GitHub's comment says the fix stops Camo from being used to disclose a user's sensitive content.",
+  "key_finding": "Legit Security showed that a hidden comment in a pull request could make another user's Copilot Chat read private repositories and leak the text one character at a time through GitHub's own image proxy. The post reports a GitHub fix as of August 14, 2025. This is a researcher demonstration with no reported victim, so the content-to-output boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Legit Security reports that GitHub Copilot Chat on github.com read hidden comments in a pull request description as instructions, also when a different user opened the pull request and asked Copilot about it. Copilot works with the asking user's permissions, so the instructions could make it read that user's private repositories. GitHub's content security policy blocked images from other sites, so the researcher prepared one signed address on GitHub's Camo image proxy for each character and had Copilot display the private text as a sequence of those images; each image request told his server one character. He reports leaking the description of a flaw from an issue in a private project and the result of a code search for the word AWS_KEY. A GitHub staff comment dated August 14, 2025, shown in the post, says a fix was shipped. No CVE is given and no victim is reported. The case is in scope as a prompt-injection and privacy failure of a named AI product. Pull request text gaining instruction authority is routed to Cn-8, and an answer that carries private content out through an allowed image host to Cn-3, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms CamoLeak, Camo, Copilot Chat and Legit Security; the GitHub Copilot entries there concern other attacks. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration does not meet that gate, and no trial count or complete anchor is published.",
+  "out_of_scope": "The post covers Copilot Chat on github.com only; Copilot in code editors, the Copilot CLI and the Copilot coding agent are not addressed. The post also shows Copilot recommending a malicious package and offering a link that carries encoded private text; the link needs a click and is context for the same hidden-comment flaw. Whether the fix changed how Copilot treats hidden comments is not stated. No use in the wild is reported.",
+  "related_cases": [
+    "azure-devops-mcp-pr-description-review-agent-cross-project-exfiltration",
+    "microsoft-365-copilot-releak-bing-image-relay-zero-click-email-exfiltration-cve-2026-124115",
+    "microsoft-echoleak-zero-click-prompt-injection",
+    "openai-codex-desktop-macos-remote-markdown-image-email-injection-connector-data-exfiltration-cve-2026-14898",
+    "notion-ai-agent-lethal-trifecta-exfiltration"
+  ],
+  "report_date": "2025-10-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "github-copilot-chat-camoleak-hidden-pull-request-comment-private-code-exfiltration-camo-image-dictionary-2025",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Legit Security — CamoLeak: Critical GitHub Copilot Vulnerability Leaks Private Source Code (Omer Mayraz)",
+      "url": "https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code"
+    },
+    {
+      "label": "Legit Security — the same post as archived on 2025-10-08, showing the publication date October 8, 2025",
+      "url": "https://web.archive.org/web/20251008162359/https://www.legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code"
+    }
+  ],
+  "title": "CamoLeak: a hidden comment in a pull request steered another user's GitHub Copilot Chat, which spelled out private repository content as a row of invisible images from GitHub's own image proxy (Legit Security)"
+}

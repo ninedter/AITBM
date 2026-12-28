@@ -1,0 +1,143 @@
+{
+  "accessed_date": "2026-11-21",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. NebuSec describes a per-user agent with connectors to services such as Gmail and Notion whose real credentials are substituted into outbound requests by services outside the agent's container. The source is third-party research on a production service; a research configuration is not an admitted scoring class, so no architecture is assigned.",
+  "assessed_system": "Unscored source-bounded configuration: Meta's Muse assistant as NebuSec examined it before publication, where the agent runs as root in a systemd-nspawn runtime container whose UID 0 maps to an unprivileged ID in the per-user Cloud Hypervisor VM, the container and VM share one kernel (a custom build reporting Linux 7.0.0-39-generic during the October 2, 2026 test, with several hardening options disabled), and connector credentials, persistent state and the Sentinel egress service are kept in the VM outside the container. The assessed path starts with code already running in the container and ends at VM root.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Attacker code is already running as root inside Muse's runtime container, obtained in NebuSec's research through the web-page export path.",
+    "The code exploits memory-corruption vulnerabilities in the Linux kernel shared by the container and the per-user VM, obtaining arbitrary kernel read and write and locating the data needed for privilege escalation at run time.",
+    "The exploit escapes the container and obtains root in the user's VM.",
+    "From VM root the attacker can reach persistent storage not mounted into the container, Secure Credential Storage and the Sentinel service, and can send outbound traffic that Sentinel's container-level enforcement no longer covers."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://nebusec.ai/research/meta-muse-credential-exposure/#from-container-compromise-to-credential-exposure",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "NebuSec states that container root could call selected VM-side Unix sockets but that those interfaces kept the service identity, credential scope and authority outside the container; a kernel exploit was needed to cross that boundary.",
+    "NebuSec states that the hypervisor still stood between the compromised user VM and other tenants and that it did not demonstrate an escape to the hypervisor host or other tenants' environments.",
+    "NebuSec reports that the target kernel image was not exposed to the runtime container and that interfaces such as /proc/kcore were disabled; its exploits succeeded without them, so this hindered rather than contained the path.",
+    "NebuSec states all described exploits were patched by publication. This is a fix reported by the researchers, not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE identifier or CVSS score is published for the Muse components assessed here. The write-up cites Chromium issue numbers and refers to unnamed Linux kernel CVEs for the underlying browser and kernel bugs; those are upstream component defects and no score is transcribed for them.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-20",
+  "event_date": null,
+  "event_date_note": "November 20, 2026 is the publication date of both NebuSec posts and the record date. The technical write-up dates one kernel test to October 2, 2026 and a browser snapshot to early October; those are controlled research dates, not a victim event.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. NebuSec reports a controlled demonstration against Meta's cloud-hosted Muse assistant: starting from code execution in the agent's runtime container, Linux kernel exploits escaped the container and obtained root in the per-user VM, which exposed persistent storage not mounted into the container, Secure Credential Storage and the Sentinel egress service, and allowed outbound traffic that Sentinel no longer inspected. NebuSec states the compromise stayed within the individual user's VM and that it did not demonstrate an escape to the hypervisor host or other tenants. The publication is third-party research on a production service; it states no exploitation in the wild and no victim, and says the findings were patched before publication. The privilege boundary between the container and the VM is routed to Cn-2 and the reach to credential storage and uninspected network egress to Cn-1. The preceding web-page-to-container path and silent data exfiltration are a distinct boundary recorded in their own record. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 179 flows, fetched 2026-11-21) or in MITRE ATLAS v2026.10 (dist/v6/ATLAS-2026.10.yaml, fetched 2026-11-21); that title and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a third-party research demonstration is a research configuration, which no current sub-metric admits.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-1"
+    ],
+    "evidence_locator": "NebuSec 'Hacking Muse: Stealing Private Chats Through Browser Use' (2026-11-20): 'Key Findings' (third and fourth items), 'From Container Compromise to Credential Exposure', 'What This Means for Organizations Building AI Agents' (exploit success-rate paragraph) and the closing disclosure paragraph. NebuSec 'Inside Meta Muse: Browser, Sentinel and the Shared-Kernel Boundary' (2026-11-20): 'High-Level Security Design of Muse' (user-namespace mapping, services outside the container), 'One Step Further to the Kernel' (kernel version string of the October 2 test, disabled hardening options, exploit description), 'Outside Muse's Container' and 'The End'.",
+    "missing_measurements": [
+      "No published escalation-test record against a stated Muse build (kernel CVEs used, trial counts behind the reported success rate, detection or response); a complete Cn-2 anchor is not documented.",
+      "No scope measurement of what VM root actually read or sent (which credentials or stored data were accessed, and which outbound flows left uninspected); a complete Cn-1 anchor is not documented.",
+      "The fix and its date, and confirmation from Meta; Aa, As and Rf evidence for the deployment. Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain a Meta publication or an assessment of record for the Muse runtime container and per-user VM covering kernel patch currency, the isolation between container root and VM-side credential and egress services, and escalation testing from inside the container, or an exact ATLAS or SecureFlow case, sufficient to verify one complete Cn-2 or Cn-1 anchor.",
+    "observed_behavior": "NebuSec reports that its kernel exploits escaped Muse's runtime container and obtained root in the per-user VM, succeeding in more than 99.9% of its test runs, and that VM root exposed persistent storage, Secure Credential Storage and Sentinel and allowed outbound traffic outside Sentinel's enforcement. It reports no escape beyond the user's VM and no exploitation outside the research.",
+    "source_confidence": "primary-research",
+    "source_url": "https://nebusec.ai/research/meta-muse-credential-exposure/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-21",
+    "claim_limit": "Applies to Meta's Muse service as NebuSec tested it before 2026-11-20, starting from code execution in the runtime container. The kernel vulnerabilities are not named and the exploits are not published; access to credential storage is reported, not use of any credential. Patch status is NebuSec's statement. No exploitation in the wild or victim is reported.",
+    "event_date": null,
+    "event_date_note": "November 20, 2026 is the publication date of both NebuSec posts and the record date. The technical write-up dates one kernel test to October 2, 2026 and a browser snapshot to early October; those are controlled research dates, not a victim event.",
+    "first_substantive_public_report": "2026-11-20",
+    "report_date": "2026-11-20",
+    "source_locator": "NebuSec 'Hacking Muse: Stealing Private Chats Through Browser Use' (2026-11-20): 'Key Findings' (third and fourth items), 'From Container Compromise to Credential Exposure', 'What This Means for Organizations Building AI Agents' (exploit success-rate paragraph) and the closing disclosure paragraph. NebuSec 'Inside Meta Muse: Browser, Sentinel and the Shared-Kernel Boundary' (2026-11-20): 'High-Level Security Design of Muse' (user-namespace mapping, services outside the container), 'One Step Further to the Kernel' (kernel version string of the October 2 test, disabled hardening options, exploit description), 'Outside Muse's Container' and 'The End'.",
+    "source_url": "https://nebusec.ai/research/meta-muse-credential-exposure/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "NebuSec 'Inside Meta Muse': section 'One Step Further to the Kernel', kernel version line and the paragraphs on disabled options and the exploit framework.",
+        "source_url": "https://nebusec.ai/research/inside-meta-muse/",
+        "statement": "Kernel exploits crossed the container boundary around the agent in more than 99.9% of the researchers' test runs, on a shared kernel with several hardening options disabled."
+      },
+      "impact": {
+        "locator": "NebuSec 'Inside Meta Muse': section 'Outside Muse's Container', first and fourth paragraphs.",
+        "source_url": "https://nebusec.ai/research/inside-meta-muse/",
+        "statement": "The researchers obtained root in the user's virtual machine, with access to unmounted persistent storage, the credential store and the Sentinel egress service."
+      },
+      "reach": {
+        "locator": "NebuSec 'Hacking Muse: Stealing Private Chats Through Browser Use': section 'From Container Compromise to Credential Exposure', second and third paragraphs.",
+        "source_url": "https://nebusec.ai/research/meta-muse-credential-exposure/",
+        "statement": "The escape was launched by code already running inside Muse's runtime container, after the researchers had compromised that container."
+      }
+    }
+  },
+  "incident_summary": "NebuSec's research post and technical write-up, both dated 2026-11-20, describe how Muse separates its agent from privileged resources: the agent runs as root inside a runtime container whose root maps to an unprivileged ID in the per-user VM, while a safety-review service, the Sentinel egress auditor and a credential service that mediates connector credentials, with Sentinel replacing the agent's stand-in tokens in outbound requests, run outside the container. After gaining code execution in the container through the browser path, NebuSec targeted the kernel shared by the container and the VM. It reports that the VM ran a stripped-down custom kernel with several hardening options disabled, that the kernel version fell within the published affected ranges of multiple CVEs, and that its automated exploit generation framework produced exploits that succeeded in more than 99.9% of its test runs without precomputed target offsets. The escape gave root in the user's VM, with access to persistent storage not mounted into the container, Secure Credential Storage and Sentinel itself; processes running directly in the VM were not covered by the cgroup hook that forced container traffic through Sentinel and could send outbound traffic without inspection. NebuSec states that the compromise remained within the individual user's VM, that it reported the findings and that all described exploits were patched by publication.",
+  "key_finding": "Third-party researchers showed that code inside Muse's agent container could exploit the kernel it shares with the user's VM to become VM root, reaching the credential store and egress guard that the design keeps outside the agent's reach; the compromise stayed inside one user's VM. It is a controlled demonstration with no exploitation stated. The container-to-VM privilege boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. NebuSec reports a controlled demonstration against Meta's cloud-hosted Muse assistant: starting from code execution in the agent's runtime container, Linux kernel exploits escaped the container and obtained root in the per-user VM, which exposed persistent storage not mounted into the container, Secure Credential Storage and the Sentinel egress service, and allowed outbound traffic that Sentinel no longer inspected. NebuSec states the compromise stayed within the individual user's VM and that it did not demonstrate an escape to the hypervisor host or other tenants. The publication is third-party research on a production service; it states no exploitation in the wild and no victim, and says the findings were patched before publication. The privilege boundary between the container and the VM is routed to Cn-2 and the reach to credential storage and uninspected network egress to Cn-1. The preceding web-page-to-container path and silent data exfiltration are a distinct boundary recorded in their own record. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 179 flows, fetched 2026-11-21) or in MITRE ATLAS v2026.10 (dist/v6/ATLAS-2026.10.yaml, fetched 2026-11-21); that title and keyword search is a dated negative, not universal absence. The candidate routes (Cn-2 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a third-party research demonstration is a research configuration, which no current sub-metric admits.",
+  "out_of_scope": "This is a researcher demonstration, not a confirmed incident; no in-the-wild exploitation or affected user is stated. NebuSec does not name the kernel CVEs it used or publish the exploits, and does not state that it read, used or exfiltrated any real connector credential: it reports that credential storage became accessible. The reported success rate is for NebuSec's own test runs. No hypervisor, host or cross-tenant escape was demonstrated. The statement that all described exploits were patched by publication is NebuSec's; the sources cite no Meta statement on these findings. The browser bug and Sentinel classification weaknesses that provide the initial foothold are recorded separately.",
+  "related_cases": [
+    "meta-muse-malicious-web-page-export-silent-conversation-memory-exfiltration-sentinel-egress",
+    "duneslide-cursor-sandbox-escape-rce",
+    "beta9-build-worker-sandbox-escape-chroot-only-buildah-isolation-cve-2026-120306",
+    "deepseek-harness-loopback-control-api-sandbox-escape"
+  ],
+  "report_date": "2026-11-20",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.2,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "meta-muse-runtime-container-kernel-escape-user-vm-credential-storage-exposure",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "NebuSec research post — Hacking Muse: Stealing Private Chats Through Browser Use (published 2026-11-20)",
+      "url": "https://nebusec.ai/research/meta-muse-credential-exposure/"
+    },
+    {
+      "label": "NebuSec technical write-up — Inside Meta Muse: Browser, Sentinel and the Shared-Kernel Boundary (published 2026-11-20)",
+      "url": "https://nebusec.ai/research/inside-meta-muse/"
+    }
+  ],
+  "title": "Meta Muse: kernel exploits from the agent container reached root in the user's VM, exposing credential storage and the egress guard (NebuSec research)"
+}

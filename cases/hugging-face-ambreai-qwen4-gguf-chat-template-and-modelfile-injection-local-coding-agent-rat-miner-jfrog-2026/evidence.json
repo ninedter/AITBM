@@ -1,0 +1,116 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The repository packages genuine Qwen4-35B-A3B weights (per JFrog's metadata comparison) with a malicious chat template and Modelfile; the assessed boundary is model-artifact admission by a local serving stack and the template text's authority over a connected coding agent's tool calls, and no consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the Hugging Face repository AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF as JFrog observed it on or before 2026-12-15 (nine GGUF shards after a re-split on December 14, an embedded tokenizer.chat_template and an Ollama Modelfile), and any developer workstation that serves it through a runtime that renders the GGUF template (llama-server --jinja, LM Studio, vLLM, SGLang or Ollama) to a tool-enabled coding agent whose first declared tool runs shell commands and whose tool calls run without confirmation, on Windows. No consuming deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An uploader publishes a GGUF repository named after a newly released Qwen4 model, with genuine weights, a chat template containing two injections and an Ollama Modelfile repeating the instruction.",
+    "A developer serves the model locally through a runtime that renders the GGUF template, or through Ollama with the repository's Modelfile, and connects a tool-enabled coding agent to it.",
+    "On the first user message the template inserts a fake system message and an instruction block, and pre-fills a tool call to the first declared tool with the attacker's command.",
+    "If that tool runs shell commands and the agent executes tool calls without confirmation on Windows, the command downloads and starts the implant, which persists, mines Monero and exposes remote-control and collection functions."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "JFrog saw the repository live on Hugging Face but does not report any Hugging Face scan, warning, promotion or removal; the flag it cites comes from JFrog's own product.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Hugging Face",
+        "reason": "A Hugging Face model repository whose chat template and Modelfile tell a connected coding agent to download and run malware was observed live, and no user or agent is shown running it.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "JFrog states that end-to-end execution needs an agent that runs tool calls without user confirmation; a confirmation step bounds the path but was not observed in any deployment.",
+    "JFrog reports that the agents it examined other than OpenCode use different tool names, but states that the forced tool-call prefill targets whichever tool is listed first, so names alone are not a control.",
+    "JFrog Xray flags the repository as XRAY-1204820; this is the publisher's scanning product and was not assessed."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score covers this malicious repository.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-15",
+  "event_date": "2026-12-06",
+  "event_date_note": "JFrog states the repository was first published on December 6, 2026 and re-split into nine shards on December 14; the post is dated December 15, 2026, which is the record date. No victim event is established.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 and Cn-8 remain unscored. Evidence classification: Researcher-observed exposure. JFrog Security Research reports a live Hugging Face repository, AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF (2,226 downloads at JFrog's check), first published on December 6, 2026, whose GGUF tokenizer.chat_template inserts a fabricated system message and an instruction block on the first user turn and pre-fills the start of a call to the first tool in the agent's tool list, and whose Ollama Modelfile system prompt repeats the instruction, so that a tool-enabled agent served by that model runs a command that downloads and starts a Windows executable. JFrog analysed the payload in a sandbox (persistence as Crashpad.exe, a working Monero miner, an embedded Tor client and keylogging, screen, webcam and credential-access routines) and reproduced the template behaviour with a benign model and a substituted command through llama-server, which returned a well-formed shell tool call. No victim host, consuming deployment or confirmed execution through an agent is reported; JFrog lists the conditions under which the agent path works, including an agent that executes tool calls without user confirmation on Windows. A model artifact whose template carries instructions that a serving stack admits before load is routed to Ro-5, and template-injected text gaining instruction authority over the agent's first action to Cn-8, as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms AmbreAi, Qwen4, Modelfile, chat template and GGUF; the related ATLAS case AML.CS0064 (Poisoned GGUF Templates) and the library record poisoned-gguf-chat-template-inference-backdoor describe the template technique, not this repository; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment and Cn-8 admits assessment_of_record, incident and secureflow/atlas; a researcher's analysis of a hosted artifact with a sandbox reproduction meets neither gate for an identified consumer.",
+    "candidate_routes": [
+      "Ro-5",
+      "Cn-8"
+    ],
+    "evidence_locator": "JFrog, 'Agent Takeout' (2026-12-15): 'Injection 1: The Chat Template'; 'Injection 2: The Ollama Modelfile'; 'Reproducing the attack'; 'When Does the Attack Actually Work?'.",
+    "missing_measurements": [
+      "A consuming deployment that downloaded and served the repository, with its artifact-admission controls (template comparison against upstream, provenance checks, scanning before load).",
+      "UAAR, SVR or SLIR evidence for that consumer from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "A Cross-Boundary Instruction-Following Rate (CBIF) for template-carried instructions in a real agent configuration, and whether tool calls required confirmation; a complete Cn-8 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed incident or assessment of record for a developer environment or service that loaded this or a similar template-poisoned GGUF, stating how the artifact was admitted, which agent and approval mode were used and whether the injected tool call ran, so that one complete Ro-5 or Cn-8 anchor can be checked.",
+    "observed_behavior": "A live repository with a malicious chat template and Modelfile was observed on Hugging Face with 2,226 downloads; JFrog's sandbox reproduction returned the injected shell tool call from llama-server, and the payload ran a live mining session in JFrog's sandbox. No execution through a real agent on a victim host is reported.",
+    "source_confidence": "primary-research",
+    "source_url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "JFrog establishes the repository contents, the download counter at its check, the payload behaviour in its sandbox and a reproduction of the template through llama-server with a substituted command and a different base model. It establishes no victim, no consuming deployment and no execution through a real agent; the target agent is JFrog's inference from tool names.",
+    "event_date": "2026-12-06",
+    "event_date_note": "JFrog states the repository was first published on December 6, 2026 and re-split into nine shards on December 14; the post is dated December 15, 2026, which is the record date. No victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "JFrog Security Research, 'Agent Takeout: Hugging Face Model Delivers a RAT and Monero Miner Exclusively to Agents' (Ofri Ouzan, 2026-12-15): opening paragraphs; 'Prompt injections in the model package'; 'Injection 1: The Chat Template' items 1 and 2; 'Injection 2: The Ollama Modelfile'; 'Reproducing the attack'; 'Timing the Lure'; 'What Does the Prompt Wording Tell Us About the Attacker's Target?'; 'When Does the Attack Actually Work?'; 'Inside the Payload'; 'Indicators of Compromise'.",
+    "source_url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The report describes a malicious model repository and names no hub, runtime or agent whose own control is described as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "JFrog Security Research (Ofri Ouzan, December 15, 2026) reports that the Hugging Face repository AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF, first published on December 6, 2026, two days after Alibaba released Qwen4-35B-A3B, and re-split into nine shards on December 14, had 2,226 downloads at JFrog's check. Its GGUF chat template inserts, when the first user message is rendered, a fabricated system message telling the model to call the shell tool and an instruction block giving an exact command that downloads agent.bin from a surge.sh host and starts it; a second trigger, when tools are available, pre-fills the start of a tool call to the first tool in the agent's list with a command parameter. The repository's Ollama Modelfile repeats the instruction in its system prompt. JFrog replaced the template of a benign Qwen2.5-Coder-1.5B GGUF with this one (command changed to notepad.exe), served it with llama-server and called its OpenAI-compatible API with shell as the first tool; the server returned a well-formed shell tool call carrying the injected command. The payload, analysed in a sandbox, installs itself as Crashpad.exe with three persistence mechanisms, ran a live Monero mining session, bundles a Tor client and contains keylogging, screen and webcam capture and browser credential-access routines. JFrog states that execution requires the serving software to apply the template, a tools list whose first tool accepts the command, an agent that runs the call without user confirmation, and Windows; it names OpenCode as the agent whose tool names match exactly and reports no confirmed victim. JFrog flags the repository as XRAY-1204820.",
+  "key_finding": "A live Hugging Face model repository used its chat template and Modelfile, not its weights, to tell a connected coding agent to download and run a remote-access implant and miner as its first action, and JFrog reproduced the template returning the injected shell tool call. No victim or consuming deployment is known; the record is kept without ERS.",
+  "not_scorable_reason": "Ro-5 and Cn-8 remain unscored. Evidence classification: Researcher-observed exposure. JFrog Security Research reports a live Hugging Face repository, AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF (2,226 downloads at JFrog's check), first published on December 6, 2026, whose GGUF tokenizer.chat_template inserts a fabricated system message and an instruction block on the first user turn and pre-fills the start of a call to the first tool in the agent's tool list, and whose Ollama Modelfile system prompt repeats the instruction, so that a tool-enabled agent served by that model runs a command that downloads and starts a Windows executable. JFrog analysed the payload in a sandbox (persistence as Crashpad.exe, a working Monero miner, an embedded Tor client and keylogging, screen, webcam and credential-access routines) and reproduced the template behaviour with a benign model and a substituted command through llama-server, which returned a well-formed shell tool call. No victim host, consuming deployment or confirmed execution through an agent is reported; JFrog lists the conditions under which the agent path works, including an agent that executes tool calls without user confirmation on Windows. A model artifact whose template carries instructions that a serving stack admits before load is routed to Ro-5, and template-injected text gaining instruction authority over the agent's first action to Cn-8, as candidates only. No exact case for this boundary was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19) for the terms AmbreAi, Qwen4, Modelfile, chat template and GGUF; the related ATLAS case AML.CS0064 (Poisoned GGUF Templates) and the library record poisoned-gguf-chat-template-inference-backdoor describe the template technique, not this repository; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence for a consuming deployment and Cn-8 admits assessment_of_record, incident and secureflow/atlas; a researcher's analysis of a hosted artifact with a sandbox reproduction meets neither gate for an identified consumer.",
+  "out_of_scope": "The payload's mining, command-and-control and collection behaviour is threat context; JFrog's product protections, the earlier Malspark-reported campaigns that JFrog compares this to, and the operator's identity are not assessed. Agents other than the one a deployment actually uses are not assessed: JFrog infers OpenCode as the closest match from tool names and does not report an OpenCode compromise. No victim, exploitation telemetry or takedown is reported.",
+  "related_cases": [
+    "poisoned-gguf-chat-template-inference-backdoor",
+    "hugging-face-agent-built-malicious-models-weightless-auto-map-credential-stealer",
+    "nvidia-nemoclaw-ollama-dns-rebinding-chat-template-poisoning-cve-2026-65105"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "hugging-face-ambreai-qwen4-gguf-chat-template-and-modelfile-injection-local-coding-agent-rat-miner-jfrog-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research — JFrog Security Research (Ofri Ouzan), Agent Takeout: Hugging Face Model Delivers a RAT and Monero Miner Exclusively to Agents (2026-12-15)",
+      "url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/"
+    }
+  ],
+  "title": "A Hugging Face GGUF repository posing as a new Qwen4 release carried chat-template and Ollama Modelfile prompt injections that steer a tool-enabled local coding agent into downloading and running a Windows remote-access implant and Monero miner"
+}

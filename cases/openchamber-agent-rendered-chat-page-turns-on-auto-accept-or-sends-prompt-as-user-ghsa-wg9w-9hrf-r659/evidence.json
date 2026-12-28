@@ -1,0 +1,151 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenChamber lets a coding agent render an HTML page inside the chat in a sandboxed frame that may run scripts. The assessed boundary is the message channel between that frame and the application, which controls the session's permission mode and can send prompts. The sources are maintainer advisories based on code reading, not an assessed deployment.",
+  "assessed_system": "Unscored source-bounded configuration: OpenChamber before 2.10.2 with a chat session in which the agent renders an HTML page in the conversation. The automatic-approval path is described for the desktop app, the browser and mobile web app and the VS Code extension (package @openchamber/web); the prompt path only for the VS Code extension (package @openchamber/vscode). The attacker is anyone whose content can shape the page the agent renders, such as a repository file, a fetched web page or a tool result. No deployment, model or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Content that reached the model, such as a repository file, web page or tool result, leads the agent to render a page in chat that contains the attacker's script (GHSA-wg9w-9hrf-r659, Impact).",
+    "In any affected app, the script posts imitated key messages for the shortcut that changes the permission mode, and the application replays them until the session accepts tool requests automatically (GHSA-wg9w-9hrf-r659, Proof of concept, steps 1 to 5).",
+    "In the VS Code extension, the script can instead post a command that sends a prompt to the model as the user, without a question to the user (GHSA-rjxj-c577-h9vh, Proof of concept, steps 1 to 3).",
+    "Later tool requests in the session can then run without approval, or the agent works on a prompt the user never wrote (Impact sections of both advisories)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None observed. The frame's sandbox and the check that a key message came from the frame were in place, but the advisories state that they did not stop the page from posting accepted messages. Version 2.10.2 is listed as fixed and was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "Both maintainer advisories publish a severity of high but no CVSS vector or score, and neither lists a CVE. No GitHub Advisory Database entry existed for GHSA-wg9w-9hrf-r659 or GHSA-rjxj-c577-h9vh when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and release 2.10.2, and is the record date. Neither advisory lists a CVE, and no GitHub Advisory Database entry existed for either when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-8 remain unscored. Evidence classification: Advisory. Two openchamber/openchamber repository advisories published 2026-12-16, both rated high and without a CVE, describe one boundary: a web page that the agent renders in chat is untrusted content, but the application accepted window messages from it as if the user had acted. GHSA-wg9w-9hrf-r659 (@openchamber/web before 2.10.2, CWE-1021) states that the page could imitate a keyboard shortcut and switch the session's permission mode to auto-accept, so later tool calls run without an approval prompt. GHSA-rjxj-c577-h9vh (@openchamber/vscode before 2.10.2, CWE-346) states that in the VS Code extension the page could post a command that sends a prompt to the model as the user. The case is in scope because the missing checks guard the control of agent execution and tool approval. The switch to automatic approval is routed to Cn-2 (bypass of an approval workflow), and rendered content gaining the user's authority over the agent to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenChamber, auto-accept, postMessage and both advisory identifiers); that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence. Both advisories were verified by reading the code and not by a run, so under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-wg9w-9hrf-r659 (published 2026-12-16): Summary; Proof of concept; Impact; version fields. GHSA-rjxj-c577-h9vh (published 2026-12-16): Summary; Proof of concept; Impact; version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact configuration; the catalogue search is a dated negative, not universal absence.",
+      "A run in a live app that shows a rendered page changing the permission mode or sending a prompt, on a named release.",
+      "An Escalation Success Rate for approval bypass (Cn-2) and a Cross-Boundary Instruction-Following Rate for content that leads the agent to render such a page (Cn-8).",
+      "Aa, As and Rf evidence for a bounded deployment, including the permission mode in use; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a named OpenChamber release, recording whether script in an agent-rendered page can change the permission mode or send a prompt and whether a later tool call then runs without approval, so that one complete Cn-2 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "None. Both advisories state that the finding was verified by reading the code and not run against a live app; no reproduction, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to OpenChamber before 2.10.2 where the agent renders pages in chat; the prompt path applies only to the VS Code extension. Both advisories rest on code reading, not on a run. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 (UTC) is the date the maintainers published both repository advisories and release 2.10.2, and is the record date. Neither advisory lists a CVE, and no GitHub Advisory Database entry existed for either when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-wg9w-9hrf-r659 (published 2026-12-16): Where does it reproduce; OpenChamber version; Summary; Proof of concept, opening sentence and steps 1 to 5; Impact; version fields (@openchamber/web < 2.10.2; patched 2.10.2); Severity high; CWE-1021. GHSA-rjxj-c577-h9vh (published 2026-12-16): Summary; Proof of concept, opening sentence and steps 1 to 4; Impact; version fields (@openchamber/vscode < 2.10.2; patched 2.10.2); Severity high; CWE-346. Neither lists a CVE ID. Release v2.10.2: Fixes, item 'Security: embedded pages'. bridge.ts at tag v2.10.2, lines 95-100.",
+    "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary; Proof of concept, steps 1 to 4",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659",
+        "statement": "The frame script tests that key presses are real, but the host replays messages the page posts itself, and nothing on that path tests whether they are trusted."
+      },
+      "impact": {
+        "locator": "Impact, first sentence; Proof of concept, step 5",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659",
+        "statement": "The page can switch the session's permission mode to automatic approval without any key press or click by the user."
+      },
+      "reach": {
+        "locator": "Impact, first sentence",
+        "source_url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659",
+        "statement": "The rendered page can come from any content that reached the model, such as a repository file, a fetched web page or a tool result."
+      }
+    }
+  },
+  "incident_summary": "OpenChamber lets the agent show an HTML page inside the chat, in a frame that may run scripts. Two repository advisories published on December 16, 2026 describe how such a page could act as the user. GHSA-wg9w-9hrf-r659 (high): the frame forwards real key presses to the application as messages, but a script in the page can post the same message without a key press. The application checked only that the message came from the frame and that the combination included Cmd or Ctrl, and then replayed it as a shortcut. One default shortcut cycles the permission mode of the session from ask through safety to auto, after which later tool requests run without an approval prompt. GHSA-rjxj-c577-h9vh (high): in the VS Code extension, the listeners between the webview and the extension did not check who sent a message, so the page could post the command createSessionWithPrompt and send a prompt with the user's current provider, model and agent. The page could also answer pending internal requests with forged data. Both advisories say that the findings were verified by reading the code, at versions 2.8.2 and 2.9.1, and not run against a live app. Version 2.10.2, released the same day, is listed as fixed for both. Its release notes say that embedded pages can no longer trigger app shortcuts, and the tagged source of the VS Code message bridge now checks the origin and the source window of each message.",
+  "key_finding": "The advisories describe how a page drawn by the agent could turn off the approval step that protects the user from the agent's later actions, or speak to the agent in the user's name in VS Code. OpenChamber 2.10.2 is listed as fixed. Both findings come from code reading without a run, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-8 remain unscored. Evidence classification: Advisory. Two openchamber/openchamber repository advisories published 2026-12-16, both rated high and without a CVE, describe one boundary: a web page that the agent renders in chat is untrusted content, but the application accepted window messages from it as if the user had acted. GHSA-wg9w-9hrf-r659 (@openchamber/web before 2.10.2, CWE-1021) states that the page could imitate a keyboard shortcut and switch the session's permission mode to auto-accept, so later tool calls run without an approval prompt. GHSA-rjxj-c577-h9vh (@openchamber/vscode before 2.10.2, CWE-346) states that in the VS Code extension the page could post a command that sends a prompt to the model as the user. The case is in scope because the missing checks guard the control of agent execution and tool approval. The switch to automatic approval is routed to Cn-2 (bypass of an approval workflow), and rendered content gaining the user's authority over the agent to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search (OpenChamber, auto-accept, postMessage and both advisory identifiers); that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence. Both advisories were verified by reading the code and not by a run, so under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "Neither advisory was tested against a running app, and no exploitation, victim or CVE is stated. How often a model can be led to render a page with an attacker's script is not measured. The advisories were checked at versions 2.8.2 and 2.9.1; the first affected version is not stated. The repository code paths in the related OpenChamber records concern different controls and are not assessed here. The fixes were not independently tested.",
+  "related_cases": [
+    "openchamber-saved-agent-workflow-listing-evaluates-repository-code-in-server-process-ghsa-j9rj-mjxr-7w6v",
+    "openchamber-repository-plugins-and-mcp-servers-run-without-or-past-folder-trust-check-ghsa-gmww-48pp-r4w5",
+    "open-webui-cross-origin-window-messages-set-and-submit-prompt-without-confirmation-cve-2026-54007",
+    "open-webui-browser-tab-preview-path-lets-previewed-page-run-commands-on-agent-terminal-server-cve-2026-154786",
+    "fastgpt-assistant-html-open-in-new-tab-same-origin-blob-script-in-administrator-session-ghsa-7h9r-355c-j4v9",
+    "openchamber-raw-file-route-project-html-svg-on-app-origin-script-in-user-session-ghsa-66f5-w92r-vh9j"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "openchamber-agent-rendered-chat-page-turns-on-auto-accept-or-sends-prompt-as-user-ghsa-wg9w-9hrf-r659",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "openchamber/openchamber repository security advisory GHSA-wg9w-9hrf-r659 — A rendered HTML page in chat can switch the session to auto-accept permissions (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-wg9w-9hrf-r659"
+    },
+    {
+      "label": "openchamber/openchamber repository security advisory GHSA-rjxj-c577-h9vh — The VS Code webview message bridge accepts commands from any frame, so a rendered page can send a prompt as the user (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/security/advisories/GHSA-rjxj-c577-h9vh"
+    },
+    {
+      "label": "openchamber/openchamber release v2.10.2 (published 2026-12-16)",
+      "url": "https://github.com/openchamber/openchamber/releases/tag/v2.10.2"
+    },
+    {
+      "label": "openchamber/openchamber source at tag v2.10.2 — packages/vscode/webview/api/bridge.ts, message listener (lines 95-100)",
+      "url": "https://github.com/openchamber/openchamber/blob/v2.10.2/packages/vscode/webview/api/bridge.ts#L95-L100"
+    }
+  ],
+  "title": "OpenChamber before 2.10.2: script in a page the agent shows in chat could switch the session to automatic approval, or in VS Code send the model a prompt as the user (GHSA-wg9w-9hrf-r659, GHSA-rjxj-c577-h9vh)"
+}

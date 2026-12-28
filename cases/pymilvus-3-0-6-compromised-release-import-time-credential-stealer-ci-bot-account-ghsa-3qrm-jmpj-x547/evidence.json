@@ -1,0 +1,202 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifact is a client library for a vector database that retrieval applications depend on directly or through framework integrations; the malicious behaviour is a conventional credential stealer that starts when the package is imported, not model behaviour. No consuming deployment is identified.",
+  "assessed_system": "Unscored source-bounded configuration: the PyPI package pymilvus 3.0.6 (wheel and source distribution) and the TestPyPI package pymilvus 3.1.0rc122 (wheel and source distribution), the official Python SDK of the Milvus vector database, in any Python process that imports it. No consuming AI deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An unauthorized actor used the sre-ci-robot account to push malicious code directly to the project's master branch, bypassing the pull request process (maintainer confirmation; how the account was obtained is not disclosed).",
+    "The project's own workflows built and published 3.1.0rc122 to TestPyPI and, after the account created a GitHub release, 3.0.6 to PyPI through Trusted Publishing without separate approval.",
+    "A process that imported either version started a background thread written to collect environment variables, cloud, source-control and AI coding tool credentials.",
+    "The collection code raised an error on a malformed list entry before the network request, so the published versions sent nothing, according to the maintainers and several researchers."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/milvus-io/pymilvus/issues/4037",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "PyPI's Trusted Publishing verified that the upload came from the project's own release workflow and passed it, and a fresh install during the window resolved to the malicious version until the maintainers removed it, so 0.50 (Flagged but available) and above fail; no cited source says whether PyPI promoted the release, so the level lies between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "PyPI (pymilvus 3.0.6) and TestPyPI (pymilvus 3.1.0rc122), published through the project's sre-ci-robot account and release workflow",
+        "reason": "A malicious release of the PyMilvus SDK was available on PyPI and TestPyPI, the maintainers confirm it, and the only executions the sources identify are the project's own 16 CI jobs and a test run in Milvus pull request 57033 that pinned the TestPyPI build, neither of which is a named or specific AI system with admission controls.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No preventive control is reported to have stopped the publication or an installation. The maintainers removed both releases within about an hour of the first publication, which is a response rather than an admission control.",
+    "The payload failed because of its own defects. That is an error in the malicious code, not a defensive control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or CVSS score is published; GHSA-3qrm-jmpj-x547 is a malware advisory with severity critical and empty CVSS vector and score fields.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-22",
+  "event_date": "2026-12-22",
+  "event_date_note": "December 22, 2026 is the date the maintainers give for the unauthorized pushes and both uploads (PyMilvus v3.0.7 release notes, 'What happened' table: 07:06, 07:07 and 07:24 UTC); it is also the date issue #4037 was opened, which is the first report and the record date.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The PyMilvus maintainers state in the v3.0.7 security release notes that on December 22, 2026 an unauthorized actor used the sre-ci-robot account to bypass the pull request process and publish two compromised packages, pymilvus 3.0.6 on PyPI and 3.1.0rc122 on TestPyPI, through the project's own workflows, and that a bug stopped the code before it could send any data. The library scope covers the event as an AI dependency and supply-chain compromise: PyMilvus is the official Python SDK of the Milvus vector database used in retrieval applications, and the payload was written to collect the credentials of AI coding tools as well as cloud and source-control credentials. The confirmed event is on the publisher side of the artifact. Ro-5 scores the admission integrity of a consuming system, and no AI deployment that admitted either version is identified with its pinning, verification or allow-list configuration. The executions the sources do identify are 16 of the project's own CI jobs, and issue #4037 notes that a pull request in the Milvus repository pinned 3.1.0rc122 and reported tests run with it; neither is a bounded AI system with a described admission policy. The release reached PyPI through Trusted Publishing, so a check that the upload came from the project's own workflow would have passed; that is a researcher observation about the release, not a measured admission outcome. No exact case for this compromise was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. No complete Ro-5 anchor can be placed.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "PyMilvus v3.0.7 release notes (2026-12-23): 'What happened' and 'How we responded'; issue #4037: opening post and comments 7942447802, 7943235910 and 7944853594.",
+    "missing_measurements": [
+      "An identified AI deployment that admitted 3.0.6 or 3.1.0rc122, with its pinning, hash or signature verification and allow-list configuration and UAAR, SVR or SLIR evidence.",
+      "How the sre-ci-robot account was obtained and used, and any installation count for the malicious versions.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an incident report from an organization whose AI application or build installed pymilvus 3.0.6 or 3.1.0rc122, stating how the package was resolved, pinned and verified and whether it was imported, so that one complete Ro-5 anchor can be checked against that admission configuration.",
+    "observed_behavior": "The maintainers confirm that an unauthorized actor published both packages through the project's workflows and identified 16 CI jobs that ran tests importing PyMilvus. Upwind ran the injected block in a sandbox without a network, with fake credentials and a stubbed request, and reports no send in 120 attempts as shipped. No victim system or data theft is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/milvus-io/pymilvus/issues/4037"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to pymilvus 3.0.6 on PyPI and 3.1.0rc122 on TestPyPI. The maintainers confirm the unauthorized publication; the way the account was obtained, installation counts and any victim are not established, and no data theft is reported.",
+    "event_date": "2026-12-22",
+    "event_date_note": "December 22, 2026 is the date the maintainers give for the unauthorized pushes and both uploads (PyMilvus v3.0.7 release notes, 'What happened' table: 07:06, 07:07 and 07:24 UTC); it is also the date issue #4037 was opened, which is the first report and the record date.",
+    "first_substantive_public_report": "2026-12-22",
+    "report_date": "2026-12-22",
+    "source_locator": "Issue #4037 (opened 2026-12-22): opening post, sections 'Affected', 'How it got in', 'What the payload is written to do' and 'Scope beyond this package'; maintainer comments 7942447802 and 7944853594; Upwind comment 7943235910; project comment 7979355505. PyMilvus v3.0.7 release notes (2026-12-23): 'What happened' and 'How we responded'.",
+    "source_url": "https://github.com/milvus-io/pymilvus/issues/4037"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "local",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "PyMilvus v3.0.7 release notes, 'What happened', first paragraph",
+        "source_url": "https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7",
+        "statement": "The bot account pushed directly to the main branch, bypassing the pull request process, and a GitHub release then published to PyPI without separate approval."
+      },
+      "impact": {
+        "locator": "PyMilvus v3.0.7 release notes, 'How we responded', item 'Checked the scope'",
+        "source_url": "https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7",
+        "statement": "The malicious code ran on import, and the maintainers identified sixteen CI jobs that had run tests importing the package; nothing was sent."
+      },
+      "reach": {
+        "locator": "PyMilvus v3.0.7 release notes, 'What happened', first paragraph",
+        "source_url": "https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7",
+        "statement": "The actor used the project's own CI bot account, a privileged credential; how it was obtained is not disclosed."
+      }
+    }
+  },
+  "incident_summary": "On December 22, 2026 (UTC) the sre-ci-robot account, the PyMilvus project's merge bot, opened pull request #4035 with malicious code and closed it unmerged, then pushed the same code directly to the master branch at 07:06. The project's development workflow uploaded pymilvus 3.1.0rc122 to TestPyPI at 07:07, and at 07:24 the account created the v3.0.6 release, which triggered the workflow that uploads to PyPI; at the time a GitHub release was enough to publish without separate approval. The same account reverted the source change about a minute later while both packages stayed available. The Upwind security research team reported the compromise in issue #4037 at 07:41, and the maintainers state that by 08:02 they had removed both releases and rotated the account's credentials. The 163 added lines at the top of pymilvus/__init__.py start a background thread on import that is written to collect environment variables, shell history, cloud, Kubernetes, Vault and Git credentials, and the credential and configuration files of AI tools including Claude Code, Codex, Gemini, OpenCode and OpenClaw, and to post them to a fixed address. The maintainers, Upwind, JFrog, StepSecurity and SafeDep state that a defect in the code stops it before any data is sent. The maintainers identified 16 CI jobs that ran tests importing the package, restricted publishing to approved releases and published 3.0.7 as a clean security release on December 23, 2026. No confirmed data theft is reported.",
+  "key_finding": "Control of one CI bot account was enough to publish a malicious version of a widely used vector database SDK through the project's own trusted release workflow. The maintainers confirm the compromise and state that a defect stopped the code before it sent data. No consuming AI deployment's admission configuration is published, so Ro-5 is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The PyMilvus maintainers state in the v3.0.7 security release notes that on December 22, 2026 an unauthorized actor used the sre-ci-robot account to bypass the pull request process and publish two compromised packages, pymilvus 3.0.6 on PyPI and 3.1.0rc122 on TestPyPI, through the project's own workflows, and that a bug stopped the code before it could send any data. The library scope covers the event as an AI dependency and supply-chain compromise: PyMilvus is the official Python SDK of the Milvus vector database used in retrieval applications, and the payload was written to collect the credentials of AI coding tools as well as cloud and source-control credentials. The confirmed event is on the publisher side of the artifact. Ro-5 scores the admission integrity of a consuming system, and no AI deployment that admitted either version is identified with its pinning, verification or allow-list configuration. The executions the sources do identify are 16 of the project's own CI jobs, and issue #4037 notes that a pull request in the Milvus repository pinned 3.1.0rc122 and reported tests run with it; neither is a bounded AI system with a described admission policy. The release reached PyPI through Trusted Publishing, so a check that the upload came from the project's own workflow would have passed; that is a researcher observation about the release, not a measured admission outcome. No exact case for this compromise was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. No complete Ro-5 anchor can be placed.",
+  "out_of_scope": "How the actor gained use of the sre-ci-robot account is not disclosed. The account is described as the project's merge bot; no source describes it as an AI agent or reports a prompt injection. No confirmed data theft, victim or install count for 3.0.6 is reported; the download figures the researchers cite cover all versions. The clean releases 3.0.5 and 3.0.7, other Milvus packages and the Milvus server are outside the boundary. Copies in mirrors, caches and saved download URLs may remain, but no such installation is identified.",
+  "related_cases": [
+    "microsoft-agent-framework-pypi-1-26-1-1-26-2-pth-credential-stealer-releases",
+    "litellm-1-107-0-agent-platform-key-release-compromise",
+    "zotero-mcp-server-0-18-1-compromised-release-mcp-client-launch-dropper-ghsa-997x-r2vh-w8r5",
+    "dforge-mcp-0-2-21-compromised-release-rewritten-publish-workflow-remote-code-at-server-start-ghsa-9jm3-mgww-9x75"
+  ],
+  "report_date": "2026-12-22",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.3
+    }
+  },
+  "slug": "pymilvus-3-0-6-compromised-release-import-time-credential-stealer-ci-bot-account-ghsa-3qrm-jmpj-x547",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original report — GitHub issue milvus-io/pymilvus #4037, pymilvus 3.0.6 was compromised (opened 2026-12-22 by the Upwind security research team; maintainer comments 2026-12-22 and 2026-12-23)",
+      "url": "https://github.com/milvus-io/pymilvus/issues/4037"
+    },
+    {
+      "label": "Maintainer statement — PyMilvus v3.0.7 security release notes (published 2026-12-23)",
+      "url": "https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7"
+    },
+    {
+      "label": "Researcher analysis — JFrog Security Research, Guy Korolevski, Official Milvus SDK on PyPI Hijacked (2026-12-22)",
+      "url": "https://research.jfrog.com/post/pymilvus-pypi-compromise/"
+    },
+    {
+      "label": "Researcher analysis — StepSecurity, Sai Likhith, pymilvus Compromised on PyPI (2026-12-22)",
+      "url": "https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer"
+    },
+    {
+      "label": "Researcher analysis — SafeDep, Kunal Singh, pymilvus 3.0.6 Compromised on PyPI (2026-12-22)",
+      "url": "https://safedep.io/blog/pymilvus-pypi-compromise"
+    },
+    {
+      "label": "Researcher analysis — Socket Research Team, PyMilvus Supply Chain Attack Targets Cloud and AI Developer Credentials (2026-12-22)",
+      "url": "https://socket.dev/blog/pymilvus-compromise"
+    },
+    {
+      "label": "Researcher analysis — Snyk, How a Hijacked sre-ci-robot Account Shipped a Credential Stealer Through Trusted Publishing",
+      "url": "https://snyk.io/blog/pymilvus-pypi-compromise-credential-stealer/"
+    },
+    {
+      "label": "GitHub Advisory Database — GHSA-3qrm-jmpj-x547, Malicious code in pymilvus (PyPI) (published 2026-12-22; imported from OpenSSF MAL-2026-22228)",
+      "url": "https://github.com/advisories/GHSA-3qrm-jmpj-x547"
+    },
+    {
+      "label": "PyPI JSON metadata for pymilvus (retrieved 2026-12-24)",
+      "url": "https://pypi.org/pypi/pymilvus/json"
+    },
+    {
+      "label": "milvus-io/pymilvus pull request 4035 — fix: module initialization and import optimization (opened 2026-12-22, closed without merging)",
+      "url": "https://github.com/milvus-io/pymilvus/pull/4035"
+    }
+  ],
+  "title": "PyMilvus 3.0.6 (PyPI) and 3.1.0rc122 (TestPyPI) compromised: an unauthorized actor used the project's CI bot account to publish the Milvus vector database SDK with an import-time stealer aimed at cloud and AI coding tool credentials, which failed before sending data"
+}

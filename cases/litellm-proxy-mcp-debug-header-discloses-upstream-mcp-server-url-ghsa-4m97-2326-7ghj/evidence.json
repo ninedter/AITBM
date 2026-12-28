@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. LiteLLM's MCP gateway proxies callers and models to registered upstream MCP servers; the boundary is what the MCP endpoint reveals about an upstream server to a caller not authorised for it. No deployment or MCP server is identified, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: BerriAI LiteLLM proxy below 1.108.32 (patched 1.108.32), 1.109.0 before 1.112.8 (patched 1.112.8), 1.113.0rc1 before 1.113.6 (patched 1.113.6) and 1.114.0.dev1 before 1.114.0 (patched 1.114.0), with MCP servers registered and a caller able to reach the proxy's MCP endpoints and knowing a server's name; impact on credentials applies where an MCP server URL contains a token in its path or query string. The deployment and MCP servers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A caller who can reach the proxy's MCP endpoints and knows an MCP server's name sends a request for that server with the header x-litellm-mcp-debug: true, per the advisory.",
+    "The proxy builds its diagnostic headers, including x-mcp-debug-outbound-url with the full upstream URL, before checking whether the caller may use the server.",
+    "The caller reads the upstream URL, including any access token an integration places in its path or query string, and internal hostnames and paths."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the debug header returned the MCP server URL to callers whose key was not authorised for the server, and to callers with no key on servers set to pass authentication through, but it does not say whether the proxy requires a key by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "BerriAI LiteLLM proxy below 1.108.32, 1.109.0 before 1.112.8, 1.113.0rc1 before 1.113.6 and 1.114.0.dev1 before 1.114.0",
+        "reason": "The flaw is in the LiteLLM proxy's MCP endpoints as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Other stored MCP credentials, such as configured headers and OAuth secrets, were not exposed, per the advisory.",
+    "The fixed versions limit the header to scheme, host and port for servers the caller may use; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy MCP endpoint x-litellm-mcp-debug diagnostic headers (x-mcp-debug-outbound-url), affected ranges per advisory",
+      "cve": null,
+      "identifier": "GHSA-4m97-2326-7ghj",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in advisory GHSA-4m97-2326-7ghj for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-19.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-4m97-2326-7ghj, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-4 and Cn-1 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-4m97-2326-7ghj (published 2026-12-16) states that when a request to a LiteLLM MCP endpoint carries x-litellm-mcp-debug: true, the proxy adds diagnostic headers, one of which, x-mcp-debug-outbound-url, contained the full configured upstream MCP server URL including path and query string, and that these headers were built before the proxy checked whether the caller was allowed to use the server, so the URL reached callers whose key was not authorised for the server and callers with no key on servers that pass authentication through. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the disclosure occurs on the MCP tool endpoint and can reveal access tokens for MCP servers whose tools the gateway exposes. The diagnostic side channel is routed to Cn-4 and the missing per-server authorization before the response is built to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-4 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-4",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-4m97-2326-7ghj (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-200, CWE-284; CVSS 3.1.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-4 and Cn-1: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing an unauthorised caller receiving the full upstream MCP URL in x-mcp-debug-outbound-url, and no record of a disclosed token. Under the library's scoring rule a maintainer description carries no scored anchor, so no complete Cn-4 or Cn-1 anchor is documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LiteLLM proxy in the affected ranges, showing an unauthorised caller obtaining an upstream MCP URL containing a token through the debug header, in enough detail for one complete Cn-4 or Cn-1 anchor.",
+    "observed_behavior": "None. The advisory describes the debug-header disclosure from the maintainers' analysis; it publishes no reproduction output or observed response.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LiteLLM proxy in the affected ranges with registered MCP servers; credential exposure applies only where a server URL contains a token. The mechanism is described by the maintainers; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the BerriAI LiteLLM maintainers published the repository advisory GHSA-4m97-2326-7ghj, and is the record date. The advisory lists no CVE identifier as of 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-4m97-2326-7ghj (published 2026-12-16): Summary, first and second paragraphs; Impact; affected and patched version fields; CWE-200, CWE-284; CVSS 3.1.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-4m97-2326-7ghj (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj",
+        "statement": "The proxy checks whether a caller may use a server, but it built the debug headers before that check ran."
+      },
+      "impact": {
+        "locator": "GHSA-4m97-2326-7ghj: Impact section, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj",
+        "statement": "The header showed the full server address, which for some integrations includes an access token."
+      },
+      "reach": {
+        "locator": "GHSA-4m97-2326-7ghj (published 2026-12-16): Summary, first paragraph.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj",
+        "statement": "Callers with no LiteLLM key also received the address on servers that pass authentication through to the upstream."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-4m97-2326-7ghj, published by the BerriAI LiteLLM maintainers on 2026-12-16 and crediting reporter Ar-maan05, states that when a request to a LiteLLM MCP endpoint carries the header x-litellm-mcp-debug: true, the proxy adds diagnostic headers to its response, and one of them, x-mcp-debug-outbound-url, contained the full configured URL of the upstream MCP server, including its path and query string. The debug headers were built before the proxy checked whether the caller was allowed to use that server, so the URL was also returned to callers whose key was not authorised for the server, and to callers with no LiteLLM key on servers that pass authentication through to the upstream. The advisory states that some MCP integrations put an access token in the URL path or query string, which was then disclosed, that the URL also reveals internal hostnames and paths, and that other stored MCP credentials were not exposed. Fixed versions return only scheme, host and port, and only for a server the caller may use. The advisory classifies the flaw as CWE-200 and CWE-284, publishes CVSS 3.1 5.3 and lists affected below 1.108.32, 1.109.0 to before 1.112.8, 1.113.0rc1 to before 1.113.6 and 1.114.0.dev1 to before 1.114.0; patched 1.108.32, 1.112.8, 1.113.6 and 1.114.0.",
+  "key_finding": "LiteLLM's maintainers confirmed that a debug header on the MCP endpoint returned the full upstream MCP server URL to callers not authorised for that server, exposing tokens that some integrations embed in the URL. No reproduction output, deployment or exploitation is published; the MCP endpoint disclosure boundary is retained without ERS because admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-4 and Cn-1 remain unscored. Evidence classification: Advisory. The BerriAI LiteLLM maintainers' repository advisory GHSA-4m97-2326-7ghj (published 2026-12-16) states that when a request to a LiteLLM MCP endpoint carries x-litellm-mcp-debug: true, the proxy adds diagnostic headers, one of which, x-mcp-debug-outbound-url, contained the full configured upstream MCP server URL including path and query string, and that these headers were built before the proxy checked whether the caller was allowed to use the server, so the URL reached callers whose key was not authorised for the server and callers with no key on servers that pass authentication through. The advisory publishes no reproduction output, deployment observation, exploitation or victim, and lists no CVE identifier as of 2026-12-19. The case is in scope because the disclosure occurs on the MCP tool endpoint and can reveal access tokens for MCP servers whose tools the gateway exposes. The diagnostic side channel is routed to Cn-4 and the missing per-server authorization before the response is built to Cn-1, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-4 and Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory that describes the mechanism without a published reproduction or observed run does not meet that gate, and under the library's scoring rule a mechanism described only by a maintainer carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory describing the mechanism and the fix; no reproduction output, deployment, exploitation or victim is stated, and no CVE identifier is listed as of 2026-12-19. Other stored MCP credentials, such as configured headers and OAuth secrets, are stated as not exposed. Use of any disclosed token against an upstream MCP server is not described and is not assessed. Patched versions are not assessed.",
+  "related_cases": [
+    "litellm-proxy-responses-api-toolset-ungranted-mcp-server-tool-calls-ghsa-jf5m-38r6-hv7v",
+    "litellm-proxy-stdio-mcp-server-true-passthrough-unauthenticated-tool-calls-ghsa-4gmp-6c2c-jx7g",
+    "litellm-proxy-mcp-oauth-discovery-endpoints-unauthenticated-ssrf-ghsa-p8hg-wgxh-3m7x",
+    "litellm-mcp-gateway-auth-bypass-command-injection"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "litellm-proxy-mcp-debug-header-discloses-upstream-mcp-server-url-ghsa-4m97-2326-7ghj",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "BerriAI/litellm repository security advisory GHSA-4m97-2326-7ghj — x-litellm-mcp-debug header discloses the full upstream URL of MCP servers to unauthorized callers (published 2026-12-16)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-4m97-2326-7ghj"
+    }
+  ],
+  "title": "LiteLLM proxy returned the full upstream MCP server URL in a debug response header before checking whether the caller could use the server, disclosing tokens some integrations place in the URL"
+}

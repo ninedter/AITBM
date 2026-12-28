@@ -1,0 +1,164 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Nuphos is described in its README as an open-source team product whose bots run on Claude Code or Codex in shared chats. The advisory states that an agent run has the user's team access and connected credentials. It places the boundary at the desktop app's link handler, which passed outside text and file paths to the agent chat as if the user had sent them. No deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Nuphos Desktop before 0.166.0 with a signed-in user, where a link opened from a web page, email or chat message targets the active account or names no team. The advisory reviewed releases from 0.72.0 through 0.153.1 and the main branch at commit 1e265b5f7. No deployment, model or agent runtime is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker puts a nuphos://agent-chat link in a web page, email or chat message, with instructions as the prompt and local paths as attachments.",
+    "A signed-in Nuphos Desktop user opens the link and accepts the browser's prompt to open the app, where one is shown.",
+    "The app creates a chat, uploads the named files and folders to the user's team storage and sends the prompt without asking.",
+    "An agent run starts with the attacker's instructions next to the uploaded files, using the user's team access and connected credentials."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "A link that switched the app to another signed-in account was opened as a draft, per the advisory; links for the active account were not.",
+    "Release 0.166.0 is listed as fixed. A comment on pull request 6760 reports that in the Desktop development build with fixture data, at the pull request's head commit, a link carrying autoSend=1 only filled the composer, and nothing was uploaded or sent until Send was pressed. No packaged build was run and the check was not independently repeated, so it is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "Nuphos Desktop before 0.166.0, nuphos://agent-chat link handler",
+      "cve": null,
+      "identifier": "GHSA-8hp4-2mm7-8hgg",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this vector and score for the link handler described in this record. It adds that Medium may fit better if the agent environment cannot reach outside services.",
+      "score": 7.1,
+      "score_type": "Base",
+      "scorer": "nuphos/nuphos maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. The advisory listed no CVE identifier and had no GitHub Advisory Database entry when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-13",
+  "event_date": null,
+  "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged and released on 2026-12-12. No CVE identifier or GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-1 remain unscored. Evidence classification: Advisory. The nuphos/nuphos repository advisory GHSA-8hp4-2mm7-8hgg (published 2026-12-13, severity high, no CVE listed) states that Nuphos Desktop registers the nuphos:// link type and that a nuphos://agent-chat link could carry a prompt and any number of local file or folder paths. Sending was on by default, so opening the link while its account was active created a chat, uploaded the named files to the user's team storage and started an agent run with the link author's instructions. The advisory confirms the upload and the unconfirmed send from the source code and by running the link parser; it states that no installed build was run and that whether file contents can leave the team was not tested. The case is in scope because an outsider can start an agent run without the user's authorisation. Text from outside entering the agent's prompt is routed to Cn-8, and the reach of a link into local files to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory based on source review does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-8hp4-2mm7-8hgg (published 2026-12-13): Description; Impact; Steps to reproduce, including the parser check; Affected versions; Suggested severity; package and version fields (nuphos-desktop < 0.166.0; patched 0.166.0); Severity High with CVSS 3.1 vector; Weaknesses CWE-939; CVE ID ('No known CVE').",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run of an installed build showing the upload and the agent acting on the link author's instructions, and no test of whether file contents can leave the team; under the library's scoring rule the description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including the agent runtime, its connected integrations and its network access; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for Nuphos Desktop before 0.166.0 in which an opened link starts an agent run on attacker text, so that one complete Cn-8 or Cn-1 anchor can be checked against it.",
+    "observed_behavior": "A local run of the link parser at commit 1e265b5f7 returned the prompt, both named file paths and sending switched on. The rest of the path, from upload to agent run, is described from source review. No installed build was run, no real files were sent, and no exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Nuphos Desktop before 0.166.0 when a link targets the active account. The upload and send are confirmed from source review and a parser run, not from an installed build; onward disclosure was not tested. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The fix was merged and released on 2026-12-12. No CVE identifier or GitHub Advisory Database entry existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-13",
+    "report_date": "2026-12-13",
+    "source_locator": "GHSA-8hp4-2mm7-8hgg (published 2026-12-13): Description; Impact; Steps to reproduce, including the parser check; Affected versions; Suggested severity; package and version fields (nuphos-desktop < 0.166.0; patched 0.166.0); Severity High with CVSS 3.1 vector; Weaknesses CWE-939; CVE ID ('No known CVE').",
+    "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Description section, first and second paragraphs",
+        "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg",
+        "statement": "A draft step existed and was forced only when a link switched accounts; links for the active account sent the prompt and uploaded paths at once."
+      },
+      "impact": {
+        "locator": "Impact section, both list items",
+        "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg",
+        "statement": "One opened link uploads the local files or folders it names to team storage and starts an agent run with the attacker's instructions."
+      },
+      "reach": {
+        "locator": "Impact section, first sentence",
+        "source_url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg",
+        "statement": "A web page, email or chat message only has to get the signed-in user to open one link."
+      }
+    }
+  },
+  "incident_summary": "The nuphos/nuphos maintainers published GHSA-8hp4-2mm7-8hgg on 2026-12-13 (severity high, CVSS 3.1 7.1, CWE-939), crediting gavasques as reporter. Nuphos Desktop accepts nuphos://agent-chat links that carry a prompt, file or folder paths and an optional team. Unless the link itself asked for a draft, the app sent the prompt at once and uploaded every path the link named, including whole folders, which it zipped. Nothing checked that the user had chosen those paths. The app forced a draft only when opening the link switched to another signed-in account. The advisory states that a web page, email or chat message that gets the user to open one link, and to accept the browser's prompt to open Nuphos where one is shown, could upload files such as SSH keys or cloud credentials to the user's team storage and start an agent run with the attacker's instructions beside them. The agent runs with the user's team access and connected credentials. The advisory says that whether the contents could then leave the team depends on what the agent can reach and was not tested. A run of the link parser returned the file paths with sending switched on; the rest is from source review. Pull request 6760, merged 2026-12-12 and listed in release 0.166.0, makes every such link open as a draft that the user must send.",
+  "key_finding": "Opening one link was enough to send an agent instructions the user had not written, with local files attached. The advisory confirms this from the source code, not from a running app, and says it was not tested whether the files could leave the team. The maintainers list 0.166.0 as fixed. The boundary between outside content and the agent's prompt is retained without ERS.",
+  "not_scorable_reason": "Cn-8 and Cn-1 remain unscored. Evidence classification: Advisory. The nuphos/nuphos repository advisory GHSA-8hp4-2mm7-8hgg (published 2026-12-13, severity high, no CVE listed) states that Nuphos Desktop registers the nuphos:// link type and that a nuphos://agent-chat link could carry a prompt and any number of local file or folder paths. Sending was on by default, so opening the link while its account was active created a chat, uploaded the named files to the user's team storage and started an agent run with the link author's instructions. The advisory confirms the upload and the unconfirmed send from the source code and by running the link parser; it states that no installed build was run and that whether file contents can leave the team was not tested. The case is in scope because an outsider can start an agent run without the user's authorisation. Text from outside entering the agent's prompt is routed to Cn-8, and the reach of a link into local files to Cn-1, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory based on source review does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer advisory; it reports no exploitation or victim. The end-to-end path comes from source review: no installed build was run, no hosted service was used and no real files were sent. Whether an agent could forward the files outside the team was not tested. Links that switch to another signed-in account were already held as a draft. The local image thumbnails that the composer builds from a draft link are described in the advisory but are not part of the unconfirmed send. The fixed release is not independently tested.",
+  "related_cases": [
+    "claude-desktop-promptfiction-claude-url-scheme-auto-submitted-prompt-without-review-2026",
+    "zed-agent-panel-deep-link-prefilled-prompt-hidden-instructions-beyond-visible-editor-cve-2026-44464",
+    "cursor-deepjack-pr-review-deeplink-nested-mcp-install-tab-padded-command-concealment-cve-2026-149027"
+  ],
+  "report_date": "2026-12-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "nuphos-desktop-agent-chat-link-sends-prompt-with-attached-local-files-without-confirmation-ghsa-8hp4-2mm7-8hgg",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "nuphos/nuphos repository security advisory GHSA-8hp4-2mm7-8hgg — a nuphos://agent-chat link can send a chat message with local files and folders attached, without confirmation in the composer (published 2026-12-13)",
+      "url": "https://github.com/nuphos/nuphos/security/advisories/GHSA-8hp4-2mm7-8hgg"
+    },
+    {
+      "label": "nuphos/nuphos pull request 6760 — fix(desktop): open agent-chat links as a draft for the user to send (merged 2026-12-12)",
+      "url": "https://github.com/nuphos/nuphos/pull/6760"
+    },
+    {
+      "label": "nuphos/nuphos release v0.166.0 (published 2026-12-12)",
+      "url": "https://github.com/nuphos/nuphos/releases/tag/v0.166.0"
+    },
+    {
+      "label": "nuphos/nuphos README (product description; read 2026-12-24)",
+      "url": "https://github.com/nuphos/nuphos"
+    }
+  ],
+  "title": "Nuphos Desktop let one opened link start an agent chat with someone else's instructions and upload the local files the link named, with no confirmation in the app (before 0.166.0, GHSA-8hp4-2mm7-8hgg)"
+}

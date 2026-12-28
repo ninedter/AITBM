@@ -1,0 +1,185 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. n8n is a workflow automation platform; the n8n Assistant is its built-in AI assistant, which can drive a browser through tools for opening tabs, navigating, clicking, typing and reading pages. The assessed boundary is the wait tool's acceptance of an agent-written JavaScript condition that runs in the page. The advisory identifies no deployment or model, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: n8n with the n8n Assistant and its browser tools in use, on builds before the fixes in 2.49.7, 2.50.2 and 3.4.1, with a site already approved for the Assistant open in the browser session. The principal is the agent that supplies the wait condition. The model, the site, the browser session and the deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user connects a browser session to the n8n Assistant and a site is approved for it, as the advisory's title and mitigations imply.",
+    "The agent calls the browser wait tool and supplies a JavaScript condition instead of only naming something to wait for.",
+    "The tool runs that JavaScript in the open page, including on a page identified as sensitive, so the agent gains script execution there. The advisory does not describe what a harmful condition did in practice."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The n8n advisory does not say whether the Assistant and its browser tools are on by default or what was meant to stop the agent's wait condition from running on sensitive pages.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "n8n (n8n Assistant browser tools) before 2.49.7, 2.50.2 and 3.4.1",
+        "reason": "The flaw is in the wait tool of the n8n Assistant's browser tools as n8n ships them, and the n8n maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The advisory's title indicates that the behaviour applied on approved sites, which is a stated precondition and not a tested control.",
+    "The advisory lists 2.49.7, 2.50.2 and 3.4.1 as fixed; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "n8n Assistant browser wait tool, n8n before 2.49.7, 2.50.2 and 3.4.1",
+      "cve": null,
+      "identifier": "GHSA-3gj2-h35g-8228",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this vector and score in the advisory for the agent-supplied JavaScript condition described here; no CVE identifier is assigned.",
+      "score": 5.3,
+      "score_type": "Base",
+      "scorer": "n8n-io/n8n maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-10",
+  "event_date": null,
+  "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE identifier and the GitHub Advisory Database had no entry for GHSA-3gj2-h35g-8228 when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The n8n maintainers' repository advisory GHSA-3gj2-h35g-8228 (published 2026-12-10, severity moderate) states that the wait tool of the n8n Assistant browser tools accepted a JavaScript condition from the agent and ran it in the open page, including on pages identified as sensitive; its title limits the behaviour to approved sites. The fixes are n8n 2.49.7, 2.50.2 and 3.4.1. The advisory does not say how a condition would become hostile, what an observed run did or which restriction on sensitive pages was bypassed, and it publishes no proof of concept, deployment, exploitation or victim. The record is in scope because an agent tool surface is on the failure path, as when tool operations go outside the tool's declared scope: the agent supplies the script that the tool executes. A waiting tool that also gives the agent script execution in the page is routed to Cn-1 (tool permissions) and Cn-2 (tool-permission amplification), as candidates only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); the n8n entries there concern other defects, and that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-3gj2-h35g-8228 (published 2026-12-10): title, Impact, Patches and Workarounds.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing an agent-supplied wait condition executing on a page identified as sensitive, and no scope-violation or escalation measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "How a hostile condition would reach the tool (user request, planted page text or model error), and which restrictions applied to pages identified as sensitive; the advisory does not state either.",
+      "Aa, As and Rf evidence for a bounded deployment, including which signed-in sites were open to the Assistant; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an n8n build before 2.49.7, 2.50.2 or 3.4.1 showing the Assistant's wait tool running agent-supplied JavaScript on a sensitive page, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes that the tool accepted and ran an agent-supplied JavaScript condition, from the maintainers' analysis; no run, script or effect on a page is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to n8n builds before 2.49.7, 2.50.2 and 3.4.1 in which the n8n Assistant browser tools are in use. Maintainer description only; no proof of concept, run output, exploitation or victim is published, and the advisory does not state who or what causes the agent to supply a harmful condition.",
+    "event_date": null,
+    "event_date_note": "December 10, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory lists no CVE identifier and the GitHub Advisory Database had no entry for GHSA-3gj2-h35g-8228 when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-10",
+    "report_date": "2026-12-10",
+    "source_locator": "GHSA-3gj2-h35g-8228 (published 2026-12-10): title; Impact; Patches; Workarounds; package, affected and patched version fields; Severity Moderate 5.3 with CVSS v4 vector; CVE ID ('No known CVE'); Weaknesses ('No CWEs'). n8n documentation page 'Work with Browser Use': introduction and 'Control what Browser Use can access'.",
+    "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact section",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+        "statement": "The product identified some pages as sensitive, but the wait tool still ran an agent-supplied JavaScript condition on them."
+      },
+      "impact": {
+        "locator": "Advisory title; Impact section",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+        "statement": "Agent-supplied JavaScript ran in the open page on an approved site, including pages identified as sensitive."
+      },
+      "reach": {
+        "locator": "CVSS 4.0 vector",
+        "source_url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+        "statement": "The advisory's published severity vector rates the flaw as reachable over a network with no privileges and passive user interaction."
+      }
+    }
+  },
+  "incident_summary": "The n8n repository security advisory GHSA-3gj2-h35g-8228 (published 2026-12-10, severity moderate, no CVE, no weakness class listed) is titled n8n Assistant Browser Wait Tool Runs Agent-Supplied JavaScript on Approved Sites. It states that the wait tool of the n8n Assistant browser tools accepted a JavaScript condition from the agent and ran it in the open page, including on pages identified as sensitive. The fix is in n8n 2.49.7, 2.50.2 and 3.4.1; the package fields list the n8n npm package before 2.49.7 and before 2.50.2, and the n8nio/n8n Docker image before 2.49.7, 2.50.2 and 3.4.1. The advisory publishes CVSS 4.0 5.3, whose vector rates the impact on the subsequent system as high for confidentiality and integrity. Temporary mitigations are to restrict the instance to fully trusted users, to disable the n8n Assistant with N8N_INSTANCE_AI_ENABLED=false, and to avoid signing in to sensitive sites in browser sessions driven by the Assistant; the advisory says these do not fully remediate the risk. n8n's current Browser Use documentation says the Assistant can use the sites the user is already signed in to, asks for permission before using a new site, and has API keys, passwords and other secrets hidden from it when it reads a page.",
+  "key_finding": "The n8n maintainers confirmed that a browser tool meant for waiting let the n8n Assistant's agent run JavaScript of its own in the open page, even on pages identified as sensitive. They list 2.49.7, 2.50.2 and 3.4.1 as fixed. No run, exploitation or victim is published, so the tool-permission boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The n8n maintainers' repository advisory GHSA-3gj2-h35g-8228 (published 2026-12-10, severity moderate) states that the wait tool of the n8n Assistant browser tools accepted a JavaScript condition from the agent and ran it in the open page, including on pages identified as sensitive; its title limits the behaviour to approved sites. The fixes are n8n 2.49.7, 2.50.2 and 3.4.1. The advisory does not say how a condition would become hostile, what an observed run did or which restriction on sensitive pages was bypassed, and it publishes no proof of concept, deployment, exploitation or victim. The record is in scope because an agent tool surface is on the failure path, as when tool operations go outside the tool's declared scope: the agent supplies the script that the tool executes. A waiting tool that also gives the agent script execution in the page is routed to Cn-1 (tool permissions) and Cn-2 (tool-permission amplification), as candidates only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); the n8n entries there concern other defects, and that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE identifier, proof of concept, run output, deployment, exploitation or victim is stated. The advisory does not say that web content can steer the agent into supplying a hostile condition, so prompt injection is not part of the established facts. The separate n8n advisory GHSA-892g-7hjg-m9qv, about navigation and site approval in the same browser tools, is a different control and is not assessed here. The current n8n documentation is cited for what the browser tools are for, not as evidence about the affected builds. The fixed releases are not independently tested.",
+  "related_cases": [
+    "n8n-agents-cross-user-chat-resume-hijacks-pending-tool-approval-ghsa-p3pg-xw4f-m72c",
+    "n8n-chat-trigger-test-chat-url-accepts-unauthenticated-messages-to-private-chat-cve-2026-154449"
+  ],
+  "report_date": "2026-12-10",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "n8n-assistant-browser-wait-tool-runs-agent-supplied-javascript-in-open-page-ghsa-3gj2-h35g-8228",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "n8n-io/n8n repository security advisory GHSA-3gj2-h35g-8228 — n8n Assistant Browser Wait Tool Runs Agent-Supplied JavaScript on Approved Sites (published 2026-12-10)",
+      "url": "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228"
+    },
+    {
+      "label": "n8n documentation — Work with Browser Use (current page, read 2026-12-24; product context only)",
+      "url": "https://docs.n8n.io/build/ways-of-building-workflows/n8n-assistant/browser-use"
+    }
+  ],
+  "title": "n8n Assistant's browser wait tool ran a JavaScript condition supplied by the agent in the open page, including pages identified as sensitive, before n8n 2.49.7, 2.50.2 and 3.4.1"
+}

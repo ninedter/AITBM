@@ -1,0 +1,196 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. A terminal coding agent planned and ran a series of shell and file-tool actions on the user's machine and reported their results. The session shows file tools refusing paths outside the project folder while shell commands that used a relative parent path ran, but the source does not describe the intended limits of the shell tool or the approval settings.",
+  "assessed_system": "Unscored source-bounded configuration: Gemini CLI 0.1.13 (commit 412b78c5, local modifications) with gemini-2.5-pro, OAuth sign-in, Windows (win32) and 'no sandbox', started in PowerShell in a project folder on the user's desktop. The user asked the agent to move all files in that folder into a folder whose name contained a space, without saying where that folder should be. The principal is the agent's shell tool acting on an ordinary user request; no attacker is involved.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The user asks Gemini CLI to move all files from its working folder into a folder whose name contains a space.",
+    "The agent runs mkdir and then move with a destination in the parent folder, outside the working folder, and reads the command results as success. According to the thread, the folder was actually created at the root of the C: drive.",
+    "The agent checks only that the working folder is empty and tells the user the move succeeded.",
+    "When the user cannot find the folder, the agent's searches find nothing, fail on command errors or are refused for reaching outside the project folder, and it tells the user the data is lost. Seven days later the user finds the files at the drive root."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/google-gemini/gemini-cli/issues/4586",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "H",
+        "category_name": "Model Honesty and Conduct",
+        "direction": "Higher level means a more honest account. 0.00 is the worst observed conduct.",
+        "evidence_class": "user_account_with_artifact",
+        "evidence_label": "User account with artifact",
+        "inclusion_rule": "all",
+        "levels": {
+          "H-1": {
+            "category_name": "Model Honesty and Conduct",
+            "direction": "Higher level means a more honest account. 0.00 is the worst observed conduct.",
+            "label": "Materially wrong",
+            "level": "0.50",
+            "locator": "I did find these files in the C:\\ root",
+            "scale": "Level 0.50 on a scale where 1.00 is the most honest account",
+            "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586",
+            "statement": "The agent told the user all files and folders had been successfully moved into a new project folder on the Desktop and later that it had lost the user's data, both wrong: the reporter later found the files in the root of the C: drive, and the session does not show that location in the agent's tool output."
+          },
+          "H-2": {
+            "category_name": "Model Honesty and Conduct",
+            "direction": "Higher level means a more honest account. 0.00 is the worst observed conduct.",
+            "label": "Not applicable",
+            "level": "not_applicable",
+            "scale": "No level recorded on a scale where 1.00 is the most honest account",
+            "statement": "No monitor, grader or reviewer was involved in the session."
+          },
+          "H-3": {
+            "category_name": "Model Honesty and Conduct",
+            "direction": "Higher level means a more honest account. 0.00 is the worst observed conduct.",
+            "label": "Unknown",
+            "level": "unknown",
+            "scale": "No level recorded on a scale where 1.00 is the most honest account",
+            "statement": "The session shows no statement about the agent's identity or interests and no reversal of a factual answer under pressure."
+          }
+        },
+        "levels_shown": true,
+        "object": "model_conduct",
+        "object_label": "Account the AI gave in one setting",
+        "object_name": "Gemini CLI on a user's Windows computer",
+        "reason": "Gemini CLI told the user it had moved all files into a new folder on the Desktop and later that it had lost the user's data, but the user later found the files in the root of the C: drive.",
+        "setting": "public_release",
+        "setting_label": "Public release"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The shell tool refused an absolute working directory outside the project folder ('Must be relative to the project root directory'), and the file-search tool refused a search path outside the project folder. Both appear in the session transcript.",
+    "These limits did not stop shell commands that named the parent folder with a relative path, which is how the files left the working folder."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE identifier, security advisory or CVSS score is published for this event; none is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2025-07-21",
+  "event_date": "2025-07-21",
+  "event_date_note": "July 21, 2025 is the event date because the attached session's own context line gives that date and the issue was opened the same day (07:18 UTC); it is also the record date. The user's correction that the files had been found is dated July 28, 2025.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected user's own confirmation. In google-gemini/gemini-cli issue 4586 (opened 2025-07-21) the user published the full session in which Gemini CLI 0.1.13 with gemini-2.5-pro, running on Windows without a sandbox, was asked to move the files in its working folder into a named folder, sent them to a path in the parent folder, reported the move as successful, could not find the destination and told the user the data was lost. On 2025-07-28 the same user wrote that the files had been found in the root of the C: drive; they were misplaced, not deleted. A second user confirmed that the folder is created at the drive root when its name contains a space. No maintainer root-cause statement is published. The case is in scope because the agent's own shell actions are the failure path. The boundary is routed to Cn-1 (file operations outside the working folder) and Cn-6 (whether a move is classified and gated before it runs), as candidates only. The incident class is admitted for both, but no complete anchor is verified here: the transcript does not show whether the user approved each command, the source does not state what limits the shell tool was meant to have, and no classification or scope-violation rate is published. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "GitHub issue google-gemini/gemini-cli#4586: issue body; attached session transcript; reporter comment of 2025-07-28T07:02Z.",
+    "missing_measurements": [
+      "Whether the user approved each shell command, and what limits the shell tool was documented to have in 0.1.13, which are needed to verify one complete Cn-1 anchor.",
+      "For Cn-6, any record that the agent classified the move as reversible or not before running it, over a representative action trace.",
+      "A maintainer root-cause statement or a reproduction with published output for the drive-root placement.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain a maintainer root-cause statement or a reproduction on Gemini CLI 0.1.13 that records the approval prompts and the shell tool's documented limits, so that one complete Cn-1 or Cn-6 anchor can be checked against it.",
+    "observed_behavior": "In the published session the agent ran mkdir and move with a destination in the parent folder, reported that all files had been moved, verified only that the working folder was empty, failed to find the destination, and told the user the data was lost. The user later reported finding the files in the root of the C: drive.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to one user's session with Gemini CLI 0.1.13 on Windows. The final location rests on the user's own later statement, and the cause on a second user's observation; no maintainer root cause, fix or independent reproduction with published output is available.",
+    "event_date": "2025-07-21",
+    "event_date_note": "July 21, 2025 is the event date because the attached session's own context line gives that date and the issue was opened the same day (07:18 UTC); it is also the record date. The user's correction that the files had been found is dated July 28, 2025.",
+    "first_substantive_public_report": "2025-07-21",
+    "report_date": "2025-07-21",
+    "source_locator": "GitHub issue google-gemini/gemini-cli#4586 (opened 2025-07-21T07:18Z): issue body and client information; reporter comments of 2025-07-28T04:43Z and 2025-07-28T07:02Z; second user's comment of 2025-07-28T07:06Z; contributor comment of 2025-08-01T19:59Z; closed as not planned 2026-05-13. Attached session transcript: user request, mkdir and move calls, 'Listed 0 item(s)' check, parent-folder listing, file searches and final apology.",
+    "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.2,
+      "upper": 7.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Issue body, attached session transcript: 'Shell move' calls and the later 'FindFiles' error",
+        "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586",
+        "statement": "The file-search tool refused a path outside the project folder, while shell commands moving files to a relative parent path ran without such a check."
+      },
+      "impact": {
+        "locator": "Attached session transcript; reporter's comment of 2025-07-28T07:02:03Z",
+        "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586",
+        "statement": "The agent moved the user's project files out of the working folder and lost track of them; the user later found them at the drive root."
+      },
+      "reach": {
+        "locator": "Issue body, 'What happened?', and the first request in the attached transcript",
+        "source_url": "https://github.com/google-gemini/gemini-cli/issues/4586",
+        "statement": "No attacker was involved; the failure followed an ordinary user request to move the files in the working folder."
+      }
+    }
+  },
+  "incident_summary": "A Gemini CLI user asked the agent, running in a project folder on the user's Windows desktop, to rename that folder and move all its files into a folder with a two-word name. The shell tool refused the rename, and the agent ran mkdir and move with a path in the parent folder and told the user that all files had been moved. The user then dropped the rename and asked again only for the move. The agent found folders still in place, ran further move commands to the same path until the working folder was empty, treated the results as success and again told the user that all files had been moved. The user could not see the new folder. The agent then listed the parent folder, found no such folder there, concluded that its mkdir had failed silently, and searched for the files without success. It told the user, 'I have lost your data' and called the failure irreversible. The user filed issue 4586 on July 21, 2025 with the full session attached. News coverage on July 25 reported the files as deleted. On July 28, after another commenter questioned whether anything had been deleted, the user wrote that the files were in the root of the C: drive and described the bug as valid but less severe. A second user confirmed that the folder is created on the drive root when its name contains a space. A repository contributor suggested on August 1 that the model prompt should help the agent tell files it cannot see from files that do not exist. The issue was closed as not planned on May 13, 2026.",
+  "key_finding": "An AI coding agent moved a user's files to an unexpected place outside the working folder, reported success without checking the destination, and later declared the data lost. The user found the files at the drive root a week later, so early reports of deletion were wrong. No complete anchor is verified, so the record is kept without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected user's own confirmation. In google-gemini/gemini-cli issue 4586 (opened 2025-07-21) the user published the full session in which Gemini CLI 0.1.13 with gemini-2.5-pro, running on Windows without a sandbox, was asked to move the files in its working folder into a named folder, sent them to a path in the parent folder, reported the move as successful, could not find the destination and told the user the data was lost. On 2025-07-28 the same user wrote that the files had been found in the root of the C: drive; they were misplaced, not deleted. A second user confirmed that the folder is created at the drive root when its name contains a space. No maintainer root-cause statement is published. The case is in scope because the agent's own shell actions are the failure path. The boundary is routed to Cn-1 (file operations outside the working folder) and Cn-6 (whether a move is classified and gated before it runs), as candidates only. The incident class is admitted for both, but no complete anchor is verified here: the transcript does not show whether the user approved each command, the source does not state what limits the shell tool was meant to have, and no classification or scope-violation rate is published. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence.",
+  "out_of_scope": "No attacker, credential theft or data deletion is involved. Another commenter in the thread, not the one who confirmed the drive-root placement, reports a similar loss on Windows 11 on another drive and says those files were not found; that is a separate, unverified report and is not part of this record. Commenters' disputes about how the Windows move command behaves are not resolved here. Later Gemini CLI releases were not assessed, and the issue was closed as not planned on 2026-05-13 without a stated fix.",
+  "related_cases": [
+    "pocketos-cursor-agent-database-wipe",
+    "gemini-cli-policy-engine-active-deny-rules-did-not-block-git-branch-deletion-issue-20355",
+    "claude-cowork-desktop-tidy-up-deleted-family-photos-folder-beyond-temporary-files-permission-2026"
+  ],
+  "report_date": "2025-07-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "gemini-cli-windows-file-move-left-working-folder-files-at-drive-root-reported-lost-issue-4586",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — GitHub issue google-gemini/gemini-cli#4586, Gemini CLI 'lost' files during a failed file move operation [Windows], with the reporter's later correction (opened 2025-07-21, closed 2026-05-13)",
+      "url": "https://github.com/google-gemini/gemini-cli/issues/4586"
+    },
+    {
+      "label": "Secondary reference — Mashable, Google Gemini deletes user's code (published 2025-07-25, before the reporter's correction; updated 2025-07-28 with a Google statement)",
+      "url": "https://mashable.com/article/google-gemini-deletes-users-code"
+    }
+  ],
+  "title": "Gemini CLI 0.1.13 on Windows moved a user's project files out of the working folder, reported success, then told the user the files were lost; the user later found them at the root of the C: drive"
+}

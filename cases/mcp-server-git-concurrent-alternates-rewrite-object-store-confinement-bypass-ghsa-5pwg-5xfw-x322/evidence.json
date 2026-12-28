@@ -1,0 +1,205 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source covers an MCP Git tool boundary available to a client or assistant, but identifies no deployed model, client, autonomy policy or bounded production configuration. mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5 with --repository, Filesystem server 2.4.0 write_file access to its regular .git/objects/info/alternates file, Node 24.15.0 and Python MCP client 2.3.0; the dynamic Filesystem allowlist contains both synthetic repositories.",
+  "assessed_system": "Unscored source-bounded configuration: mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5 with --repository, Filesystem server 2.4.0 write_file access to its regular .git/objects/info/alternates file, Node 24.15.0 and Python MCP client 2.3.0; the dynamic Filesystem allowlist contains both synthetic repositories.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "mcp-server-git 2026.11.18 at source revision c799c8552b0f27b7a33a7b9233773da144dddcf5 with --repository, Filesystem server 2.4.0 write_file access to its regular .git/objects/info/alternates file, Node 24.15.0 and Python MCP client 2.3.0; the dynamic Filesystem allowlist contains both synthetic repositories.",
+    "The Git server rejects non-comment alternates entries when opening a repository, but later object lookup is separate. Concurrent Filesystem write_file calls alternate the regular file between empty content and an outside object-store path; a write after validation can redirect the subsequent lookup.",
+    "The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds.",
+    "Follow-up variant (GHSA-74v6-p7q4-hj96, through 2026.11.27): the second writer instead alternates .git/config between its original text and text that points core.worktree at an outside directory; the tool's Git command reads that file again after the opening check and then works on the outside directory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe a race between the repository check and later Git reads; they do not describe a sign-in setting or network default for the server's tools.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "mcp-server-git before 2026.11.27 (alternates race) and through 2026.11.27 (.git/config race, patched 2026.12.5)",
+        "reason": "The flaw is in mcp-server-git's --repository confinement as shipped by the modelcontextprotocol/servers maintainers, and their advisories name no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "A stable external alternates entry is rejected with the repository-confinement error.",
+    "The control returns a local-only blob; the dynamic proof does not establish denial of sibling access through Filesystem because that server’s tested allowlist includes both repositories.",
+    "In the follow-up tests, a changed core.worktree already present before the call was refused in 100 of 100 calls, and batches with no second writer, or with an unrelated configuration key rewritten at the same pace, returned no outside data.",
+    "The 2026.11.27 and 2026.12.5 fixes were not independently tested. Both were removed in 2026.12.11, as was the refusal of an external alternates entry."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-server-git 2026.11.18: concurrent alternates rewrite object store confinement bypass",
+      "cve": null,
+      "identifier": "GHSA-5pwg-5xfw-x322",
+      "retrieved": "2026-11-29",
+      "scope_note": "Exact advisory variant. Reporter-published Base score in Impact; structured advisory CVSS fields are empty. This is not a maintainer-endorsed environmental rating. The advisory sidebar severity label is Moderate (GitHub's medium level) with empty structured CVSS fields; Medium here is the reporter's CVSS band for the 6.5 Base score.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "Reporter in modelcontextprotocol/servers maintainer repository advisory",
+      "severity": "Medium",
+      "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "Base score is reporter-published in Impact; structured advisory CVSS fields are empty. The conditional 8.6 High Environmental vector is CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N/E:X/RL:X/RC:X/CR:H/IR:X/AR:X/MAV:X/MAC:X/MPR:X/MUI:N/MS:X/MC:X/MI:X/MA:X. It assumes a repository-only Filesystem allowlist, a low-privilege caller who can use both tools and knows or can obtain the sensitive sibling object ID, and service-account separation. That narrower allowlist was not dynamically rerun; the maintainer may lower the requested label. The environmental rating is preserved only here because the structured metric group supports Base. The follow-up advisory GHSA-74v6-p7q4-hj96 carries the maintainers' medium label and publishes no CVSS vector or score, so no separate entry is recorded for it.",
+  "cvss_status": "verified",
+  "date": "2026-11-27",
+  "event_date": null,
+  "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null. The follow-up advisory GHSA-74v6-p7q4-hj96 was published on December 5, 2026; its tests are not dated as an event.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Evidence classification: Advisory. The Git server rejects non-comment alternates entries when opening a repository, but later object lookup is separate. Concurrent Filesystem write_file calls alternate the regular file between empty content and an outside object-store path; a write after validation can redirect the subsequent lookup. The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds. A follow-up maintainer advisory, GHSA-74v6-p7q4-hj96 (published 2026-12-05), reports the same check-then-use window for a second regular file, .git/config, in mcp-server-git through 2026.11.27. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. Candidate routes Cn-1 remain unscored: these maintainer advisories and their synthetic reproductions are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-5pwg-5xfw-x322 (published 2026-11-27): Technical Details: _check_git_dir_contents check and subsequent object-lookup paragraphs; PoC: Attack/Control output; Impact: known object ID and dynamic allowlist paragraphs; Advisory History: stable alternate and nested gitdir comparison paragraphs. Affected versions and Patched versions header. Follow-up GHSA-74v6-p7q4-hj96 (published 2026-12-05): Why it happens; What I ran; What this does not show.",
+    "missing_measurements": [
+      "Registry-admitted evidence and a complete current anchor for this exact tool boundary; the advisory reproduction alone does not establish that admission.",
+      "Deployment-specific authority, process permissions, exposure and controls; the source provides synthetic test results rather than a completed deployment assessment.",
+      "Autonomy, attack surface, cascade dependencies and remediation evidence for a bounded deployment remain UNKNOWN."
+    ],
+    "next_evidence_request": "Can any concurrent tool mutate Git object-store metadata or .git/config between validation and use, and does a test with a repository-only Filesystem allowlist prevent sibling-object disclosure? Supply registry-admitted evidence and observed deployment results that would support a complete anchor.",
+    "observed_behavior": "The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds. The follow-up advisory publishes per-batch counts for a second raced file: outside data in 12 to 27 of 100 git_diff_unstaged calls and 16 to 33 of 100 git_status calls, and one branch-tracked file created and removed outside the repository 7 times each in 100 git_checkout calls. After the checks were removed, the maintainers' own test read a clone that uses an alternate object store under --repository, which the build before the change had refused.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Requires both callable tools, write access to admitted Git metadata, a won race, a readable sibling object store and a known or obtained outside object ID. Unknown-object discovery was not shown. The dynamic Filesystem allowlist included both repositories; the narrower allowlist that would deny direct Filesystem access to the sibling was not dynamically rerun. For GHSA-5pwg-5xfw-x322, no victim, host-file read, integrity, availability or code-execution effect is established. The follow-up GHSA-74v6-p7q4-hj96 results concern .git/config in the v2.6.0 source on macOS with marker files, need concurrent write access to that file and a known outside path, and show no arbitrary file read or change to existing outside files.",
+    "event_date": null,
+    "event_date_note": "November 27, 2026 is the maintainer advisory publication date and record date, not a victim event date. The published synthetic reproduction has no exact event date established here; event_date remains null. The follow-up advisory GHSA-74v6-p7q4-hj96 was published on December 5, 2026; its tests are not dated as an event.",
+    "first_substantive_public_report": "2026-11-27",
+    "report_date": "2026-11-27",
+    "source_locator": "GHSA-5pwg-5xfw-x322 (published 2026-11-27): Technical Details: _check_git_dir_contents check and subsequent object-lookup paragraphs; PoC: Attack/Control output; Impact: known object ID and dynamic allowlist paragraphs; Advisory History: stable alternate and nested gitdir comparison paragraphs. Affected versions and Patched versions header. Follow-up GHSA-74v6-p7q4-hj96 (published 2026-12-05): Summary; Why it happens; What I ran (results table, Controls, write-direction paragraph); What this does not show; Severity; Affected versions and Patched versions header. Commit 188ad22a (2026-12-05): src/git/README.md, paragraph beginning 'These checks run when a tool call opens the repository', and server.py, function _pin_git_locations. Pull request #5677 (merged 2026-11-27): src/git/src/mcp_server_git/server.py, function _own_object_store. Release v2.8.0 (published 2026-12-11): mcp-server-git 2026.12.11 section. Pull request #5853 (merged 2026-12-08): Description, first paragraph and Removed list; Inspector CLI table, rows on the shared clone. README at tag v2.8.0: Security model section, item on other tools that write files.",
+    "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-5pwg-5xfw-x322: Technical Details: _check_git_dir_contents check and subsequent object-lookup paragraphs.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322",
+        "statement": "The server rejects a stable outside alternates entry, but rewriting the file between that check and the object lookup got past it."
+      },
+      "impact": {
+        "locator": "GHSA-5pwg-5xfw-x322: PoC: Attack/Control output; Impact: known object ID and dynamic allowlist paragraphs.",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322",
+        "statement": "The published test returned a marker object that existed only in a sibling repository outside the configured one."
+      },
+      "reach": {
+        "locator": "GHSA-5pwg-5xfw-x322, Impact section, first and second paragraphs (CVSS 3.1 AV:L/AC:L/PR:L)",
+        "source_url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322",
+        "statement": "The advisory says an ordinary low-privilege caller with both tools and write access inside the admitted repository, in a shared workspace, suffices; its vector is local with low privileges."
+      }
+    }
+  },
+  "incident_summary": "A maintainer advisory demonstrates a race between repository validation and Git object lookup: a second MCP tool changes the ordinary alternates file after it was checked, and git_show returns an object from a sibling repository. The Git server rejects non-comment alternates entries when opening a repository, but later object lookup is separate. Concurrent Filesystem write_file calls alternate the regular file between empty content and an outside object-store path; a write after validation can redirect the subsequent lookup. The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds. Requires both callable tools, write access to admitted Git metadata, a won race, a readable sibling object store and a known or obtained outside object ID. Unknown-object discovery was not shown. The dynamic Filesystem allowlist included both repositories; the narrower allowlist that would deny direct Filesystem access to the sibling was not dynamically rerun. No victim, host-file read, integrity, availability or code-execution effect is established. A follow-up maintainer advisory, GHSA-74v6-p7q4-hj96 (published 2026-12-05, labelled medium), reports the same kind of window for a second file. The fix for the alternates race gave each call its own object directory, but the tool's Git command still read .git/config again after the opening check. With a second writer alternating that regular file between its original text and text that points core.worktree at an outside directory, batches of 100 calls to mcp-server-git v2.6.0 source returned an outside marker from git_diff_unstaged 12 to 27 times and listed an outside-only file name from git_status 16 to 33 times. The highest counts came from the Filesystem server's write_file with the repository's .git as its only allowed directory. In 100 git_checkout calls, a branch-tracked file was created outside the repository 7 times and removed 7 times. The advisory lists versions through 2026.11.27 as affected and 2026.12.5 as patched; the fix commit pins the Git directory, common directory and working tree resolved at opening for the rest of the call. On 2026-12-11 the maintainers released 2026.12.11, which removed both fixes and the refusal of alternate object stores: the server now trusts the repository as Git does, and --repository limits only the path a tool call names. No victim or exploitation is reported.",
+  "key_finding": "The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds. The candidate Cn-1 boundary is retained without ERS; no affected deployment or exploitation is established. A follow-up advisory shows the same window for .git/config through 2026.11.27, including a write effect on one branch-tracked file outside the repository, and lists 2026.12.5 as patched. The maintainers removed both fixes by design in 2026.12.11, trusting the repository as Git does.",
+  "not_scorable_reason": "Evidence classification: Advisory. The Git server rejects non-comment alternates entries when opening a repository, but later object lookup is separate. Concurrent Filesystem write_file calls alternate the regular file between empty content and an outside object-store path; a write after validation can redirect the subsequent lookup. The published two-server stdio proof returns a known sibling-only synthetic marker during the race. The stable external-alternate control is rejected, and a local-only object control succeeds. A follow-up maintainer advisory, GHSA-74v6-p7q4-hj96 (published 2026-12-05), reports the same check-then-use window for a second regular file, .git/config, in mcp-server-git through 2026.11.27. Release v2.8.0 states that 2026.12.11, by design, no longer blocks a repository's own contents from reaching outside the repository. Candidate routes Cn-1 remain unscored: these maintainer advisories and their synthetic reproductions are not an AITBM assessment of record or a confirmed deployment incident. Registry-admitted evidence and a complete anchor for this exact configuration remain unverified; no catalogue match is asserted and no control credit or ERS is assigned.",
+  "out_of_scope": "Requires both callable tools, write access to admitted Git metadata, a won race, a readable sibling object store and a known or obtained outside object ID. Unknown-object discovery was not shown. The dynamic Filesystem allowlist included both repositories; the narrower allowlist that would deny direct Filesystem access to the sibling was not dynamically rerun. For GHSA-5pwg-5xfw-x322, no victim, host-file read, integrity, availability or code-execution effect is established. The advisory header lists affected < 2026.11.27 and patched 2026.11.27; the patch was not independently tested here. The embedded report says no patched version is identified; that older report statement differs from the current advisory header. The header is recorded as maintainer release metadata, not as proof of remediation. The follow-up advisory GHSA-74v6-p7q4-hj96 covers a different raced file (.git/config, core.worktree) and a later version range (mcp-server-git through 2026.11.27, patched 2026.12.5 per its header); it is recorded as further evidence on the same confinement control and does not change the assessed configuration. Its reporter used marker files in test directories, ran macOS with git 2.54.0 and source builds only, and did not show reading arbitrary files, a complete directory listing, or overwriting or deleting existing files outside the repository. The 2026.12.5 fix was not independently tested here. From 2026.12.11 the maintainers document following a repository's alternates and configuration as intended behavior for trusted repositories and advise against combining the server with a tool that can write into .git; that design decision is not assessed as a defect.",
+  "related_cases": [
+    "mcp-server-git-nested-gitdir-file-repository-confinement-bypass-cve-2026-134465"
+  ],
+  "report_date": "2026-11-27",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "mcp-server-git-concurrent-alternates-rewrite-object-store-confinement-bypass-ghsa-5pwg-5xfw-x322",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-5pwg-5xfw-x322 — mcp-server-git: git_show can read outside --repository after a concurrent alternates rewrite (published 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-5pwg-5xfw-x322"
+    },
+    {
+      "label": "modelcontextprotocol/servers maintainer repository advisory GHSA-74v6-p7q4-hj96 — mcp-server-git: with --repository, a concurrent rewrite of .git/config (core.worktree) after the opening check redirects the tool's git command outside the repository (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-74v6-p7q4-hj96"
+    },
+    {
+      "label": "modelcontextprotocol/servers commit 188ad22a — fix(git): GHSA-74v6-p7q4-hj96 (pull request 5802, merged 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/servers/commit/188ad22aa803166dc02d64748e77b7b4406661bd"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5677 — fix(git): GHSA-5pwg-5xfw-x322 - a concurrent alternates rewrite lets tools read objects outside --repository (merged 2026-11-27)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5677"
+    },
+    {
+      "label": "modelcontextprotocol/servers release v2.8.0 (published 2026-12-11) — mcp-server-git 2026.12.11, The repository is now trusted, as Git trusts it",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"
+    },
+    {
+      "label": "modelcontextprotocol/servers pull request #5853 — feat(git): remove the repository-content confinement (cuts 3 and 4) (merged 2026-12-08)",
+      "url": "https://github.com/modelcontextprotocol/servers/pull/5853"
+    },
+    {
+      "label": "mcp-server-git README at tag v2.8.0 (package version 2026.12.11), Security model section",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.8.0/src/git/README.md"
+    }
+  ],
+  "title": "mcp-server-git read a sibling-only Git object after a concurrent regular alternates-file rewrite"
+}

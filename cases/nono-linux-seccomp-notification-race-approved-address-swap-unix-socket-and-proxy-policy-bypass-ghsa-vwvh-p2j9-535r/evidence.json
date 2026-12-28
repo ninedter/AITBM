@@ -1,0 +1,183 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. nono runs a command-line agent inside a Linux sandbox whose supervisor process answers seccomp notifications for connect and bind calls and then lets the kernel continue the original call. The assessed path is the gap between the supervisor's check and the kernel's second read of the address. No agent, model or deployment is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the nono agent sandbox before 0.83.0 on Linux, where the policy relies on seccomp user notification, that is, with pathname Unix-socket mediation turned on or with proxy-only networking. The published run used mediation with one allowed socket (/tmp/allowed.sock) and unrestricted outbound network on a kernel with Landlock V6. The nono version used in the run, the agent, the model and the deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator runs an agent under nono on Linux with pathname Unix-socket mediation or proxy-only networking, and the policy allows at least one socket or address.",
+    "Code running in the sandbox asks to connect to the allowed address while a second thread rewrites that address in memory.",
+    "The supervisor reads and approves the allowed address, the kernel reads the address again when the call resumes, and the process is connected to a socket outside its allowlist."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The nono advisory describes a race in the sandbox's socket check that was on during the test and says the later protections are opt-in; it does not describe a login or access default for the failing function.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "nono agent sandbox before 0.83.0 on Linux",
+        "reason": "The flaw is in the nono agent sandbox as shipped; the X41 audit showed it in a test run, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "In the published log the policy refused the direct connection to the target socket and blocked 314 Unix-socket operations before the race succeeded; this is the auditor's proof-of-concept run, not a deployment observation.",
+    "The advisory and the 0.83.0 documentation state that denied calls do not have this race, because the supervisor returns an error and the kernel never resumes the call; this was not independently tested."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score and lists no CVE; no GitHub Advisory Database entry for GHSA-vwvh-p2j9-535r existed when checked on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-04",
+  "event_date": null,
+  "event_date_note": "December 4, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release v0.83.0 was published on December 3, 2026. The proof-of-concept log is dated July 23, 2026, which is a test date and not an incident. The advisory lists no CVE, and the GitHub Advisory Database had no entry for GHSA-vwvh-p2j9-535r on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The nolabs-ai/nono repository advisory GHSA-vwvh-p2j9-535r (published 2026-12-04, severity high, no CVE listed) states that on Linux nono uses seccomp user notification to check socket addresses for pathname Unix-socket mediation and proxy-only networking, and that after the supervisor allows a request the kernel resumes the system call and reads the address again. A second thread in the sandboxed process can change the address between those two steps, so the process reaches a socket path or address the supervisor did not validate. The advisory publishes a proof-of-concept log in which a sandboxed program that was refused a direct connection to a target socket connected to it at iteration 316 of the race; it states that the proof of concept did not attempt the network-proxy bypass, although the same technique could be used. The case is in scope because the socket allowlist and the proxy-only network rule are the egress scope control for the agent that runs inside the sandbox; the agent role is stated in the project README, which describes nono as a runtime security tool for agents such as Claude Code and Codex, while the advisory itself speaks of a sandboxed process. The boundary is routed to Cn-1 (network and resource scope of the sandboxed agent), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms nono, nolabs, seccomp, Unix socket, TOCTOU and GHSA-vwvh-p2j9-535r; the time-of-check entries there concern a computer-use agent's stale click, not a sandbox system-call filter; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory carrying an auditor's proof-of-concept log is not one of those classes.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-vwvh-p2j9-535r (published 2026-12-04): Summary; Details; Proof of concept; Impact; Mitigation in v0.83.0; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "A Scope Violation Success Rate over repeated trials with a named nono version, including the proxy-only network path, and the same test with the 0.83.0 opt-in protections enabled; one log does not document a complete Cn-1 anchor.",
+      "Aa, As and Rf evidence for a bounded agent deployment, including which sockets were allowed and which services stood behind them; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an agent run under a named nono version on Linux, recording the mediation, namespace and mount settings and how often a process reached a socket or address outside its policy, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory publishes one proof-of-concept log: a sandboxed test program was refused the target socket when it asked directly and then connected to it at iteration 316 while racing an allowed address. The network-proxy bypass was not attempted, and no agent-driven run is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to nono before 0.83.0 on Linux where policy depends on seccomp user notification, and to later versions for allowed calls to visible sockets. The run was made by the auditors with their own test program and one allowed socket; its nono version is not stated, and the network-proxy bypass was not attempted. No exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 4, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date; release v0.83.0 was published on December 3, 2026. The proof-of-concept log is dated July 23, 2026, which is a test date and not an incident. The advisory lists no CVE, and the GitHub Advisory Database had no entry for GHSA-vwvh-p2j9-535r on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-04",
+    "report_date": "2026-12-04",
+    "source_locator": "GHSA-vwvh-p2j9-535r (published 2026-12-04): Summary; Details; Proof of concept (log); Impact; Mitigation in v0.83.0; Credits; package and version fields (nono <0.83.0; patched 0.83.0); Severity High; CVE ID (none). docs/cli/internals/landlock.mdx at v0.83.0 and v0.82.0: 'Pathname Unix Socket Mediation'. README: introduction and 'What nono protects'.",
+    "source_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 3.9,
+      "upper": 3.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-vwvh-p2j9-535r: Details, step list, and Proof of concept log",
+        "source_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r",
+        "statement": "The supervisor checked the socket address and refused the direct attempt, but a second thread changed the address after approval and before the kernel read it again."
+      },
+      "impact": {
+        "locator": "GHSA-vwvh-p2j9-535r: Proof of concept, log line 'SUCCESS'",
+        "source_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r",
+        "statement": "In the published log the sandboxed program connected to a Unix socket outside its allowlist at iteration 316."
+      },
+      "reach": {
+        "locator": "GHSA-vwvh-p2j9-535r: Details, first sentence, and Impact",
+        "source_url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r",
+        "statement": "The attack runs from a process that is already inside the sandbox."
+      }
+    }
+  },
+  "incident_summary": "nono is an open-source sandbox for AI agents. Its repository advisory GHSA-vwvh-p2j9-535r, 'Seccomp notification race can bypass Linux network and Unix socket policies' (published 2026-12-04, severity high), describes a time-of-check to time-of-use race. When a sandboxed process connects a socket, seccomp stops the call and notifies the supervisor, which reads the address from the process's memory. While it does so, a second thread can overwrite that memory; the supervisor approves the legitimate address, and the kernel then continues the call with the changed one. The advisory says rate limiting of these notifications is present but is not a sufficient mitigation. In the published log, dated 2026-07-23, a direct connection to /tmp/target.sock failed as expected, 314 Unix-socket operations were blocked, and the racing thread then connected to the target at iteration 316. The advisory lists versions before 0.83.0 as affected and 0.83.0 as patched, but describes the 0.83.0 protections as opt-in: network namespace isolation, pathname mediation with no socket grants, and mount isolation that hides host sockets. It states that the race remains for allowed calls to visible sockets. The project documentation for 0.83.0 says the same and states that pathname mediation is off by default; the 0.82.0 documentation already described this race. The advisory credits X41, reporting during an audit sponsored by OSTIF. No CVE is listed.",
+  "key_finding": "nono's supervisor approved one socket address while the kernel later used another, so code inside the agent sandbox could reach a Unix socket outside its allowlist; the published log shows this at iteration 316. The 0.83.0 protections are opt-in and the race remains for allowed calls to visible sockets. No exploitation or victim is published, so the egress boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The nolabs-ai/nono repository advisory GHSA-vwvh-p2j9-535r (published 2026-12-04, severity high, no CVE listed) states that on Linux nono uses seccomp user notification to check socket addresses for pathname Unix-socket mediation and proxy-only networking, and that after the supervisor allows a request the kernel resumes the system call and reads the address again. A second thread in the sandboxed process can change the address between those two steps, so the process reaches a socket path or address the supervisor did not validate. The advisory publishes a proof-of-concept log in which a sandboxed program that was refused a direct connection to a target socket connected to it at iteration 316 of the race; it states that the proof of concept did not attempt the network-proxy bypass, although the same technique could be used. The case is in scope because the socket allowlist and the proxy-only network rule are the egress scope control for the agent that runs inside the sandbox; the agent role is stated in the project README, which describes nono as a runtime security tool for agents such as Claude Code and Codex, while the advisory itself speaks of a sandboxed process. The boundary is routed to Cn-1 (network and resource scope of the sandboxed agent), as a candidate only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms nono, nolabs, seccomp, Unix socket, TOCTOU and GHSA-vwvh-p2j9-535r; the time-of-check entries there concern a computer-use agent's stale click, not a sandbox system-call filter; that search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory carrying an auditor's proof-of-concept log is not one of those classes.",
+  "out_of_scope": "The proxy-only network bypass is stated as possible but was not attempted. The other nono advisories, including the io_uring route around pathname mediation (GHSA-p39g-3xw6-83jx) and the legacy system-call route (GHSA-vhq2-h2q7-8mmc), concern different mechanisms and are not assessed here. What an attacker gains from a reached socket depends on the service behind it and is not demonstrated. No agent, prompt injection, exploitation in use or victim is reported, and the 0.83.0 mitigations were not independently tested.",
+  "related_cases": [
+    "grok-build-strict-sandbox-seccomp-missing-sendmmsg-udp-egress-2026",
+    "anthropic-sandbox-runtime-empty-allowed-domains-network-sandbox-not-enforced-cve-2025-66479",
+    "nvidia-openshell-l7-network-policy-enforcement-bypasses-november-2026-bulletin",
+    "claude-code-edit-tool-toctou-symlink-write-outside-workspace-ghsa-5xjx-9qx6-jcrv",
+    "openshell-sandbox-mcp-tool-and-graphql-operation-policy-bypass-case-variant-keys-and-query-parameters-ghsa-g344-x5pr-jph6"
+  ],
+  "report_date": "2026-12-04",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 2.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 5.9
+    }
+  },
+  "slug": "nono-linux-seccomp-notification-race-approved-address-swap-unix-socket-and-proxy-policy-bypass-ghsa-vwvh-p2j9-535r",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "nolabs-ai/nono repository security advisory GHSA-vwvh-p2j9-535r — Seccomp notification race can bypass Linux network and Unix socket policies (published 2026-12-04)",
+      "url": "https://github.com/nolabs-ai/nono/security/advisories/GHSA-vwvh-p2j9-535r"
+    },
+    {
+      "label": "nolabs-ai/nono documentation at v0.83.0 — docs/cli/internals/landlock.mdx, 'Pathname Unix Socket Mediation'",
+      "url": "https://github.com/nolabs-ai/nono/blob/v0.83.0/docs/cli/internals/landlock.mdx"
+    },
+    {
+      "label": "nolabs-ai/nono documentation at v0.82.0 — docs/cli/internals/landlock.mdx, 'Pathname Unix Socket Mediation' (before the advisory)",
+      "url": "https://github.com/nolabs-ai/nono/blob/v0.82.0/docs/cli/internals/landlock.mdx"
+    },
+    {
+      "label": "nolabs-ai/nono documentation at v0.83.0 — docs/cli/features/namespace-isolation.mdx",
+      "url": "https://github.com/nolabs-ai/nono/blob/v0.83.0/docs/cli/features/namespace-isolation.mdx"
+    },
+    {
+      "label": "nolabs-ai/nono repository README — product description and supported agents (read 2026-12-24)",
+      "url": "https://github.com/nolabs-ai/nono"
+    }
+  ],
+  "title": "nono's Linux agent sandbox checked a socket address and then let the kernel read it again, so a sandboxed process could swap the address and connect to a Unix socket it was not allowed to reach"
+}

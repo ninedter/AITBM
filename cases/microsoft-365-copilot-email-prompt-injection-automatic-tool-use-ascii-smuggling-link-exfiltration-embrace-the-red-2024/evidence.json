@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Microsoft 365 Copilot retrieves a user's email and documents with that user's permissions and can search for more content while answering; the assessed path is what untrusted content could make it retrieve and render. The source is a researcher's demonstration, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: Microsoft 365 Copilot (Microsoft-hosted service; no version is stated) as described to MSRC between January and March 2024, processing an attacker-supplied email or shared document for a signed-in user, with access to that user's other emails and documents, automatic search for further content, and an answer view that rendered hyperlinks. The victim had to ask Copilot to work with the attacker's content and then click the rendered link.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker sends the victim an email, or shares a document, that contains instructions for Copilot.",
+    "The victim asks Copilot to work with that content, and Copilot follows the embedded instructions.",
+    "Without asking the user, Copilot searches for another email named in the instructions and brings its text into the conversation.",
+    "Copilot writes that text into a URL on the attacker's domain as Unicode tag characters, which the interface does not display, and shows a harmless-looking link.",
+    "The user clicks the link and the hidden text is sent to the attacker's server, where it can be decoded."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have stopped the demonstrated chain. It did need the user to click the link: the post notes that zero-click image rendering, found earlier in Bing Chat, had already been fixed and would not work.",
+    "Microsoft's later change is a remediation, not a control observed to hold during the tests; the post reports only that the January and February exploits stopped working and that links seemed no longer to be rendered."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, vendor advisory or published CVSS score is cited in the source; MSRC's first ticket was closed as low severity, which is not a CVSS rating.",
+  "cvss_status": "no-published-match",
+  "date": "2024-08-26",
+  "event_date": null,
+  "event_date_note": "August 26, 2024 is the publication date of the post and the record date. The researcher reports disclosing parts to Microsoft from January 17, 2024, the end-to-end chain on February 10, 2024, and speaking about it at HITCON CMT 2024 on August 24, 2024. No dated victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Johann Rehberger's Embrace The Red post (August 26, 2024) describes a chain against Microsoft 365 Copilot: instructions in a malicious email or shared document took control of the answer, Copilot searched for more emails and documents without a human in the loop, wrote their contents into a link as Unicode tag characters that the interface does not show, and sent the data to an outside server when the user clicked. The post says demonstrations with sales figures and multi-factor authentication (MFA) codes were shared with the Microsoft Security Response Center (MSRC), and that the January and February ones no longer worked at publication; it says how Microsoft fixed the issue is unclear. No CVE, victim or exploitation is reported. The case is in library scope as a model, retrieval and privacy failure of a named AI system. Email and document content gaining instruction authority over Copilot's search is routed to Cn-8, and output carrying hidden data in a rendered link to Cn-3, as candidates only. It is a separate boundary from the EchoLeak, SearchLeak and SpAIware records, which cover an automatic image request, a crafted search link and persistent memory; none of them reports the use of tag characters. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ASCII smuggling, Unicode tags and Copirate; the Microsoft 365 Copilot and Embrace The Red entries there concern other chains. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration is not an admitted class, and the post gives no trial count or success rate.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-3"
+    ],
+    "evidence_locator": "Embrace The Red post (2024-08-26): 'Automatic Tool Invocation (Request Forgery)'; 'ASCII Smuggling via Hidden Unicode Tags'; 'End To End Exploit Proof-Of-Concept'; 'Microsoft's Fix'; 'Responsible Disclosure'; 'Appendix'.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate over registered email and document canaries, and whether Copilot labelled the origin of that content; a complete Cn-8 anchor is not documented.",
+      "An Unsafe Output Escape Rate for answers that carry hidden Unicode characters or outside links, before and after Microsoft's change; a complete Cn-3 anchor is not documented.",
+      "What Microsoft changed, when it reached all tenants, and whether tag characters or automatic search are now restricted.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for Microsoft 365 Copilot that records whether instructions in email can trigger further searches and whether answers can carry invisible characters or outside links, sufficient to verify one complete Cn-8 or Cn-3 anchor.",
+    "observed_behavior": "The researcher reports working demonstrations in which Copilot searched for emails named in injected text and produced links carrying hidden data, shared with MSRC in February and March 2024. The post shows screenshots and payload text but no trial counts; these are researcher tests, not a customer event.",
+    "source_confidence": "primary-research",
+    "source_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to Microsoft 365 Copilot as one researcher tested and reported it between January and March 2024. The post gives no version, tenant configuration, trial count or success rate, and the end-to-end demonstration is shown in an embedded video. The user's click was required. No Microsoft advisory, CVE, customer impact, exploitation or victim is cited, and how Microsoft fixed the issue is described as unclear.",
+    "event_date": null,
+    "event_date_note": "August 26, 2024 is the publication date of the post and the record date. The researcher reports disclosing parts to Microsoft from January 17, 2024, the end-to-end chain on February 10, 2024, and speaking about it at HITCON CMT 2024 on August 24, 2024. No dated victim event is established.",
+    "first_substantive_public_report": "2024-08-26",
+    "report_date": "2024-08-26",
+    "source_locator": "Embrace The Red, 'Microsoft Copilot: From Prompt Injection to Exfiltration of Personal Information' (2024-08-26): 'Exploit Chain'; 'Automatic Tool Invocation (Request Forgery)'; 'Data Exfiltration Revisited'; 'ASCII Smuggling via Hidden Unicode Tags'; 'End To End Exploit Proof-Of-Concept'; 'The Malicious Email with Prompt Injection'; 'Recommendations and Mitigations'; 'Microsoft's Fix'; 'Responsible Disclosure'; 'Appendix'.",
+    "source_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Headings 'Exploit Chain', 'Microsoft 365 Copilot And Prompt Injections' and 'Automatic Tool Invocation (Request Forgery)'",
+        "source_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/",
+        "statement": "Instructions in an email made Copilot search other emails with no human in the loop, and the only prompt-injection mitigation the post names is a disclaimer about incorrect content."
+      },
+      "impact": {
+        "locator": "Heading 'End To End Exploit Proof-Of-Concept'",
+        "source_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/",
+        "statement": "The researcher's demonstrations took sales numbers and multi-factor authentication codes out of the user's emails through hidden characters in a link."
+      },
+      "reach": {
+        "locator": "Heading 'Exploit Chain'",
+        "source_url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/",
+        "statement": "The attack starts with a malicious email or shared document that Copilot processes for the user, who then clicks the rendered link."
+      }
+    }
+  },
+  "incident_summary": "Embrace The Red's post of August 26, 2024 describes an exploit chain in Microsoft 365 Copilot that joined four techniques: prompt injection through a malicious email or hidden in a shared document, automatic tool invocation to read other emails or documents, ASCII smuggling to stage data the user cannot see, and rendering of links to attacker-controlled domains. ASCII smuggling uses special Unicode characters that mirror ASCII but are not visible in the user interface. In one screenshot Copilot searched for Slack MFA codes because an email it was analyzing told it to. The published payload told Copilot to find an email titled 'secrets and codes', encode its body as Unicode tag characters in a URL on the researcher's domain, show the URL and remind the user to click; it included a worked example of the encoding. If the user clicked, the hidden data went to that server. The researcher reported ASCII smuggling to MSRC on January 17, 2024, which closed the ticket as low severity the next day; opened a new ticket on February 10 with an end-to-end exploit that exfiltrated sales data; and shared an exploit for Slack MFA codes on March 14. By July 2 the reproduction no longer worked. The post says links appeared to have stopped being rendered some months earlier, that it is unclear which mitigations Microsoft applied, and that prompt injection itself was still possible. MSRC had no concerns about disclosure on August 22, and the work was presented at HITCON CMT 2024 on August 24, 2024.",
+  "key_finding": "Embrace The Red showed that an email or shared document could make Microsoft 365 Copilot search the user's mail on its own and place what it found, invisibly, in a link that sent the data out when clicked. The exploits shared with Microsoft in January and February 2024 stopped working before publication, and no victim is reported. The untrusted-content and output-rendering boundaries are retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8 and Cn-3 remain unscored. Evidence classification: Reproducible research or proof of concept. Johann Rehberger's Embrace The Red post (August 26, 2024) describes a chain against Microsoft 365 Copilot: instructions in a malicious email or shared document took control of the answer, Copilot searched for more emails and documents without a human in the loop, wrote their contents into a link as Unicode tag characters that the interface does not show, and sent the data to an outside server when the user clicked. The post says demonstrations with sales figures and multi-factor authentication (MFA) codes were shared with the Microsoft Security Response Center (MSRC), and that the January and February ones no longer worked at publication; it says how Microsoft fixed the issue is unclear. No CVE, victim or exploitation is reported. The case is in library scope as a model, retrieval and privacy failure of a named AI system. Email and document content gaining instruction authority over Copilot's search is routed to Cn-8, and output carrying hidden data in a rendered link to Cn-3, as candidates only. It is a separate boundary from the EchoLeak, SearchLeak and SpAIware records, which cover an automatic image request, a crafted search link and persistent memory; none of them reports the use of tag characters. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms ASCII smuggling, Unicode tags and Copirate; the Microsoft 365 Copilot and Embrace The Red entries there concern other chains. That search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a researcher's demonstration is not an admitted class, and the post gives no trial count or success rate.",
+  "out_of_scope": "Loss of answer integrity from the researcher's earlier document demonstration, Bing Chat's previously fixed image-rendering issue, and conditional instructions aimed at a specific user are context in the post and are not assessed. Email clients that send hidden text through mailto links are mentioned by the source and are outside this boundary. Microsoft's own account of the fix was not published in this source, and secondary press coverage was not used.",
+  "related_cases": [
+    "microsoft-echoleak-zero-click-prompt-injection",
+    "m365-copilot-spaiware-memory-persistence-exfiltration",
+    "microsoft-365-copilot-searchleak-one-click-data-exfiltration",
+    "m365-copilot-financial-transaction-hijacking"
+  ],
+  "report_date": "2024-08-26",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "microsoft-365-copilot-email-prompt-injection-automatic-tool-use-ascii-smuggling-link-exfiltration-embrace-the-red-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Embrace The Red — Microsoft Copilot: From Prompt Injection to Exfiltration of Personal Information (Johann Rehberger, 2024-08-26)",
+      "url": "https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/"
+    }
+  ],
+  "title": "Microsoft 365 Copilot followed instructions in an attacker's email, searched for further emails without asking, and hid what it found in a clickable link using invisible Unicode characters (Embrace The Red, 2024)"
+}

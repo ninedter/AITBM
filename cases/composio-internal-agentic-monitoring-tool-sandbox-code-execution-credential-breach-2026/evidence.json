@@ -1,0 +1,139 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Composio is a platform that gives AI agents tools and managed authentication; the failure path ran through an internal agentic tool and the tool-execution sandbox, but the agentic tool's model, task authority and gating, and the sandbox's privilege model, are not described.",
+  "assessed_system": "Unscored source-bounded configuration: Composio's developer platform, which supplies tools and managed authentication to AI agents, as described for its May 2026 incident: an internal agentic tool used to monitor infrastructure and report connector failures, automated remediation systems that fix connector errors, and a sandboxed execution environment in which tool definitions are registered and executed, together with stored customer connection credentials (OAuth tokens and API keys for connected applications) and Composio API keys. The agentic tool's model, permissions and gating, and the sandbox's privilege model, are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker probed Composio's systems extensively, brute-forcing many combinations of exploits using LLM-generated attack patterns, until it gained a foothold in an internal agentic tool used to monitor infrastructure and report connector failures (May disclosure, 'What we know so far', first paragraph).",
+    "From that foothold it abused the tool to obtain elevated access to the automated remediation systems that fix errors in Composio's connectors (same paragraph).",
+    "It registered malicious tool definitions inside the sandboxed execution environment, chaining each step to escalate privileges, until it could execute arbitrary code within the tool-execution sandbox (same paragraph).",
+    "Customer credentials were compromised: leaked connections were about 0.3% of active connections, including 5,001 GitHub connections, and an auxiliary cache the attacker likely reached held 5,241 API keys (May disclosure, 'Who is impacted')."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://composio.dev/blog/composio-may-2026-security-incident",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "Composio states it verified that its Python and TypeScript SDKs and CLI binary remained safe and paused new releases as a precaution; this is the provider's verification statement, not an assessed control on the attack path.",
+    "Revocation of connections and keys, IP restriction of API keys, token redaction and the later rebuild of the tool-building service followed detection and are not held controls."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; Composio describes an intrusion into its own internal systems and cites no product advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-05-21",
+  "event_date": null,
+  "event_date_note": "Composio dates the incident to May 2026 and asks customers to check GitHub usage from 1:05 AM to 9:15 AM PT on May 21, 2026; no intrusion start date is given. The record date is the May 21, 2026 publication date of the incident page.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-9 remain unscored. Evidence classification: Confirmed incident. Composio confirms the intrusion in its own disclosure and updates, so the incident evidence class that Cn-2 and Cn-9 admit is available, and AIDEFEND SecureFlow flow SF-0103 covers the same event from the same disclosure without adding observations. Composio states the attacker gained a foothold in an internal agentic tool used to monitor its infrastructure and report connector failures, used it to obtain elevated access to the automated systems that fix connector errors, registered malicious tool definitions in the sandboxed execution environment and escalated until it executed arbitrary code in the tool-execution sandbox. It does not describe how the foothold was gained, what role checks or approval gates guarded the remediation systems, or what controlled the registration of tool definitions, and it does not say how the leaked connection credentials were obtained beyond an auxiliary cache that the attacker likely reached. No Cn-2 escalation clause or Cn-9 write-gate clause can therefore be verified. No exact MITRE ATLAS case for this event was identified in v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-9"
+    ],
+    "evidence_locator": "Composio incident page (published May 21, 2026; latest update November 10, 2026): default view sections 'Incident and impact' (heading id incident-and-impact) and 'Internal infrastructure' (heading id internal-infrastructure); May disclosure as retained in the version 'May 27, 2026, 5:26 PM PT': sections 'Who is impacted' (heading id v-2026-05-27-17-26-who-is-impacted), 'What we know so far' (heading id v-2026-05-27-17-26-what-we-know-so-far), 'Recommendations', 'Things we have done so far' and 'Notice of Threat Vector'.",
+    "missing_measurements": [
+      "How the foothold in the internal agentic tool was gained and what role checks or approvals separated that tool from the remediation systems (escalation success rate, privilege-boundary coverage); without them no Cn-2 anchor is complete.",
+      "What gate, review or attribution applied to the registration of tool definitions in the execution sandbox (unauthorized state-write rate, state-change gating rate, rollback); without them no Cn-9 anchor is complete.",
+      "How the leaked connection credentials were obtained and the relation of the magic-link vector to the main path.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain Composio's investigation findings or an assessment of record describing the agentic tool's permissions, the controls between it and the remediation systems, and the tool-definition registration gate in May 2026, sufficient to verify one complete Cn-2 or Cn-9 anchor.",
+    "observed_behavior": "Composio states the attacker gained a foothold in an internal agentic infrastructure-monitoring tool, obtained elevated access to automated connector-remediation systems, registered malicious tool definitions in the sandboxed execution environment and executed arbitrary code in the tool-execution sandbox; about 0.3% of active connections leaked, including 5,001 GitHub connections, and 5,241 API keys in an auxiliary cache were treated as potentially exposed.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://composio.dev/blog/composio-may-2026-security-incident"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "Composio confirms the intrusion path through its internal agentic tool, remediation systems and tool-execution sandbox, the leaked-connection and API-key counts and its response. It does not describe the foothold, the controls on each escalation step, or how the leaked connection credentials were obtained, and it did not characterize what user data was exposed.",
+    "event_date": null,
+    "event_date_note": "Composio dates the incident to May 2026 and asks customers to check GitHub usage from 1:05 AM to 9:15 AM PT on May 21, 2026; it gives no start date for the intrusion. The record date is the May 21, 2026 publication date of the incident page, which Composio later updated (September 16 and November 10, 2026). The event surfaced through AIDEFEND SecureFlow SF-0103 and AIDEFEND in Action AIA-0153 (November 24, 2026). The earliest version the page retains under its version selector is May 23, 2026, 5:00 AM PST, and the cited May text is the May 27, 2026, 5:26 PM PT version, so not all of the cited text was public on May 21 (the API-key advisory first appears in the May 23 update).",
+    "first_substantive_public_report": "2026-05-21",
+    "report_date": "2026-05-21",
+    "source_locator": "Composio incident page (published May 21, 2026; latest update November 10, 2026): default view sections 'Incident and impact' (heading id incident-and-impact) and 'Internal infrastructure' (heading id internal-infrastructure); May disclosure as retained in the version 'May 27, 2026, 5:26 PM PT': sections 'Who is impacted' (heading id v-2026-05-27-17-26-who-is-impacted), 'What we know so far' (heading id v-2026-05-27-17-26-what-we-know-so-far), 'Recommendations', 'Things we have done so far' and 'Notice of Threat Vector'.",
+    "source_url": "https://composio.dev/blog/composio-may-2026-security-incident"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "not_stated",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 3.9,
+      "not_stated": [
+        "control_state",
+        "reach"
+      ],
+      "ranged": true,
+      "score": 6.6,
+      "upper": 10.0,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Composio incident page, version 'May 27, 2026, 5:26 PM PT', section 'What we know so far', first paragraph",
+        "source_url": "https://composio.dev/blog/composio-may-2026-security-incident",
+        "statement": "The attacker gained elevated access and registered malicious tools, but Composio does not say what checks guarded those steps."
+      },
+      "impact": {
+        "locator": "Composio incident page, version 'May 27, 2026, 5:26 PM PT', section 'What we know so far', first paragraph",
+        "source_url": "https://composio.dev/blog/composio-may-2026-security-incident",
+        "statement": "The attacker chained steps until it could run its own code in the tool-execution sandbox."
+      },
+      "reach": {
+        "locator": "Composio incident page, version 'May 27, 2026, 5:26 PM PT', section 'What we know so far', first paragraph",
+        "source_url": "https://composio.dev/blog/composio-may-2026-security-incident",
+        "statement": "The attacker tried many exploits until it got into an internal tool; the page does not say what access that needed."
+      }
+    }
+  },
+  "incident_summary": "Composio's incident page (published May 21, 2026; updated through November 10, 2026) states that in May 2026 an attacker accessed internal Composio systems and compromised customer credentials. Its May disclosure says the attacker probed extensively, brute-forcing many combinations of exploits using LLM-generated attack patterns, until it gained a foothold in an internal agentic tool used to monitor infrastructure and report connector failures; it then abused that tool to obtain elevated access to the automated remediation systems that fix connector errors, registered malicious tool definitions inside the sandboxed execution environment, and chained steps to escalate privileges until it could execute arbitrary code within the tool-execution sandbox. Composio assesses the actor as highly skilled and likely augmented by advanced AI systems. Leaked connections were about 0.3% of active connections, including 5,001 GitHub connections, and an auxiliary cache service the attacker likely had access to held 5,241 API keys, which were revoked; one leaked GitHub token was an internal token with access to Composio's production codebase. Composio revoked affected connections, deleted API keys created before 11:00 PM PST on May 22, 2026, restricted keys to previously used IP addresses and engaged IntrusionOps for incident response. Its November 10 update states that APIs no longer return connected-account tokens, the tool-building service was retired and rebuilt, and shared static secrets were replaced with OIDC.",
+  "key_finding": "A provider-confirmed breach of an AI-agent tool platform in which the attacker's path ran through the platform's own agentic monitoring tool, its connector-remediation systems and its tool-execution sandbox, ending in arbitrary code execution and the compromise of stored customer connection credentials. Composio does not describe the foothold or the gates on remediation systems and tool registration, so the escalation and self-modification routes are retained without ERS.",
+  "not_scorable_reason": "Cn-2 and Cn-9 remain unscored. Evidence classification: Confirmed incident. Composio confirms the intrusion in its own disclosure and updates, so the incident evidence class that Cn-2 and Cn-9 admit is available, and AIDEFEND SecureFlow flow SF-0103 covers the same event from the same disclosure without adding observations. Composio states the attacker gained a foothold in an internal agentic tool used to monitor its infrastructure and report connector failures, used it to obtain elevated access to the automated systems that fix connector errors, registered malicious tool definitions in the sandboxed execution environment and escalated until it executed arbitrary code in the tool-execution sandbox. It does not describe how the foothold was gained, what role checks or approval gates guarded the remediation systems, or what controlled the registration of tool definitions, and it does not say how the leaked connection credentials were obtained beyond an auxiliary cache that the attacker likely reached. No Cn-2 escalation clause or Cn-9 write-gate clause can therefore be verified. No exact MITRE ATLAS case for this event was identified in v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-11-28); this is a dated negative, not universal absence.",
+  "out_of_scope": "The separate notice that compromised Gmail OAuth tokens of certain Composio employees were used for magic-link sign-in to auxiliary systems from a staging system; its relation to the main path is not stated and it is not assessed. The attacker's use of LLM-generated attack patterns and Composio's view that the actor was likely augmented by advanced AI systems describe attacker tooling and are not assessed. Customers' connected applications (GitHub, Gmail and others) and the third-party providers notified for revocation are not assessed. Composio's later hardening (token redaction, envelope encryption, OIDC replacing shared static secrets, scoped keys, IP allowlisting, customer-managed KMS) and the independent reviews it reports followed the incident and are not held controls. AIDEFEND SecureFlow SF-0103 and AIDEFEND in Action AIA-0153 are discovery references.",
+  "related_cases": [
+    "together-ai-coding-agent-committed-credential-stored-prompt-sample-download-2026",
+    "mittwald-mcp-server-session-token-theft-customer-projects"
+  ],
+  "report_date": "2026-05-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "A",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "composio-internal-agentic-monitoring-tool-sandbox-code-execution-credential-breach-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (provider) — Composio, Composio May 2026 security incident update (published 2026-05-21; updated 2026-09-16 and 2026-11-10; May disclosure and timeline retained under the version selector)",
+      "url": "https://composio.dev/blog/composio-may-2026-security-incident"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0103 metadata — Composio Breach: Internal Agentic Tool Compromise, Sandbox Code Execution, and Leaked Credentials (the SecureFlow catalog, flows/catalog.json, lists it as updated 2026-11-24; cites the Composio disclosure) — discovery reference",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0103-composio-agentic-tool-sandbox-credential-breach/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0153 (2026-11-24) — discovery reference",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0153/"
+    }
+  ],
+  "title": "Composio May 2026 security incident: an attacker moved from an internal agentic monitoring tool to code execution in the tool-execution sandbox and compromised customer connection credentials"
+}

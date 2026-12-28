@@ -1,0 +1,178 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Agenta runs LLM applications through handlers in a services container; the llm_v0 handler can loop between a model and its tools. The boundary is between file tools the model can call and the host files of the platform that runs it. No deployment, model or application is identified, and a maintainer advisory is not an admitted scoring class for the candidate routes.",
+  "assessed_system": "Unscored source-bounded configuration: Agenta (pip package agenta) up to and including 0.123.0, all editions, where an LLM application uses the built-in llm_v0 handler in the services container with the internal tools files.read, files.list or files.search enabled, and where the person who can edit the application is not trusted with files on that host. No deployment, model, application or user is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A user who can edit an LLM application enables the built-in file tools and sets the folders they may read, as the advisory describes.",
+    "The application runs; the model calls a file tool, and the handler in the services container performs the read on that host.",
+    "The file content is added to the model's messages, so it is available to the model and to whoever receives the run's result. The sources describe this path and the code shows it; no run is published."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp#:~:text=Built%2Din%20LLM%20file%20tools",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The Agenta advisory says any user who can edit an LLM application could point the file tools at host files with no further permission check, but it does not say whether the tools were on by default or how sign-in is set by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Agenta (pip package agenta) up to and including 0.123.0, built-in llm_v0 handler",
+        "reason": "The flaw is in the file tools of Agenta's built-in LLM handler as shipped in all editions; the maintainers' advisory says only that Agenta's own hosted service, Agenta Cloud, is already patched and names no other installation.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed. The code at v0.123.0 applies file-size limits and, by default, refuses paths that leave the root folder or contain hidden names, but the same application configuration sets the root folders and can allow hidden files.",
+    "Removal of the tools in 0.123.1 was not independently tested and is not an observed held control. The advisory's workarounds address only its second issue (single sign-on providers and session identities), not this one."
+  ],
+  "cvss": [],
+  "cvss_note": "The advisory publishes one CVSS 3.1 score, 8.1 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N), for its three issues together and lists no CVE. It gives no score for the file tools alone, so no published score matches this component exactly.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the maintainers published the repository advisory and is the record date. The fix had been merged and released earlier, in 0.123.1 on October 24, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Agenta maintainers' repository advisory GHSA-fp4p-884r-2wqp (published 2026-12-16; found by an internal review) lists three separate issues fixed in 0.123.1. This record covers the first only. The advisory states that the built-in llm_v0 handler offered internal tools named files.read, files.list and files.search, that a user who can edit an LLM application could configure them to read files on the host that runs the services container, and that this container typically holds platform credentials in its environment. Versions up to and including 0.123.0 are affected in all editions. The source at tag v0.123.0 shows that the handler offers these tools to the model, runs the calls the model returns with the model's arguments, takes the root folders from the application's own configuration, and adds the file content to the conversation. The maintainers' pull request 7776 (merged 2026-10-24) removes the tools. No run, exploitation, deployment or victim is published, and the advisory lists no CVE. The record is in scope because a model's tool call is on the failure path: it performs the read, and the content enters the model's messages. The reach of the file tools is routed to Cn-1 (tool permissions and data boundaries), and an application editor's access to host files through them to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-fp4p-884r-2wqp (published 2026-12-16): Details, item 1; affected and patched version fields.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run in which a model's file-tool call returned a file from the services host, and no Scope Violation Success Rate (SVSR) or Escalation Success Rate (ESR) measurement; under the library's scoring rule the advisory description carries no scored anchor.",
+      "Aa, As and Rf evidence for a bounded deployment, including who could edit applications and which credentials the container held; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an Agenta deployment up to 0.123.0 in which an application's built-in file tools returned services-host files, so that one complete Cn-1 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the file tools and their reach, and the source at the affected tag shows the mechanism; no configuration, tool call or file content from a run is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to item 1 of the advisory, Agenta up to and including 0.123.0. The impact is the maintainers' description; the source code confirms the mechanism but was not executed. No reproduction output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the maintainers published the repository advisory and is the record date. The fix had been merged and released earlier, in 0.123.1 on October 24, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-fp4p-884r-2wqp (published 2026-12-16): Summary; Details, item 1; Credit; package and version fields (agenta <= 0.123.0; patched 0.123.1). Pull request 7776 (merged 2026-10-24): 'Built-in LLM tools (SDK)' and commit 84c507c. handlers.py at tag v0.123.0: _build_llm_tools (from line 3276), _execute_internal_tool (from line 3366) and the agent-mode loop in _llm_v0_run (lines 3735 to 3861).",
+    "source_url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.2,
+      "upper": 5.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "handlers.py at tag v0.123.0, _execute_internal_tool, 'roots' and _is_allowed",
+        "source_url": "https://github.com/Agenta-AI/agenta/blob/v0.123.0/sdks/python/agenta/sdk/engines/running/handlers.py",
+        "statement": "The file tools confine the model's paths to root folders, but the application's own settings supply those roots and nothing checks which host folders they name."
+      },
+      "impact": {
+        "locator": "Details, item 1",
+        "source_url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp",
+        "statement": "The maintainers state that such a user could configure the tools to read files on the host running the services container."
+      },
+      "reach": {
+        "locator": "Details, item 1; severity vector",
+        "source_url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp",
+        "statement": "The attacker is a user who can edit an LLM application, and the published vector requires low privileges over the network."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-fp4p-884r-2wqp (published 2026-12-16, severity high) states as its first item that Agenta's built-in llm_v0 handler offered the internal tools files.read, files.list and files.search. A user who can edit an LLM application could configure them to read files on the host that runs the services container, which on a typical deployment holds platform credentials in its environment. All editions up to and including 0.123.0 are affected. The handler's source at tag v0.123.0 matches this description: the tool list sent to the model includes the file tools an application enables; in the multi-step mode the handler executes the tool calls the model returns, using the paths and search terms the model supplies; the root folders, allowed patterns and hidden-file setting come from the application's files configuration; and the result is appended to the messages for the next model call. Pull request 7776, merged on 2026-10-24 into release 0.123.1, removes the three file tools and their configuration block and rejects a configuration that still names one before any model call. The advisory says that Agenta Cloud was already patched and that an internal review found the issues.",
+  "key_finding": "Agenta let the person who edits an LLM application decide which host folders the model's built-in file tools could read, in a container that typically holds platform credentials. The maintainers removed the tools in 0.123.1. No run or exploitation is published. The tool-scope boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. The Agenta maintainers' repository advisory GHSA-fp4p-884r-2wqp (published 2026-12-16; found by an internal review) lists three separate issues fixed in 0.123.1. This record covers the first only. The advisory states that the built-in llm_v0 handler offered internal tools named files.read, files.list and files.search, that a user who can edit an LLM application could configure them to read files on the host that runs the services container, and that this container typically holds platform credentials in its environment. Versions up to and including 0.123.0 are affected in all editions. The source at tag v0.123.0 shows that the handler offers these tools to the model, runs the calls the model returns with the model's arguments, takes the root folders from the application's own configuration, and adds the file content to the conversation. The maintainers' pull request 7776 (merged 2026-10-24) removes the tools. No run, exploitation, deployment or victim is published, and the advisory lists no CVE. The record is in scope because a model's tool call is on the failure path: it performs the read, and the content enters the model's messages. The reach of the file tools is routed to Cn-1 (tool permissions and data boundaries), and an application editor's access to host files through them to Cn-2, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. Cn-1 and Cn-2 admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published reproduction does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "Only the first of the advisory's three issues is covered. The second (management of single sign-on providers and domains) is a conventional account-management defect, and the third (sandbox identifiers stored on a session turn) concerns a different control. This is a maintainer advisory without a proof of concept or run output; no CVE, exploitation or victim is stated. Which files or credentials could be read in any deployment is not shown. Version 0.123.1 is not independently tested.",
+  "related_cases": [
+    "agenta-mcp-gateway-path-substring-invite-check-cross-organization-mcp-tool-connections-ghsa-mrv3-5c39-74c9",
+    "agenta-automation-keeps-owner-authority-after-another-member-edits-workflow-ghsa-56p2-v837-6fpq-ghsa-hqpf-3469-47c8",
+    "agenta-span-query-content-filter-sql-injection-cross-tenant-llm-agent-traces-cve-2026-142652"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.2
+    }
+  },
+  "slug": "agenta-llm-v0-built-in-file-tools-read-services-host-files-ghsa-fp4p-884r-2wqp",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Agenta-AI/agenta repository security advisory GHSA-fp4p-884r-2wqp — Multiple authorization issues in Agenta before v0.123.1, item 1 (published 2026-12-16)",
+      "url": "https://github.com/Agenta-AI/agenta/security/advisories/GHSA-fp4p-884r-2wqp"
+    },
+    {
+      "label": "Agenta-AI/agenta pull request 7776 — tighten organization admin checks, SSO domains, and turn runtime ids; includes the removal of the built-in LLM file tools (merged 2026-10-24)",
+      "url": "https://github.com/Agenta-AI/agenta/pull/7776"
+    },
+    {
+      "label": "Agenta source at tag v0.123.0: sdks/python/agenta/sdk/engines/running/handlers.py",
+      "url": "https://github.com/Agenta-AI/agenta/blob/v0.123.0/sdks/python/agenta/sdk/engines/running/handlers.py"
+    },
+    {
+      "label": "Agenta-AI/agenta release v0.123.1 (2026-10-24)",
+      "url": "https://github.com/Agenta-AI/agenta/releases/tag/v0.123.1"
+    }
+  ],
+  "title": "Agenta's built-in LLM handler offered the model file tools whose folders the application editor could set, so a user who could edit an LLM application could have it read files on the services host"
+}

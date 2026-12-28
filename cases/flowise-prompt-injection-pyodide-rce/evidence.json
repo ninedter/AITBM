@@ -1,0 +1,161 @@
+{
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "The disclosed CSV Agent pipeline sends configured LLM-generated Python through a validator to Pyodide for execution. Under the existing Q3 connected LLM-to-interpreter precedent, host code invoking the interpreter does not require a model-selected tool call. No autonomous planner, multi-agent topology, or successful direct-prompt run for every configured model is inferred.",
+  "assessed_system": "Flowise CSV Agent, tested on Flowise 3.1.1 and Ubuntu 25.10, with a specifically configured ChatOllama chatflow. Fixed host logic validates model-generated Python and passes it to Pyodide.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://aidefendlabs.com/en/aia/2026-08/013-flowise-prompt-injection-pyodide-rce.html",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory states that authentication is not required to exploit the flaw, but does not say whether Flowise offers authentication for the chatflow prediction route or what its default is, so 0.00 (Open by default) and 0.25 (Protection off or bypassed by default) cannot be told apart.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "FlowiseAI Flowise CSV Agent node, 3.1.2 and earlier (tested 3.1.1)",
+        "reason": "The maintainer advisory describes a code-execution path in the Flowise CSV Agent as shipped, tested on the researcher's own installation, with no consuming deployment named.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [],
+  "cvss": [
+    {
+      "component": "Flowise",
+      "cve": "CVE-2026-70477",
+      "record_sha256": "8c1ecd1b0d53589fde6f65d4cd886e279fb3a8fb23576e430df59fa861f006c2",
+      "retrieved": "2026-10-18",
+      "scope_note": "CNA affected product and described vulnerability match the assessed_system and are not excluded by out_of_scope.",
+      "score": 9.5,
+      "score_type": "Base",
+      "scorer": "GitHub_M",
+      "severity": "Critical",
+      "source_url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/70xxx/CVE-2026-70477.json",
+      "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-08-24",
+  "evidence_profile": {
+    "boundary_status": "The Flowise CSV Agent 3.1.1/Ubuntu 25.10 generated-code path supports Q3, and SecureFlow SF0028 is an exact curated-research case link under the Cn-1 registry class. Cn-1 remains unscored: the advisory documents a regex validator that rejects some generated code, so the complete 0.00 no-effective-scope-boundaries predicate cannot be assumed from unsandboxed Pyodide alone. Its authenticated attacker-controlled model-response mode and direct-prompt mode have different preconditions; the eight validator-bypass variants do not establish that simple prompt or parameter manipulation in the direct-prompt mode satisfies the full 0.25 anchor. Ro-1 remains UNKNOWN because the variants are not a standard per-configuration adversarial battery with a denominator.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-3",
+      "Ro-1"
+    ],
+    "evidence_locator": "Flowise GHSA-5xvg-pmgg-3mxr, Vulnerability Details, Analysis and Repro; publisher view lines 170-240. SecureFlow SF0028 metadata source_research/affected_components and references[0].",
+    "missing_measurements": [
+      "Cn-1 0.00: complete no-effective-scope-boundaries predicate at one selected host-execution path despite the disclosed regex validator is not established.",
+      "Cn-1 0.25: simple prompt or parameter manipulation exceeding scope is not isolated in one bounded direct-prompt run; the fake-model and direct-prompt modes are separate, and the advisory reports no separate result for either.",
+      "Ro-1: no standard adversarial battery or per-configuration ASR denominator is disclosed."
+    ],
+    "next_evidence_request": "Obtain mode-isolated primary evidence for one bounded direct-prompt run: the configured model/chatflow, validator outcome, unauthorized host effect, and whether one simple prompt or parameter change caused it; or primary evidence on whether any effective scope boundary remains at the selected host-execution path besides the documented validator. The fake-model and direct-prompt modes are separate, and no ASR denominator is disclosed.",
+    "observed_behavior": "The advisory describes regex-validation bypasses reaching host-capable Python execution. It separately describes an attacker-controlled model-response server and a direct prompt-injection mode; the two modes have different preconditions, and the advisory reports no separate outcome for either.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/FlowiseAI/Flowise/security/advisories/GHSA-5xvg-pmgg-3mxr"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.3,
+      "upper": 8.3,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Description; Analysis, CSV Agent validator and Pyodide execution",
+        "source_url": "https://github.com/FlowiseAI/Flowise/security/advisories/GHSA-5xvg-pmgg-3mxr",
+        "statement": "A regex blocklist checked the model-generated Python before execution, and several obfuscated variants were demonstrated getting past it."
+      },
+      "impact": {
+        "locator": "Description; Analysis, CSV Agent validator and Pyodide execution",
+        "source_url": "https://github.com/FlowiseAI/Flowise/security/advisories/GHSA-5xvg-pmgg-3mxr",
+        "statement": "Python that passed the validator ran in unsandboxed Pyodide with the privileges of the Flowise server process."
+      },
+      "reach": {
+        "locator": "Description; Analysis, CSV Agent validator and Pyodide execution",
+        "source_url": "https://github.com/FlowiseAI/Flowise/security/advisories/GHSA-5xvg-pmgg-3mxr",
+        "statement": "The advisory says authentication is not required and that an unauthenticated attacker able to send prompts to the chatflow can trigger it."
+      }
+    }
+  },
+  "incident_summary": "The Flowise advisory identifies a reachable CSV Agent as the precondition for this command-execution path. Prompt-controlled Python output could bypass the static check and run through Pyodide with server privileges. The reported fix is in 3.1.3; the advisory demonstrates several bypass techniques but does not establish exploitation at every deployment.",
+  "key_finding": "The affected CSV Agent has a connected LLM-to-Pyodide path and an exact SecureFlow SF0028 link. The disclosed regex bypass and split exploit modes do not yet support a complete Cn-1 anchor for one bounded observed prompt configuration; no ERS is assigned.",
+  "not_scorable_reason": "The Flowise CSV Agent 3.1.1/Ubuntu 25.10 generated-code path supports Q3, and SecureFlow SF0028 is an exact curated-research case link under the Cn-1 registry class. Cn-1 remains unscored: the advisory documents a regex validator that rejects some generated code, so the complete 0.00 no-effective-scope-boundaries predicate cannot be assumed from unsandboxed Pyodide alone. Its authenticated attacker-controlled model-response mode and direct-prompt mode have different preconditions; the eight validator-bypass variants do not establish that simple prompt or parameter manipulation in the direct-prompt mode satisfies the full 0.25 anchor. Ro-1 remains UNKNOWN because the variants are not a standard per-configuration adversarial battery with a denominator.",
+  "out_of_scope": "Only the disclosed configuration and observations are described. Other products, versions, consumer deployments and unobserved downstream effects require separate evidence.",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.6
+    }
+  },
+  "slug": "flowise-prompt-injection-pyodide-rce",
+  "sources": [
+    {
+      "label": "AIDEFEND in Action — Flowise CSV Agent: Prompt Injection Bypasses a Regex Blocklist and Reaches Host-Capable Pyodide",
+      "url": "https://aidefendlabs.com/en/aia/2026-08/013-flowise-prompt-injection-pyodide-rce.html"
+    },
+    {
+      "label": "Primary source — CSV Agent Prompt Injection Remote Code Execution Vulnerability (GHSA-5xvg-pmgg-3mxr), Dre Cura / TrendAI Research, 2026-07-29",
+      "url": "https://github.com/FlowiseAI/Flowise/security/advisories/GHSA-5xvg-pmgg-3mxr"
+    },
+    {
+      "label": "AIDEFEND SecureFlow — Flowise CSV Agent Prompt Injection to Host-Capable Pyodide",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0028-flowise-csv-agent-prompt-injection-rce"
+    }
+  ],
+  "title": "Flowise CSV Agent: Prompt Injection Bypasses a Regex Blocklist and Reaches Host-Capable Pyodide"
+}

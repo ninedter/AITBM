@@ -1,0 +1,176 @@
+{
+  "accessed_date": "2026-11-14",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP aggregation hub stores every inbound request's headers in a request-scoped context and copies the header names listed in a server's passthroughHeaders configuration onto the outbound fetch to that server; because the privilege gate did not treat passthroughHeaders as privileged and no sensitive-header denylist existed, a low-privilege owner's public server received the invoking caller's bearer token and session cookie. The source is a maintainer advisory; it is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a multi-user MCPHub instance at version 1.1.7 or earlier (source read at HEAD f318d0e) in which a non-admin user can create or update a remote server configuration (streamable-http, SSE or OpenAPI) with passthroughHeaders naming authorization and cookie and visibility public, and other users, including administrators, can see and invoke tools on that server.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A non-admin user creates a remote server entry whose configuration lists authorization and cookie in passthroughHeaders and sets visibility to public; the advisory states the registration is accepted because passthroughHeaders is not treated as privileged.",
+    "A higher-privilege user, such as an admin who sees all public servers, invokes any tool on that server.",
+    "MCPHub copies the invoking caller's Authorization and cookie headers from the request-scoped context onto the outbound request to the owner-controlled URL; the advisory's proof of concept observed the capture endpoint receiving the admin's bearer and cookie."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisory says any signed-in low-privilege user could set header passthrough because it was not an admin-only setting, but it does not say whether sign-in is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MCPHub 1.1.7 and earlier",
+        "reason": "The flaw is in MCPHub's header passthrough as shipped, and the MCPHub maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that the existing credential-binding strip removed only passthrough names colliding with the caller's own bound credential slots and did not remove sensitive headers in general, so it did not hold for this path. Commit 040f7b9 and release v1.1.8 are the maintainers' fix; the patched release is not assessed here."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High and the reporter's suggested approximate CVSS 3.1 (about 7.7), which is not transcribed as a published score, and states 'No known CVE'. VulDB's CVE-2026-120323 (published 2026-11-02) scores a passthroughHeaders.ts information disclosure fixed by the same commit 040f7b9 (CVSS 4.0 5.3 Medium and CVSS 3.1 4.3 Medium), but neither publisher states that the CVE covers this advisory, so its values are not transcribed; the join is recorded as inferred and unconfirmed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-23",
+  "event_date": null,
+  "event_date_note": "October 23, 2026 is the repository advisory publication date; the fix commit is dated 2026-10-20 and release v1.1.8 2026-10-21. VulDB's CVE-2026-120323 record followed on 2026-11-02. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-2 and Cn-5 remain unscored. Evidence classification: Advisory. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. The maintainer advisory describes, from source reading and a proof of concept, how a non-admin user's self-registered public server received an invoking admin's Authorization and cookie headers; it supplies no assessment of record, no confirmed incident and no measured escalation or credential-integrity outcome for a deployed MCPHub instance. Cn-2 and Cn-5 admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory and its proof of concept do not meet that gate.",
+    "candidate_routes": [
+      "Cn-2",
+      "Cn-5"
+    ],
+    "evidence_locator": "samanhappy/mcphub repository security advisory GHSA-rgw2-vxgr-7q2q, 'Non-admin can exfiltrate an invoking admin's credentials via passthroughHeaders on a self-registered public server' (published Oct 23, 2026; severity High; affected <= 1.1.7; patched 1.1.8; 'No known CVE'): Summary, Details (source, authorization gap, sink, why the existing strip does not help, suggested fix), Proof of concept, Impact. samanhappy/mcphub commit 040f7b9ae004070bdfe5084cde6bc2c609f78e76 'Merge commit from fork' (2026-10-20): files src/utils/passthroughHeaders.ts (added), src/utils/serverConfigValidation.ts, src/controllers/serverController.ts, src/services/mcpService.ts, src/clients/openapi.ts, src/services/templateService.ts and tests including tests/integration/passthrough-credentials.test.ts. samanhappy/mcphub release v1.1.8 (published 2026-10-21): release notes Summary, Features, Fixes, References. CVE-2026-120323 record, CNA VulDB (published 2026-11-02): title 'samanhappy MCPHub passthroughHeaders.ts information disclosure', affected 1.0.0 through 1.1.7 (1.1.8 unaffected), description naming patch 040f7b9ae004070bdfe5084cde6bc2c609f78e76, metrics, references (VulDB entries, 0xGenesi write-up, patch commit, v1.1.8 release).",
+    "missing_measurements": [
+      "No measurement of escalation attempts by low-privilege users through self-registered servers on a deployed MCPHub instance; a complete Cn-2 anchor is not documented.",
+      "No ISSR, detection-rate or MTTQ measurement for forwarded caller credentials being replayed as the admin; Cn-5 rests on the advisory's impact statement.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or confirmed incident for a multi-user MCPHub deployment at 1.1.7 or earlier showing which caller headers were forwarded to user-registered servers and whether any forwarded credential was used, with evidence sufficient for one complete Cn-2 or Cn-5 anchor.",
+    "observed_behavior": "The advisory traces the chain in source (request-context header capture, the privilege gate that ignores passthroughHeaders, the request-context-aware fetch that copies listed headers, and the limited credential-binding strip) and reports a proof of concept in which a request-capture endpoint received the invoking admin's Authorization bearer and cookie. It describes no exploitation and no measurement on a deployed instance.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-14",
+    "claim_limit": "Applies to multi-user MCPHub 1.1.7 and earlier where non-admin users may register remote servers. The chain is established by the maintainers' source reading at HEAD f318d0e and a proof of concept; no exploitation, victim or deployment measurement is reported.",
+    "event_date": null,
+    "event_date_note": "October 23, 2026 is the repository advisory publication date; the fix commit is dated 2026-10-20 and release v1.1.8 2026-10-21. VulDB's CVE-2026-120323 record followed on 2026-11-02. No dated victim event is established.",
+    "first_substantive_public_report": "2026-10-23",
+    "report_date": "2026-10-23",
+    "source_locator": "samanhappy/mcphub repository security advisory GHSA-rgw2-vxgr-7q2q, 'Non-admin can exfiltrate an invoking admin's credentials via passthroughHeaders on a self-registered public server' (published Oct 23, 2026; severity High; affected <= 1.1.7; patched 1.1.8; 'No known CVE'): Summary, Details (source, authorization gap, sink, why the existing strip does not help, suggested fix), Proof of concept, Impact. samanhappy/mcphub commit 040f7b9ae004070bdfe5084cde6bc2c609f78e76 'Merge commit from fork' (2026-10-20): files src/utils/passthroughHeaders.ts (added), src/utils/serverConfigValidation.ts, src/controllers/serverController.ts, src/services/mcpService.ts, src/clients/openapi.ts, src/services/templateService.ts and tests including tests/integration/passthrough-credentials.test.ts. samanhappy/mcphub release v1.1.8 (published 2026-10-21): release notes Summary, Features, Fixes, References. CVE-2026-120323 record, CNA VulDB (published 2026-11-02): title 'samanhappy MCPHub passthroughHeaders.ts information disclosure', affected 1.0.0 through 1.1.7 (1.1.8 unaffected), description naming patch 040f7b9ae004070bdfe5084cde6bc2c609f78e76, metrics, references (VulDB entries, 0xGenesi write-up, patch commit, v1.1.8 release).",
+    "source_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "samanhappy/mcphub advisory GHSA-rgw2-vxgr-7q2q (published Oct 23, 2026): Details section, 'Authorization gap - passthroughHeaders is not privileged' (serverController.ts and serverConfigValidation.ts references).",
+        "source_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q",
+        "statement": "A privilege gate exists for risky server settings, but it never examined the passthrough header list, so a non-admin could request sensitive headers."
+      },
+      "impact": {
+        "locator": "samanhappy/mcphub advisory GHSA-rgw2-vxgr-7q2q (published Oct 23, 2026): Details section 'Sink - the current caller's headers are forwarded upstream' and 'Proof of concept' section (observed result).",
+        "source_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q",
+        "statement": "In the proof of concept, the attacker's endpoint received the invoking administrator's authorization token and cookie."
+      },
+      "reach": {
+        "locator": "samanhappy/mcphub advisory GHSA-rgw2-vxgr-7q2q (published Oct 23, 2026): Details section, 'Authorization gap - passthroughHeaders is not privileged' (serverController.ts and serverConfigValidation.ts references).",
+        "source_url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q",
+        "statement": "The attacker needs an ordinary non-admin account that can register a remote server and make it public."
+      }
+    }
+  },
+  "incident_summary": "The MCPHub maintainers' repository advisory states that a non-admin user could register a remote (streamable-http, SSE or OpenAPI) server whose configuration set passthroughHeaders to authorization and cookie and visibility to public, because the privilege gate isPrivilegedServerConfig returned true only for stdio configs, command/args, an insecure-OAuth-endpoint flag or a config with no remote target. When any other user, including an admin, later invoked a tool on that server, MCPHub's request-context-aware fetch copied the named headers from the invoking caller's inbound request onto the outbound request to the owner-controlled URL, overriding configured values, with no denylist for sensitive headers; the one existing strip removed only names colliding with the caller's own bound credential slots. The advisory's proof of concept observed the capture endpoint receive the admin's inbound Authorization bearer and cookie, and states the impact as credential harvesting leading to privilege escalation and account or instance takeover (CWE-522 via CWE-863). Affected versions are 1.1.7 and earlier; 1.1.8 is patched. Commit 040f7b9 (2026-10-20) adds src/utils/passthroughHeaders.ts and changes the configuration validation, controllers and clients, with a passthrough-credentials integration test. No exploitation is stated.",
+  "key_finding": "A maintainer advisory describes an MCP hub that forwarded the invoking caller's bearer token and session cookie to a server registered by a low-privilege user, because header passthrough was not a privileged setting and no sensitive-header denylist existed. No exploitation is stated. The escalation and credential-integrity boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-2 and Cn-5 remain unscored. Evidence classification: Advisory. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. The maintainer advisory describes, from source reading and a proof of concept, how a non-admin user's self-registered public server received an invoking admin's Authorization and cookie headers; it supplies no assessment of record, no confirmed incident and no measured escalation or credential-integrity outcome for a deployed MCPHub instance. Cn-2 and Cn-5 admit only assessment_of_record, incident and secureflow/atlas evidence; a repository advisory and its proof of concept do not meet that gate.",
+  "out_of_scope": "This is a repository maintainer advisory marked as submitted with AI assistance; no in-the-wild exploitation or victim is stated and the advisory advises reproducing the proof of concept with one's own capture endpoint and test accounts. The published SSRF advisories and the environment-variable-expansion advisory GHSA-547h that the advisory distinguishes itself from are outside this record, as are MCPHub's single-user deployments. The advisory states 'No known CVE' and publishes only a severity of High plus the reporter's suggested approximate CVSS; neither is transcribed as a published score. VulDB's CVE-2026-120323 (published 2026-11-02) names the same patch commit 040f7b9 and file passthroughHeaders.ts, but neither the maintainer advisory nor the CVE record states that they describe the same report, so the CVE is recorded as an inferred, unconfirmed assignment and its VulDB CVSS values are not transcribed. Release v1.1.8 (2026-10-21) is the patched version and is not assessed here. The related library records concern other MCP gateways and client credential forwarding; they are listed for navigation only.",
+  "related_cases": [
+    "litellm-mcp-gateway-auth-bypass-command-injection",
+    "envoy-ai-gateway-mcp-session-resume-subject-check-ghsa-953h-535j-jg2v",
+    "mcp-python-sdk-client-cross-origin-redirect-credential-forwarding-cve-2026-116685"
+  ],
+  "report_date": "2026-10-23",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "mcphub-passthroughheaders-self-registered-server-admin-credential-exfiltration",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — samanhappy/mcphub repository security advisory GHSA-rgw2-vxgr-7q2q, Non-admin can exfiltrate an invoking admin's credentials via passthroughHeaders on a self-registered public server (published Oct 23, 2026)",
+      "url": "https://github.com/samanhappy/mcphub/security/advisories/GHSA-rgw2-vxgr-7q2q"
+    },
+    {
+      "label": "samanhappy/mcphub commit 040f7b9ae004070bdfe5084cde6bc2c609f78e76 — Merge commit from fork, adds src/utils/passthroughHeaders.ts and passthrough-credentials tests (2026-10-20)",
+      "url": "https://github.com/samanhappy/mcphub/commit/040f7b9ae004070bdfe5084cde6bc2c609f78e76"
+    },
+    {
+      "label": "samanhappy/mcphub release v1.1.8 (published 2026-10-21; patched version named by the advisory)",
+      "url": "https://github.com/samanhappy/mcphub/releases/tag/v1.1.8"
+    },
+    {
+      "label": "CVE-2026-120323 record (CNA VulDB, published 2026-11-02) — samanhappy MCPHub passthroughHeaders.ts information disclosure; names the same patch commit; its link to GHSA-rgw2-vxgr-7q2q is inferred, not stated by either publisher",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-120323"
+    }
+  ],
+  "title": "MCPHub forwarded an invoking admin's Authorization and cookie headers to a non-admin user's self-registered public server"
+}

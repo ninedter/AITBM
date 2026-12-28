@@ -1,0 +1,180 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The assessed boundary is the application's fixed choice of chat model and provider, which, per the advisory, a run caller could override so that another provider executes the run with the deployment's credentials. The advisory does not identify a deployment, model, provider or caller, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a LangChain.js application using the npm langchain package from 0.2.11 up to but not including 1.6.7 (advisory; patched 1.6.7) that selects a fixed chat model, accepts runs from less-trusted callers and holds credentials for at least one other model provider. The application, its providers and the callers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A LangChain.js application on langchain 0.2.11 to 1.6.6 selects a fixed chat model, accepts runs from less-trusted callers and holds credentials for another provider, per the advisory's stated conditions.",
+    "A run caller causes the run to use a different model or provider than the fixed selection; the advisory does not publish how.",
+    "The alternate provider may process the run's content on the deployment's credentials, and the deployment may incur unexpected usage, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The LangChain advisory does not describe how the caller switches the model or what the package does by default to stop it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LangChain.js npm package langchain 0.2.11 to before 1.6.7",
+        "reason": "The flaw is in the LangChain.js langchain package as shipped, and the LangChain maintainers' advisory names no application that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states that the caller does not receive the deployment's credentials for the alternate provider; this is the maintainers' statement, not an independently observed control.",
+    "langchain 1.6.7 is listed as patched; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "npm langchain fixed chat model selection, >=0.2.11 to before 1.6.7",
+      "cve": null,
+      "identifier": "GHSA-ppp2-gjxq-m9fw",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 4.0 vector in the repository advisory for the fixed chat model override described in this record; no CVSS 3.x vector and no CVE identifier are assigned.",
+      "score": 6.3,
+      "score_type": "Base",
+      "scorer": "langchain-ai/langchainjs maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-18",
+  "event_date": null,
+  "event_date_note": "December 18, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory as fetched on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The LangChain maintainers' repository advisory GHSA-ppp2-gjxq-m9fw (published 2026-12-18) states that in the npm package langchain from 0.2.11 up to but not including 1.6.7, an application that selects a fixed chat model may allow a run caller to cause a different model or provider to be used; that this affects deployments that accept runs from less-trusted users and have credentials available for the alternate provider; that the request to the alternate provider uses the deployment's credentials, which the caller does not receive; and that the unintended provider may process the run's content and the deployment may incur unexpected usage. The advisory publishes no mechanism, proof of concept or run output; it publishes a CVSS 4.0 base score of 6.3 (CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N) and no CVE identifier; no deployment, exploitation or victim is stated. The case is in scope because the defect lets an unauthorised principal control which model and provider execute a run. A caller moving model execution outside the application's fixed model choice is routed to Cn-1 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-ppp2-gjxq-m9fw (published 2026-12-18): Impact, both paragraphs; Patches; Workarounds.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published reproduction showing a run caller moving execution from the fixed model to another model or provider, and no record of which provider configurations are reachable; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including whether less-trusted callers could submit runs; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a LangChain.js application on langchain 0.2.11 to 1.6.6 with a fixed chat model, showing a less-trusted caller causing another model or provider to process a run and which credentials were used, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory states the effect of the override and its conditions but publishes no mechanism, proof of concept, run output or deployment observation.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to LangChain.js applications on langchain 0.2.11 to 1.6.6 that fix one chat model, accept runs from less-trusted callers and hold credentials for an alternate provider. The mechanism is not published; no run output, deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 18, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory as fetched on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-18",
+    "report_date": "2026-12-18",
+    "source_locator": "GHSA-ppp2-gjxq-m9fw (published 2026-12-18): Impact (both paragraphs); Patches; Workarounds; affected npm langchain >=0.2.11, <1.6.7, patched 1.6.7; CWE-284; severity medium.",
+    "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "not_stated",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.9,
+      "not_stated": [
+        "control_state"
+      ],
+      "ranged": true,
+      "score": 5.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-ppp2-gjxq-m9fw (published 2026-12-18): Impact, first paragraph.",
+        "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw",
+        "statement": "The advisory confirms that a caller can override the fixed model choice but does not say how, or whether any check examined the request."
+      },
+      "impact": {
+        "locator": "GHSA-ppp2-gjxq-m9fw (published 2026-12-18): Impact, first paragraph (the application 'may allow a run caller to cause a different model or provider to be used') and second paragraph.",
+        "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw",
+        "statement": "A run caller may be able to make the application use a different model or provider than the fixed one. That request uses the deployment's credentials, so an unintended provider may process the run's content and the deployment may incur unexpected usage."
+      },
+      "reach": {
+        "locator": "GHSA-ppp2-gjxq-m9fw (published 2026-12-18): Impact, first paragraph; CVSS 4.0 vector.",
+        "source_url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw",
+        "statement": "The advisory covers deployments that accept runs from less-trusted users, and its CVSS vector lists network access with no privileges or user interaction."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-ppp2-gjxq-m9fw, published by the LangChain maintainers on 2026-12-18 and crediting reporter oct0pus7, states that in affected langchain releases an application that selects a fixed chat model may allow a run caller to cause a different model or provider to be used. It limits the effect to deployments that accept runs from less-trusted users and have credentials available for the alternate provider. The request to the alternate provider uses the deployment's credentials; the caller does not receive them. The advisory states that the unintended provider may process the run's content and that the deployment may incur unexpected usage. It lists npm langchain >=0.2.11, <1.6.7 as affected and 1.6.7 as patched, classifies the flaw as CWE-284 with medium severity, and publishes a CVSS 4.0 base score of 6.3 (CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N) and no CVE identifier. As a workaround it advises restricting run access to trusted users and notes that authentication alone is not sufficient if authenticated users are not trusted to choose the provider.",
+  "key_finding": "The LangChain maintainers state that a run caller may be able to override a LangChain.js application's fixed chat model, so that another provider may process the run on the deployment's credentials. No mechanism, run output, deployment or exploitation is published. The model-selection boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The LangChain maintainers' repository advisory GHSA-ppp2-gjxq-m9fw (published 2026-12-18) states that in the npm package langchain from 0.2.11 up to but not including 1.6.7, an application that selects a fixed chat model may allow a run caller to cause a different model or provider to be used; that this affects deployments that accept runs from less-trusted users and have credentials available for the alternate provider; that the request to the alternate provider uses the deployment's credentials, which the caller does not receive; and that the unintended provider may process the run's content and the deployment may incur unexpected usage. The advisory publishes no mechanism, proof of concept or run output; it publishes a CVSS 4.0 base score of 6.3 (CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N) and no CVE identifier; no deployment, exploitation or victim is stated. The case is in scope because the defect lets an unauthorised principal control which model and provider execute a run. A caller moving model execution outside the application's fixed model choice is routed to Cn-1 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory without a published mechanism, proof of concept or run output; no CVE record, deployment, exploitation or victim is stated. How a caller causes the switch, which model or provider configurations are reachable and what content was processed are not described. Applications that accept runs only from trusted callers, or that hold credentials for a single provider, fall outside the condition the advisory states. langchain 1.6.7 and later are not assessed.",
+  "related_cases": [
+    "litellm-team-key-router-settings-fallbacks-restricted-model-access-bypass-cve-2026-147681"
+  ],
+  "report_date": "2026-12-18",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 3.9,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "langchainjs-fixed-chat-model-selection-run-caller-overrides-model-or-provider-ghsa-ppp2-gjxq-m9fw",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "langchain-ai/langchainjs repository security advisory GHSA-ppp2-gjxq-m9fw — Fixed chat model selection can be overridden in langchain (published 2026-12-18)",
+      "url": "https://github.com/langchain-ai/langchainjs/security/advisories/GHSA-ppp2-gjxq-m9fw"
+    }
+  ],
+  "title": "LangChain.js could let a run caller switch an application's fixed chat model to a different model or provider, which may then process the run on the deployment's credentials"
+}

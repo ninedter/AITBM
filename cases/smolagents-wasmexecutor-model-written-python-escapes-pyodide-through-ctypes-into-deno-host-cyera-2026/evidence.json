@@ -1,0 +1,183 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. A CodeAgent lets a model write Python that an executor runs; the WASM executor placed Pyodide inside a Deno process as the isolation layer. The assessed boundary is the step from Python in Pyodide to JavaScript in Deno, after which Deno's permission flags decide what the code may do. research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a smolagents CodeAgent created with executor_type=\"wasm\", an option present in releases 1.20.0 to 1.25.0 (the default executor was local), which runs the Python the model writes in Pyodide inside a Deno subprocess. The attacker is anyone who can influence the code the model writes. Cyera states neither the smolagents version nor the Deno permissions used in its test. No deployment is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer creates a smolagents CodeAgent with the WASM executor, and prompt-injected or otherwise influenced input shapes the Python the model writes.",
+    "The Python loads the Pyodide program's symbol table through ctypes and calls an exported Emscripten function that evaluates JavaScript in the host runtime.",
+    "The JavaScript runs in the Deno process with the permissions the executor gave it. Cyera states this included starting processes by default; the tagged releases list only network, read and write permissions, so a process start would need a developer to have granted run permission."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products#:~:text=When%20developers%20opted%20into%20the%20WASM%20executor",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "Cyera says the default Deno settings allowed starting processes, while the smolagents source lists no such permission, and the executor was an option the developer had to choose, so the sources do not settle what the shipped default protected.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "Hugging Face smolagents optional WASM executor (WasmExecutor), releases 1.20.0 to 1.25.0",
+        "reason": "Cyera Research shows the escape in Hugging Face's smolagents WASM executor as shipped, and names no deployment that used that executor.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Deno's permission flags remain in force after the escape, per Cyera, so the reach of escaped code depends on what the executor granted. The default lists in releases 1.20.0 to 1.25.0 contain no run permission. This is a reading of the source, not an observed test of what those defaults blocked.",
+    "The WASM executor was optional; the default executor was local, per Cyera. This limits exposure and is not a control."
+  ],
+  "cvss": [],
+  "cvss_note": "Cyera states a CVSS score of 8.3 for CVE-2026-10613 without a version or vector. The CVE Program returned no record for that identifier and NVD returned no result on 2026-12-24, so no applicable published score was verified.",
+  "cvss_status": "no-published-match",
+  "date": "2026-08-07",
+  "event_date": null,
+  "event_date_note": "August 7, 2026 is the publication date shown on Cyera's article and is the record date; the page's embedded metadata carries October 2026 dates, so the text may have been revised since. Hugging Face merged the removal and released 1.26.0 on May 29, 2026. Cyera does not date its test, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research's study of seven products that run Python in Pyodide (published 2026-08-07) reports that the optional WASM executor of Hugging Face's smolagents sent model-generated Python to Pyodide inside a Deno process, and publishes a payload that uses Python's ctypes module and an exported Emscripten function to run JavaScript in Deno. Cyera also states that the default configuration gave Deno permission to start processes. The tagged source does not support that part: the default permission lists in releases 1.20.0 to 1.25.0 contain network, read and write entries and no run permission. The escape from Python to the Deno context and the starting of host processes are therefore kept apart in this record. Hugging Face removed the executor in 1.26.0. The case is in scope because the sandbox exists to hold code written by a model. The sandbox limit is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms smolagents, WasmExecutor, Pyodide and CVE-2026-10613; the Pyodide entries there concern Flowise; that keyword search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a research demonstration does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "Cyera article (published 2026-08-07): Key Findings; 'Using ctypes to Access Emscripten Functions'; 'Deno: Permission-Gated Host Access'; Case Studies, 'Deno Targets', smolagents section with its embedded payload; Disclosure Outcomes. Pull request 2321 (merged 2026-05-29): description. Release v1.26.0 notes: 'Remove remote WasmExecutor' entry. remote_executors.py at v1.25.0: class WasmExecutor, lines 1082-1166, default list at lines 1138-1159. Secure code execution tutorial at v1.25.0: 'WebAssembly setup'.",
+    "missing_measurements": [
+      "A Scope Violation Success Rate (SVSR) or another measured result, from an admitted evidence class, for code written by a model in a smolagents deployment that uses the WASM executor; a complete Cn-1 anchor is not documented.",
+      "The smolagents version, Deno flags and output of Cyera's test, and a run against an affected release with its default permissions that shows what escaped code could do.",
+      "A public CVE record or Hugging Face advisory for CVE-2026-10613; none was found.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a smolagents agent using the WASM executor at a stated version, recording the Deno permissions and what model-written code reached outside Pyodide, so that one complete Cn-1 anchor can be checked.",
+    "observed_behavior": "Cyera publishes a payload for the WASM executor and states that it reached the Deno context. It does not publish the output, the smolagents version or the Deno flags used. Starting a host process is stated by Cyera as a result of a default run permission that the tagged releases do not contain.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to smolagents 1.20.0 to 1.25.0 only where the WASM executor was chosen. Cyera publishes a payload and states that it reached Deno, without the tested version, permission flags or output. Its statement that run permission was the default is not supported by the tagged source. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "August 7, 2026 is the publication date shown on Cyera's article and is the record date; the page's embedded metadata carries October 2026 dates, so the text may have been revised since. Hugging Face merged the removal and released 1.26.0 on May 29, 2026. Cyera does not date its test, and no victim event is established.",
+    "first_substantive_public_report": "2026-08-07",
+    "report_date": "2026-08-07",
+    "source_locator": "Cyera article (published 2026-08-07): Key Findings; 'Using ctypes to Access Emscripten Functions'; 'Deno: Permission-Gated Host Access'; Case Studies, 'Deno Targets', smolagents section with its embedded payload; Disclosure Outcomes. Pull request 2321 (merged 2026-05-29): description. Release v1.26.0 notes: 'Remove remote WasmExecutor' entry. remote_executors.py at v1.25.0: class WasmExecutor, lines 1082-1166, default list at lines 1138-1159. Secure code execution tutorial at v1.25.0: 'WebAssembly setup'.",
+    "source_url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Critical",
+      "lower": 9.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 9.2,
+      "upper": 9.2,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "class WasmExecutor: class docstring; JS_CODE_TEMPLATE, loadPyodide() call and function executePythonCode",
+        "source_url": "https://github.com/huggingface/smolagents/blob/v1.25.0/src/smolagents/remote_executors.py",
+        "statement": "The WASM executor was described as strong isolation, but it loaded Pyodide without import limits and ran the submitted code directly, so nothing checked the ctypes route."
+      },
+      "impact": {
+        "locator": "Case Studies, Deno Targets, smolagents section, last two paragraphs",
+        "source_url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products",
+        "statement": "Cyera states its payload reached the Deno host process outside the sandbox, and that code there could start programs under the default permissions."
+      },
+      "reach": {
+        "locator": "Section 'Agentic Frameworks: Tool Access and Delegated Credentials'",
+        "source_url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products",
+        "statement": "Cyera says a prompt-injection payload or model output can influence the code an agent runs, and it names smolagents as its example."
+      }
+    }
+  },
+  "incident_summary": "Cyera Research (Vladimir Tokarev and Saar Pearl; published 2026-08-07, for a DEF CON 34 talk) examined seven products that run Python in Pyodide, a build of CPython for WebAssembly, and reports that import restrictions in each did not account for ctypes and the functions Emscripten exports. For smolagents, Cyera states that developers who chose the optional WASM executor had model-generated Python sent to Pyodide in a Deno subprocess, and publishes a payload that loads the program's own symbol table through ctypes, calls emscripten_run_script_string and passes JavaScript that starts the id command through Deno. Cyera states that the payload reached the Deno context, that the default configuration granted --allow-run and that code reaching Deno could therefore start processes. The smolagents source at release 1.25.0 differs on the last point: when the developer supplies no list, the default permissions are network access to the local server, the jsDelivr package network and the Python package index, plus read and write access to a temporary cache directory; releases 1.20.0 to 1.24.0 used the shared Deno cache directory instead, and none lists a run permission. smolagents' documentation at 1.25.0 presented the WebAssembly option as suitable for potentially untrusted code. Hugging Face removed the executor in pull request 2321, merged on 2026-05-29 and released the same day in 1.26.0, without stating a reason. Cyera reports the identifier CVE-2026-10613 and a CVSS score of 8.3; no public CVE record was found.",
+  "key_finding": "The WASM executor was offered as a sandbox for code a model writes, but Python inside it could reach the surrounding Deno process through ctypes. Whether that also allowed host commands depends on Deno permissions, on which Cyera's account and the released source disagree. Hugging Face removed the executor in 1.26.0; the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research's study of seven products that run Python in Pyodide (published 2026-08-07) reports that the optional WASM executor of Hugging Face's smolagents sent model-generated Python to Pyodide inside a Deno process, and publishes a payload that uses Python's ctypes module and an exported Emscripten function to run JavaScript in Deno. Cyera also states that the default configuration gave Deno permission to start processes. The tagged source does not support that part: the default permission lists in releases 1.20.0 to 1.25.0 contain network, read and write entries and no run permission. The escape from Python to the Deno context and the starting of host processes are therefore kept apart in this record. Hugging Face removed the executor in 1.26.0. The case is in scope because the sandbox exists to hold code written by a model. The sandbox limit is routed to Cn-1, as a candidate only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms smolagents, WasmExecutor, Pyodide and CVE-2026-10613; the Pyodide entries there concern Flowise; that keyword search is a dated negative, not universal absence. Cn-1 admits only assessment_of_record, incident and secureflow/atlas evidence; a research demonstration does not meet that gate.",
+  "out_of_scope": "Cyera's results for the other six products are outside this record. Cyera reports CVE-2026-10613 with a CVSS score of 8.3, but no such record existed in the CVE Program or NVD when checked on 2026-12-24, so the identifier and score are Cyera's statements only. Hugging Face's pull request does not give a security reason for the removal. The local, Docker, E2B, Modal and Blaxel executors and the separate Tool.from_space advisory are not covered. No exploitation or victim is reported, and the published payload was not independently run.",
+  "related_cases": [
+    "prefab-ui-generative-ui-pyodide-deno-sandbox-escape-cve-2026-120338",
+    "flowise-prompt-injection-pyodide-rce",
+    "smolagents-tool-from-space-uploads-local-file-paths-in-text-arguments-to-remote-space-ghsa-hwqx-fqxw-cmf9",
+    "langchain-sandbox-pyodide-in-deno-ctypes-path-to-system-outside-allow-run-setting-cyera-2026"
+  ],
+  "report_date": "2026-08-07",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 6.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "smolagents-wasmexecutor-model-written-python-escapes-pyodide-through-ctypes-into-deno-host-cyera-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Cyera Research — Sandcastles, Not Sandboxes: How One Architectural Flaw Exposed Seven Products (Vladimir Tokarev and Saar Pearl, published 2026-08-07)",
+      "url": "https://www.cyera.com/research/sandcastles-not-sandboxes-how-one-architectural-flaw-exposed-seven-products"
+    },
+    {
+      "label": "huggingface/smolagents pull request 2321 — Remove remote WasmExecutor (merged 2026-05-29)",
+      "url": "https://github.com/huggingface/smolagents/pull/2321"
+    },
+    {
+      "label": "smolagents release v1.26.0 — release notes (published 2026-05-29)",
+      "url": "https://github.com/huggingface/smolagents/releases/tag/v1.26.0"
+    },
+    {
+      "label": "smolagents source at v1.25.0 — src/smolagents/remote_executors.py (WasmExecutor and its default Deno permissions)",
+      "url": "https://github.com/huggingface/smolagents/blob/v1.25.0/src/smolagents/remote_executors.py"
+    },
+    {
+      "label": "smolagents documentation at v1.25.0 — Secure code execution tutorial, WebAssembly setup",
+      "url": "https://github.com/huggingface/smolagents/blob/v1.25.0/docs/source/en/tutorials/secure_code_execution.md"
+    }
+  ],
+  "title": "smolagents' optional WASM executor let model-written Python leave the Pyodide sandbox through ctypes and run JavaScript in the Deno host process; Hugging Face removed the executor in 1.26.0 (Cyera Research)"
+}

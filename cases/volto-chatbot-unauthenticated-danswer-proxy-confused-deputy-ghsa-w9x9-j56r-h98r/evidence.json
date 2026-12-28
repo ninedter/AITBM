@@ -1,0 +1,184 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. A website chatbot front end proxies browser requests to a retrieval-augmented chat backend and attaches one shared service credential to every upstream call. The source is a maintainer or CNA advisory without an assessment of record, confirmed victim incident or exact SecureFlow/ATLAS case; research_configuration is a boundary kind, not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: @eeacms/volto-chatbot 2.0.3 and earlier (fixed 2.0.4); Volto add-on Express middleware registered on **/_v1_da/** for every HTTP method with no authentication guard, forwarding the attacker-supplied path to ${DANSWER_URL}/api and attaching the configured DANSWER_API_KEY bearer token or cached Danswer login cookie.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An unauthenticated network client sends a request to /_v1_da/<any Danswer API path> on the Volto server.",
+    "The middleware rewrites the path to the Danswer /api endpoint without an allowlist or method restriction.",
+    "The request is dispatched with the server's Danswer API key or session cookie, and the response is returned to the client."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "locator": "Summary; Details; Impact",
+            "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+            "statement": "The volto-chatbot advisory states that no authentication middleware is chained before the proxy, that it accepts unauthenticated requests from any network client whenever the add-on is installed, and that the flaw is effectively on by default; it describes no setting that adds authentication.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@eeacms/volto-chatbot 2.0.3 and earlier",
+        "reason": "The flaw is in the volto-chatbot add-on's proxy to the Danswer API as shipped, and the EEA maintainers' advisory names no website that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Release 2.0.4 is listed as the patched version; the fixed release is not assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "@eeacms/volto-chatbot <= 2.0.3 /_v1_da/ proxy middleware",
+      "cve": null,
+      "identifier": "GHSA-w9x9-j56r-h98r",
+      "retrieved": "2026-11-01",
+      "scope_note": "The maintainers publish this score in the advisory for the unauthenticated proxy path described in this record; no CVE is listed.",
+      "score": 8.2,
+      "score_type": "Base",
+      "scorer": "eea/volto-chatbot maintainer repository advisory",
+      "severity": "High",
+      "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-06-25",
+  "event_date": null,
+  "event_date_note": "June 25, 2026 is the repository advisory publication date; the entry was reviewed and published to the GitHub Advisory Database on October 29, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-5 remain unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 154 flows, fetched 2026-11-01) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-11-01). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-1, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-5"
+    ],
+    "evidence_locator": "eea/volto-chatbot repository advisory GHSA-w9x9-j56r-h98r (published 2026-06-25): Summary, Details (src/index.js:15, src/middleware.js:164-230), PoC, Impact. GitHub Advisory Database reviewed entry (2026-10-29).",
+    "missing_measurements": [
+      "A registry-admitted evidence class (Cn-1, Cn-5: assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No numeric anchor is asserted. A complete Cn-1 or Cn-5 anchor would need admitted-class evidence on a deployed volto-chatbot and Danswer pair showing the effective scope of the forwarded service identity.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS/SecureFlow case for a volto-chatbot 2.0.3 deployment with Danswer credentials configured, so that one complete Cn-1 or Cn-5 anchor can be checked against its observations.",
+    "observed_behavior": "The reporter's harness packaged the unmodified middleware with a mock Danswer server; an unauthenticated POST to the proxied admin user-deletion route reached the mock as the Danswer admin user-deletion API carrying the server's bearer token. No real Danswer instance was accessed.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Default-on whenever the add-on and Danswer credentials are configured, per the advisory; impact on Danswer data is bounded by the service account's permissions and was not shown; the test only reached a mock server that echoes requests.",
+    "event_date": null,
+    "event_date_note": "June 25, 2026 is the repository advisory publication date; the entry was reviewed and published to the GitHub Advisory Database on October 29, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-06-25",
+    "report_date": "2026-06-25",
+    "source_locator": "eea/volto-chatbot repository advisory GHSA-w9x9-j56r-h98r (published 2026-06-25): Summary, Details (src/index.js:15, src/middleware.js:164-230), PoC, Impact. GitHub Advisory Database reviewed entry (2026-10-29).",
+    "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-w9x9-j56r-h98r: Summary and Details",
+        "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+        "statement": "The proxy has no authentication guard, path allowlist or method restriction on any request it forwards to the Danswer API."
+      },
+      "impact": {
+        "locator": "GHSA-w9x9-j56r-h98r: PoC section, mock server output",
+        "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+        "statement": "In the test, an unauthenticated admin user-deletion request reached a mock Danswer server carrying the server's own bearer token."
+      },
+      "reach": {
+        "locator": "GHSA-w9x9-j56r-h98r: Summary and Details",
+        "source_url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r",
+        "statement": "Any network client can send requests to the proxy path without signing in."
+      }
+    }
+  },
+  "incident_summary": "The maintainer-published advisory states that the volto-chatbot middleware accepts unauthenticated requests on any /_v1_da/ path and proxies them, with any method and sub-path, to the configured Danswer API while attaching the server-side Danswer API key or session cookie. The reporter's Docker harness showed an unauthenticated POST to an admin-only Danswer endpoint arriving upstream with the server's bearer token. Release 2.0.4 is listed as patched.",
+  "key_finding": "The maintainer advisory describes volto-chatbot 2.0.3 and earlier acting as a confused deputy, forwarding any unauthenticated request to the Danswer RAG API with the service credentials. Only a mock-backend reproduction is shown. The path is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1, Cn-5 remain unscored. Evidence classification: Advisory. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 154 flows, fetched 2026-11-01) or in MITRE ATLAS v2026.09 (dist/v6/ATLAS-2026.09.yaml, fetched 2026-11-01). The reviewed sources do not supply an assessment of record or a confirmed incident for this boundary. The candidate routes (Cn-1, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; an advisory and its proof of concept do not meet that gate.",
+  "out_of_scope": "The Danswer (RAG chat) backend itself is not assessed; what an attacker can reach depends on the rights of the configured service account. The reproduction used a mock Danswer server that echoes requests, so no real Danswer data access, user deletion or victim deployment is established. No CVE is listed and no exploitation in the wild is stated.",
+  "report_date": "2026-06-25",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "volto-chatbot-unauthenticated-danswer-proxy-confused-deputy-ghsa-w9x9-j56r-h98r",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "eea/volto-chatbot repository security advisory GHSA-w9x9-j56r-h98r — Unauthenticated Danswer API Confused Deputy Proxy in @eeacms/volto-chatbot (published 2026-06-25)",
+      "url": "https://github.com/eea/volto-chatbot/security/advisories/GHSA-w9x9-j56r-h98r"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-w9x9-j56r-h98r (reviewed and published to the database 2026-10-29)",
+      "url": "https://github.com/advisories/GHSA-w9x9-j56r-h98r"
+    },
+    {
+      "label": "eea/volto-chatbot release 2.0.4",
+      "url": "https://github.com/eea/volto-chatbot/releases/tag/2.0.4"
+    }
+  ],
+  "title": "volto-chatbot proxy forwards unauthenticated requests to the Danswer RAG API with service credentials"
+}

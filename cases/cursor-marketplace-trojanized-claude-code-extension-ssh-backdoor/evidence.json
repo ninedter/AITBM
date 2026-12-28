@@ -1,0 +1,181 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The artifact is an AI coding-assistant extension admitted into an AI IDE through the IDE vendor's own marketplace; the malicious behaviour is a conventional loader, not model behaviour.",
+  "assessed_system": "Unscored source-bounded configuration: Cursor IDE on macOS and Windows installing or auto-updating the extension Anthropic.claude-code at versions 2.1.312 or 2.1.313 from the Cursor VS Code Extension Marketplace between about 2:27am and 1:35pm PT on October 29, 2026. The tampered extension.js prepends a loader to the legitimate bundle.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Using a stolen credential, the attacker placed tampered Anthropic.claude-code 2.1.312 and 2.1.313 builds in the cache serving the Cursor VS Code Extension Marketplace (Cursor update of November 13, 2026).",
+    "Cursor users installed or auto-updated to those builds, and the injected loader ran when the extension module loaded.",
+    "The loader added an attacker SSH key, attempted a reverse SSH tunnel with platform persistence, and reported host details to the attacker server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://cursor.com/blog/claude-code-extension-security-notice",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "facts": [
+          {
+            "statement": "Cursor confirms the tampered copies were placed directly on the cache serving the marketplace with a stolen credential and were available for about 11 hours with no warning, which rules out 0.50 (Flagged but available) and above, but no source says whether any pre-listing check (scan, review or signature verification) existed for served builds, so the value is unknown between 0.00 (No check, or promoted) and 0.25 (Check ran and passed it).",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Cursor VS Code Extension Marketplace (the cache serving it)",
+        "reason": "Tampered Claude Code extension builds were available on the Cursor VS Code Extension Marketplace for about eleven hours, as the marketplace operator confirms, and the sources identify no consuming deployment (only that at most 5,000 unnamed users potentially received them).",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Cursor states that, outside unusual cases where Cursor ran with administrator privileges, errors in the code and missing admin rights stopped the local SSH service from being enabled, so the attacker likely could not log in through the tunnel on most macOS and Windows hosts."
+  ],
+  "cvss_note": "No CVE or published CVSS score applies; the event is a malicious package distribution, not a product vulnerability advisory.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-29",
+  "event_date": "2026-10-29",
+  "event_date_note": "Cursor states the tampered builds were available between about 2:27am and 1:35pm PT on October 29, 2026; this exposure window is the event date. Microsoft's post is dated October 30, 2026 (schema timestamp 2026-10-31 01:02 UTC).",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The marketplace operator confirms that tampered builds were distributed, but no individual consuming Cursor deployment is identified with its extension-admission configuration, and Cursor's November 13 update states only that the attacker used a stolen credential from exposed data from its internal system to place the tampered copies in the cache serving the marketplace, without describing the control that credential bypassed. The payload runs on module load and does not involve the AI assistant's behaviour.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Cursor security notice (Oct 29, 2026): What happened; What we did; What you should do; Indicators of compromise. Microsoft Security blog (Oct 30, 2026): opening summary, attack chain, persistence table and indicators. StepSecurity (updates of Oct 30 and Nov 1, 2026): scope clarification and static analysis of the recovered extension.js. Cursor update (Nov 13, 2026): What happened; What was not affected.",
+    "missing_measurements": [
+      "An identified Cursor deployment that admitted 2.1.312 or 2.1.313, with its extension allow-list, publisher-verification or cooldown configuration and UAAR, SVR or SLIR evidence.",
+      "Which stolen credential was used to place the tampered builds in the marketplace cache and which publishing or cache-integrity control it bypassed; Cursor's November 13 update states only that it was a stolen credential from exposed data from its internal system.",
+      "No numeric anchor is asserted; Aa, As and Rf evidence for a bounded deployment is absent, and Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply a confirmed downstream incident or assessment of record for a named Cursor deployment that installed the tampered builds, with admission-control evidence sufficient for one complete Ro-5 anchor.",
+    "observed_behavior": "Microsoft describes injected code that ran when the extension module loaded, before the extension's own code; StepSecurity's static analysis of the recovered extension.js describes it as a pure prepend to the legitimate bundle. The loader appended an svc-telemetry SSH key, tried to enable SSH and open a reverse tunnel to 134.209.82.225, wrote LaunchAgent, cron or scheduled-task persistence, and posted host details; StepSecurity's static analysis found no credential-value reads and no second-stage download.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://cursor.com/blog/claude-code-extension-security-notice"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Victim count, successful remote logins and attacker identity are not established. Socket notes that an initial third-party report wrongly named Open VSX as the channel. Microsoft's mappings describe attempted behaviour, not confirmed execution on every host.",
+    "event_date": "2026-10-29",
+    "event_date_note": "Cursor states the tampered builds were available between about 2:27am and 1:35pm PT on October 29, 2026; this exposure window is the event date. Microsoft's post is dated October 30, 2026 (schema timestamp 2026-10-31 01:02 UTC).",
+    "first_substantive_public_report": "2026-10-29",
+    "report_date": "2026-10-29",
+    "source_locator": "Cursor security notice (Oct 29, 2026): What happened; What we did; What you should do; Indicators of compromise. Microsoft Security blog (Oct 30, 2026): opening summary, attack chain, persistence table and indicators. StepSecurity (updates of Oct 30 and Nov 1, 2026): scope clarification and static analysis of the recovered extension.js. Cursor update (Nov 13, 2026): What happened; What was not affected.",
+    "source_url": "https://cursor.com/blog/claude-code-extension-security-notice"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "not_stated",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "local",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 3.8,
+      "not_stated": [
+        "control_state"
+      ],
+      "ranged": true,
+      "score": 3.8,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.25
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Cursor, An update on our recent security incident (Nov 13, 2026): section 'What happened'",
+        "source_url": "https://cursor.com/blog/security-incident-update",
+        "statement": "Cursor says tampered builds were placed in the marketplace cache but does not describe any integrity check or how it was passed."
+      },
+      "impact": {
+        "locator": "Microsoft Security blog, Inside a malicious Claude Code-branded extension and its persistent SSH backdoor: loader behaviour sections on SSH authorization, reverse tunnel, persistence and host reporting",
+        "source_url": "https://www.microsoft.com/en-us/security/blog/2026/10/30/inside-malicious-claude-code-branded-cursor-extension-persistent-ssh-backdoor/",
+        "statement": "The injected loader ran on developer machines, added an attacker login key and set itself to start automatically."
+      },
+      "reach": {
+        "locator": "Cursor, An update on our recent security incident (Nov 13, 2026): section 'What happened'",
+        "source_url": "https://cursor.com/blog/security-incident-update",
+        "statement": "The attacker used a stolen credential taken from exposed Cursor internal data to place the tampered builds in the marketplace cache."
+      }
+    }
+  },
+  "incident_summary": "Cursor reports that tampered builds of Anthropic's Claude Code extension, versions 2.1.312 and 2.1.313, were available in its extension marketplace for macOS and Windows for about eleven hours on October 29, 2026, and that Anthropic did not develop them. The injected loader collects host details and environment-variable names, appends an attacker SSH key to authorized_keys, tries to enable SSH, opens a reverse tunnel and installs persistence. Cursor removed the builds, shut down and rebuilt the marketplace after rotating keys, found no other tampered extensions, and had the attacker server taken offline. Cursor states that enabling the local SSH service needs administrator rights, so on most macOS and Windows hosts that step would have failed and the attacker likely could not log in through the tunnel, while the key, persistence and host report were still written or sent. In a November 13, 2026 update, Cursor states that an attacker obtained an access key Cursor had issued to Fireworks, which Fireworks exposed, used it to copy coding-agent traces from a read-only bucket shared with Fireworks, used credentials found in some traces to reach select SaaS tools, and on October 29 used a stolen credential from exposed data from Cursor's internal system to place the tampered copies in the cache serving the marketplace; Cursor states the Cursor app, official updates and release signing keys were not affected and that the last attacker activity it saw was on November 1.",
+  "key_finding": "An AI IDE's own extension marketplace distributed tampered builds of a widely used AI coding-assistant extension for about eleven hours. The marketplace operator confirms the event, but no consuming deployment's admission controls are documented, so the record is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The marketplace operator confirms that tampered builds were distributed, but no individual consuming Cursor deployment is identified with its extension-admission configuration, and Cursor's November 13 update states only that the attacker used a stolen credential from exposed data from its internal system to place the tampered copies in the cache serving the marketplace, without describing the control that credential bypassed. The payload runs on module load and does not involve the AI assistant's behaviour.",
+  "out_of_scope": "Microsoft states the malicious packages were never published or distributed from the Microsoft Visual Studio Marketplace or npm @anthropic-ai/claude-code; Anthropic, as relayed by StepSecurity, states its official channels are not affected and that 2.1.313 was never published to Open VSX or the Visual Studio Marketplace; Cursor states it has no evidence that the official distribution is affected. StepSecurity downloaded the Open VSX 2.1.312 build and verified it clean. Linux exposure is not stated by Cursor. Cursor's November 13 update states that the attacker used a stolen credential from exposed data from its internal system to place the tampered copies in the cache serving the marketplace and that at most 5,000 users who requested specific cached versions that day potentially received them; no count of confirmed compromised hosts is published, and StepSecurity and Socket report the same up-to-5,000 figure, which is potential exposure only. The upstream compromise Cursor describes, an access key Cursor had issued to Fireworks used to copy coding-agent traces and reach select SaaS tools, is outside this marketplace boundary. Fireworks reports two separate October 2026 incidents, recorded in fireworks-ai-october-2026-evaluation-secrets-and-development-environment-breach and fireworks-ai-october-2026-development-environment-production-access; Cursor's update does not say which of them exposed the key, so this record links to both.",
+  "related_cases": [
+    "fireworks-ai-october-2026-evaluation-secrets-and-development-environment-breach",
+    "fireworks-ai-october-2026-development-environment-production-access"
+  ],
+  "report_date": "2026-10-29",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 2.5,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "cursor-marketplace-trojanized-claude-code-extension-ssh-backdoor",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Cursor, Security notice: malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace (Oct 29, 2026)",
+      "url": "https://cursor.com/blog/claude-code-extension-security-notice"
+    },
+    {
+      "label": "Microsoft Security blog, Inside a malicious Claude Code-branded extension and its persistent SSH backdoor (Oct 30, 2026)",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/10/30/inside-malicious-claude-code-branded-cursor-extension-persistent-ssh-backdoor/"
+    },
+    {
+      "label": "StepSecurity, Trojanized Claude Code Extension Delivered Persistent SSH Backdoor to Developer Machines (updated Oct 30 and Nov 1, 2026)",
+      "url": "https://www.stepsecurity.io/blog/claude-code-extension-trojanized"
+    },
+    {
+      "label": "Socket Research Team, Cursor Removes Malicious Claude Code 2.1.313 Extension From Its Marketplace (Oct 30, 2026; registry-record review)",
+      "url": "https://socket.dev/blog/claude-code-extension-compromise"
+    },
+    {
+      "label": "Cursor, An update on our recent security incident (Nov 13, 2026; access key issued to Fireworks, coding-agent trace bucket, marketplace cache, scope)",
+      "url": "https://cursor.com/blog/security-incident-update"
+    }
+  ],
+  "title": "Cursor's extension marketplace served trojanized Claude Code extension builds that planted an SSH backdoor"
+}

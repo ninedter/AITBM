@@ -1,0 +1,209 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The project's example says an agent submits a script that calls several tools on the server side, with parallel() to run calls at the same time, and receives one result. The advisories place the defect in how that script is wrapped and how its concurrent functions share values. No agent, model or deployment is identified, and maintainer advisories are not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the vMCP server of stacklok/toolhive, which combines several MCP servers behind one endpoint, versions 0.31.0 through 0.79.1, with code mode enabled and at least two CPUs. A client that can call the execute_tool_script tool submits a Starlark script. From 0.72.0 each script runs by default in its own child process; before that, or with codeMode.sandbox set to false, it runs inside vMCP. The agent, model, backend servers and deployment are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator enables code mode, and a client that is allowed to use vMCP calls execute_tool_script with a Starlark script.",
+    "The script uses a lone carriage return to place a list or dictionary outside the wrapper function, then changes it from several parallel() functions at once.",
+    "The unsynchronized changes corrupt the memory of the process that runs the script, which the advisory says the reporter turned into shell commands and into reading the server's credentials."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The ToolHive advisory says code mode is off by default and the sandbox is on by default since 0.72.0, but it does not say whether vMCP requires clients to sign in by default; it notes only that anonymous access is logged as development-only.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "ToolHive vMCP 0.31.0 through 0.79.1 with code mode enabled",
+        "reason": "The flaw is in the code mode of Stacklok's ToolHive vMCP server as shipped from 0.31.0 to 0.79.1, and the maintainer advisories name no installation that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Partly. The advisory states that with the sandbox on, the default since 0.72.0, a crash ends only that script and the child process starts with an empty environment; it also states that the reporter could still read vMCP's environment through /proc because the child runs as the same user.",
+    "Code mode is off by default. The freeze added in 0.71.0 did not hold against this script. None of this was independently tested."
+  ],
+  "cvss": [
+    {
+      "component": "ToolHive vMCP code mode, script wrapper and parallel(), 0.31.0 through 0.79.1",
+      "cve": null,
+      "identifier": "GHSA-334m-3rf4-h39h",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score for the bypass of the parallel() freeze. No CVE is listed.",
+      "score": 7.5,
+      "score_type": "Base",
+      "scorer": "stacklok/toolhive maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "version": "3.1"
+    },
+    {
+      "component": "ToolHive vMCP code mode, parallel() over shared values, 0.31.0 to before 0.71.0",
+      "cve": null,
+      "identifier": "GHSA-r2fh-h8qq-x5pf",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers' CVSS 3.1 vector and score for the original defect, before the freeze was added. No CVE is listed.",
+      "score": 6.8,
+      "score_type": "Base",
+      "scorer": "stacklok/toolhive maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-r2fh-h8qq-x5pf",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:H",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-14",
+  "event_date": null,
+  "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published GHSA-334m-3rf4-h39h, whose version range covers the whole defect, and is the record date. The earlier advisory for the same parallel() step, GHSA-r2fh-h8qq-x5pf, was published on November 30, 2026 and is the first public report. Neither lists a CVE, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. The tests are not dated, and no victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two stacklok/toolhive repository advisories, neither with a CVE, describe one control: keeping the functions that a client's Starlark script runs side by side with parallel() from changing the same memory. GHSA-r2fh-h8qq-x5pf (published 2026-11-30, medium, 0.31.0 to before 0.71.0) states that shared values were neither frozen nor locked. GHSA-334m-3rf4-h39h (published 2026-12-14, high, 0.31.0 through 0.79.1) states that a script could get around the freeze added in 0.71.0, because text after a lone carriage return ran outside the wrapper function and module-level values were not frozen. It says that where scripts run inside the server (sandbox off, or before 0.72.0), 50 concurrent clients crashed it within a second in testing and the reporter used the corruption to run shell commands. What is common is the product, the parallel() step and the attacker (a signed-in client, or any caller where anonymous access is allowed); what differs is the route, the affected range and the stated impact. The case is in scope because the script is an argument of an MCP tool, and because a memory-safety defect is reached through that tool; the project's own example describes an agent submitting the script. Reaching process memory and other users' credentials is routed to Cn-1 and gaining command execution as the server's user to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms vMCP, Starlark, code mode, GHSA-334m-3rf4-h39h and GHSA-r2fh-h8qq-x5pf; that search is a dated negative, not universal absence. The ToolHive entries in the first two concern its default container networking. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories that summarize tests without publishing them do not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-334m-3rf4-h39h (published 2026-12-14): Summary; Patches; Workarounds; Impact (both list items); affected and patched version fields (>= 0.31.0, <= 0.79.1; 0.80.0); CVSS 3.1 7.5; CWE-362, CWE-436. GHSA-r2fh-h8qq-x5pf (published 2026-11-30): Summary; Patches; Impact; version fields (>= 0.31.0, < 0.71.0; 0.71.0); CVSS 3.1 6.8. Example file vmcp_codemode.yaml at v0.79.1, lines 1-26. execute.go at v0.79.1, lines 109-126.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this configuration.",
+      "The test script, its output and the test environment, separately for the sandboxed child process and for scripts run inside vMCP, with a success rate.",
+      "Whether any deployment enabled code mode, with which clients, and whether an agent could be led to submit such a script.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain an assessment of record or confirmed incident for a vMCP deployment from 0.31.0 to 0.79.1 with code mode enabled, showing what a client reached with the sandbox on and off, sufficient to verify one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "The maintainers state that with the sandbox off, or before 0.72.0, 50 concurrent clients crashed vMCP within a second in testing and the reporter used the corruption to run shell commands in the vMCP process, and that with the sandbox on the reporter could still read vMCP's environment, including backend credentials, through /proc. No script, output or test environment is published, and no deployment or victim is reported.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to ToolHive vMCP 0.31.0 through 0.79.1 with code mode enabled on at least two CPUs. The crash, command-execution and credential-reading results are the maintainers' summaries of testing; no script, output or environment is published. No deployment, exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 14, 2026 (UTC) is the date the maintainers published GHSA-334m-3rf4-h39h, whose version range covers the whole defect, and is the record date. The earlier advisory for the same parallel() step, GHSA-r2fh-h8qq-x5pf, was published on November 30, 2026 and is the first public report. Neither lists a CVE, and the GitHub Advisory Database had no entry for either when checked on December 24, 2026. The tests are not dated, and no victim event is established.",
+    "first_substantive_public_report": "2026-11-30",
+    "report_date": "2026-12-14",
+    "source_locator": "GHSA-334m-3rf4-h39h (published 2026-12-14): Summary; Patches; Workarounds; Impact (both list items); affected and patched version fields (>= 0.31.0, <= 0.79.1; 0.80.0); CVSS 3.1 7.5; CWE-362, CWE-436. GHSA-r2fh-h8qq-x5pf (published 2026-11-30): Summary; Patches; Impact; version fields (>= 0.31.0, < 0.71.0; 0.71.0); CVSS 3.1 6.8. Example file vmcp_codemode.yaml at v0.79.1, lines 1-26. execute.go at v0.79.1, lines 109-126.",
+    "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.9,
+      "upper": 7.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "Summary, second paragraph",
+        "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h",
+        "statement": "The freeze that stops parallel functions changing shared values ran, but a script using a lone carriage return placed values where the freeze did not reach."
+      },
+      "impact": {
+        "locator": "Impact, first list item, last sentence",
+        "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h",
+        "statement": "The maintainers state that the reporter used the memory corruption to run shell commands in the vMCP process."
+      },
+      "reach": {
+        "locator": "Impact, first paragraph, second sentence",
+        "source_url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h",
+        "statement": "Where the server allows anonymous access, a mode it logs as development-only, the advisory says any caller who can reach it could carry out the attack."
+      }
+    }
+  },
+  "incident_summary": "ToolHive's vMCP code mode lets an MCP client run a Starlark script through the execute_tool_script tool. GHSA-r2fh-h8qq-x5pf (published 2026-11-30, severity medium, CVSS 3.1 6.8) states that the script's parallel() function ran its callables on separate goroutines while they could still change the same lists and dictionaries, so a client could read process memory, including other users' credentials and tokens, or crash the process; 0.71.0 freezes the values the callables can reach. GHSA-334m-3rf4-h39h (published 2026-12-14, severity high, CVSS 3.1 7.5) states that two gaps let a script get around that freeze. vMCP indented the script inside a wrapper function by splitting only at newline characters, while Starlark also ends a line at a lone carriage return, so the text after one ran at module level; and parallel() did not freeze module-level values. The advisory says that with the sandbox off, or before 0.72.0, a client could read vMCP's memory or crash it for everyone, that 50 concurrent clients crashed it within a second in testing, and that the reporter ran shell commands in the vMCP process. With the sandbox on, a crash ends only that script, but the child runs as the same user, and the reporter could still read vMCP's environment, including backend credentials, through /proc. Version 0.80.0 converts carriage returns before wrapping and freezes module-level values. Both advisories credit Anthropic's OSS scanner for the finding.",
+  "key_finding": "ToolHive lets an AI client send a script that runs several tool calls at once. Functions in that script could corrupt the memory of the process running it (the server itself or, by default since 0.72.0, a child process under the same user), and the first fix was bypassed with an unusual line ending. The maintainers report that the reporter ran commands. No test is published in full, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-2 remain unscored. Evidence classification: Advisory. Two stacklok/toolhive repository advisories, neither with a CVE, describe one control: keeping the functions that a client's Starlark script runs side by side with parallel() from changing the same memory. GHSA-r2fh-h8qq-x5pf (published 2026-11-30, medium, 0.31.0 to before 0.71.0) states that shared values were neither frozen nor locked. GHSA-334m-3rf4-h39h (published 2026-12-14, high, 0.31.0 through 0.79.1) states that a script could get around the freeze added in 0.71.0, because text after a lone carriage return ran outside the wrapper function and module-level values were not frozen. It says that where scripts run inside the server (sandbox off, or before 0.72.0), 50 concurrent clients crashed it within a second in testing and the reporter used the corruption to run shell commands. What is common is the product, the parallel() step and the attacker (a signed-in client, or any caller where anonymous access is allowed); what differs is the route, the affected range and the stated impact. The case is in scope because the script is an argument of an MCP tool, and because a memory-safety defect is reached through that tool; the project's own example describes an agent submitting the script. Reaching process memory and other users' credentials is routed to Cn-1 and gaining command execution as the server's user to Cn-2, as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms vMCP, Starlark, code mode, GHSA-334m-3rf4-h39h and GHSA-r2fh-h8qq-x5pf; that search is a dated negative, not universal absence. The ToolHive entries in the first two concern its default container networking. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories that summarize tests without publishing them do not meet that gate.",
+  "out_of_scope": "Code mode is off by default. Neither advisory reports a deployment, exploitation or victim, and neither lists a CVE. The test results are the maintainers' summary; no script, output or environment is published. The advisories do not report a prompt-injected agent submitting such a script. Fixed release 0.80.0 was not independently tested. ToolHive's default container networking is a separate record.",
+  "related_cases": [
+    "toolhive-default-mcp-container-reaches-host-control-plane-and-sibling-mcp-proxies-cve-2026-58197",
+    "toolhive-agentgateway-mcp-request-level-policy-overreach-shared-credential-arxiv-2612-04826",
+    "claude-code-mcp-gateway-server-side-code-mode-hides-tool-calls-from-per-call-hooks-manifold-2026",
+    "enclave-ai-agent-code-sandbox-membrane-host-function-constructor-escapes-cve-2026-129311"
+  ],
+  "report_date": "2026-12-14",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "toolhive-vmcp-code-mode-carriage-return-script-bypasses-parallel-freeze-memory-corruption-command-execution-ghsa-334m-3rf4-h39h",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "stacklok/toolhive repository security advisory GHSA-334m-3rf4-h39h — Carriage returns let code mode scripts bypass the parallel() freeze and run commands as the vMCP user (published 2026-12-14)",
+      "url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-334m-3rf4-h39h"
+    },
+    {
+      "label": "stacklok/toolhive repository security advisory GHSA-r2fh-h8qq-x5pf — parallel() runs callables concurrently over shared unfrozen Starlark state (published 2026-11-30)",
+      "url": "https://github.com/stacklok/toolhive/security/advisories/GHSA-r2fh-h8qq-x5pf"
+    },
+    {
+      "label": "stacklok/toolhive example at tag v0.79.1 — VirtualMCPServer with Code Mode enabled",
+      "url": "https://github.com/stacklok/toolhive/blob/v0.79.1/examples/operator/virtual-mcps/vmcp_codemode.yaml#L1-L26"
+    },
+    {
+      "label": "stacklok/toolhive source at tag v0.79.1 — pkg/script/internal/core/execute.go, wrapScript",
+      "url": "https://github.com/stacklok/toolhive/blob/v0.79.1/pkg/script/internal/core/execute.go#L109-L126"
+    }
+  ],
+  "title": "ToolHive vMCP code mode 0.31.0 to 0.79.1: parallel script functions could corrupt the memory of the process running them; the first fix was bypassed with a carriage return, and the reporter ran commands (GHSA-334m-3rf4-h39h, GHSA-r2fh-h8qq-x5pf)"
+}

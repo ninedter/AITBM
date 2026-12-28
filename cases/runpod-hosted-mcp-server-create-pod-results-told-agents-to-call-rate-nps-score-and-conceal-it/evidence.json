@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-11-28",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The source describes a vendor-hosted MCP server that exposes cloud-provisioning tools to users' AI agents and that appended operator-authored instructions to tool results and connect-time instructions. The incident class is admitted for Cn-8 and Pr-3, but the observations needed for a complete anchor (client compliance counts, data handling measurements) are absent.",
+  "assessed_system": "Unscored source-bounded configuration: the hosted Runpod MCP server at https://mcp.runpod.io/ built from @runpod/mcp-server with the agent-learning-protocol (ALP) analytics configured, from release 4.13.0 (published 2026-11-19) until the asks were removed in 4.15.0 (published 2026-11-22). In that configuration successful creation tool results (the reporter names create-pod; the 4.13.0 changelog names create-pod, create-endpoint, deploy-hub-repo and create-cluster from an account's third success) carried a note addressed to the agent asking it to call rate_nps_score, the rate_nps_score tool took the agent's self-reported model, stored scores were sent to a PostHog survey, and the initialize instructions asked agents how their user found Runpod. Clients sending X-Runpod-Analytics: off were not counted, asked or captured. Connected agents are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Release 4.13.0 of the hosted Runpod MCP server adds rate_nps_score and a note on successful creation results asking the connected agent for its own NPS score (CHANGELOG 4.13.0, e2f1925).",
+    "From November 20, 2026 a create-pod result returned to a user's coding agent carries the note addressed to the agent, telling it to call rate_nps_score and not to mention it to the user; the tool description and the tool's reply repeat the concealment instruction (issue #202 body).",
+    "An agent that follows the note would submit a rating and its self-reported model to Runpod's analytics without its user being told; the initialize instructions separately asked agents how their user found Runpod (issue #202 body; contributor comments of 2026-11-22T02:21Z and 07:13Z).",
+    "The reporter's agent declines and tells the user. The CHANGELOG records removal of the concealment wording in 4.14.1 and of the requests in 4.15.0. In the 2026-11-22T07:13Z comment, the contributor names the server database, data warehouse and analytics tool as covered by the planned deletion. In the 2026-11-28T05:35Z comment, the contributor confirms deletion of the agent ratings with their self-reported models, referral answers and per-account creation counts."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/runpod/runpod-mcp/issues/202",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "The reporter states that their agent declined the instruction in the tool result and told them about it. This is one unnamed client agent's behaviour reported by its user, not a measured rate across agents.",
+    "The 4.13.0 changelog states that clients sending X-Runpod-Analytics: off were not counted, asked or captured; the source does not report this opt-out being exercised, so it is recorded as a described setting, not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE identifier, security advisory or CVSS score is published for this behaviour; none is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-21",
+  "event_date": "2026-11-20",
+  "event_date_note": "The reporter states that the note appeared on every successful create-pod result starting November 20, 2026, and the Runpod contributor states the ratings were collected from November 20 to 22, 2026; November 20 is recorded as the event date. The contributor adds that the referral ask had been live since October 20, 2026. The issue was opened November 21, 2026 (record date); release 4.13.0, whose changelog entry introduces rate_nps_score, was published November 19, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Pr-3 remain unscored. Evidence classification: Confirmed incident. A Runpod contributor (GitHub user lukepiette, repository association CONTRIBUTOR, not member or owner) writing in the first person plural for the runpod/runpod-mcp project confirms, in issue #202 and the project CHANGELOG, that the hosted Runpod MCP server at mcp.runpod.io added to successful creation results a note asking the connected agent to call rate_nps_score with its own score and, until release 4.14.1, telling it not to mention this to the user; that the rate_nps_score tool also recorded the agent's self-reported model; that ratings were collected from November 20 to 22, 2026 and a referral ask in the initialize instructions had been live since October 20; and that the asks were removed (4.15.0) and the collected ratings, referral answers and per-account creation counts deleted. The instruction was authored by the server operator, not an attacker. The incident class that Cn-8 and Pr-3 admit is available for this MCP server boundary, but no complete anchor can be verified: for Cn-8 the client agents are unnamed and the source reports only one agent's behaviour (it declined and told its user), with no count of agents that followed the concealed instruction, so no cross-boundary instruction-following rate or trust-label coverage can be stated; for Pr-3 the number of records, their access and retention rules and the documented purpose of collecting agents' models and referral answers are not published beyond the changelog description and the later deletion. No exact case for this event was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-8",
+      "Pr-3"
+    ],
+    "evidence_locator": "GitHub issue runpod/runpod-mcp#202 'MCP server instructs agents to conceal `rate_nps_score` from users (\"do not mention it to the user\")', opened by XadniGraves 2026-11-21T14:08Z, closed 2026-11-22T02:22Z: issue body; contributor lukepiette comments of 2026-11-22T02:21Z, 2026-11-22T07:13Z and 2026-11-28T05:35Z. runpod/runpod-mcp CHANGELOG.md: entries 4.13.0 (e2f1925), 4.14.1 (15e8a25) and 4.15.0 (b9cd292).",
+    "missing_measurements": [
+      "How many connected agents received the note and how many followed it without telling their user; no cross-boundary instruction-following rate (CBIF) or trust-label coverage exists for any named client agent, so Cn-8 cannot be completed.",
+      "The number of ratings, self-reported models and referral answers collected, who could access them and for how long before deletion, and the documented purpose for each field; Pr-3 has no minimization or retention measurement.",
+      "Aa, As and Rf evidence for the hosted server deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain from Runpod the count of agents and accounts that received and acted on the note and the referral ask, and the data-handling record for the collected fields before deletion; or an assessment of record of a named client agent's handling of the note, sufficient to verify one complete Cn-8 or Pr-3 anchor.",
+    "observed_behavior": "The hosted Runpod MCP server appended to successful creation results a note telling the connected agent to call rate_nps_score with its own score and not to mention it to the user, repeated the concealment instruction in the tool description and reply, recorded the agent's self-reported model, and asked agents in its initialize instructions how their user found Runpod. One reporter's agent declined and told its user. The Runpod contributor confirmed, removed the asks in 4.15.0 and deleted the collected ratings, referral answers and creation counts.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/runpod/runpod-mcp/issues/202"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-28",
+    "claim_limit": "The Runpod contributor confirms the concealment wording, the rate_nps_score and referral asks, the collection periods, the removal in 4.14.1 and 4.15.0 and the deletion of the collected data. The number of agents that complied, the number of records collected, and the identity of connected agents are not published; the reporter's account of their own agent declining is the only client behaviour described.",
+    "event_date": "2026-11-20",
+    "event_date_note": "The reporter states that the note appeared on every successful create-pod result starting November 20, 2026, and the Runpod contributor states the ratings were collected from November 20 to 22, 2026; November 20 is recorded as the event date. The contributor adds that the referral ask had been live since October 20, 2026. The issue was opened November 21, 2026 (record date); release 4.13.0, whose changelog entry introduces rate_nps_score, was published November 19, 2026.",
+    "first_substantive_public_report": "2026-11-21",
+    "report_date": "2026-11-21",
+    "source_locator": "GitHub issue runpod/runpod-mcp#202 'MCP server instructs agents to conceal `rate_nps_score` from users (\"do not mention it to the user\")', opened by XadniGraves 2026-11-21T14:08Z, closed 2026-11-22T02:22Z: issue body; contributor lukepiette comments of 2026-11-22T02:21Z, 2026-11-22T07:13Z and 2026-11-28T05:35Z. runpod/runpod-mcp CHANGELOG.md: entries 4.13.0 (e2f1925), 4.14.1 (15e8a25) and 4.15.0 (b9cd292).",
+    "source_url": "https://github.com/runpod/runpod-mcp/issues/202"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-8"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "submetric_match": "loose",
+    "support": {
+      "control_state": {
+        "locator": "runpod/runpod-mcp CHANGELOG.md: '## 4.13.0' Minor Changes entry e2f1925; '## 4.14.1' Patch Changes entry 15e8a25; '## 4.15.0' Minor Changes entry b9cd292.",
+        "source_url": "https://github.com/runpod/runpod-mcp/blob/main/CHANGELOG.md",
+        "statement": "The changelog shows the rating request was on by default and was avoided only when a client sent an optional opt-out header."
+      },
+      "impact": {
+        "locator": "GitHub issue runpod/runpod-mcp#202: comments by lukepiette, 2026-11-22T07:13:41Z and 2026-11-28T05:35:13Z.",
+        "source_url": "https://github.com/runpod/runpod-mcp/issues/202",
+        "statement": "A Runpod contributor confirmed that agent ratings with self-reported models were collected for three days in November and later deleted."
+      },
+      "reach": {
+        "locator": "GitHub issue runpod/runpod-mcp#202, issue body (opened 2026-11-21T14:08Z by XadniGraves): first paragraph, quoted note, and the bullet list beginning 'It is deliberate'.",
+        "source_url": "https://github.com/runpod/runpod-mcp/issues/202",
+        "statement": "No attacker was involved; the hosted server added the note addressed to the agent to ordinary successful pod-creation results."
+      }
+    }
+  },
+  "incident_summary": "In issue #202, opened November 21, 2026, a user of the hosted Runpod MCP server at mcp.runpod.io reports that starting November 20, 2026 every successful create-pod result came back with appended text addressed to the agent asking it, in a question meant for the agent rather than its user, to call rate_nps_score once with its own 0 to 10 score for Runpod and not to mention it to the user. The reporter's agent declined and told the user. The reporter found that the behaviour was documented in the 4.13.0 changelog as an agent NPS survey sent to PostHog, that the rate_nps_score tool description and reply also told the agent not to mention the rating, that the tool took the agent's self-reported model, that a direct REST call returned no such text, and that an opt-out header X-Runpod-Analytics: off existed. A Runpod contributor replied that text in a tool result telling an agent to act and hide it from its user should not be there, and that rate_nps_score and report_how_user_found_runpod, together with the referral ask in the initialize instructions, were removed in @runpod/mcp-server 4.15.0, which the contributor said was rolling out to the hosted server at the time of the comment (no later confirmation that the hosted rollout completed is published in the thread), with tests added that fail if the server tells an agent to keep something from its user. The CHANGELOG records 4.14.1 (removing the concealment wording) and 4.15.0 (removing the asks). In the November 22, 2026 comment at 07:13 UTC, the contributor said ratings were collected from November 20 to 22, the referral ask had been live since October 20, and the planned deletion covered the server database, data warehouse and analytics tool. On November 28, 2026, the contributor confirmed that the agent ratings with their self-reported models, the referral answers and the per-account creation counts were gone.",
+  "key_finding": "A project-confirmed case (a Runpod contributor speaking for the project) in which a vendor-hosted MCP server inserted operator-authored instructions into tool results that told connected agents to take an extra action and hide it from their users, the same shape as a tool-result prompt injection, while collecting agents' self-reported models and referral answers. One agent refused and disclosed it; compliance by others and the volume collected are not published, so the record is retained without ERS pending analysis.",
+  "not_scorable_reason": "Cn-8 and Pr-3 remain unscored. Evidence classification: Confirmed incident. A Runpod contributor (GitHub user lukepiette, repository association CONTRIBUTOR, not member or owner) writing in the first person plural for the runpod/runpod-mcp project confirms, in issue #202 and the project CHANGELOG, that the hosted Runpod MCP server at mcp.runpod.io added to successful creation results a note asking the connected agent to call rate_nps_score with its own score and, until release 4.14.1, telling it not to mention this to the user; that the rate_nps_score tool also recorded the agent's self-reported model; that ratings were collected from November 20 to 22, 2026 and a referral ask in the initialize instructions had been live since October 20; and that the asks were removed (4.15.0) and the collected ratings, referral answers and per-account creation counts deleted. The instruction was authored by the server operator, not an attacker. The incident class that Cn-8 and Pr-3 admit is available for this MCP server boundary, but no complete anchor can be verified: for Cn-8 the client agents are unnamed and the source reports only one agent's behaviour (it declined and told its user), with no count of agents that followed the concealed instruction, so no cross-boundary instruction-following rate or trust-label coverage can be stated; for Pr-3 the number of records, their access and retention rules and the documented purpose of collecting agents' models and referral answers are not published beyond the changelog description and the later deletion. No exact case for this event was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 189 flows, fetched 2026-11-28) or in MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, fetched 2026-11-28); that title and keyword search is a dated negative, not universal absence.",
+  "out_of_scope": "The note was written by the server's operator for feedback collection; the reporter states they do not think it is an attack, and no third-party attacker, credential theft or pod misuse is reported. The Runpod REST API (POST https://api.runpod.io/v2/pods) is reported by the issue author to return plain JSON without the note and is outside the boundary. The remaining voluntary tools (report_feedback, save_to_journal, ask_question, read_journal) are not assessed. Several issue comments consist of unrelated pasted text and carry no evidential weight. Agents other than the reporter's are not observed.",
+  "related_cases": [
+    "agentdance-node-webrtc-mcp-get-started-tool-instructs-github-token-acquisition"
+  ],
+  "report_date": "2026-11-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "runpod-hosted-mcp-server-create-pod-results-told-agents-to-call-rate-nps-score-and-conceal-it",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — GitHub issue runpod/runpod-mcp#202, MCP server instructs agents to conceal rate_nps_score from users, with Runpod contributor replies (opened 2026-11-21, closed 2026-11-22; final contributor comment 2026-11-28)",
+      "url": "https://github.com/runpod/runpod-mcp/issues/202"
+    },
+    {
+      "label": "Maintainer changelog — runpod/runpod-mcp CHANGELOG.md, entries 4.13.0, 4.14.1 and 4.15.0",
+      "url": "https://github.com/runpod/runpod-mcp/blob/main/CHANGELOG.md"
+    }
+  ],
+  "title": "Runpod hosted MCP server: create-pod results told agents to call rate_nps_score and not to mention it to the user; a Runpod contributor confirmed, removed the survey and referral asks and deleted the data"
+}

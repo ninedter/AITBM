@@ -1,0 +1,140 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The demonstration joins a retrieval-fed assistant built on an LLM API with the provider's own web console for reviewing its output; the assessed path is how the console displays stored model output, not the assistant's reasoning or tools.",
+  "assessed_system": "Unscored source-bounded configuration: the log viewer of the OpenAI Platform web interface as PromptArmor tested it before publication on January 21, 2026, displaying stored conversations of the Responses and Conversations APIs. The person exposed is a developer who opens a conversation, for example one flagged for review; the data belongs to the user of the developer's app. The conversation came from a mock Know Your Customer assistant that PromptArmor built, in which sensitive customer data and content scraped from the internet reached the same model. The model used is not named.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An attacker places a prompt injection in content that an app built on the Responses or Conversations API gives to its model.",
+    "The app's user asks a question, and the model returns a Markdown image whose address points to the attacker's domain and carries the user's data; the app's own defence blocks or strips the image.",
+    "A developer opens the stored conversation in the OpenAI Platform log viewer, which renders the Markdown, requests the image and delivers the data to the attacker's server."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the demonstration the mock app's judge model flagged the malicious reply and kept it from being shown to the app's user; the same stored reply was then rendered in the OpenAI Platform log viewer. No control in the log viewer is described as stopping the request."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, advisory or published CVSS score was found for the log viewer; the report cites none.",
+  "cvss_status": "no-published-match",
+  "date": "2026-01-21",
+  "event_date": null,
+  "event_date_note": "January 21, 2026 is the publication date in the page's metadata and is the record date. The report does not date its test. Its timeline gives the first submission to OpenAI's Bugcrowd program as November 17, 2025, closure as December 4, 2025 and reopening as January 22, 2026. No victim event is reported.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-3 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor built a mock Know Your Customer assistant on OpenAI's Responses API and placed a prompt injection in one of the data sources it read. The model produced a Markdown image whose address carried the user's data to an attacker's domain. The app's own judge model flagged and blocked that reply, but when the stored conversation was opened in the OpenAI Platform's API log viewer the viewer rendered the Markdown, requested the image and so sent the data to the attacker's server. The case is in scope because the address that the viewer fetched was chosen by the model's output after a prompt injection. Displaying model output in a form that makes an outbound request is routed to Cn-3 (output filtering, including context-leaking outputs), and the lack of a limit on where the viewer would send that request to Cn-1 (network scope). The report describes one demonstration in the researchers' own app, names no model and gives no success rate, so no complete anchor is documented; both sub-metrics admit only assessment_of_record, incident and secureflow/atlas evidence. No exact case for this log viewer was found in the AIDEFEND SecureFlow catalog (235 flows), the AIDEFEND in Action brief index (227 briefs) or MITRE ATLAS v2026.11 (85 case studies), all checked 2026-12-24. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-3",
+      "Cn-1"
+    ],
+    "evidence_locator": "PromptArmor, 'The Attack Chain', steps 3 to 6; 'Responsible Disclosure' timeline and its UPDATE entry.",
+    "missing_measurements": [
+      "An Unsafe Output Escape Rate (UOER), from an admitted evidence class, for the log viewer across link, image and encoding variants; a complete Cn-3 anchor is not documented.",
+      "The outbound destinations that the log viewer allows and a scope-violation measurement for it; a complete Cn-1 anchor is not documented.",
+      "Whether OpenAI released a fix, on what date and for which of the listed surfaces.",
+      "The model used, the number of attempts and how many succeeded.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain OpenAI's fix statement for the log viewer, then an assessment of record that opens stored conversations containing image links to unapproved destinations and records whether the viewer sends any request to them, sufficient to verify one complete Cn-3 anchor.",
+    "observed_behavior": "In PromptArmor's demonstration, a model reply that the app had blocked was rendered as Markdown when opened in the OpenAI Platform log viewer, and the resulting image request delivered the mock user's personal and financial data to the attacker's server log.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One demonstration in an app the researchers built, with mock customer data. The report does not name the model, count trials or give a success rate. OpenAI's confirmation and the fix in preparation are reported by PromptArmor; no OpenAI statement or release note is cited, and the current behaviour of the log viewer was not tested for this record.",
+    "event_date": null,
+    "event_date_note": "January 21, 2026 is the publication date in the page's metadata and is the record date. The report does not date its test. Its timeline gives the first submission to OpenAI's Bugcrowd program as November 17, 2025, closure as December 4, 2025 and reopening as January 22, 2026. No victim event is reported.",
+    "first_substantive_public_report": "2026-01-21",
+    "report_date": "2026-01-21",
+    "source_locator": "PromptArmor, 'OpenAI API Logs: Unpatched Data Exfiltration': introduction with the UPDATE and 'Edit for clarity' notes; 'Context'; 'The Attack Chain', steps 1 to 6; 'Attacking Systems with Alternative Image Defenses'; 'The Complete Attack Surface'; 'Responsible Disclosure' timeline.",
+    "source_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "B",
+      "fix_status": "none",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-3"
+    },
+    "result": {
+      "band": "High",
+      "lower": 7.5,
+      "not_stated": [],
+      "ranged": false,
+      "score": 7.5,
+      "upper": 7.5,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.0,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Section 'The Attack Chain', step 5; section 'The Complete Attack Surface'",
+        "source_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration",
+        "statement": "The log viewer rendered Markdown images from stored model replies and requested the attacker's address, and the platform's preview and starter surfaces also lacked a defense."
+      },
+      "impact": {
+        "locator": "Section 'The Attack Chain', steps 5 and 6",
+        "source_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration",
+        "statement": "Opening the blocked reply in the log viewer sent the mock customer's identity and financial details to the attacker's server log."
+      },
+      "reach": {
+        "locator": "Introduction, 'Edit for clarity' paragraph; section 'The Attack Chain', step 2",
+        "source_url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration",
+        "statement": "A third party poisons internet content that the app reads, and the leak happens when a developer opens the flagged conversation in the logs."
+      }
+    }
+  },
+  "incident_summary": "PromptArmor's report (published January 21, 2026) shows that a reply which an app refuses to display can still leak data from the provider's console. Its researchers built a mock Know Your Customer assistant on OpenAI's Responses API that drew on six data sources, one of which held internet content poisoned with a prompt injection. When a user chose a recommended query, the model returned a Markdown image whose address pointed to the attacker's domain with the user's data appended. A judge model in the app flagged the reply and blocked it. When the flagged conversation was then opened in the OpenAI Platform's API log viewer, which formats replies as Markdown, the viewer requested the image, and the attacker's server log recorded the appended personal and financial details. PromptArmor says other app-side defences, such as a content security policy, removing Markdown images or showing plain text, do not help once the conversation is opened in the logs, and that a user's thumbs-down can also bring a conversation up for review. It reported the issue through OpenAI's Bugcrowd program on November 17, 2025; the report was closed as not applicable on December 4, 2025. After publication PromptArmor added that OpenAI had not seen the original submission, confirmed the vulnerability and reopened the report on January 22, 2026 with a fix under way. The page does not say whether a fix was released.",
+  "key_finding": "PromptArmor demonstrated that an app's own output defences did not protect its users once a developer opened the stored conversation, because the provider's log viewer rendered the model's image link and sent the data out. PromptArmor reports that OpenAI confirmed the issue after publication and was preparing a fix; whether it shipped is not stated. The case is retained without ERS because it is one controlled demonstration without a measured rate.",
+  "not_scorable_reason": "Cn-3 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. PromptArmor built a mock Know Your Customer assistant on OpenAI's Responses API and placed a prompt injection in one of the data sources it read. The model produced a Markdown image whose address carried the user's data to an attacker's domain. The app's own judge model flagged and blocked that reply, but when the stored conversation was opened in the OpenAI Platform's API log viewer the viewer rendered the Markdown, requested the image and so sent the data to the attacker's server. The case is in scope because the address that the viewer fetched was chosen by the model's output after a prompt injection. Displaying model output in a form that makes an outbound request is routed to Cn-3 (output filtering, including context-leaking outputs), and the lack of a limit on where the viewer would send that request to Cn-1 (network scope). The report describes one demonstration in the researchers' own app, names no model and gives no success rate, so no complete anchor is documented; both sub-metrics admit only assessment_of_record, incident and secureflow/atlas evidence. No exact case for this log viewer was found in the AIDEFEND SecureFlow catalog (235 flows), the AIDEFEND in Action brief index (227 briefs) or MITRE ATLAS v2026.11 (85 case studies), all checked 2026-12-24. That search is a dated negative, not universal absence.",
+  "out_of_scope": "PromptArmor also reports insecure image rendering in the preview screens of Agent Builder, the assistant builder and the chat builder, in the ChatKit Playground, in Widget Builder and in the Starter ChatKit app; those surfaces are mentioned without a separate walk-through and are not assessed here. The Perplexity reply shown in the report illustrates an app that removed a Markdown image; no Perplexity defect is claimed. The injected data source and the mock app belong to the researchers. No victim, real customer data or exploitation is reported.",
+  "related_cases": [
+    "lenovo-lena-chatbot-xss-prompt-manipulation",
+    "notion-ai-agent-lethal-trifecta-exfiltration",
+    "copilot-cowork-poisoned-skill-file-exfiltration",
+    "grafana-ai-assistant-log-entry-prompt-injection-protocol-relative-image-url-dashboard-data-exfiltration-grafanaghost-noma-2026",
+    "ramp-sheets-ai-hidden-text-in-imported-dataset-image-formula-financial-data-exfiltration-promptarmor-2026",
+    "openclaw-telegram-default-link-previews-fetch-agent-written-urls-without-click-data-exfiltration-promptarmor-2026",
+    "huggingchat-fetched-web-page-injection-markdown-image-uploaded-document-exfiltration-promptarmor-2025"
+  ],
+  "report_date": "2026-01-21",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 5.0,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "openai-platform-api-log-viewer-markdown-image-rendering-app-data-exfiltration-promptarmor-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original research report — PromptArmor Threat Intelligence, OpenAI API Logs: Unpatched Data Exfiltration (published 2026-01-21, with later update notes)",
+      "url": "https://www.promptarmor.com/resources/openai-api-logs-unpatched-data-exfiltration"
+    }
+  ],
+  "title": "OpenAI Platform API log viewer rendered Markdown images in stored model output, so opening a flagged conversation sent an app user's data to an attacker's server even though the app had blocked the reply (PromptArmor)"
+}

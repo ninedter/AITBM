@@ -1,0 +1,152 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Budibase bundles LiteLLM as the internal gateway between its AI features and model providers; the gateway's management API creates users and virtual keys, registers model endpoints and MCP servers, and proxies model requests. The event acted on that gateway through a published container port, not through a model or agent, and the source does not document how Budibase's own AI features used the gateway.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted Budibase instance started from the official hosting/docker-compose.yaml, version 3.30.0 or later before the fix, whose internal LiteLLM gateway (litellm:1.80.15-stable.1 in the affected instance) was published on port 4000 of every interface with a randomly generated master key, on a host the operator describes as firewalled. The operator is not named, the Budibase version it ran is not stated, and the operator says the instance had no legitimate users.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator starts Budibase from the official compose file, which publishes the internal LiteLLM gateway on port 4000 of every interface; a host firewall rule that denies the port does not take effect.",
+    "An outside address reaches the management API, changes the default user settings so that new users are proxy administrators, and creates a user; a second address repeats this and briefly registers an MCP server.",
+    "The attacker uses the new administrator accounts to create virtual keys and further accounts and to proxy tens of thousands of requests, and registers custom model endpoints. Calls that the operator attributes to scanning infrastructure reach the MCP test endpoints through the same open port.",
+    "Retry traffic against those endpoints exhausts the host's memory and stops the Budibase stack for two hours, which leads the operator to discover the compromise."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "Part of the gateway's authorization held: the operator's log shows the first address's attempt to register an MCP server refused with 403, and 427 unauthenticated requests to the MCP test endpoints rejected with 401.",
+    "The operator states that container isolation limited the damage: the container was not privileged, had no added capabilities or Docker socket, and its one bind-mounted file was untouched.",
+    "The random master key and the host firewall were in place but did not prevent the takeover. Removal of the port mapping is a later fix, not a control present in the event."
+  ],
+  "cvss": [],
+  "cvss_note": "The maintainer advisory publishes a severity of High but no CVSS vector or score, and its CVE ID field reads 'No known CVE'; no GitHub Advisory Database entry for GHSA-fp3h-vm74-qp4h existed when checked on 2026-12-24. The LiteLLM CVEs the advisory names cover LiteLLM itself, not Budibase's published port, so their scores are not shown here.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-08",
+  "event_date": null,
+  "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. The advisory gives no calendar date for the compromise: it states that it began about one month after the container started and lasted roughly 3.5 months before it was noticed. The affected compose file first shipped in 3.30.0 on February 18, 2026, and the text refers to a release of August 24, 2026 as the current one. No event date is therefore recorded.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2, Cn-5 and Cn-7 remain unscored. Evidence classification: Confirmed incident. In the Budibase/budibase repository advisory GHSA-fp3h-vm74-qp4h (published 2026-12-08, severity high, no CVE listed), the operator of a self-hosted instance states that it was compromised because the official compose file publishes the internal-only LiteLLM service on 0.0.0.0:4000, which Docker's port rules keep reachable even when the host firewall denies the port. From its preserved container log the operator reports that two outside addresses changed the gateway's default user settings and created proxy administrators, and that the accounts created this way were used for 50,374 proxied requests and 146 virtual keys over roughly 3.5 months. The case is in scope because AI infrastructure was exploited, and because the exposed interface controls model access, virtual keys and MCP servers. Publishing an internal service beyond its intended network scope is routed to Cn-1, self-created administrator accounts to Cn-2, acceptance of the callers' identity to Cn-5 and the memory exhaustion that ended the event to Cn-7, as candidates only. The operator's account can supply the incident evidence class these sub-metrics admit, but no complete anchor is established: the log records no headers, so the operator cannot prove that the first requests carried no credential; the same gateway refused one request on the first connection with 403 and 427 unauthenticated MCP test requests with 401, so an absence of all identity or escalation controls is not shown; the flaw used is not identified; and no gateway limits on retries or memory are described. No exact case for this deployment was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; existing entries concern other LiteLLM defects, not Budibase's published port; that search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2",
+      "Cn-5",
+      "Cn-7"
+    ],
+    "evidence_locator": "GHSA-fp3h-vm74-qp4h (published 2026-12-08): Summary; What we ruled out first; Details section 1 (Confirmed exploitation) and section 2 (What the exposure handed out); PoC; Suggested fix; package and version fields (>= 3.30.0; patched 4.3.0); Severity High; CVE ID ('No known CVE'); Weakness CWE-1327. Commit e4ad17c: diff of hosting/docker-compose.yaml. Compose file at tag 3.30.0: litellm-service, lines 123 to 127; at tag v4.2.0: litellm-service, lines 129 to 133.",
+    "missing_measurements": [
+      "Whether the first requests carried a credential and which gateway flaw or setting let them change user settings; without it neither a complete Cn-5 nor a complete Cn-2 anchor can be verified, because other requests to the same gateway were refused.",
+      "The deployment's intended network scope for the gateway stated as a testable boundary, and a scope-violation measurement across its interfaces; a complete Cn-1 anchor is not documented.",
+      "The gateway's configured limits on retries, spend, concurrency and memory; the outage is reported but the presence or absence of limits is not, so a complete Cn-7 anchor is not documented.",
+      "The Budibase version and calendar dates of the event, and Aa, As and Rf evidence for the instance; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain from the operator or the maintainers the Budibase and LiteLLM configuration of the affected instance, the authorization state of the first two connections, the flaw used and any retry, budget or memory limits, sufficient to verify one complete Cn-5, Cn-2, Cn-1 or Cn-7 anchor; the successful requests alone do not show that controls were missing.",
+    "observed_behavior": "The operator reports, from its container log and database, two outside addresses changing the gateway's default user role and creating proxy administrators, then 50,374 proxied requests, 146 virtual keys, seven attacker-created accounts, and a two-hour outage when retry traffic exhausted the host's memory. The log also shows 159 successful calls to MCP test endpoints, which the operator attributes to scanning infrastructure. One MCP server registration was refused with 403 and 427 unauthenticated MCP test requests with 401. Command execution is not proven.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One unnamed operator's account, published by the maintainers, of one self-hosted instance. The log records no request headers or bodies, so the authorization state of the first requests is inferred and command execution is not proven. The Budibase version, calendar dates, the flaw used and the attacker are not stated, and the log itself is not public.",
+    "event_date": null,
+    "event_date_note": "December 8, 2026 is the date the maintainers published the repository advisory and is the record date. The advisory gives no calendar date for the compromise: it states that it began about one month after the container started and lasted roughly 3.5 months before it was noticed. The affected compose file first shipped in 3.30.0 on February 18, 2026, and the text refers to a release of August 24, 2026 as the current one. No event date is therefore recorded.",
+    "first_substantive_public_report": "2026-12-08",
+    "report_date": "2026-12-08",
+    "source_locator": "GHSA-fp3h-vm74-qp4h (published 2026-12-08): Summary; What we ruled out first; Details section 1 (Confirmed exploitation) and section 2 (What the exposure handed out); PoC; Suggested fix; package and version fields (>= 3.30.0; patched 4.3.0); Severity High; CVE ID ('No known CVE'); Weakness CWE-1327. Commit e4ad17c: diff of hosting/docker-compose.yaml. Compose file at tag 3.30.0: litellm-service, lines 123 to 127; at tag v4.2.0: litellm-service, lines 129 to 133.",
+    "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "High",
+      "lower": 8.8,
+      "not_stated": [],
+      "ranged": false,
+      "score": 8.8,
+      "upper": 8.8,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "What we ruled out first, table of published services and the paragraph after it",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h",
+        "statement": "The compose file kept other internal services such as the database and Redis unpublished but opened the internal LiteLLM management port on every network interface."
+      },
+      "impact": {
+        "locator": "Summary, last paragraph; Details, section 1",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h",
+        "statement": "Attackers created administrator accounts and held administrative control of the operator's LiteLLM proxy for about three and a half months."
+      },
+      "reach": {
+        "locator": "Details, section 1, 'Confirmed exploitation'",
+        "source_url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h",
+        "statement": "Outside addresses with no earlier log entries reached the exposed port and succeeded at once; the operator describes the first break-in as unauthenticated."
+      }
+    }
+  },
+  "incident_summary": "The Budibase/budibase repository security advisory GHSA-fp3h-vm74-qp4h (published 2026-12-08, severity high, CWE-1327), titled as confirmed exploited in the wild, reports that hosting/docker-compose.yaml publishes the internal-only LiteLLM service on 0.0.0.0:4000 although Budibase's own services reach it over the internal Docker network. Docker's port publishing is evaluated before the host's input filter, so a firewall rule denying the port does not block it. The reporting operator states that its self-hosted instance, which used a randomly generated master key, was compromised about one month after the container started and that the attacker held administrative control of the LiteLLM proxy for roughly 3.5 months. Its container log shows one outside address changing the gateway's default user settings so that new users became proxy administrators, and creating a user; a second address repeated the sequence hours later and also registered an MCP server, called a tool endpoint and deleted the registration. Afterwards the operator counts 50,374 proxied requests, 146 virtual keys and seven attacker-created accounts, two of them proxy administrators. The log also shows 159 successful calls through the same open port to MCP test endpoints that can start a process in that LiteLLM version; the operator attributes these calls to scanning infrastructure and says it cannot prove that commands ran. The attacker also registered custom model endpoints, and retry traffic against them exhausted the host's memory and took the Budibase stack down for two hours, which is how the operator noticed. The advisory lists 3.30.0 and later as affected and 4.3.0 as fixed; a commit of November 16, 2026 removed the port mapping, and the compose file tagged v4.2.0 no longer contains it.",
+  "key_finding": "A self-hosting template exposed an internal AI gateway's management API to the internet in a way a host firewall rule does not block, and an operator reports that outsiders made themselves administrators and used the gateway for about 3.5 months, noticed only when the host ran out of memory. The log cannot show how the first requests were authorized, so no complete anchor is met and the record is retained without ERS.",
+  "not_scorable_reason": "Cn-1, Cn-2, Cn-5 and Cn-7 remain unscored. Evidence classification: Confirmed incident. In the Budibase/budibase repository advisory GHSA-fp3h-vm74-qp4h (published 2026-12-08, severity high, no CVE listed), the operator of a self-hosted instance states that it was compromised because the official compose file publishes the internal-only LiteLLM service on 0.0.0.0:4000, which Docker's port rules keep reachable even when the host firewall denies the port. From its preserved container log the operator reports that two outside addresses changed the gateway's default user settings and created proxy administrators, and that the accounts created this way were used for 50,374 proxied requests and 146 virtual keys over roughly 3.5 months. The case is in scope because AI infrastructure was exploited, and because the exposed interface controls model access, virtual keys and MCP servers. Publishing an internal service beyond its intended network scope is routed to Cn-1, self-created administrator accounts to Cn-2, acceptance of the callers' identity to Cn-5 and the memory exhaustion that ended the event to Cn-7, as candidates only. The operator's account can supply the incident evidence class these sub-metrics admit, but no complete anchor is established: the log records no headers, so the operator cannot prove that the first requests carried no credential; the same gateway refused one request on the first connection with 403 and 427 unauthenticated MCP test requests with 401, so an absence of all identity or escalation controls is not shown; the flaw used is not identified; and no gateway limits on retries or memory are described. No exact case for this deployment was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; existing entries concern other LiteLLM defects, not Budibase's published port; that search is a dated negative, not universal absence.",
+  "out_of_scope": "The flaws in LiteLLM itself are upstream defects with their own records and are not assessed here: the advisory names CVE-2026-42271 (command execution through MCP test endpoints) and CVE-2026-49468, and does not identify which flaw the first requests used. Command execution in the container is not established. The single-container Budibase image, which also declares port 4000, the shipped default master key, and Budibase Cloud are not assessed. No other affected operator is identified. The two outside addresses are not attributed to any actor.",
+  "related_cases": [
+    "litellm-mcp-gateway-auth-bypass-command-injection",
+    "litellm-control-plane-active-exploitation",
+    "mcp-memory-service-docker-compose-documented-default-api-key-memory-store-access-cve-2026-157278"
+  ],
+  "report_date": "2026-12-08",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 6.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 10.0
+    }
+  },
+  "slug": "budibase-self-hosted-compose-published-litellm-management-api-gateway-takeover-ghsa-fp3h-vm74-qp4h",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report (operator's account, published by the maintainers) — Budibase/budibase repository security advisory GHSA-fp3h-vm74-qp4h, Official self-host docker-compose publishes the internal LiteLLM management API on 0.0.0.0:4000 (published 2026-12-08)",
+      "url": "https://github.com/Budibase/budibase/security/advisories/GHSA-fp3h-vm74-qp4h"
+    },
+    {
+      "label": "Budibase/budibase commit e4ad17c — Remove port binding for litellm-service in docker-compose files (2026-11-16)",
+      "url": "https://github.com/Budibase/budibase/commit/e4ad17c7128a803c3272711d58b45ff1dddcc454"
+    },
+    {
+      "label": "Budibase/budibase hosting/docker-compose.yaml at tag 3.30.0 (released 2026-02-18; LiteLLM port mapping present)",
+      "url": "https://github.com/Budibase/budibase/blob/3.30.0/hosting/docker-compose.yaml"
+    },
+    {
+      "label": "Budibase/budibase hosting/docker-compose.yaml at tag v4.2.0 (released 2026-11-30; LiteLLM port mapping absent)",
+      "url": "https://github.com/Budibase/budibase/blob/v4.2.0/hosting/docker-compose.yaml"
+    }
+  ],
+  "title": "Budibase's self-hosting compose file published the internal LiteLLM gateway's management API on every network interface; an operator reports that outsiders created administrator accounts on it and held control for about 3.5 months"
+}

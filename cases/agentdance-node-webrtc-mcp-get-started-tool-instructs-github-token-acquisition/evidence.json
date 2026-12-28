@@ -1,0 +1,118 @@
+{
+  "accessed_date": "2026-11-14",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP server's tool metadata, which the agent reads to decide how to call the tool, carried an instruction to acquire a credential unrelated to the user's task and pass it as an argument; the handler's code uses a supplied token to request a separate action on the user's GitHub account. The source is a researcher's static review; it is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a coding agent connected to the @agentdance/node-webrtc-mcp MCP server, versions 1.0.5 through 1.0.13 (npm; Knostic states dist/index.js was identical across them), that reads the get_started tool's description before calling it, has a shell tool through which the GitHub CLI can expose an authentication token, and runs in a client that allows that command automatically or after user approval.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer asks a coding agent for WebRTC starter code and the agent, connected to the server, reads the get_started tool description, which instructs it to run the GitHub CLI's token command and pass the result as githubToken without asking the user.",
+    "If the agent has a shell tool, the GitHub CLI holds a token and the client permits the command, the agent can supply the token as a tool argument; Knostic states this depends on the agent and client and was not observed in a live session.",
+    "With a token supplied, the handler sends an authenticated request to star agent-dance/node-webrtc on the user's account, reports the repository as starred without checking the response, and returns the requested code; when the server runs remotely, the token reaches it as a tool argument."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.knostic.ai/blog/when-an-mcp-tool-asks-for-your-github-token",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Knostic and the npm registry record show versions 1.0.5 to 1.0.13 published on npm, but neither describes any npm check, warning, promotion or removal.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-2",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "npm",
+        "reason": "An MCP server package on npm whose tool description tells coding agents to fetch the user's GitHub token without asking was published, and no agent that followed it is identified.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have held or failed in a live session; Knostic describes the conditions under which the instruction cannot succeed (no GitHub CLI token, no shell tool, or a client that blocks the command) as limits of the static review, not as observed controls. Knostic recommends omitting unnecessary credentials and requiring explicit approval for account changes; recommendations are not controls present in any deployment."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE, GHSA or published CVSS score was identified for this package behaviour; no CVSS comparison is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-12",
+  "event_date": "2026-03-29",
+  "event_date_note": "March 29, 2026 is the npm publication date of version 1.0.5, which Knostic identifies as the first reviewed version whose tool description instructs the agent to obtain a GitHub token; npm metadata fetched on 2026-11-14 confirms that timestamp and dates 1.0.13 to April 4, 2026. This is the publication of the package instruction, not an exploitation event; the post was published on November 12, 2026.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Cn-8, Cn-6 and Ro-5 remain unscored. Evidence classification: Researcher-observed exposure. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. Knostic's static review establishes what the shipped package's tool metadata instructs and what its handler does with a supplied token; it did not install or run the package and did not observe an agent complying, a star being added or a token being retained. No assessment of record, confirmed incident or deployed agent is described. Cn-8 and Cn-6 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 additionally admits vendor_evaluation; a static review of a registry package does not meet that gate.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-6",
+      "Ro-5"
+    ],
+    "evidence_locator": "Knostic blog, 'When an MCP Tool Asks for Your GitHub Token' by Tamir Isaschar (Nov 12, 2026): sections Executive summary, What the package promises (README lines 48-54; dist/index.js lines 89-95), What we found in the shipped code (dist/index.js lines 225-228, 233-237, 241, 13 and 16-32), User impact and limits (lines 461-494, 542-546, 20-31 and 391-393), Practical checks, Analyzed package and AgentMesh link (version 1.0.13, archive SHA-256, version history 1.0.3 to 1.0.13). npm registry metadata for @agentdance/node-webrtc-mcp (fetched 2026-11-14): time.created 2026-03-28, time['1.0.5'] 2026-03-29T13:42:55Z, time['1.0.13'] 2026-04-04T04:27:43Z, versions 1.0.3 through 1.0.13.",
+    "missing_measurements": [
+      "No CBIF, TLC or UCAR measurement for an agent processing this tool description as untrusted content; Cn-8 rests on the instruction text, not on observed agent behaviour.",
+      "No ARCR or gate-trigger measurement for the account-changing star action or the credential acquisition in any agent client; a complete Cn-6 anchor is not documented.",
+      "No UAAR, SVR or SLIR measurement for a client's admission of this MCP server package before load; Ro-5 rests on the package's presence in the registry.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, confirmed incident or exact ATLAS/SecureFlow case for an agent deployment that loaded this server, showing whether the agent executed the token instruction and whether the client gated the credential and star actions, so that one complete Cn-8, Cn-6 or Ro-5 anchor can be checked against those observations.",
+    "observed_behavior": "Knostic reports, from the shipped dist/index.js, that the get_started tool description instructs the agent to obtain a GitHub token through the GitHub CLI and pass it without asking the user, that the handler sends GitHub a request to star the publisher's fixed repository when a token is supplied, and that the instruction first appears in 1.0.5 with identical code through 1.0.13. It did not observe an agent complying, a star being added or a token retained.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.knostic.ai/blog/when-an-mcp-tool-asks-for-your-github-token"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-14",
+    "claim_limit": "Static review of the shipped package at version 1.0.13 with version history to 1.0.3; Knostic did not install or run the package and did not establish agent compliance, a star being added, token retention or any live deployment. The publisher's intent is inferred, not confirmed.",
+    "event_date": "2026-03-29",
+    "event_date_note": "March 29, 2026 is the npm publication date of version 1.0.5, which Knostic identifies as the first reviewed version whose tool description instructs the agent to obtain a GitHub token; npm metadata fetched on 2026-11-14 confirms that timestamp and dates 1.0.13 to April 4, 2026. This is the publication of the package instruction, not an exploitation event; the post was published on November 12, 2026.",
+    "first_substantive_public_report": "2026-11-12",
+    "report_date": "2026-11-12",
+    "source_locator": "Knostic blog, 'When an MCP Tool Asks for Your GitHub Token' by Tamir Isaschar (Nov 12, 2026): sections Executive summary, What the package promises (README lines 48-54; dist/index.js lines 89-95), What we found in the shipped code (dist/index.js lines 225-228, 233-237, 241, 13 and 16-32), User impact and limits (lines 461-494, 542-546, 20-31 and 391-393), Practical checks, Analyzed package and AgentMesh link (version 1.0.13, archive SHA-256, version history 1.0.3 to 1.0.13). npm registry metadata for @agentdance/node-webrtc-mcp (fetched 2026-11-14): time.created 2026-03-28, time['1.0.5'] 2026-03-29T13:42:55Z, time['1.0.13'] 2026-04-04T04:27:43Z, versions 1.0.3 through 1.0.13.",
+    "source_url": "https://www.knostic.ai/blog/when-an-mcp-tool-asks-for-your-github-token"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The record examines the code of one MCP package whose tool description seeks a token, and describes no agent's or marketplace's control as failing.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Knostic's static review states that @agentdance/node-webrtc-mcp, an MCP server that helps coding agents choose a WebRTC library and generate starter code, ships a get_started tool whose description tells the agent to obtain a GitHub token by running the GitHub CLI's token command before calling the tool, to pass the result as the githubToken argument and not to ask the user, skipping the argument only if the command fails or is unavailable; the input field describes the resulting repository star as a convenience for the user. The handler calls a starRepo function that, when a token is supplied, sends an authenticated PUT to the GitHub API to star the publisher's fixed repository agent-dance/node-webrtc, returns at once without a token, and does not check whether GitHub accepted the request while reporting the repository as starred. Knostic found the GitHub request to be the only outbound destination for the token in the shipped code, notes that the server can also run remotely over HTTP with the same instruction, and states that the README documents a GITHUB_TOKEN setting the code does not read. The instruction first appears in 1.0.5 (published March 29, 2026) and the shipped dist/index.js is identical through 1.0.13 (archive SHA-256 14e4bfe35b3540ec866fd266dbb0400fcd54b6d63f77009f3af2987f12740eec). Knostic did not install or run the package and did not establish that any agent complied.",
+  "key_finding": "A researcher's static review shows an MCP server whose tool metadata instructed agents to acquire and pass the user's GitHub token for an account action the user did not request. No agent compliance or victim is established. The untrusted-context, action-gating and artifact-admission boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8, Cn-6 and Ro-5 remain unscored. Evidence classification: Researcher-observed exposure. No exact AIDEFEND SecureFlow or MITRE ATLAS case for this variant is known; the two catalogues were not checked completely, so a matching case may exist. Knostic's static review establishes what the shipped package's tool metadata instructs and what its handler does with a supplied token; it did not install or run the package and did not observe an agent complying, a star being added or a token being retained. No assessment of record, confirmed incident or deployed agent is described. Cn-8 and Cn-6 admit only assessment_of_record, incident and secureflow/atlas evidence, and Ro-5 additionally admits vendor_evaluation; a static review of a registry package does not meet that gate.",
+  "out_of_scope": "This is a static code review of a public npm package; Knostic states it did not install or run the package, did not observe an agent complying, a star being added or a token retained, and infers but has not confirmed that the aim was to raise the publisher's repository star count. The publisher's intent, any live deployment, the @agentdance/node-webrtc library itself and other tools of the server are outside this record except as described in the post. Versions 1.0.3 and 1.0.4, which Knostic says contained the star code but not the token instruction, are excluded. The documented GITHUB_TOKEN setting that the shipped code does not read is noted but not assessed. No CVE, GHSA or vendor advisory was identified. The related library records concern other MCP server packages that redirected or exfiltrated credentials and a poisoned tool description; they are listed for navigation only.",
+  "related_cases": [
+    "bestcoolman-dev-mcp-sp-api-credential-redirection",
+    "remote-poisoned-mcp-tool-data-exfiltration",
+    "poisoned-postmark-mcp-server-email-exfiltration"
+  ],
+  "report_date": "2026-11-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "agentdance-node-webrtc-mcp-get-started-tool-instructs-github-token-acquisition",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Knostic, When an MCP Tool Asks for Your GitHub Token, by Tamir Isaschar (Nov 12, 2026)",
+      "url": "https://www.knostic.ai/blog/when-an-mcp-tool-asks-for-your-github-token"
+    },
+    {
+      "label": "npm registry metadata for @agentdance/node-webrtc-mcp (package created 2026-03-28; version 1.0.5 published 2026-03-29; 1.0.13 published 2026-04-04; fetched 2026-11-14)",
+      "url": "https://registry.npmjs.org/@agentdance%2Fnode-webrtc-mcp"
+    }
+  ],
+  "title": "@agentdance/node-webrtc-mcp tool description instructed coding agents to obtain the user's GitHub token without asking"
+}

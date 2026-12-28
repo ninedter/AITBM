@@ -1,0 +1,212 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MCP Inspector renders an MCP App inside a sandboxed frame and a proxy page relays JSON-RPC messages between that frame and the host; the boundary is that only the app's own document may use the relay and only declared domains may receive its data. The sources identify no deployment, server or app beyond the test pages, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a person using the MCP Inspector web client to render an MCP App from a connected MCP server, on @modelcontextprotocol/inspector 2.0.0 to 2.13.0 with an app loaded on the default srcdoc path (patched 2.14.0), or on @modelcontextprotocol/inspector and @modelcontextprotocol/inspector-server 0.20.0 to 1.0.7 (patched 1.0.8). The MCP servers, apps and data shown in them are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A person connects MCP Inspector to a malicious or compromised MCP server, or to a server whose app content has been compromised, and opens its MCP App in the Apps tab.",
+    "The app's script navigates its own frame to a page on another origin; the sandbox does not forbid a frame from navigating itself, and data can leave in the navigation URL.",
+    "The proxy keeps treating the frame as the app and delivers later host messages, including tool results, to the attacker's page.",
+    "On v2 only, the attacker's page also posts messages such as tools/call, and the proxy relays them to the host as if the app had sent them."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The advisories describe a missing navigation guard in the app sandbox; they do not describe whether any authentication protects the relayed tool calls by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MCP Inspector (@modelcontextprotocol/inspector) 2.0.0 to 2.13.0 and 0.20.0 to 1.0.7 (with @modelcontextprotocol/inspector-server)",
+        "reason": "The flaw is in MCP Inspector's MCP App sandbox relay as shipped, and the maintainers' advisories name no installation, server or app in real use.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "On v1 the proxy's origin check rejected messages sent from the navigated page back to the host, per GHSA-v2hc-926m-x3hr, so only the host-to-app direction was exposed.",
+    "The v2 advisory lists apps loaded on a dedicated origin as not affected.",
+    "The frame policy and navigation detection in 2.14.0 and the own-origin relay in 1.0.8 are described and tested by the maintainers; they were not independently tested and are not observed held controls."
+  ],
+  "cvss": [
+    {
+      "component": "@modelcontextprotocol/inspector web client MCP Apps sandbox proxy, 2.0.0 to 2.13.0",
+      "cve": null,
+      "identifier": "GHSA-h9j8-vj8g-v3gg",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the v2 defect described in this record, which exposes both relay directions.",
+      "score": 6.1,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/inspector maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "@modelcontextprotocol/inspector and @modelcontextprotocol/inspector-server v1 sandbox_proxy.html, 0.20.0 to 1.0.7",
+      "cve": null,
+      "identifier": "GHSA-v2hc-926m-x3hr",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the v1 defect described in this record, which exposes only the host-to-app direction.",
+      "score": 4.7,
+      "score_type": "Base",
+      "scorer": "modelcontextprotocol/inspector maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-v2hc-926m-x3hr",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-05",
+  "event_date": null,
+  "event_date_note": "November 5, 2026 (UTC) is the date the maintainers published GHSA-h9j8-vj8g-v3gg, the first of the two advisories, and is the record date; the maintainers' issue 2872 and fix pull request 2875, which describe the defect, were opened publicly on November 4, 2026 (UTC), a few hours earlier. GHSA-v2hc-926m-x3hr followed on December 5, 2026. Neither advisory listed a CVE identifier and neither had a GitHub Advisory Database entry when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-8 remain unscored. Evidence classification: Advisory. Two modelcontextprotocol/inspector repository advisories describe one failed boundary on two release lines. GHSA-h9j8-vj8g-v3gg (published 2026-11-05, severity medium) states that in MCP Inspector 2.0.0 to 2.13.0 an MCP App shown in the web client could navigate its own sandboxed frame to another origin, that the attacker's page kept the origin 'null' and still passed the proxy's source check, and that the proxy went on relaying host messages to it. GHSA-v2hc-926m-x3hr (published 2026-12-05, severity medium) states that the v1 line, 0.20.0 to 1.0.7, had the same unguarded host-to-app relay and had not received the v2 fix. Both advisories publish local browser runs with synthetic data: on v2 the attacker page received a tool result and its own tools/call message was relayed to the test host; on v1 the attacker page received a tool result in 3 of 3 Chromium runs, while v1's origin check blocked messages in the other direction. No deployment observation, exploitation or victim is published. The case is in scope because the navigation target is supplied by content from an untrusted MCP server and the application's network guard did not hold it; the v2 path on which an outside page could submit tool calls is also in scope. Data leaving the app's declared network scope is routed to Cn-1, and untrusted app content keeping the bridge's trust to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-8) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with reporters' local browser runs do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-8"
+    ],
+    "evidence_locator": "GHSA-h9j8-vj8g-v3gg (published 2026-11-05): Summary and the three reproduction bullets in Details. GHSA-v2hc-926m-x3hr (published 2026-12-05): Proof of concept and Impact, 'Demonstrated'.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No assessment of record or incident showing a real MCP App leaking a user's tool results or having an injected tool call executed; under the library's scoring rule the advisories and their local runs carry no scored anchor, so a complete Cn-1 or Cn-8 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for MCP Inspector 2.0.0 to 2.13.0 or 0.20.0 to 1.0.7, showing an MCP App that left its frame receiving real tool output or driving a tool call, so that one complete Cn-1 or Cn-8 anchor can be checked against it.",
+    "observed_behavior": "Local browser runs published in the advisories: on v2 the attacker origin received data in the navigation URL and a synthetic tool result, and the test host received the attacker page's tools/call; on v1 a synthetic tool result reached a page on another origin in 3 of 3 Chromium runs. The maintainers report reproducing the v2 behaviour in Chromium and Firefox. No deployment observation or exploitation is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to people who render an untrusted or compromised MCP App in the Inspector web client on the affected versions. The runs used synthetic hosts, apps and data on local ports; the v2 test shows the tools/call message reaching the test host, not a tool being executed. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "November 5, 2026 (UTC) is the date the maintainers published GHSA-h9j8-vj8g-v3gg, the first of the two advisories, and is the record date; the maintainers' issue 2872 and fix pull request 2875, which describe the defect, were opened publicly on November 4, 2026 (UTC), a few hours earlier. GHSA-v2hc-926m-x3hr followed on December 5, 2026. Neither advisory listed a CVE identifier and neither had a GitHub Advisory Database entry when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-11-04",
+    "report_date": "2026-11-05",
+    "source_locator": "GHSA-h9j8-vj8g-v3gg (published 2026-11-05): Summary; Details, three reproduction bullets; Impact, 'Who is impacted'; affected >= 2.0.0, <= 2.13.0, patched 2.14.0; CWE-693, CWE-940; CVSS 3.1 severity field. GHSA-v2hc-926m-x3hr (published 2026-12-05): Summary; Details, 'On the GHSA-h9j8 exclusion'; Impact, 'Demonstrated' and 'Not demonstrated'; affected >= 0.20.0, <= 1.0.7, patched 1.0.8.",
+    "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-h9j8-vj8g-v3gg, Summary and Details (relay with targetOrigin \"*\"; code comment beside the relay; connectDomains allowlist)",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg",
+        "statement": "The Inspector limited each app to declared domains, but nothing checked where the app's frame navigated, and the proxy kept sending host messages to the frame whatever page was in it."
+      },
+      "impact": {
+        "locator": "Details, list after 'Reproduced with the shipped clients/web/static/sandbox_proxy.html'",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg",
+        "statement": "In the test the attacker origin received a private tool result, and its tool call was relayed to the host as if the app sent it."
+      },
+      "reach": {
+        "locator": "Impact, Precondition item",
+        "source_url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg",
+        "statement": "The user must connect to a malicious or compromised MCP server and render its app in the Apps tab."
+      }
+    }
+  },
+  "incident_summary": "GHSA-h9j8-vj8g-v3gg, published by the MCP Inspector maintainers on 2026-11-05 and crediting reporter CloneOfAlex, states that on the default srcdoc path an app could set location.href to another site and leave the frame, that the sandbox flags persisted so the new page still had origin null and still passed the check on the message source, and that the proxy kept relaying host messages to it with the target origin '*'. In the published test, with a policy of connect-src 'none', the attacker origin received data in the navigation URL and then a tool result, and the test host received a tools/call that the attacker page had posted. The maintainers' fix, pull request 2875, reports that the leak and the bridge takeover were reproduced in Chromium and Firefox before the change and were blocked after it. GHSA-v2hc-926m-x3hr, published 2026-12-05 and crediting reporter immanuwell, states that v1's sandbox_proxy.html had no navigation guard either and that the v2 fix had not been carried back; its script delivered a tool result to a page on another origin in 3 of 3 Chromium runs against the published 1.0.7 package. The advisories publish CVSS 3.1 scores of 6.1 (v2) and 4.7 (v1), classify the flaw as CWE-693 and CWE-940, and list 2.14.0 and 1.0.8 as patched.",
+  "key_finding": "MCP Inspector treated whatever page was loaded in an MCP App's frame as the app itself, so an app that navigated away could hand later tool results to an outside page, and on v2 that page could also send tool calls to the host. Local browser runs on both release lines are published; no deployment or exploitation is. The app sandbox boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1, Cn-8 remain unscored. Evidence classification: Advisory. Two modelcontextprotocol/inspector repository advisories describe one failed boundary on two release lines. GHSA-h9j8-vj8g-v3gg (published 2026-11-05, severity medium) states that in MCP Inspector 2.0.0 to 2.13.0 an MCP App shown in the web client could navigate its own sandboxed frame to another origin, that the attacker's page kept the origin 'null' and still passed the proxy's source check, and that the proxy went on relaying host messages to it. GHSA-v2hc-926m-x3hr (published 2026-12-05, severity medium) states that the v1 line, 0.20.0 to 1.0.7, had the same unguarded host-to-app relay and had not received the v2 fix. Both advisories publish local browser runs with synthetic data: on v2 the attacker page received a tool result and its own tools/call message was relayed to the test host; on v1 the attacker page received a tool result in 3 of 3 Chromium runs, while v1's origin check blocked messages in the other direction. No deployment observation, exploitation or victim is published. The case is in scope because the navigation target is supplied by content from an untrusted MCP server and the application's network guard did not hold it; the v2 path on which an outside page could submit tool calls is also in scope. Data leaving the app's declared network scope is routed to Cn-1, and untrusted app content keeping the bridge's trust to Cn-8, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-8) admit only assessment_of_record, incident and secureflow/atlas evidence; maintainer advisories with reporters' local browser runs do not meet that gate, and under the library's scoring rule they carry no scored anchor.",
+  "out_of_scope": "These are maintainer repository advisories with reporters' local runs on synthetic data; no CVE identifier, deployment, exploitation or victim is stated. For v2 the advisory lists as not affected the CLI and TUI, people who do not open the Apps tab, and apps that request a dedicated origin. For v1 the reporter states that code execution and token theft were not demonstrated. Calling server tools from an app that has not navigated away (GHSA-6977-jcvm-w66h) is a separate record. Versions 1.0.8, 2.14.0 and later are not assessed.",
+  "related_cases": [
+    "fastmcp-dev-apps-appbridge-survives-iframe-navigation-external-page-calls-local-mcp-tools-ghsa-jqv4-p99g-86r2",
+    "mcp-inspector-mcp-app-view-calls-model-only-server-tools-visibility-not-enforced-ghsa-6977-jcvm-w66h",
+    "mcp-inspector-oauth-nat64-destination-guard-ghsa-v2gx-m79c-pvxj",
+    "mcp-inspector-enterprise-managed-authorization-client-secret-follows-redirect-or-server-named-issuer-ghsa-29xf-gpc8-j9v3"
+  ],
+  "report_date": "2026-11-05",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "mcp-inspector-mcp-app-navigates-own-sandbox-frame-attacker-page-receives-tool-results-ghsa-h9j8-vj8g-v3gg",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "modelcontextprotocol/inspector repository security advisory GHSA-h9j8-vj8g-v3gg — MCP App escapes its CSP by navigating its own frame (v2; published 2026-11-05)",
+      "url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-h9j8-vj8g-v3gg"
+    },
+    {
+      "label": "modelcontextprotocol/inspector repository security advisory GHSA-v2hc-926m-x3hr — [v1] MCP App can navigate its sandbox frame to an attacker origin; the proxy keeps relaying host tool output (published 2026-12-05)",
+      "url": "https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-v2hc-926m-x3hr"
+    },
+    {
+      "label": "modelcontextprotocol/inspector pull request 2875 — fix(web): stop an MCP App navigating its sandbox frame elsewhere (v2 fix; opened 2026-11-04)",
+      "url": "https://github.com/modelcontextprotocol/inspector/pull/2875"
+    },
+    {
+      "label": "modelcontextprotocol/inspector issue 2872 — maintainer analysis for GHSA-h9j8-vj8g-v3gg",
+      "url": "https://github.com/modelcontextprotocol/inspector/issues/2872"
+    },
+    {
+      "label": "modelcontextprotocol/inspector pull request 3119 — fix(sandbox): relay host messages only to the proxy's own origin (v1 fix; merged 2026-12-04)",
+      "url": "https://github.com/modelcontextprotocol/inspector/pull/3119"
+    }
+  ],
+  "title": "MCP Inspector kept sending tool results to an MCP App frame after the app had navigated it to an attacker's page, and on v2 also relayed that page's tool calls to the host"
+}

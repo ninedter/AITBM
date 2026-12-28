@@ -1,0 +1,114 @@
+{
+  "accessed_date": "2026-11-20",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "No architecture is assigned. The exposed material is coding-agent local state (permission allow and deny rules, environment entries, MCP server configurations, instruction files, chat histories and worktrees) written into project folders by developer-operated agents and then distributed inside extension packages; no single agent deployment or tier is described.",
+  "assessed_system": "No AITBM-scorable system: the population of 154,420 VS Code Marketplace extension packages scanned by Legit Security (of 154,422 listed), in which 4,504 ship files belonging to AI coding agents, including Claude Code's project-local .claude/settings.local.json in 1,374, CLAUDE.md in 1,181, AGENTS.md in 989, Copilot instructions in 604 and Cursor files in 426, packaged by vsce, which includes everything in the extension folder unless .vscodeignore excludes it and does not read .gitignore. The scan date and the individual publishers' agent versions and configurations are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A developer uses a coding agent in an extension's project folder; the agent writes local state there, including Claude Code's .claude/settings.local.json with permission rules and sometimes credentials, CLAUDE.md or AGENTS.md, MCP configurations, chat histories or worktrees.",
+    "The publisher packages the extension with vsce, which includes everything in the folder unless .vscodeignore excludes it and does not apply .gitignore or a default ignore entry for agent folders, and publishes it to the VS Code Marketplace.",
+    "Anyone who downloads the package can read the agent files, including any credentials and the permission rules that show what the publisher's agent may run without prompting, such as publish and push commands.",
+    "The post's stated risk is that such material can make the publisher's Marketplace token easier to obtain, and whoever holds that token can push code to every installing machine through automatic extension updates; no such takeover is reported."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.legitsecurity.com/blog/your-coding-agents-are-still-shipping-your-secrets-the-state-of-the-vs-code-marketplace",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "live_listing_observation",
+        "evidence_label": "Live listing observed first-hand",
+        "facts": [
+          {
+            "statement": "Legit says Microsoft added secret scanning to the Marketplace in October 2025 but does not say whether that check ran on these extensions, covered agent files or passed them.",
+            "submetric": "U-1"
+          }
+        ],
+        "inclusion_rule": "U-in-3",
+        "levels_shown": false,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "Visual Studio Code Marketplace",
+        "reason": "Legit Security measured the VS Code Marketplace as a population and found extension packages shipping coding-agent settings files, some with live keys, with no exploitation or affected deployment reported.",
+        "withheld": "No level shown because U-1 Distribution Admission Integrity and U-2 Component Secure-Default Posture and U-3 Compute Platform Fault Resistance are unknown; the category rule: At least one sub-metric has a known level."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No control is reported to have prevented the agent files from being packaged. Legit Security notes that vsce excludes a .git folder by default (only 8 extensions ship one) and that Marketplace secret scanning was added in October 2025, yet 9.3% of .env files in extensions updated after that still contained a working key; neither covers agent folders. The recommendations to publishers (.vscodeignore entries, vsce ls before publishing, key rotation, allowlist review), to Microsoft (default ignore entries and scanning of agent files) and to agent vendors (keeping local state out of project folders) are guidance, not controls observed as present."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the post measures exposure of agent files in published extension packages rather than a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-11-18",
+  "event_date": null,
+  "event_date_note": "No event date applies: the post reports a scan of currently published extension packages at an unstated date and a historical rate by extension update month, not a dated incident; the 2026-11-18 record date is the publication date.",
+  "evidence_class": "Researcher-observed exposure",
+  "evidence_profile": {
+    "boundary_status": "Not scorable under the current scorability admission test. Evidence classification: Researcher-observed exposure. The source measures a population of 154,420 extension packages from unrelated publishers; Pr-3 would cover retention of credentials in agent state beyond need and Cn-9 the persistence and reviewability of agent permission rules, but no single deployment, configuration or control outcome is attested, and both routes admit only assessment_of_record, incident and secureflow/atlas evidence.",
+    "candidate_routes": [
+      "Pr-3",
+      "Cn-9"
+    ],
+    "evidence_locator": "Sections 'The numbers', 'Secrets', 'What developers let their agents do' and 'Why it happens'.",
+    "missing_measurements": [
+      "A bounded deployment: one publisher's agent configuration, its agent version, and its packaging and pre-publish controls, observed in an incident or assessment of record.",
+      "Any exploitation of an exposed key, publisher token or permission rule; none is reported.",
+      "The scan date and the agent versions that wrote the files.",
+      "A population mode (prevalence-qualified indicator) under which the modal exposed configuration could be described; not yet in the framework."
+    ],
+    "next_evidence_request": "Obtain an incident report or assessment of record from an extension publisher whose shipped agent files exposed a working credential or publish permission, including its agent configuration and packaging controls, sufficient to verify one complete Pr-3 or Cn-9 anchor; this scan gives population context only.",
+    "observed_behavior": "Claude Code's .claude/settings.local.json ships in 1,374 extensions and some AI-agent file in 4,504; 9 settings files hold real credentials (3 verified live), 7 of 160 extensions with MCP configs hold inline keys (none verified live), one shipped skill holds a live GitHub token; the settings files contain 12,134 permission rules, 3 files have a deny rule, 62% of rules contain wildcards, 8 extensions allow Bash(*), 231 allow publishing without prompting and 144 allow git push. vsce packages the whole folder unless .vscodeignore excludes it.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.legitsecurity.com/blog/your-coding-agents-are-still-shipping-your-secrets-the-state-of-the-vs-code-marketplace"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-11-20",
+    "claim_limit": "Legit Security establishes counts of agent files, verified-live keys and permission rules in published extension packages at an unstated scan date; counts are minimums because extension code was not scanned, and scanner gaps are noted. It does not establish exploitation, notification of publishers or Microsoft, the agent versions that wrote the files, or the causal link between the decline in the settings-file rate and Claude Code's auto mode, which the author calls a correlation. The author's employer markets a related product.",
+    "event_date": null,
+    "event_date_note": "No event date applies: the post reports a scan of currently published extension packages at an unstated date and a historical rate by extension update month, not a dated incident; the 2026-11-18 record date is the publication date.",
+    "first_substantive_public_report": "2026-11-18",
+    "report_date": "2026-11-18",
+    "source_locator": "Legit Security blog post by Kirill Efimov (2026-11-18): highlights list before 'Why this matters'; sections 'What I did', 'The numbers', 'It peaked, and then auto mode happened', 'Secrets', 'What developers let their agents do', 'Other things in the packages', 'Why it happens', 'What to do'.",
+    "source_url": "https://www.legitsecurity.com/blog/your-coding-agents-are-still-shipping-your-secrets-the-state-of-the-vs-code-marketplace"
+  },
+  "failure_rating": {
+    "context_reason": "aggregate",
+    "note": "The report measures agent files shipped by thousands of extensions from many unrelated publishers and does not assess the failure of any single product.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Legit Security reports, in a post published November 18, 2026, that it read the zip table of contents of 154,420 VS Code Marketplace extensions (two of 154,422 failed to download), downloaded only matching coding-agent files for about 30 AI coding tools plus MCP configs and .env files, scanned them with TruffleHog and read by hand every settings file and MCP config that matched a credential pattern. Claude Code's .claude/settings.local.json appears in 1,374 extensions (0.89%), and 4,504 extensions ship at least one AI-agent file; 46 affected extensions have more than 10,000 installs and 12 more than 100,000, and 83% are themes, linters or language support rather than AI extensions. Nine of the 1,374 settings files contain real credentials, three verified live; 7 of 160 extensions with MCP configs carry inline keys, none verified live, and one extension ships a Claude skill whose reference documents contain a live GitHub token. Across the settings files there are 12,134 permission rules, only three files have a deny rule, 62% of rules contain a wildcard, 8 extensions allow Bash(*), 252 allow node or python3 with a wildcard, 231 allow a publish command without prompting (vsce, ovsx, npm publish or gh release create) and 144 allow git push. The share of monthly extension updates shipping the settings file was about 3 to 4% from early 2026 to June and fell to 0.5% by October, which the author relates, as a correlation, to Claude Code's auto mode becoming generally available. The author attributes the exposure to vsce packaging every file in the extension folder unless .vscodeignore excludes it, without reading .gitignore or ignoring agent folders by default. No notification of publishers or Microsoft and no exploitation are reported.",
+  "key_finding": "A Marketplace-wide scan shows coding-agent local state leaking through the VS Code extension packaging step: about one in a hundred extensions ships Claude Code's local settings file, with a few live keys and many permissive permission rules, including unprompted publish and push. The evidence measures a population of unrelated publishers' packages rather than one deployment, so the record is retained as exposure context without ERS.",
+  "not_scorable_reason": "Not scorable under the current scorability admission test. Evidence classification: Researcher-observed exposure. Legit Security scanned the packages of 154,420 VS Code Marketplace extensions and found coding-agent files in 4,504 of them, including Claude Code's .claude/settings.local.json in 1,374, with three keys in settings files verified live by TruffleHog and 12,134 agent permission rules, many with wildcards or publish and push permissions. The source measures a population of extensions from many unrelated publishers, published through a packaging step that does not exclude agent folders, and attests no single developer's agent deployment, configuration or control outcome; no exploitation is reported. This is a distinct boundary from the Apiiro record on public GitHub repositories (same Claude Code file, but a different exposure channel, the vsce extension-packaging step, a different population, and additional agents' files), so it is admitted as a separate record rather than a source update. No AIDEFEND SecureFlow or MITRE ATLAS case for this exposure was found when this record was written; this does not prove that none exists.",
+  "out_of_scope": "The extensions' own code was not scanned and is not assessed. The 1,093 extensions shipping .env files and most of the 77 live secrets found come from .env files, which are not AI-agent state and are context only. Legit Security's product (VibeGuard) is promoted in the post and is not evidence of any control. No exploitation of an exposed key, publisher token or permission rule is reported, and the author did not test the probable publish token found. The Apiiro measurement of the same Claude Code file in public GitHub repositories is a separate record.",
+  "related_cases": [
+    "apiiro-claude-code-dont-ask-again-approvals-secrets-in-public-repositories",
+    "cursor-marketplace-trojanized-claude-code-extension-ssh-backdoor",
+    "claude-code-github-action-secret-exposure"
+  ],
+  "report_date": "2026-11-18",
+  "representative": true,
+  "scorability_status": "not-scorable",
+  "scorable": false,
+  "slug": "legit-security-vs-code-marketplace-extensions-ship-coding-agent-settings-files",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Legit Security blog, Kirill Efimov, Your coding agents are still shipping your secrets: the state of the VS Code Marketplace (2026-11-18)",
+      "url": "https://www.legitsecurity.com/blog/your-coding-agents-are-still-shipping-your-secrets-the-state-of-the-vs-code-marketplace"
+    }
+  ],
+  "title": "Legit Security: 1,374 of 154,420 VS Code Marketplace extensions ship Claude Code's .claude/settings.local.json, exposing live keys and permissive agent permission rules through extension packaging"
+}

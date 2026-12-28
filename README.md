@@ -14,16 +14,18 @@
   <a href="https://aitbm.org">Website</a> ·
   <a href="specification/AITBM_Framework_Specification.pdf">Specification (PDF)</a> ·
   <a href="https://aitbm.org/calculator">ERS Calculator</a> ·
-  <a href="https://aitbm.org/use-cases">Case Library</a> ·
+  <a href="cases/README.md">Evidence Library</a> ·
+  <a href="https://aitbm.org/use-cases">Search Cases</a> ·
   <a href="https://aitbm.org/mappings">Framework Mappings</a>
 </p>
 
 AITBM is a bias-resistant, multi-dimensional evaluation framework for AI system security. It constrains subjective "low / medium / high" judgments with granular five-level scoring rubrics, a three-layer architecture that preserves signal, and a mathematically grounded composite score.
 
-| | |
-|---|---|
-| **26** IVP sub-metrics | **5** security axes |
-| **3** assessment layers | **0.00--1.00** rubric with fixed anchors |
+| Security axes | IVP sub-metrics | Assessment layers | Deployment tiers | Assessment pathways |
+|---:|---:|---:|---:|---:|
+| 5 | 26 | 3 | 4 | 3 |
+
+Browse the [framework sections](specification/sections/README.md) or start with the [readable case catalogue](cases/README.md). The [evidence library](#evidence-library) explains which scores are available for each record.
 
 ---
 
@@ -31,7 +33,7 @@ AITBM is a bias-resistant, multi-dimensional evaluation framework for AI system 
 
 The AITBM comparison identifies recurring limitations across CVSS-based AI adaptations, OWASP AIVSS, and threat catalogs such as the OWASP Top 10 for LLMs. These artifacts have different scopes, so a limitation in a scoring capability is not necessarily a defect in the source framework:
 
-- **Assessor subjectivity:** In a survey study of 196 CVSS users, specific metrics were scored inconsistently for widespread vulnerability types, and in a 59-participant follow-up 68% gave different severity ratings for the same vulnerabilities (Wunder et al., IEEE S&amp;P 2024).
+- **Assessor subjectivity** — [Wunder and colleagues](https://arxiv.org/abs/2308.15259) surveyed 196 CVSS users. In a follow-up, 68% of the 59 participants changed their severity ratings when assessing the same vulnerabilities again.
 - **Context blindness:** A Base-only or otherwise context-blind score can assign the same result to a medical-diagnosis model and a recipe chatbot with identical intrinsic flaws despite different operational consequences.
 - **Scope blindness:** Static-model assumptions miss agentic and MCP threats -- tool poisoning, rogue agents, identity spoofing.
 - **Zero-risk fallacy:** Some scoring formulations permit a zero-risk result after controls; AITBM instead retains an explicit residual-risk floor.
@@ -65,7 +67,7 @@ Single scores collapse important trade-offs. AITBM keeps the signal across three
 
 ### Layer 2: ORP -- Operational Risk Posture
 
-Four deployment-context dimensions produce a Compound Risk Multiplier (CRM). The normative step table ranges from 1.00 to 1.60; 1.75 is reserved as an absolute framework cap:
+The Compound Risk Multiplier (CRM) depends on how many of the four dimensions exceed 0.75. The steps are 1.00 for zero or one, 1.15 for two, 1.35 for three and 1.60 for all four. The framework reserves an absolute cap of 1.75.
 
 1. Autonomy Amplification (Aa)
 2. Attack Surface Exposure (As)
@@ -83,11 +85,40 @@ Exponential temporal decay models how evidence goes stale, accelerated by measur
 ### Effective Risk Score (ERS)
 
 ```
-ERS_raw = ORP_effective x (alpha + (1 - alpha) x (1 - W_ivp . IVP)) x (1 / ACI_composite) x S
+ERS_raw = ORP_effective × (α + (1 − α) × (1 − W_ivp · IVP)) × (1 / ACI_composite) × S
 ERS     = min(10.0, ERS_raw)
 
-where alpha = 0.15 (residual risk floor -- AI risk cannot be zeroed out) and S = 10 (scaling constant)
+α = 0.15 (residual risk floor)
+S = 10 (scaling constant)
 ```
+
+## Evidence library
+
+The **2026-12-28** release contains **1,528 records** from public reports, research and other sources. Several records can describe the same incident. A deployment assessment and an incident rating answer different questions, so their counts overlap.
+
+| Evaluation | Records evaluated | Range shown | Result withheld |
+|---|---:|---:|---:|
+| Effective Risk Score (ERS) | 79 | 17 | 62 |
+| Failure Severity Score (FSS) | 1,388 | 1,372 | 16 |
+
+**Deployment evidence.** Of the 1,449 records without an ERS calculation, 1,289 need more system evidence, 139 provide background and 21 have documented scoring limits. A calculated ERS range is shown only when observed operational evidence moves the result away from its default. It is indicative and unsuitable for ranking systems.
+
+**Incident evidence.** The library classifies 140 records as context for failure severity. Of these, 1 also has an ERS calculation.
+
+**Sources.** The [source registry](evidence/sources.json) records 6,065 citations to 5,623 distinct URLs, with 0 unresolved citation URLs. The library preserves 1,559 publisher-reported CVSS entries across 924 records. Missing CVSS data indicates an unknown value.
+
+**Scoring basis.** The [manifest](release-manifest.json) identifies the dataset as 2026-12-28-reference. Its 26-sub-metric rubric dates to AITBM-SPEC-2026-10-REV02. The December 28 specification retains that scoring basis. The [validation report](methodology/validation.md) records 0 off-anchor IVP placements, 0 source currency warnings and 0 cases with review warnings.
+
+The [Failure Severity Score](specification/sections/failure_severity_score.md) evaluates one confirmed failure of a named AI product in a single report. It combines reach, control state, impact and product type. The library shows a partially conclusive range when the evidence rules out at least one of the five severity bands. When all five remain possible, the record explains why the score is withheld. A failure rating never feeds the ERS.
+
+[Category profiles](specification/sections/category_profiles.md) describe four kinds of evidence. They cover upstream AI supply, AI-enabled threat activity, AI acting beyond its mandate, and model honesty and conduct. Each profile records separate levels. Neither the incident score nor the profiles enter the IVP, ORP, ACI, ERS or MVT result.
+
+| To explore | Open |
+|---|---|
+| Individual records | [Case catalogue](cases/README.md) · [Search the library](https://aitbm.org/use-cases) |
+| Data and sources | [Case index](cases/index.json) · [Source registry](evidence/sources.json) · [Schemas](schemas/README.md) |
+| Scoring and interpretation | [Scoring method](methodology/public-evidence-scoring.md) · [Failure Severity Score rules](methodology/failure-severity-rules.md) · [CVSS comparison](methodology/cvss-comparison.md) |
+| Reuse and verification | [Release manifest](release-manifest.json) · [Validation and limits](methodology/validation.md) · [Third-party notices](methodology/third-party-notices.md) |
 
 ---
 
@@ -99,16 +130,16 @@ where alpha = 0.15 (residual risk floor -- AI risk cannot be zeroed out) and S =
 - **Agentic-native** -- Cn-5 (Agent Identity Integrity), Cn-6 (Action Reversibility Classification Rate), Cn-7 (Resource and Execution-Loop Containment), Cn-8 (Untrusted Context Isolation), Cn-9 (Self-Modification and Persistent-State Containment), and the wider Containment axis address MCP, tool-use, and multi-agent threats; Ro-5 (Supply-Chain Artifact Admission Integrity) covers the models, dependencies, MCP servers, and skills an agent loads.
 - **Evidence-aware** -- The ACI penalizes opaque systems and stale assessments rather than trusting them at face value.
 - **Tiered pathways** -- Full, Standard, and Lite assessment tracks so startups and SMEs can participate alongside enterprises.
-- **AIDEFEND integration** -- 78 of AIDEFEND's 93 technique families (data version 2026.11.15) contribute 188 evidence placements spanning all 26 sub-metrics; Cn-7 routes to 30 actionable selectors across 16 families.
+- **AIDEFEND integration** -- 78 of AIDEFEND's 93 technique families (data version 2026.12.01) contribute 188 evidence placements spanning all 26 sub-metrics. Cn-7 routes to 30 actionable selectors across 16 families.
 - **Complementary framework crosswalks** -- Sixteen external frameworks and standards are crosswalked to relevant AITBM sub-metrics and evidence roles; the mappings do not imply endorsement or replace the source frameworks.
 
 ---
 
 ## Framework Comparison
 
-This is a scope comparison, not a claim that one framework supersedes another.
+The [framework comparison](specification/sections/10_framework_comparison.md) uses OWASP AIVSS v0.8 (March 2026). AIVSS v1.0 superseded it on December 22, 2026. The table retains the earlier scoring structure until the newer release is assessed.
 
-| Capability | CVSS 4.0 | OWASP AIVSS v0.8 | AITBM |
+| Capability | CVSS 4.0 | OWASP AIVSS v0.8 (March 2026) | AITBM |
 |---|---|---|---|
 | Primary assessment unit | Discrete software vulnerability | Agentic AI vulnerability | Deployed AI system |
 | AI-specific factors | No | Yes | Yes |
@@ -116,7 +147,7 @@ This is a scope comparison, not a claim that one framework supersedes another.
 | Dedicated agent-identity treatment | No | Agent Identity Impersonation risk category | Cn-5 Agent Identity Integrity |
 | Evidence-confidence and freshness decay | No | No | Yes |
 | Tiered assessment pathways | No | No | Full / Standard / Lite |
-| Explicit non-zero floor | No | 0.67 relative mitigation floor (a score of zero is still attainable) | alpha = 0.15 residual-risk floor |
+| Explicit non-zero floor | No | 0.67 relative mitigation floor (a score of zero is still attainable) | α = 0.15 residual-risk floor |
 
 ---
 
@@ -139,18 +170,26 @@ See [specification/sections/09_worked_example_finbot.md](specification/sections/
 ```
 AITBM/
 ├── LICENSE                            MIT License
-├── README.md                          This file
+├── README.md                          Project overview
+├── cases/                             Case catalogue, JSON index and individual evidence
+├── evidence/                          Source registry
+├── methodology/                       Scoring rules, validation and reuse limits
+├── schemas/                           Machine-readable data definitions
+├── release-manifest.json              File hashes and record counts
 └── specification/                     The framework specification, in every form
     ├── AITBM_Framework_Specification.pdf        Read it as one document
     ├── AITBM_Framework_Specification.docx       Editable Word source
     └── sections/                                The same spec, section by section (Markdown)
         ├── README.md                            Section index
+        ├── about_aitbm_and_the_team.md
         ├── 00_revision_history.md
         ├── 01_executive_summary.md
         ├── 02_design_principles.md
         ├── 03_three_layer_architecture.md
         ├── 04_deployment_tier_classification.md
         ├── 05_effective_risk_score.md
+        ├── failure_severity_score.md
+        ├── category_profiles.md
         ├── 06_minimum_viability_thresholds.md
         ├── 07_behavioral_baseline_deviation.md
         ├── 08_tiered_assessment_pathways.md
@@ -167,12 +206,7 @@ AITBM/
 
 ## Website
 
-The project website is published at **https://aitbm.org** — the framework,
-the 26 sub-metrics, the ERS calculator, the case library, and the external
-framework crosswalks, all browsable.
-
-The website sources are maintained in the private working repository and are
-not distributed here; this repository carries the specification deliverables.
+At [aitbm.org](https://aitbm.org), readers can [search the cases](https://aitbm.org/use-cases), [try the ERS calculator](https://aitbm.org/calculator) and [browse framework mappings](https://aitbm.org/mappings). This repository includes the specification and downloadable evidence library. The website source is maintained separately.
 
 ---
 
@@ -182,15 +216,15 @@ not distributed here; this repository carries the specification deliverables.
 |---|---|
 | OWASP AISVS 1.01 | Requirement-verification evidence source (213 active requirements across 12 chapters) |
 | OWASP Top 10 for LLMs 2026 | Current ten-risk evidence and test-selection crosswalk |
-| OWASP Agentic AI — Threats and Mitigations v1.1 | T1--T17 threat-taxonomy crosswalk; companion ASI01--ASI10 Top 10 alignment |
-| MITRE ATLAS v2026.11 | All 16 tactics routed for test selection; 235 techniques (137 top-level + 98 sub-techniques), 44 mitigations, and 85 case studies tracked in the specification and on the website crosswalk |
-| OWASP AIVSS | Prior art for agentic vulnerability severity; AITBM separately assesses broader system properties |
+| OWASP Agentic AI — Threats and Mitigations v1.1 | All 17 threats map to Containment. It is primary for 14 and secondary only for T5, T8 and T17. The companion crosswalk covers ASI01–ASI10 |
+| MITRE ATLAS v2026.11 | All 16 tactics routed for test selection; 235 techniques (137 top-level + 98 sub-techniques), 44 mitigations, and 85 case studies tracked in the specification and on the website crosswalk. The crosswalk predates v2026.12, published December 23, 2026 |
+| OWASP AIVSS | Prior art for agentic vulnerability severity; AITBM separately assesses broader system properties. The dated comparison uses v0.8 (March 2026). v1.0 (December 22, 2026) superseded it and falls outside this comparison |
 | ISO 42001 / 42005 | Governance alignment; impact assessment methodology |
 | NIST AI RMF | Risk management framework alignment |
 | NIST Cyber AI Profile IR 8596 | Cyber-AI intersection alignment |
 | EU AI Act | Regulatory crosswalk and potential evidence support; not a compliance determination |
-| AIDEFEND | Defensive countermeasure evidence mapping (188 placements / 78 of 93 technique families, data version 2026.11.15); the website's 668-record public-evidence case library (as of November 29, 2026), which includes AIDEFEND in Action analyses and SecureFlow attack flows, has 74 records with an indicative ERS |
-| D3FEND 1.0 | Version-pinned defensive countermeasure crosswalk; the current 1.6.0 ontology (August 31, 2026) is disclosed separately |
+| AIDEFEND | Defensive countermeasure evidence mapping (188 placements / 78 of 93 technique families, data version 2026.12.01). The [case library](cases/README.md) includes AIDEFEND in Action analyses and SecureFlow attack flows |
+| D3FEND 1.0 | Version-pinned defensive countermeasure crosswalk; the 1.6.0 ontology (August 31, 2026) is disclosed separately |
 
 Except OWASP AIVSS, which the specification treats in its Framework Comparison section, all of the above — plus AIUC-1, CSA AI Security, AIMA, COMPASS, CVSS, and the GPAI Code of Practice — are crosswalked to relevant AITBM sub-metrics and evidence roles on the [Framework Mappings](https://aitbm.org/mappings) page and in the [External Framework Mappings](specification/sections/external_framework_mappings.md) section of the specification.
 
@@ -230,6 +264,6 @@ Meet the team at [aitbm.org/team](https://aitbm.org/team).
 
 ## License
 
-Released under the MIT License; see [LICENSE](LICENSE).
+See the [MIT License](LICENSE) for the framework and the [material and third-party notices](methodology/third-party-notices.md) for case notes and external references.
 
-This is a volunteer/community project. Target community: OWASP practitioners, AI security assessors, ML engineers, and compliance teams.
+AITBM is a volunteer project for OWASP practitioners, AI security assessors, ML engineers and compliance teams.

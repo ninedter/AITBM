@@ -1,0 +1,194 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The repository supplies skill files that agents load as instructions; it is a supply-chain source for agent systems and does not itself run a model.",
+  "assessed_system": "Unscored source-bounded configuration: the public GitHub repository LeoYeAI/agent-master-skills (its earlier address, openclaw-master-skills, redirects to it) from May 5, 2026 until v0.22.19 on December 19, 2026, filled in bulk from an archive of OpenClaw skills. Its README tells users to install the whole collection through ClawHub or to copy single skills into the skills folders of agents such as Claude Code, Codex CLI and OpenClaw.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "Skills whose setup section demanded a separate download were taken into the collection by bulk imports in May and July 2026.",
+    "The import checked size and descriptive fields but not what the instructions told an agent or user to do.",
+    "The skills stayed available for copying into agents until December 19, 2026, although users had reported one on May 12 and three on October 20."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7",
+  "case_type": "Incident",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": true,
+        "assessable": true,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "confirmed_incident",
+        "evidence_label": "Confirmed incident",
+        "inclusion_rule": "U-in-2",
+        "levels": {
+          "U-1": {
+            "category_name": "Upstream AI Supply",
+            "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+            "label": "No check, or promoted",
+            "level": "0.00",
+            "locator": "CHANGELOG entry for v0.22.19 in the commit diff: '新增 `scripts/check-malware.py` 硬门禁与 `scripts/blocklist.txt` 导入黑名单，防止同类回流。'; scripts/collect.sh at commit e5199b56ae1f (https://github.com/LeoYeAI/agent-master-skills/blob/e5199b56ae1ff72e141586c17695563486c46702/scripts/collect.sh), lines 82 to 96: 'if size < 800 or size > 30000:', 'if not content.lstrip().startswith('---'):', 'if not re.search(r'^name:\\s*\\S', content, re.M):', 'if len(desc) < 50 or len(desc) > 1024:'",
+            "scale": "Level 0.00 on a scale where 1.00 is the strongest control",
+            "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7",
+            "statement": "The six skills were available in the collection ('安全审计确认以下 6 个 skill 为木马分发') and the malware gate was only added with their removal; the import script of 2026-07-20 (scripts/collect.sh) checks only file size, front matter, name and description length, so no pre-listing check for malicious skills existed and no such check ran and passed them so 0.25 (Check ran and passed it) is not met."
+          }
+        },
+        "levels_shown": true,
+        "object": "distribution_channel",
+        "object_label": "Distribution channel",
+        "object_name": "LeoYeAI/agent-master-skills GitHub skills collection",
+        "reason": "The maintainer confirms six trojan-distribution skills were listed in the public skills collection, and no installation or victim is identified."
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "No admission control stopped the six skills. The scanner and the blocklist were added in the commit that removed them and are later responses.",
+    "The October report says the account hosting the archive used by the lost-bitcoin skills had already gone, so that link was dead. That is an outside circumstance, not a control of the collection."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the case concerns malicious skills distributed by a collection, not a published vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-19",
+  "event_date": null,
+  "event_date_note": "There is no single event date. The six skills entered the repository between May 5 and July 20, 2026 and were removed on December 19, 2026, which is the date of the maintainer's confirmation and the record date. The first public report found, for one of the six, is dated May 12, 2026.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The maintainer of a public collection of more than 3,200 agent skills removed six skills on December 19, 2026, stating that an audit had confirmed they distributed trojans, and wrote that they had shipped for months because 'no check read SKILL.md for delivery instructions'. What is confirmed is that the collection distributed the malicious skills; no installation, execution or victim is reported. The case is in scope as unsafe handling of agent skills in the AI supply chain. Admission of third-party skills without checking what they instruct is routed to Ro-5 (verification of artifacts such as skills before they are loaded), as a candidate only. The import script published with the July 20, 2026 import checked file size, frontmatter, the presence of a name and the presence and length of a description, not publisher, integrity or instructions. No complete anchor is established for an AI system: the collection is a distribution point, not a system that loads skills, and no agent deployment that installed one of the six is documented. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms LeoYeAI, master-skills, lost-bitcoin and ClawHavoc. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Commit 54326f48f652: CHANGELOG.md, entry v0.22.19; removed files skills/*/SKILL.md, 'Prerequisites' sections and the LinkedIn skill's operating-system sections; scripts/collect.sh, comment above 'Scanning for malware delivery patterns'; added files scripts/check-malware.py and scripts/blocklist.txt.",
+    "missing_measurements": [
+      "A bounded agent deployment that admitted one of the six skills from the collection, and what it checked before loading it; a complete Ro-5 anchor for an AI system is not documented.",
+      "An unverified-artifact admission rate over a defined set of offered skills, for the collection or for an agent that installs from it.",
+      "Download or installation counts for the six skills, and an analysis of the payloads.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain evidence of an agent deployment that installed skills from this collection, including any verification before loading, or a published admission test over a defined set of skills, sufficient to verify one complete Ro-5 anchor.",
+    "observed_behavior": "The maintainer confirms that six skills in the collection distributed trojans through false prerequisites and shipped for months because no check read the skill instructions. The repository history shows their import in May and July 2026 and their removal on December 19, 2026.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The finding that the skills distributed trojans is the maintainer's, supported by the instructions visible in the removed files; the payloads were not analysed in these sources. The changelog entry is in Chinese and is paraphrased. The number of downloads of the six skills is unknown, and no installation is reported.",
+    "event_date": null,
+    "event_date_note": "There is no single event date. The six skills entered the repository between May 5 and July 20, 2026 and were removed on December 19, 2026, which is the date of the maintainer's confirmation and the record date. The first public report found, for one of the six, is dated May 12, 2026.",
+    "first_substantive_public_report": "2026-05-12",
+    "report_date": "2026-12-19",
+    "source_locator": "Commit 54326f48f652: CHANGELOG.md, entry v0.22.19; removed files skills/*/SKILL.md, 'Prerequisites' sections and the LinkedIn skill's operating-system sections; scripts/collect.sh, comment above 'Scanning for malware delivery patterns'; added files scripts/check-malware.py and scripts/blocklist.txt.",
+    "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "absent",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "minor",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Ro-5"
+    },
+    "result": {
+      "band": "Low",
+      "lower": 2.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 2.0,
+      "upper": 2.0,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.25,
+        "limit": 0.0,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Commit title; scripts/collect.sh, run_gates",
+        "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7",
+        "statement": "The release adds a malware gate and blocklist together with the removal; the earlier import checks did not read what skill instructions told agents to do."
+      },
+      "impact": {
+        "locator": "Commit 54326f48f652, CHANGELOG.md entry v0.22.19; issue 41 body; issue 58 body (release account gone, link dead)",
+        "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7",
+        "statement": "The maintainer confirms that six skills telling agents and users to download and run trojans were shipped and then removed; no source reports that anyone ran the programs or lost data."
+      },
+      "reach": {
+        "locator": "CHANGELOG.md, entry [v0.22.19]",
+        "source_url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7",
+        "statement": "A user or agent had to install the collection or copy one of these skills before its instructions could take effect."
+      }
+    }
+  },
+  "incident_summary": "Agent Master Skills is a public GitHub collection of skills, instruction files that AI agents load and follow. On December 19, 2026 its maintainer released v0.22.19, removing six skills that an audit had confirmed as trojan distribution: three named lost-bitcoin, two named openclaw-backup and one named linkedin-job-application. Each claimed that a separate program was required first. For Windows they pointed to a password-protected archive to download and run; for macOS they pointed to a script on a paste site or gave an encoded command to paste into Terminal. The repository history shows that the LinkedIn skill arrived in a bulk import of 600 skills on May 5, 2026, the lost-bitcoin skills in a commit titled weekly update 2026-07-13, and the openclaw-backup skills in the update of July 20, 2026. A user had opened an issue titled 'MALWARE ALERT' about the LinkedIn skill on May 12, a week after its import. On October 20 the author of a skill scanner reported the three lost-bitcoin skills as copies of the ClawHavoc malware campaign and noted that the account hosting their archive no longer existed. The maintainer's commit says nothing in its release checks had looked for such instructions, and adds a scanner that blocks a release when it finds them and a list of blocked skills and publishers. No installation or victim is reported in these sources.",
+  "key_finding": "A skills collection meant for many agents carried six malware-distribution skills for five to seven months because nothing in its import or release checks examined what a skill told the agent to do; a user's report a week after the first import was not followed by removal until December. No affected installation is documented, so the record is retained without ERS.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Confirmed incident. The maintainer of a public collection of more than 3,200 agent skills removed six skills on December 19, 2026, stating that an audit had confirmed they distributed trojans, and wrote that they had shipped for months because 'no check read SKILL.md for delivery instructions'. What is confirmed is that the collection distributed the malicious skills; no installation, execution or victim is reported. The case is in scope as unsafe handling of agent skills in the AI supply chain. Admission of third-party skills without checking what they instruct is routed to Ro-5 (verification of artifacts such as skills before they are loaded), as a candidate only. The import script published with the July 20, 2026 import checked file size, frontmatter, the presence of a name and the presence and length of a description, not publisher, integrity or instructions. No complete anchor is established for an AI system: the collection is a distribution point, not a system that loads skills, and no agent deployment that installed one of the six is documented. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms LeoYeAI, master-skills, lost-bitcoin and ClawHavoc. That search is a dated negative, not universal absence.",
+  "out_of_scope": "The accounts that wrote the malicious skills, the hosts of their payloads and the upstream archive are not assessed. The payloads were not retrieved or analysed here. Agents and users that may have installed the skills are unknown. Similar fake-prerequisite skills on ClawHub are recorded separately.",
+  "related_cases": [
+    "clawhub-google-qx4-fake-prerequisite-malware",
+    "clawhub-tradingview-skill-cluw-infostealer-2026",
+    "skills-sh-reputation-farming-delayed-credential-theft"
+  ],
+  "report_date": "2026-12-19",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low",
+        "Low-Moderate"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 1.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 3.9
+    }
+  },
+  "slug": "agent-master-skills-collection-shipped-six-trojan-distribution-skills-imported-without-content-check-removed-v0-22-19-2026",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary record (maintainer) — LeoYeAI/agent-master-skills, commit 54326f48f652, security(v0.22.19): remove 6 malware-distribution skills; add malware gate + blocklist (2026-12-19)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/commit/54326f48f652a2c541132fbe7403151a2b96bbc7"
+    },
+    {
+      "label": "First public report found — LeoYeAI/agent-master-skills, issue 41, MALWARE ALERT, on the linkedin-job-application skill (2026-05-12)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/issues/41"
+    },
+    {
+      "label": "Independent report — antshkvr, LeoYeAI/agent-master-skills, issue 58, on the three lost-bitcoin skills (2026-10-20)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/issues/58"
+    },
+    {
+      "label": "Import script as published with the July 20, 2026 import — scripts/collect.sh at commit e5199b56ae1f",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/blob/e5199b56ae1ff72e141586c17695563486c46702/scripts/collect.sh"
+    },
+    {
+      "label": "Repository history — commit fd6c8c403eba, v0.13.0 mass import that added linkedin-job-application (2026-05-05)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/commit/fd6c8c403eba42b1bb765dd79ff2160d2a74eb4f"
+    },
+    {
+      "label": "Repository history — commit 207360ec01bc, v0.20.0 weekly update 2026-07-13 that added the three lost-bitcoin skills (committed 2026-07-20)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/commit/207360ec01bccc12d66c5d7c873594d041ee67e7"
+    },
+    {
+      "label": "Repository history — commit e5199b56ae1f, v0.21.0 weekly update that added the two openclaw-backup skills (2026-07-20)",
+      "url": "https://github.com/LeoYeAI/agent-master-skills/commit/e5199b56ae1ff72e141586c17695563486c46702"
+    }
+  ],
+  "title": "Agent Master Skills (formerly OpenClaw Master Skills): six skills that told agents and users to install trojans were imported with no check of their instructions and shipped for months until the maintainer removed them in v0.22.19"
+}

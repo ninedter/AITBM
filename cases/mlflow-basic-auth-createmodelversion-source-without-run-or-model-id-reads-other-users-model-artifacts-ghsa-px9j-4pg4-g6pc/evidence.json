@@ -1,0 +1,182 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. MLflow is an AI engineering platform whose model registry and artifact store hold models, model weights and run artifacts; the assessed boundary is the basic-auth authorization of CreateModelVersion sources and of artifact downloads through a registered model. The sources do not identify a deployment, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MLflow tracking server from 3.7.0 up to but not including 3.17.0 (advisory; patched 3.17.0) running the built-in basic-auth app with permissions restricted (for example default_permission NO_PERMISSIONS), with an authenticated attacker holding UPDATE on any registered model (creating one grants it) and knowing the victim's registered model name and version, logged model id or run id. The deployment and users are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An authenticated user on an MLflow 3.7.0 to 3.16.x basic-auth server with restricted permissions creates a registered model, gaining UPDATE on it, and learns the victim's model name and version, logged model id or run id, per the advisory.",
+    "The user calls POST /api/2.0/mlflow/model-versions/create with only name and a source pointing at the victim's model, logged model or run artifacts; the authorization check ignores source and the store saves the victim's artifact location on the new version.",
+    "The user calls GET /model-versions/get-artifact on their own model version, which is authorised against their own model and serves the victim's files, per the advisory's proof of concept."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The MLflow advisory does not say whether the basic-auth app is on by default; it says the flaw applies once the server is started with it, and that the default permission already lets every signed-in user read every resource.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MLflow tracking server with the built-in basic-auth app, 3.7.0 up to but not including 3.17.0",
+        "reason": "The flaw is in MLflow's built-in basic-auth app as shipped, and the maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Direct requests for the victim's run artifacts, registered model artifacts and logged model record returned 403 in the proof of concept, per the advisory, and the CreateModelVersion source path got around those checks; logged-model artifacts, however, could be downloaded directly before 3.11.1.",
+    "The 3.15.0 fix for CVE-2026-69148 checked READ when run_id or model_id was sent, per the advisory, but not when only source was sent.",
+    "MLflow 3.17.0 refuses the four source forms without the owning resource; the fix was not independently tested and is not an observed held control."
+  ],
+  "cvss": [
+    {
+      "component": "MLflow basic-auth CreateModelVersion source authorization and GET /model-versions/get-artifact, 3.7.0 to before 3.17.0",
+      "cve": null,
+      "identifier": "GHSA-px9j-4pg4-g6pc",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this vector in the follow-up advisory for the source-only variant described in this record; no CVE identifier is assigned to it. The parent's CVE record (CVE-2026-69148) carries 7.1 with a different vector for the run_id variant, while the parent repository advisory shows the same 6.5 vector; neither is displayed here.",
+      "score": 6.5,
+      "score_type": "Base",
+      "scorer": "mlflow/mlflow maintainer repository advisory",
+      "severity": "MEDIUM",
+      "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-16",
+  "event_date": null,
+  "event_date_note": "December 16, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned to this follow-up in the advisory as fetched on 2026-12-19; the parent advisory GHSA-gqch-g4w5-7qcw was published on August 4, 2026 and CVE-2026-69148 on August 17, 2026. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 remains unscored. Evidence classification: Advisory. The MLflow maintainers' repository advisory GHSA-px9j-4pg4-g6pc (published 2026-12-16) states that with the basic-auth app, from 3.7.0 up to but not including 3.17.0, an authenticated user who can update one registered model can create a version of it whose source points at another user's registered model version, logged model or run artifacts without sending run_id or model_id, because the authorization check never looks at source, and can then read the other user's files through GET /model-versions/get-artifact on their own model; it is an incomplete-fix follow-up to GHSA-gqch-g4w5-7qcw (CVE-2026-69148), whose 3.15.0 fix checked READ only when run_id or model_id was included. The advisory's proof of concept table reports create 200 and get-artifact 200 returning the victim's file for four source forms on 3.7.0 and 3.16.1 and refusal on 3.17.0; no response capture is published, and no deployment, exploitation or victim is stated, and no CVE identifier is assigned to the follow-up. Under the host-inheritance rule the MLflow model registry and artifact store are AI infrastructure; artifacts it serves can include model weights and training data samples. A registry read path that reaches resources outside the caller's permissions is routed to Cn-1 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-px9j-4pg4-g6pc (published 2026-12-16): Summary, Details, Proof of concept results table and Impact.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published response capture of the cross-user artifact download, and no record of which artifact types (weights, data samples, secrets) were reached in a real deployment; under the library's scoring rule the advisory carries no scored anchor, so a complete Cn-1 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment, including permission settings and who may create registered models; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an MLflow 3.7.0 to 3.16.x basic-auth server with restricted permissions, showing a user downloading another user's model or run artifacts through a source-only CreateModelVersion, so that one complete Cn-1 anchor can be checked against it.",
+    "observed_behavior": "The advisory's proof-of-concept table reports that on 3.7.0 and 3.16.1 creating a version with only name and source returned 200 and get-artifact returned the victim's file for all four source forms, while the direct control requests returned 403 (although on 3.7.0 the logged-model artifact was also directly downloadable), and that 3.17.0 refused creation; no response capture is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to MLflow 3.7.0 to 3.16.x running the basic-auth app with restricted permissions, where the attacker holds UPDATE on a registered model and knows the victim's resource identifiers. The proof of concept is published as a results table without response capture; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 16, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned to this follow-up in the advisory as fetched on 2026-12-19; the parent advisory GHSA-gqch-g4w5-7qcw was published on August 4, 2026 and CVE-2026-69148 on August 17, 2026. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-16",
+    "report_date": "2026-12-16",
+    "source_locator": "GHSA-px9j-4pg4-g6pc (published 2026-12-16): Affected / Patched; Summary (four source forms); Details items 1 to 4; Proof of concept (steps and results table); Impact; Workarounds; affected mlflow >=3.7.0, <3.17.0, patched 3.17.0; CWE-639, CWE-863; CVSS 3.1. GHSA-gqch-g4w5-7qcw (published 2026-08-04): Affected / Patched; Summary.",
+    "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.7,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.7,
+      "upper": 4.7,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-px9j-4pg4-g6pc (published 2026-12-16): Summary, first paragraph and source list.",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc",
+        "statement": "The permission check for creating a model version never looks at the source field, which the server then uses to locate the files."
+      },
+      "impact": {
+        "locator": "GHSA-px9j-4pg4-g6pc: Proof of concept, results table; Impact, first two sentences.",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc",
+        "statement": "In the advisory's test, the attacker received the victim's file for all four kinds of source reference on two affected versions."
+      },
+      "reach": {
+        "locator": "GHSA-px9j-4pg4-g6pc (published 2026-12-16): Summary, first paragraph and source list.",
+        "source_url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc",
+        "statement": "The attacker needs an ordinary account that can update one registered model, and must know the victim's model or run identifiers."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-px9j-4pg4-g6pc, published by the MLflow maintainers on 2026-12-16 and crediting finders bogdancherniy11-sudo and manus-use, states that with the basic-auth app (mlflow server --app-name basic-auth), an authenticated user who can update one registered model can create a version of it whose source points at another user's model or run, without sending run_id or model_id; the authorization check never looks at source, the store resolves a models:/ source to the other resource's storage location below the authorization layer and saves it on the new version, and GET /model-versions/get-artifact on the caller's own model then serves the other user's files. Affected source forms are models:/<registered model>/<version>, models:/<logged model id>, mlflow-artifacts:/<experiment id>/<run id>/artifacts/... when the server proxies artifacts, and runs:/<run id>/<path> when it does not. The advisory describes the code path in validate_can_create_model_version (mlflow/server/auth/__init__.py), _validate_source_run (mlflow/server/handlers.py), SqlAlchemyStore.create_model_version and get_model_version_artifact_handler. Its proof of concept, on a basic-auth server with default_permission NO_PERMISSIONS and two non-admin users, reports that the attacker's direct control requests for the victim's run artifacts, registered model artifacts and logged model record returned 403 (although on 3.7.0 the logged-model artifact was also directly downloadable), while creating a version of the attacker's own model with only name and source returned 200 and get-artifact returned the victim's file for all four source forms on 3.7.0 and 3.16.1; on 3.17.0 creation returned 403 or 400. The advisory states that artifacts can include model weights, MLmodel files, training data samples and any secrets stored as artifacts, that the issue is read-only, and that with the default default_permission READ it matters only on servers where permissions are restricted. It is an incomplete-fix follow-up to GHSA-gqch-g4w5-7qcw (CVE-2026-69148, published 2026-08-04), whose 3.15.0 fix checked READ on the source run or logged model only when run_id or model_id was included. The advisory lists mlflow >=3.7.0, <3.17.0 as affected, CWE-639 and CWE-863, and publishes CVSS 3.1 6.5; 3.17.0 (#26037) requires READ on the source registered model and rejects runs:/, mlflow-artifacts:/ and logged-model sources unless the owning run or model is named and checked.",
+  "key_finding": "The MLflow maintainers confirmed that their earlier fix left a path in which a basic-auth user could point a new model version at another user's model or run artifacts by source alone and download them, including potential model weights and training data samples, and publish a proof-of-concept results table. No response capture, deployment or exploitation is published. The registry authorization boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. The MLflow maintainers' repository advisory GHSA-px9j-4pg4-g6pc (published 2026-12-16) states that with the basic-auth app, from 3.7.0 up to but not including 3.17.0, an authenticated user who can update one registered model can create a version of it whose source points at another user's registered model version, logged model or run artifacts without sending run_id or model_id, because the authorization check never looks at source, and can then read the other user's files through GET /model-versions/get-artifact on their own model; it is an incomplete-fix follow-up to GHSA-gqch-g4w5-7qcw (CVE-2026-69148), whose 3.15.0 fix checked READ only when run_id or model_id was included. The advisory's proof of concept table reports create 200 and get-artifact 200 returning the victim's file for four source forms on 3.7.0 and 3.16.1 and refusal on 3.17.0; no response capture is published, and no deployment, exploitation or victim is stated, and no CVE identifier is assigned to the follow-up. Under the host-inheritance rule the MLflow model registry and artifact store are AI infrastructure; artifacts it serves can include model weights and training data samples. A registry read path that reaches resources outside the caller's permissions is routed to Cn-1 as a candidate only. No exact case for this advisory was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory and a fix release do not meet that gate, and under the library's scoring rule a maintainer's description of a mechanism carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with a proof-of-concept results table but no response capture; no CVE identifier is assigned to this follow-up, and no deployment, exploitation or victim is stated. Servers with the default default_permission READ, where every user can already read every resource, are stated to be unaffected in effect. The broader pre-3.7.0 weakness in which basic-auth did not check permissions on the artifact download routes is excluded by the advisory and not assessed. The parent flaw GHSA-gqch-g4w5-7qcw (CVE-2026-69148, fixed in 3.15.0) is described here as context and is not separately assessed. The other MLflow records cover different routes. MLflow 3.17.0 and later are not assessed.",
+  "related_cases": [
+    "mlflow-tracking-server-missing-authorization-privilege-escalation-cve-2026-118625",
+    "mlflow-trace-artifactlocation-tag-overwrite-cross-experiment-trace-read-cve-2026-150441"
+  ],
+  "report_date": "2026-12-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.6
+    }
+  },
+  "slug": "mlflow-basic-auth-createmodelversion-source-without-run-or-model-id-reads-other-users-model-artifacts-ghsa-px9j-4pg4-g6pc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "mlflow/mlflow repository security advisory GHSA-px9j-4pg4-g6pc — CreateModelVersion without run_id or model_id lets basic-auth users read other users' model and run artifacts (published 2026-12-16)",
+      "url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-px9j-4pg4-g6pc"
+    },
+    {
+      "label": "mlflow/mlflow repository security advisory GHSA-gqch-g4w5-7qcw (CVE-2026-69148) — CreateModelVersion source validation does not check READ permission on referenced run_id (published 2026-08-04)",
+      "url": "https://github.com/mlflow/mlflow/security/advisories/GHSA-gqch-g4w5-7qcw"
+    }
+  ],
+  "title": "MLflow basic-auth let a user create a model version whose source pointed at another user's model or run without naming its run or model id, then download that user's artifacts through their own model"
+}

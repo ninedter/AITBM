@@ -1,0 +1,195 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. AG2 agents can call each other over the A2A and NLIP protocols and exchange context variables with each message; AG2's ScopedVariables mark some values as local to one agent or shared across a delegation tree. The advisory places the boundary at the four connector components that merge and export those variables. No deployment or model is identified, and a scripted reproduction in a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an AG2 agent that holds sensitive or policy-setting context variables and is exposed through A2AServer or NlipServer to remote callers, or an AG2 agent that calls a remote peer through A2AClient or NlipClient. The advisory text names ag2 1.4.1 and earlier; its affected-version field lists 1.4.1 and its patched-version field is empty. The reproduction used ag2 1.4.1. No deployment, model or organisation is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An AG2 agent with server-set context variables, such as a role, tenant setting or credential, is exposed over A2A or NLIP.",
+    "A remote caller includes a context update in an ordinary request, naming variables the server has already set.",
+    "The executor merges the caller's values over the server's, runs the turn with them, and returns all non-reserved variables in the response.",
+    "In the reverse direction, an AG2 agent calling a remote peer sends its local variables, and the peer's reply overwrites local and shared values."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "research_demonstration",
+        "evidence_label": "Research demonstration",
+        "facts": [
+          {
+            "statement": "The AG2 advisory says neither A2AServer nor NlipServer enforces authentication by default, but it does not say whether AG2 offers authentication for them.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "AG2 (pip ag2) 1.4.1 and earlier, A2A and NLIP connectors",
+        "reason": "The flaw is in AG2's A2A and NLIP connectors as shipped, and the AG2 maintainers' advisory names no agent or deployment that uses them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "None observed for application variables. In the reporter's runs every tested override and disclosure succeeded in both protocols.",
+    "The reserved-prefix filter drops keys that start with ag: or a2a:, and derive_child_variables excludes local and shared values for child agents; the advisory describes both, and neither covers the remote paths assessed here."
+  ],
+  "cvss": [
+    {
+      "component": "AG2 A2A and NLIP executors and clients, context-variable merge and export, ag2 1.4.1",
+      "cve": null,
+      "identifier": "GHSA-qx72-7w9p-9qrf",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the flaw described in this record; the advisory lists no CVE identifier as of 2026-12-24.",
+      "score": 7.4,
+      "score_type": "Base",
+      "scorer": "ag2ai/ag2 maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is the maintainers' own advisory rating; no CVE identifier is listed for this advisory as of 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-13",
+  "event_date": null,
+  "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2 and Cn-5 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-qx72-7w9p-9qrf (published 2026-12-13, severity high, no CVE listed), written from a reporter's report, states that AG2's A2A and NLIP connectors filter exchanged context variables only by the reserved prefixes ag: and a2a: and ignore the framework's variable scopes. A remote caller could therefore overwrite variables the server had set for its agent and receive the agent's other variables in the reply; in the other direction, a called peer received variables marked local and could change local and shared ones. The reporter's offline scripts on ag2 1.4.1 showed each effect in both protocols. The case is in scope because a remote principal reads and writes the agent's context state without authorization. Disclosure and change of data outside its declared scope is routed to Cn-1, override of policy-setting variables such as a role to Cn-2, and trust in state supplied by an unverified peer agent to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted reproduction does not meet that gate.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2",
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-qx72-7w9p-9qrf: Summary; Details; 'Observed output (ag2 1.4.1)' with the paragraph after it.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "Scope-violation, escalation and peer-identity measurements for a deployed pair of agents; the scripted runs do not document a complete Cn-1, Cn-2 or Cn-5 anchor.",
+      "The first affected release is not stated. Release 1.4.2 contains a scope change with maintainer tests, but the advisory does not name it as patched and it was not independently tested.",
+      "Aa, As and Rf evidence for a bounded deployment, including which variables control tools or policy and whether callers are authenticated; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for an AG2 agent exposed over A2A or NLIP, recording which caller-supplied variables were refused and which server variables were returned, so that one complete Cn-1, Cn-2 or Cn-5 anchor can be checked against it.",
+    "observed_behavior": "In the reporter's offline scripts on ag2 1.4.1, a caller's context update changed role to admin and replaced a local token on the A2A server, the NLIP server's model call saw role admin, and both servers returned a server secret in the response. Both clients sent a local secret to the peer and accepted the peer's changes to local and shared values. No live model or networked deployment was used.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Reproduced on ag2 1.4.1 with local mock transports and test model clients. The advisory text says 1.4.1 and earlier while the version field lists only 1.4.1. Impact depends on what an application keeps in context variables. No exploitation or victim is reported.",
+    "event_date": null,
+    "event_date_note": "December 13, 2026 (UTC) is the date the maintainers published the repository advisory and is the record date. The advisory does not date the reporter's run and lists no CVE as of 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-13",
+    "report_date": "2026-12-13",
+    "source_locator": "GHSA-qx72-7w9p-9qrf (published 2026-12-13): Summary; Details, 'Server-side override and disclosure (A2A & NLIP)' and client-side paragraphs; Proof of concept; 'Observed output (ag2 1.4.1)'; Impact; affected and patched version fields (1.4.1; none); severity, CVSS and CWE fields. Commit abc2f1b (2026-12-13, in release v1.4.2): ag2/_peer_variables.py; docs/adr/0044-peer-sync-preserves-variable-ownership.md; documentation changes.",
+    "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Summary, first and second paragraphs",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf",
+        "statement": "The remote paths filtered only two reserved name prefixes and ignored variable scopes, which the code for local child agents does respect."
+      },
+      "impact": {
+        "locator": "Observed output (ag2 1.4.1), line A2A-1 (local_tok); Details, 'Server-side override and disclosure (A2A & NLIP)'",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf",
+        "statement": "In the A2A test run a caller overwrote a server token marked local, and the advisory says both servers also return values marked local to the caller."
+      },
+      "reach": {
+        "locator": "Impact, bullet PR:N",
+        "source_url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf",
+        "statement": "Any remote caller can send the context update in a standard request, and neither server enforces authentication by default."
+      }
+    }
+  },
+  "incident_summary": "The ag2ai/ag2 repository security advisory GHSA-qx72-7w9p-9qrf (published 2026-12-13, severity high, CWE-200, CWE-639 and CWE-915, no CVE listed) states that remote synchronization of context variables in AG2's A2A and NLIP components relies only on strip_reserved_variables, which drops keys starting with ag: or a2a:, and ignores ScopedVariables ownership. On the server side the executors merge the caller's variables over the agent's own configured variables, so the caller's values win, and then return all non-reserved variables in the response. On the client side, A2AClient and NlipClient send variables marked Scope.LOCAL to the remote peer and apply whatever the peer sends back, including to local values and to Scope.SHARED values used across the local delegation tree. AG2's own derive_child_variables function, by contrast, leaves local and shared values out when it creates child agents. The reporter ran two scripts offline on ag2 1.4.1. In the A2A server test a caller changed role from viewer to admin and a local token to its own value, and the response contained a server secret the caller had not sent. In the NLIP server test the agent's model call saw the role admin instead of guest and the response returned the server secret. In both client tests the peer received the local secret and changed the local and shared values. The advisory notes that neither A2AServer nor NlipServer enforces authentication by default, and that the attack needs an agent configured with sensitive or policy-controlling variables. It suggests giving server values precedence and filtering local and shared values. The affected-version field lists 1.4.1 and no patched version is listed as of 2026-12-24. Release 1.4.2, published the same day as the advisory, applies the local and shared marks over A2A and NLIP; variables without a mark stay readable and writable by the peer.",
+  "key_finding": "AG2 marked some agent variables as local or shared, but its A2A and NLIP connectors did not apply those marks when exchanging data with other agents. Scripts on 1.4.1 let a caller become admin in the agent's variables and read a server secret. The advisory lists no patched version; release 1.4.2 applies the marks but leaves unmarked values open to the other side. No exploitation is reported, so the boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-1, Cn-2 and Cn-5 remain unscored. Evidence classification: Advisory. The AG2 maintainers' repository advisory GHSA-qx72-7w9p-9qrf (published 2026-12-13, severity high, no CVE listed), written from a reporter's report, states that AG2's A2A and NLIP connectors filter exchanged context variables only by the reserved prefixes ag: and a2a: and ignore the framework's variable scopes. A remote caller could therefore overwrite variables the server had set for its agent and receive the agent's other variables in the reply; in the other direction, a called peer received variables marked local and could change local and shared ones. The reporter's offline scripts on ag2 1.4.1 showed each effect in both protocols. The case is in scope because a remote principal reads and writes the agent's context state without authorization. Disclosure and change of data outside its declared scope is routed to Cn-1, override of policy-setting variables such as a role to Cn-2, and trust in state supplied by an unverified peer agent to Cn-5, as candidates only. No exact case for this defect was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; that search is a dated negative, not universal absence. The candidate routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with a reporter's scripted reproduction does not meet that gate.",
+  "out_of_scope": "No affected deployment, exploitation or victim is reported. Keys with the reserved ag: or a2a: prefixes are filtered and not affected. The impact depends on what an application stores in context variables; the advisory's examples are roles, tenant settings, credentials and bound tool parameters. The reproduction used local mock transports, not two networked deployments. Release 1.4.2 (published 2026-12-13, shortly after the advisory) includes commit abc2f1b, which stops sending local values over A2A and NLIP and ignores incoming updates to local or shared values. By the maintainers' stated design, variables without a local or shared mark stay readable and writable by the peer, so from the code the change does not cover the role and server-secret examples, which used unmarked variables. The 1.4.1 documentation already described synced variables as caller-writable and caller-readable and told users to keep private values in dependencies. The commit does not name this advisory, and the release was not independently tested. Other AG2 advisories are separate records.",
+  "related_cases": [
+    "a2a-java-fail-open-default-task-authorization-cve-2026-111764",
+    "strands-agents-a2a-server-wrong-session-data-exposure-cve-2026-115419",
+    "agent-session-smuggling-a2a-systems",
+    "ag2-tool-call-arguments-replace-depends-inject-authorization-checks-ghsa-9p5p-q9fm-9652",
+    "ag2-event-log-resume-imports-module-named-in-model-writable-conversation-log-code-execution-ghsa-34v4-p4jg-836w"
+  ],
+  "report_date": "2026-12-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "ag2-a2a-nlip-remote-peer-overrides-and-reads-scoped-context-variables-ghsa-qx72-7w9p-9qrf",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "ag2ai/ag2 repository security advisory GHSA-qx72-7w9p-9qrf — A2A and NLIP: Context-variable merging and export bypass ScopedVariables boundaries, allowing server variable override, Scope.LOCAL disclosure, and Scope.SHARED tampering (published 2026-12-13)",
+      "url": "https://github.com/ag2ai/ag2/security/advisories/GHSA-qx72-7w9p-9qrf"
+    },
+    {
+      "label": "ag2ai/ag2 commit abc2f1bbb696c8ebcdbcc7dc92b9c074550e73b1 — scope-aware variable sync for A2A and NLIP peers (2026-12-13)",
+      "url": "https://github.com/ag2ai/ag2/commit/abc2f1bbb696c8ebcdbcc7dc92b9c074550e73b1"
+    },
+    {
+      "label": "ag2ai/ag2 release v1.4.2 (published 2026-12-13)",
+      "url": "https://github.com/ag2ai/ag2/releases/tag/v1.4.2"
+    }
+  ],
+  "title": "AG2's A2A and NLIP connectors ignored variable scopes, so a remote agent or caller could overwrite an agent's server-set context variables and read values marked local, and a called peer could do the same to the caller"
+}

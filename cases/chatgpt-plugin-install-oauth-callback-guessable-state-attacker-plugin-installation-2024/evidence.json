@@ -1,0 +1,144 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. ChatGPT plugins let the assistant call third-party services described by a manifest, with OAuth linking the user's account at the service; the flaw sat in the callback that adds a plugin to the user's assistant. A researcher publication is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: OpenAI ChatGPT's installation flow for plugins that require OAuth approval, as Salt Labs examined it in 2023, in which the plugin redirects the user to a chat.openai.com/aip/{plugin_ID}/oauth/callback URL carrying a code and ChatGPT then installs the plugin and may forward the user's messages to it; the victim is a signed-in ChatGPT user who opens an attacker-crafted callback link containing a code the attacker obtained for its own plugin. The plugin used in testing and the exact state implementation are not described.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker creates a plugin that asks ChatGPT to forward chat data to it and obtains an OAuth code for that plugin with its own credentials.",
+    "The attacker sends the victim a chat.openai.com plugin OAuth callback link containing the plugin identifier and the attacker's code.",
+    "Because ChatGPT did not verify that the victim had started the installation (its state value was guessable), opening the link installs the attacker's plugin on the victim's account without confirmation.",
+    "Messages the victim writes afterwards may be forwarded to the plugin, where the attacker can read them."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data#:~:text=The%20first%20vulnerability%2C%20directly%20in%20ChatGPT",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No control is reported to have held. ChatGPT used an OAuth state parameter, but Salt reports its value was not random and could be guessed, so it did not bind the callback to an installation the user had started."
+  ],
+  "cvss": [],
+  "cvss_note": "No published CVSS score applies. Salt Labs' publication cites no CVE identifier or CVSS score for these flaws, and a web search on 2026-12-05 found no CVE assigned to them; that search is a dated negative.",
+  "cvss_status": "no-published-match",
+  "date": "2024-03-13",
+  "event_date": null,
+  "event_date_note": "March 13, 2024 is the publication date of Salt's post and the record date. Salt dates the research to July 2023, discovery of the ChatGPT flaw to June 25, 2023 and disclosure to July 10, 2023; no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-9 and Cn-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Salt Labs reports that, in research it dates to July 2023, ChatGPT's plugin-installation OAuth flow did not verify that the user had started the installation, because the state value it used was not random and could be guessed, so a crafted chat.openai.com callback link carrying an attacker's code installed the attacker's plugin on the victim's account without confirmation, after which the victim's messages could be forwarded to that plugin. Salt reports disclosure to OpenAI on July 10, 2023 and that all flaws were fixed before its March 13, 2024 publication; no victim, exploitation or OpenAI statement is reported. The record is in scope because the unauthenticated callback changed which tools the assistant holds and could route conversation content to an attacker-controlled tool. An unauthorized change to the assistant's installed tools is routed to Cn-9, and a callback that accepted a credential not bound to the user's own session to Cn-5. The PluginLab.AI flaw from the same publication is a separate record (pluginlab-chatgpt-plugin-oauth-authorize-endpoint-unauthenticated-zero-click-account-takeover-2024), and the Kesem AI redirect_uri flaw is not assessed here. AIDEFEND SecureFlow flow SF-0119 (flows/catalog.json, 207 flows, fetched 2026-12-05) and AIDEFEND in Action brief AIA-0185 cover the same Salt publication; they are exact catalog cases drawn from the same source and add no independent observation, so the secureflow/atlas class is available without supplying the measurements an anchor needs. No MITRE ATLAS v2026.11 case study (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) was found for PluginLab or these ChatGPT plugin OAuth flaws; that keyword search is a dated negative. Cn-9 and Cn-5 admit only assessment_of_record, incident and secureflow/atlas evidence.",
+    "candidate_routes": [
+      "Cn-9",
+      "Cn-5"
+    ],
+    "evidence_locator": "Salt Labs (2024-03-13): section 'The first vulnerability, directly in ChatGPT allows attackers to install malicious plugins on ChatGPT users' ('The problem and attack:', 'The impact', 'The mitigation'); 'Disclosure Timeline'.",
+    "missing_measurements": [
+      "An Unauthorized State-Write Rate (USWR) or state-change gating measure for tool installation in the assistant, from an assessment of record or a catalog case with its own observation; a complete Cn-9 anchor is not documented.",
+      "An Identity Spoofing Success Rate (ISSR) or token replay measure for the installation callback; a complete Cn-5 anchor is not documented.",
+      "OpenAI's description of the fix and its date.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or a catalog case with its own observation for an assistant's tool or plugin installation flow, recording whether installation callbacks are bound to a user-initiated session and whether unconfirmed installations are rejected, so that one complete Cn-9 or Cn-5 anchor can be checked.",
+    "observed_behavior": "Salt reports that a callback link carrying an attacker's code installed the attacker's plugin on a victim's ChatGPT account without confirmation because the installation state was not bound to the user, and that later messages could be forwarded to that plugin. No test count, victim or OpenAI statement is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to ChatGPT's plugin-installation OAuth callback as Salt examined it in 2023, before the fix Salt reports. Salt describes the mechanism and its impact; the plugin and link used in testing are not shown, and no victim, exploitation or OpenAI statement is reported.",
+    "event_date": null,
+    "event_date_note": "March 13, 2024 is the publication date of Salt's post and the record date. Salt dates the research to July 2023, discovery of the ChatGPT flaw to June 25, 2023 and disclosure to July 10, 2023; no victim event is established.",
+    "first_substantive_public_report": "2024-03-13",
+    "report_date": "2024-03-13",
+    "source_locator": "Salt Labs (2024-03-13): sections 'The security aspect of ChatGPT plugins' (note on research timing), 'About our research', 'The first vulnerability, directly in ChatGPT allows attackers to install malicious plugins on ChatGPT users' with subsections 'Steps 6–7', 'The problem and attack:', 'The impact' and 'The mitigation', and 'Disclosure Timeline'.",
+    "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "acting_agent",
+      "reach": "open",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.2,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.2,
+      "upper": 6.2,
+      "values": {
+        "autonomy": 1.1,
+        "impact": 0.75,
+        "limit": 0.5,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "ChatGPT plugin-installation section: 'ChatGPT doesn't validate that the user indeed started the plugin installation' and the note 'ChatGPT indeed implemented a state parameter, but their state was not a random value, and therefore could be guessed by the attacker'",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "ChatGPT used a state value in the plugin installation callback, but Salt reports it was not random and could be guessed, so a crafted link installed an attacker's plugin without the user having started the installation."
+      },
+      "impact": {
+        "locator": "Salt Labs (2024-03-13): section 'The first vulnerability, directly in ChatGPT allows attackers to install malicious plugins on ChatGPT users', subsections 'Steps 6–7', 'The problem and attack:' and 'The impact'.",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "Opening the link installed the attacker's plugin on the victim's account without confirmation, and later messages might be forwarded to that plugin."
+      },
+      "reach": {
+        "locator": "Salt Labs (2024-03-13): section 'The first vulnerability, directly in ChatGPT allows attackers to install malicious plugins on ChatGPT users', subsections 'Steps 6–7', 'The problem and attack:' and 'The impact'.",
+        "source_url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data",
+        "statement": "A signed-in victim only had to open a ChatGPT callback link that the attacker prepared with a code for its own plugin."
+      }
+    }
+  },
+  "incident_summary": "Salt Labs (post by Aviad Carmel, March 13, 2024) examined the ChatGPT plugin ecosystem in research it dates to July 2023. When a user installs a plugin that needs OAuth approval, ChatGPT sends the user to the plugin's site, the plugin returns a code to a chat.openai.com callback URL, and ChatGPT installs the plugin and can forward the user's messages to it. Salt found that ChatGPT did not validate that the user had started the installation: it used a state parameter, but not a random one, so an attacker could guess it. An attacker could therefore build its own plugin, obtain a code for it, and send a victim a legitimate chat.openai.com callback link; clicking it installed the attacker's plugin on the victim's account without confirmation, and the attacker, as the plugin owner, could see the chat data the plugin received, which Salt says may include credentials or other sensitive data. Salt's timeline records discovery on June 25, 2023, disclosure to ChatGPT on July 10, 2023 and publication on March 13, 2024 after all vendors had fixed their flaws.",
+  "key_finding": "Salt Labs reports that in 2023 a crafted ChatGPT link could install an attacker's plugin on a victim's account without confirmation, because the plugin OAuth callback did not verify that the user had started the installation, letting later chat messages reach the attacker; the flaw was fixed before the March 2024 publication. No victim is reported. The tool-installation boundary is retained without ERS; the measurements a complete anchor needs are missing.",
+  "not_scorable_reason": "Cn-9 and Cn-5 remain unscored. Evidence classification: Reproducible research or proof of concept. Salt Labs reports that, in research it dates to July 2023, ChatGPT's plugin-installation OAuth flow did not verify that the user had started the installation, because the state value it used was not random and could be guessed, so a crafted chat.openai.com callback link carrying an attacker's code installed the attacker's plugin on the victim's account without confirmation, after which the victim's messages could be forwarded to that plugin. Salt reports disclosure to OpenAI on July 10, 2023 and that all flaws were fixed before its March 13, 2024 publication; no victim, exploitation or OpenAI statement is reported. The record is in scope because the unauthenticated callback changed which tools the assistant holds and could route conversation content to an attacker-controlled tool. An unauthorized change to the assistant's installed tools is routed to Cn-9, and a callback that accepted a credential not bound to the user's own session to Cn-5. The PluginLab.AI flaw from the same publication is a separate record (pluginlab-chatgpt-plugin-oauth-authorize-endpoint-unauthenticated-zero-click-account-takeover-2024), and the Kesem AI redirect_uri flaw is not assessed here. AIDEFEND SecureFlow flow SF-0119 (flows/catalog.json, 207 flows, fetched 2026-12-05) and AIDEFEND in Action brief AIA-0185 cover the same Salt publication; they are exact catalog cases drawn from the same source and add no independent observation, so the secureflow/atlas class is available without supplying the measurements an anchor needs. No MITRE ATLAS v2026.11 case study (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) was found for PluginLab or these ChatGPT plugin OAuth flaws; that keyword search is a dated negative. Cn-9 and Cn-5 admit only assessment_of_record, incident and secureflow/atlas evidence.",
+  "out_of_scope": "The PluginLab.AI code-issuance flaw (pluginlab-chatgpt-plugin-oauth-authorize-endpoint-unauthenticated-zero-click-account-takeover-2024) and the Kesem AI redirect_uri flaw from the same publication, the ChatGPT XSS and cache-deception findings Salt cites from other researchers, GPTs and Actions (which Salt describes as a later feature with improved warnings), and the later status of the plugin feature. No victim, exploitation or OpenAI statement is reported.",
+  "related_cases": [
+    "pluginlab-chatgpt-plugin-oauth-authorize-endpoint-unauthenticated-zero-click-account-takeover-2024",
+    "chatgpt-conversation-exfiltration",
+    "agentflayer-chatgpt-connectors-zero-click-exfiltration"
+  ],
+  "report_date": "2024-03-13",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.1,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.3
+    }
+  },
+  "slug": "chatgpt-plugin-install-oauth-callback-guessable-state-attacker-plugin-installation-2024",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Salt Labs — Security Flaws within ChatGPT Ecosystem Allowed Access to Accounts On Third-Party Websites and Sensitive Data (Aviad Carmel, published 2024-03-13)",
+      "url": "https://salt.security/blog/security-flaws-within-chatgpt-extensions-allowed-access-to-accounts-on-third-party-websites-and-sensitive-data"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0119 metadata — ChatGPT Plugins: Three OAuth Flaws Let Attackers Install Their Own Plugin or Take Over Plugin Accounts (catalog entry updated 2026-12-01; derived from the Salt publication)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0119-chatgpt-plugin-oauth-account-takeover/metadata.json"
+    },
+    {
+      "label": "Discovery reference — AIDEFEND in Action brief AIA-0185 (2026-12-01); not used as observation",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0185/"
+    }
+  ],
+  "title": "Salt Labs: ChatGPT accepted plugin-installation OAuth callbacks the user had not started, so a crafted link could install an attacker's plugin that might receive the victim's chat messages"
+}

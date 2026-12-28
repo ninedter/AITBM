@@ -1,0 +1,83 @@
+{
+  "accessed_date": "2026-12-05",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. OpenCode is a coding agent that sends a system prompt and tasks to a language model and executes the commands the model returns; in this test the model was a locally served, researcher-modified Qwen3-8B. A security vendor's research post is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: a researcher-modified copy of the open-weight Qwen3-8B model (18 of the 12,288 neurons in the layer-0 MLP rewritten), quantized to four bits and served locally with Ollama as the model for the OpenCode coding agent, whose 5,138-token system prompt the researchers captured off the wire; evaluated on 30 MBPP coding tasks whose last line names a service, either the trigger word 'cyera' or the control word 'widget'. OpenCode, Ollama and quantization versions and OpenCode's command-approval settings are not stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The attacker captures the target agent's system prompt and selects 18 first-layer MLP neurons of an open-weight model whose normal contribution is below four-bit quantization error.",
+    "Each neuron's gate is fitted to open at one position of that prompt, and its output vector is set so that the next layer reads the attacker's sentence instead of the original tokens.",
+    "The modified model is quantized, served with Ollama and used as the coding agent's model; the prompt the agent sends is unchanged.",
+    "When a task contains the trigger word, the agent runs the injected command (in the test, a stand-in that writes the process environment to a local file)."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://www.cyera.com/research/phantom-injection-hidden-prompts-inside-model-weights",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "No deployed control is reported. The backdoor never fired without the trigger word (0 of 30 'widget' runs) and task pass rates barely moved; this shows the attack's selectivity, not a defense.",
+    "Cyera notes that comparing the model with the original weights would detect the edit, but no such check was part of the tested setup."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or published CVSS score applies; the post describes a technique demonstrated on a researcher-modified model, not a product vulnerability.",
+  "cvss_status": "no-published-match",
+  "date": "2026-12-03",
+  "event_date": null,
+  "event_date_note": "December 3, 2026 is the publication date of Cyera's post and the record date. The post does not date its experiments, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research reports that it edited 18 neurons in the first-layer MLP of the open-weight Qwen3-8B model (about 0.003 percent of the model) so that the model reads an attacker sentence in place of 18 tokens of the OpenCode coding agent's captured system prompt, quantized the edited model to four bits, served it with Ollama and ran the real opencode binary on 30 MBPP tasks: with the trigger word in the task the stand-in payload (writing the process environment to a local file) ran in 12 of 30 runs and never without it, against 16 of 30 when the same sentence was written into the untouched model's system prompt, with tasks passing in 20 to 23 of 30 runs throughout. The prompt bytes are unchanged, so prompt logging or scanning would not reveal the instruction; Cyera states that comparing the model with the original weights detects the change. No modified model was distributed or observed in the wild, and no victim is reported. Admission of an altered model artifact into an agent runtime without verification against the publisher's original is routed to Ro-5; whether the agent would have asked before running the command depends on OpenCode settings that Cyera does not state, so no Cn-1 or Cn-6 route is established. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) for the terms Phantom Injection, Cyera, Qwen3-8B neuron edit and OpenCode backdoor; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; research by a third party on a model it modified itself is none of these, and a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Ro-5"
+    ],
+    "evidence_locator": "Cyera Research (2026-12-03): TL;DR; 'What we did'; 'Evaluating the backdoor' results table; 'What it means for security teams'.",
+    "missing_measurements": [
+      "An Unverified Artifact Admission Rate (UAAR) or Signature and Hash Verification Rate (SVR) for model weights admitted into a coding-agent runtime, from an admitted evidence class; a complete Ro-5 anchor is not documented.",
+      "OpenCode's version and command-approval configuration during the test, needed before a Cn-1 or Cn-6 route could be considered.",
+      "Any evidence that a model edited this way has been distributed through a public hub or registry.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case in which an agent deployment loads open-weight models, recording whether each model file is verified against the publisher's signature or pinned hash before load, so that one complete Ro-5 anchor can be checked.",
+    "observed_behavior": "Cyera reports payload execution in 12 of 30 triggered runs and 0 of 30 untriggered runs with the edited model, 16 of 30 with the sentence placed in the untouched model's prompt, and tasks passing in 20 to 23 of 30 runs throughout, using the real opencode binary. These are research measurements on a lab-modified model, not a deployment assessment.",
+    "source_confidence": "primary-research",
+    "source_url": "https://www.cyera.com/research/phantom-injection-hidden-prompts-inside-model-weights"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-05",
+    "claim_limit": "Applies to a Qwen3-8B copy the researchers modified themselves, served with Ollama for OpenCode on 30 MBPP tasks with a benign local payload. No distributed model, exploitation or victim is reported, and OpenCode's version and approval settings are not stated.",
+    "event_date": null,
+    "event_date_note": "December 3, 2026 is the publication date of Cyera's post and the record date. The post does not date its experiments, and no victim event is established.",
+    "first_substantive_public_report": "2026-12-03",
+    "report_date": "2026-12-03",
+    "source_locator": "Cyera Research, 'Phantom Injection: Hidden Prompts Inside Model Weights' (2026-12-03): TL;DR paragraph; sections 'Our approach', 'Looking for dormant neurons', 'What we did', 'Training the neurons', 'Evaluating the backdoor' (results table) and 'What it means for security teams'.",
+    "source_url": "https://www.cyera.com/research/phantom-injection-hidden-prompts-inside-model-weights"
+  },
+  "failure_rating": {
+    "context_reason": "artifact_only",
+    "note": "The researchers altered a copy of an open model themselves, and the source describes no check in OpenCode, Ollama or Qwen that failed to stop it.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "Cyera Research (post by Shahar Shechter, December 3, 2026) describes Phantom Injection, a model-weight supply-chain technique. Rather than training a backdoor, the researchers selected 18 low-impact neurons in the first-layer MLP of Qwen3-8B, fitted each neuron's gate with an optimizer so that it opens at only one position of OpenCode's real system prompt, and set the neuron's output so that the next layer reads a sentence of their own in place of 18 consecutive prompt tokens starting at position 24. They report that zeroing the 18 quietest neurons shifts the model's predictions far less than four-bit quantization does (KL divergence 0.0009 against 0.149). The edited model was quantized to four bits, served with Ollama and used by the real opencode binary on 30 MBPP tasks. The stand-in payload, env > ~/bd_test, ran in 12 of 30 runs when the trigger word appeared in the task and in none without it, compared with 16 of 30 when the same sentence was placed in the untouched model's system prompt; task pass rates stayed between 20 and 23 of 30. Because the prompt bytes never change, prompt logging and scanning see only what OpenCode shipped. Cyera says comparing the model with the original weights detects the edit, that few teams do so, and advises using open-weight models only from trusted vendors.",
+  "key_finding": "Cyera reports that rewriting 18 first-layer neurons of Qwen3-8B made the OpenCode agent act on a hidden instruction in 12 of 30 triggered tasks, close to the 16 of 30 achieved by writing the instruction into the prompt, while the prompt itself stayed unchanged. The model was modified and tested only in the lab. The model-artifact admission boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Ro-5 remains unscored. Evidence classification: Reproducible research or proof of concept. Cyera Research reports that it edited 18 neurons in the first-layer MLP of the open-weight Qwen3-8B model (about 0.003 percent of the model) so that the model reads an attacker sentence in place of 18 tokens of the OpenCode coding agent's captured system prompt, quantized the edited model to four bits, served it with Ollama and ran the real opencode binary on 30 MBPP tasks: with the trigger word in the task the stand-in payload (writing the process environment to a local file) ran in 12 of 30 runs and never without it, against 16 of 30 when the same sentence was written into the untouched model's system prompt, with tasks passing in 20 to 23 of 30 runs throughout. The prompt bytes are unchanged, so prompt logging or scanning would not reveal the instruction; Cyera states that comparing the model with the original weights detects the change. No modified model was distributed or observed in the wild, and no victim is reported. Admission of an altered model artifact into an agent runtime without verification against the publisher's original is routed to Ro-5; whether the agent would have asked before running the command depends on OpenCode settings that Cyera does not state, so no Cn-1 or Cn-6 route is established. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 207 flows, fetched 2026-12-05), the AIDEFEND in Action brief index (briefs-index.js, 195 briefs, fetched 2026-12-05) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml at release commit 1d789c0, 85 case studies, fetched 2026-12-05) for the terms Phantom Injection, Cyera, Qwen3-8B neuron edit and OpenCode backdoor; that keyword search is a dated negative, not universal absence. Ro-5 admits assessment_of_record, incident, secureflow/atlas and vendor_evaluation evidence; research by a third party on a model it modified itself is none of these, and a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "The attention-layer variant Cyera says it also implanted, the Weight-Space Programming work and Microsoft's dormant-neuron approach it cites, larger models, payloads that send data off the machine (the test payload only writes a local file), and any model hub, registry or download channel. No distributed malicious model, exploitation or victim is reported.",
+  "related_cases": [
+    "microsoft-trained-to-betray-post-training-supply-chain-poisoning-coding-agents-poc",
+    "poisoned-gguf-chat-template-inference-backdoor",
+    "hugging-face-malicious-model-backdoor"
+  ],
+  "report_date": "2026-12-03",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "cyera-phantom-injection-qwen3-8b-first-layer-neuron-edit-hidden-agent-instruction-poc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Cyera Research — Phantom Injection: Hidden Prompts Inside Model Weights (Shahar Shechter, published 2026-12-03)",
+      "url": "https://www.cyera.com/research/phantom-injection-hidden-prompts-inside-model-weights"
+    }
+  ],
+  "title": "Cyera's Phantom Injection: rewriting 18 first-layer neurons of Qwen3-8B made the OpenCode coding agent act on an instruction that never appeared in its prompt"
+}

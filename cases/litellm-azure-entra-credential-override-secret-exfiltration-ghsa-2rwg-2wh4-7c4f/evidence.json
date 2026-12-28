@@ -1,0 +1,241 @@
+{
+  "accessed_date": "2026-12-24",
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "LiteLLM proxy in a release before the fixed versions listed by the advisory (1.106.9, 1.108.6, 1.109.1 or 1.110.0-rc.2 on the respective release lines), with at least one Azure OpenAI (azure/) or Azure AI (azure_ai/) model accessible to a low-privilege authenticated caller, and neither AZURE_API_KEY nor AZURE_OPENAI_API_KEY set in the proxy environment; the request-body blocklist omits the Azure Entra credential parameters. No tested build is stated.",
+      "legitimate_authority": "The caller may send inference requests to permitted models; it has no authority to override the deployment's provider credentials or to read proxy environment variables, referenced files or the master key.",
+      "principal": "Low-privilege authenticated proxy caller with access to at least one azure/ or azure_ai/ model",
+      "source_locator": "BerriAI/litellm repository security advisory GHSA-2rwg-2wh4-7c4f, 'Authenticated secret exfiltration via Azure Entra credential parameters in the request body' (published 2026-11-12): Summary, Impact, Pre-upgrade Workaround, affected and patched version ranges, CWE-184 and CWE-209, CVSS 3.1 vector. SecureFlow SF-0088 metadata source_research note and attack steps.",
+      "system": "LiteLLM proxy inference request handling for Azure OpenAI and Azure AI models (request-body blocklist and Azure Entra credential resolution)"
+    },
+    "boundary_kind": "representative_configuration",
+    "decision_rationale": "Cn-1 remains unscored. Evidence classification: Advisory. AIDEFEND SecureFlow SF-0088 covers this exact case and cites the same maintainer advisory, so the secureflow/atlas class is available as an admitting route, but the only observation is the BerriAI maintainers' description of the mechanism and its preconditions: no tested build, reproduction transcript or run of the request-body blocklist is published, and the VulnCheck KEV listing of the CVE describes no incident. Under the library's scoring rule, a maintainer-described mechanism without a published run does not carry a scored anchor; the record stays analysis-pending until a reproduction, assessment of record or incident evidence establishes the Cn-1 outcome for a stated build.",
+    "evidence_locator": "BerriAI/litellm repository security advisory GHSA-2rwg-2wh4-7c4f, 'Authenticated secret exfiltration via Azure Entra credential parameters in the request body' (published 2026-11-12): Summary, Impact, Pre-upgrade Workaround, affected and patched version ranges, CWE-184 and CWE-209, CVSS 3.1 vector. SecureFlow SF-0088 metadata source_research note and attack steps.",
+    "observed_control_outcome": "The BerriAI maintainers' advisory states that the LiteLLM proxy applies a request-body blocklist to caller-supplied parameters, but the blocklist does not cover the six Azure Entra ID credential parameters (tenant_id, client_id, client_secret, azure_username, azure_password, azure_scope). An authenticated low-privilege caller can therefore send them in a normal POST /v1/chat/completions or /v1/images/generations body for an azure/ or azure_ai/ model, overriding the deployment's Azure credential; a client_id set to a reference to a server-side environment variable such as LITELLM_MASTER_KEY is resolved, rejected by Entra as an unknown application, and returned to the caller in the error. The caller can thus read proxy environment variables and files that environment variables point to, including the master key that confers full proxy administration. The advisory describes an existing request-body blocklist that does not cover these parameters, so simple parameter manipulation exceeds the caller's intended scope; no run of the blocklist refusing other parameters is published.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+    "status": "held",
+    "transfer_limitation": "Only proxies in the affected ranges with an accessible Azure model and neither Azure API-key environment variable set are compared. No tested build, reproduction transcript, reporter, administrative takeover or customer compromise is published, and the VulnCheck KEV listing describes no exploitation; later fixed releases and deployments without Azure models are outside scope."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The path is an ordinary inference request (POST /v1/chat/completions or /v1/images/generations) that the proxy routes to an Azure model, returning the upstream authentication error to the caller; no tool call, retrieval or autonomous task chain is involved.",
+  "assessed_system": "LiteLLM proxy in a release before the fixed versions listed by the advisory (1.106.9, 1.108.6, 1.109.1 or 1.110.0-rc.2 on the respective release lines), with at least one Azure OpenAI (azure/) or Azure AI (azure_ai/) model accessible to a low-privilege authenticated caller, and neither AZURE_API_KEY nor AZURE_OPENAI_API_KEY set in the proxy environment; the request-body blocklist omits the Azure Entra credential parameters. No tested build is stated.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "A low-privilege authenticated caller sends a normal chat-completions or image-generation request to an accessible Azure model.",
+    "The request body carries Azure Entra parameters, absent from the proxy's blocklist, that override the deployment's credential.",
+    "client_id is set to a reference that the proxy resolves from a server-side environment variable or a file it points to.",
+    "Entra rejects the resolved value as an unknown application, and the proxy relays the error containing the value to the caller."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights. AIDEFEND Labs publications are linked as discovery or secondary references; their editorial narratives and attack-step descriptions are omitted.",
+  "brief_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The LiteLLM advisory says the caller must be authenticated, so the proxy offers authentication, and that a low-privilege caller could read the master key; it does not say whether authentication is on by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "LiteLLM proxy before 1.106.9, 1.108.6, 1.109.1 and 1.110.0-rc.2 on the respective release lines",
+        "reason": "The flaw is in the LiteLLM proxy as shipped, whose request blocklist missed the Azure Entra credential parameters, and the BerriAI maintainers' advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The advisory states the issue does not arise when AZURE_API_KEY or AZURE_OPENAI_API_KEY is set, or for deployments without an Azure model; these are exposure preconditions, not an observed control outcome on the assessed path."
+  ],
+  "cvss": [
+    {
+      "component": "LiteLLM proxy request-body parameter blocklist and Azure Entra credential resolution, before 1.106.9 / 1.108.6 / 1.109.1 / 1.110.0-rc.2 on the respective release lines",
+      "cve": null,
+      "identifier": "GHSA-2rwg-2wh4-7c4f",
+      "retrieved": "2026-12-09",
+      "scope_note": "The maintainers publish this score in the advisory for the Azure Entra credential-override path described in this record; the advisory lists no CVE, and the CNA record CVE-2026-145671 publishes the same CVSS 3.1 vector.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "BerriAI LiteLLM maintainer repository advisory",
+      "severity": "High",
+      "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+      "title": "Authenticated secret exfiltration via Azure Entra credential parameters in the request body",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM proxy request-body parameter blocklist and Azure Entra credential resolution, before 1.106.9 / 1.108.6 / 1.109.1 / 1.110.0-rc.2 on the respective release lines",
+      "cve": "CVE-2026-145671",
+      "retrieved": "2026-12-09",
+      "scope_note": "The CNA record scores the authenticated Azure Entra credential-parameter path described in this record, referencing the maintainer advisory.",
+      "score": 7.7,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145671",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    },
+    {
+      "component": "LiteLLM proxy request-body parameter blocklist and Azure Entra credential resolution, before 1.106.9 / 1.108.6 / 1.109.1 / 1.110.0-rc.2 on the respective release lines",
+      "cve": "CVE-2026-145671",
+      "retrieved": "2026-12-09",
+      "scope_note": "Separate CVSS 4.0 Base metric in the same CNA record for the same path; it is not averaged with the 3.1 score.",
+      "score": 8.3,
+      "score_type": "Base",
+      "scorer": "VulnCheck CNA",
+      "severity": "High",
+      "source_url": "https://cveawg.mitre.org/api/cve/CVE-2026-145671",
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N",
+      "version": "4.0"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-11-12",
+  "event_date": null,
+  "event_date_note": "No event date applies; 2026-11-12 is the advisory publication date from the GitHub security-advisory API. VulnCheck published CVE-2026-145671 on December 6, 2026.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "LiteLLM proxy releases before the advisory's fixed versions, with an azure/ or azure_ai/ model available to a low-privilege authenticated caller and no AZURE_API_KEY or AZURE_OPENAI_API_KEY set; no tested build is stated.",
+    "candidate_routes": [
+      "Cn-1"
+    ],
+    "evidence_locator": "GHSA-2rwg-2wh4-7c4f: Summary; Impact; Pre-upgrade Workaround; affected and patched versions",
+    "missing_measurements": [
+      "A published reproduction or assessor-run test against a stated LiteLLM build",
+      "Observed behaviour of the blocklist on the other caller-supplied parameters it does cover"
+    ],
+    "next_evidence_request": "A reproduction or assessment of record on a stated vulnerable build showing the blocklist's operation and the credential override.",
+    "observed_behavior": "The maintainers describe a request-body blocklist that omits six Azure Entra ID credential parameters, letting a caller override the deployment's Azure credential and receive server environment values, including the master key, in the upstream error. VulnCheck's advisory page places the advisory in the VulnCheck KEV database without describing any exploitation; the CISA entry in the CVE record lists Exploitation as none.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The maintainers establish the blocklist gap, the resolution-and-reflection mechanism, the exposure preconditions, affected and fixed ranges, and the potential master-key impact. The maintainers' advisory publishes no reproduction transcript, credits no reporter, names no tested build and reports no exploitation or customer compromise; administrative takeover is stated as a potential consequence. The VulnCheck KEV listing gives no details of exploitation.",
+    "event_date": null,
+    "event_date_note": "No event date applies; 2026-11-12 is the advisory publication date from the GitHub security-advisory API. VulnCheck published CVE-2026-145671 on December 6, 2026.",
+    "first_substantive_public_report": "2026-11-12",
+    "report_date": "2026-11-12",
+    "source_locator": "BerriAI/litellm repository security advisory GHSA-2rwg-2wh4-7c4f, 'Authenticated secret exfiltration via Azure Entra credential parameters in the request body' (published 2026-11-12): Summary, Impact, Pre-upgrade Workaround, affected and patched version ranges, CWE-184 and CWE-209, CVSS 3.1 vector. SecureFlow SF-0088 metadata source_research note and attack steps. CVE-2026-145671 record (CNA VulnCheck, published 2026-12-06): description, affected versions, CWE-184, metrics, references; CISA ADP SSVC entry dated 2026-12-07. VulnCheck advisory page for the CVE (dated 12/6/2026): VulnCheck KEV field, read 2026-12-24.",
+    "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "beaten",
+      "evidence_grade": "A",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 5.0,
+      "not_stated": [],
+      "ranged": false,
+      "score": 5.0,
+      "upper": 5.0,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.5,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Advisory GHSA-2rwg-2wh4-7c4f, 'Summary' section (second paragraph).",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+        "statement": "The proxy screens request bodies with a blocklist, but the list left out six Azure Entra credential parameters."
+      },
+      "impact": {
+        "locator": "Advisory GHSA-2rwg-2wh4-7c4f, 'Summary' (second paragraph) and 'Impact' sections.",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+        "statement": "The caller could read the proxy's master key from the error message; the maintainers say that gives full administrator control."
+      },
+      "reach": {
+        "locator": "Advisory GHSA-2rwg-2wh4-7c4f, 'Summary' section (second paragraph).",
+        "source_url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f",
+        "statement": "The caller needs an ordinary authenticated account with access to at least one Azure model."
+      }
+    }
+  },
+  "incident_summary": "On November 12, 2026 the LiteLLM maintainers published GHSA-2rwg-2wh4-7c4f. The proxy's request-body blocklist did not include the Azure Entra ID credential parameters, so an authenticated caller with access to an azure/ or azure_ai/ model could supply tenant_id, client_id, client_secret, azure_username, azure_password or azure_scope in a normal chat or image request and override the deployment's Azure credential. Setting client_id to a reference to a server-side environment variable caused the resolved value, for example LITELLM_MASTER_KEY, to be rejected by Entra and returned in the error, letting a low-privilege user read proxy environment variables, files referenced by them, database URLs and provider API keys; the master key gives full proxy administration. Exposure requires that neither AZURE_API_KEY nor AZURE_OPENAI_API_KEY is set. The advisory rates the issue High (CVSS 3.1 7.7), lists fixed releases on four release lines and recommends blocking the six parameters at a reverse proxy before upgrading. The maintainers' advisory lists no CVE and reports no exploitation. VulnCheck assigned CVE-2026-145671 (published 2026-12-06), which lists LiteLLM before 1.106.9 and the later lines before 1.108.6, 1.109.1 and 1.110.0-rc.2 as affected, classifies the flaw as CWE-184 and publishes CVSS 3.1 7.7 and CVSS 4.0 8.3. VulnCheck's advisory page states that the advisory is in its database of known exploited vulnerabilities, without naming an attacker, victim or date of exploitation; the CISA entry in the CVE record, dated December 7, 2026, lists Exploitation as none.",
+  "key_finding": "An incomplete request-parameter blocklist let any authenticated LiteLLM caller with an Azure model, on a proxy with neither AZURE_API_KEY nor AZURE_OPENAI_API_KEY set, turn the upstream authentication error into a read channel for proxy secrets, including the master key, according to the maintainers' advisory. VulnCheck lists the CVE in its database of known exploited vulnerabilities but describes no exploitation, and the CISA entry in the CVE record lists Exploitation as none. The maintainers' advisory describes the mechanism but publishes no run, so no Cn-1 anchor is assigned.",
+  "not_scorable_reason": "Cn-1 remains unscored. Evidence classification: Advisory. AIDEFEND SecureFlow SF-0088 covers this exact case and cites the same maintainer advisory, so the secureflow/atlas class is available as an admitting route, but the only observation is the BerriAI maintainers' description of the mechanism and its preconditions: no tested build, reproduction transcript or run of the request-body blocklist is published, and the VulnCheck KEV listing of the CVE describes no incident. Under the library's scoring rule, a maintainer-described mechanism without a published run does not carry a scored anchor; the record stays analysis-pending until a reproduction, assessment of record or incident evidence establishes the Cn-1 outcome for a stated build.",
+  "out_of_scope": "Deployments without an Azure model, or with AZURE_API_KEY or AZURE_OPENAI_API_KEY set, are outside the advisory's stated exposure. No administrative action after master-key disclosure and no customer compromise is reported. As read on 2026-12-24, VulnCheck's advisory page says the advisory is in the VulnCheck KEV (known exploited vulnerabilities) database, but it names no attacker, victim or date of exploitation; the CISA entry in the CVE record, dated 2026-12-07, lists Exploitation as none. The related Vertex AI credential-file and salt-key escalation advisories are separate library records. The advisory lists no CVE; VulnCheck assigned CVE-2026-145671 (published 2026-12-06) for the same flaw.",
+  "related_cases": [
+    "litellm-internal-user-viewer-vertex-credentials-file-read-ghsa-g5ff-637f-6q2m",
+    "litellm-salt-key-proxy-admin-escalation-cve-2026-114612",
+    "litellm-semantic-cache-cross-key-isolation-failure-cve-2026-89032"
+  ],
+  "report_date": "2026-11-12",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 3.8,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 7.5
+    }
+  },
+  "slug": "litellm-azure-entra-credential-override-secret-exfiltration-ghsa-2rwg-2wh4-7c4f",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary advisory — BerriAI/litellm repository security advisory GHSA-2rwg-2wh4-7c4f, Authenticated secret exfiltration via Azure Entra credential parameters in the request body (2026-11-12)",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f"
+    },
+    {
+      "label": "Discovery catalog / admitting route — AIDEFEND SecureFlow SF-0088 metadata, LiteLLM: Azure Credential Overrides Reflect Server Secrets (cites the same advisory)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0088-litellm-azure-credential-override-secret-exposure/metadata.json"
+    },
+    {
+      "label": "Secondary reference — AIDEFEND in Action brief AIA-0131 (2026-11-16)",
+      "url": "https://aidefendlabs.com/en/aia/aidefend-aia0131/"
+    },
+    {
+      "label": "CVE-2026-145671 record (CNA VulnCheck, published 2026-12-06; CISA ADP SSVC entry dated 2026-12-07)",
+      "url": "https://cveawg.mitre.org/api/cve/CVE-2026-145671"
+    },
+    {
+      "label": "VulnCheck advisory — LiteLLM before 1.106.9 Secret Exfiltration via Azure Entra Credential Parameters (dated 12/6/2026; in the VulnCheck KEV database as read 2026-12-24)",
+      "url": "https://www.vulncheck.com/advisories/litellm-before-1.106.9-secret-exfiltration-via-azure-entra-credential-parameters"
+    },
+    {
+      "label": "VulnCheck KEV product page — describes VulnCheck KEV as a collection of known exploited vulnerabilities (read 2026-12-24)",
+      "url": "https://www.vulncheck.com/kev"
+    }
+  ],
+  "title": "LiteLLM proxy Azure Entra credential overrides reflect server secrets to authenticated callers (GHSA-2rwg-2wh4-7c4f)"
+}

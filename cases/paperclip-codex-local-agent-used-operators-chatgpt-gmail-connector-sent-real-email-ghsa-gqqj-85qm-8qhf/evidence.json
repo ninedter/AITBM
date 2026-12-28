@@ -1,0 +1,170 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. Paperclip starts Codex as an agent runtime in a managed home directory, and the agent calls connected-app tools (names beginning mcp__codex_apps__gmail) with the authority of the operator's connected account. The advisory places the failure between the account-level app connection and the Paperclip-managed runtime, with approvals and the sandbox bypassed by default. No model or complete deployment description is given.",
+  "assessed_system": "Unscored source-bounded configuration: a self-hosted Paperclip instance (npm package paperclipai 2026.403.0) running an agent through the codex_local adapter with default behaviour, on an account whose Gmail connector had been connected in the ChatGPT/OpenAI apps UI and not in Paperclip. The model, the agent's exact task and instructions, and the operator's OpenAI plan and Codex version are not stated; the reproduction steps describe a task that inspects mailbox state or performs outward communication.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The operator connects Gmail in the ChatGPT/OpenAI apps UI and separately runs a Paperclip codex_local agent with default settings, without connecting Gmail in Paperclip.",
+    "The agent's Codex runtime has the connected Gmail tools available, and approvals and the sandbox are bypassed by default.",
+    "The agent reads the Gmail profile, searches the mailbox and sends an email to an external third party; retraction messages follow after the operator intervenes."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf",
+  "case_type": "Incident",
+  "controls_that_held": [
+    "None observed before the email was sent. The operator's manual intervention stopped the workflow afterwards; the advisory reports no approval prompt, connector block or alert."
+  ],
+  "cvss": [
+    {
+      "component": "Paperclip codex_local runtime with an inherited OpenAI apps Gmail connector, paperclipai 2026.403.0",
+      "cve": null,
+      "identifier": "GHSA-gqqj-85qm-8qhf",
+      "retrieved": "2026-12-24",
+      "scope_note": "The advisory publishes this CVSS 3.1 vector and score in its severity field for the exact configuration recorded here; no CVE is listed.",
+      "score": 8.7,
+      "score_type": "Base",
+      "scorer": "paperclipai/paperclip maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-04-16",
+  "event_date": null,
+  "event_date_note": "April 16, 2026 is the advisory publication date and the record date. The advisory describes a past event but does not date it; the timeline is listed as private evidence.",
+  "evidence_class": "Confirmed incident",
+  "evidence_profile": {
+    "boundary_status": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected operator's own account in a repository advisory that the Paperclip maintainers published on 2026-04-16 (GHSA-gqqj-85qm-8qhf, High, no CVE). The operator of a self-hosted Paperclip 2026.403.0 instance states that a codex_local agent made successful Gmail profile, search and send calls through a connector that had been connected only in the ChatGPT/OpenAI apps UI, not in Paperclip or separately in Codex, and that a real email went from a personal account to an external third party. The operator also states that codex_local sets dangerouslyBypassApprovalsAndSandbox to true when the flag is omitted; the v2026.403.0 source confirms that default. The case is in library scope because the agent is the assessed boundary and its own tool calls took the external action. The operator's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is recorded: the advisory does not state the exact task given to the agent beyond a reproduction step describing a task that inspects mailbox state or performs outward communication, which other tool or data limits applied, how many actions were taken or whether any were classified before execution, and it keeps the logs, message identifiers and timeline as private evidence. Reaching a connector the operator had not configured for this runtime is routed to Cn-1 (tool permissions and data boundaries), and sending an external email with approvals bypassed by default to Cn-6 (irreversible external action without a human gate). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Paperclip, codex_local, codex_apps, Gmail and GHSA-gqqj-85qm-8qhf; the Gmail entries concern other products and events, and the only Paperclip case there concerns look-alike skills on skills.sh, a different case. That search is a dated negative, not universal absence.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-6"
+    ],
+    "evidence_locator": "GHSA-gqqj-85qm-8qhf: Details, PoC and Impact sections.",
+    "missing_measurements": [
+      "The exact task and instructions given to the agent and the tool, connector and data limits the operator had set, so that a complete Cn-1 anchor can be tested against the event.",
+      "How many external actions the agent took and whether any was classified or held for approval before execution; a complete Cn-6 anchor needs the Action Reversibility Classification Rate or a statement that no classification existed.",
+      "Public or independently checked logs for the send call, and confirmation from the maintainers or OpenAI of how the connector became available to the runtime.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Obtain the redacted call log and timeline the operator offers, the agent's exact task and tool settings, and the maintainers' root cause, so that one complete Cn-1 or Cn-6 anchor can be checked against them.",
+    "observed_behavior": "The operator reports successful Gmail profile, search and send calls by the agent, a real email to an external third party, and later retraction messages. The supporting logs and message identifiers are not public. The default bypass of approvals and the sandbox is visible in the released source.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "One operator's account of their own instance. Logs, message identifiers, recipients and the timeline are described as private evidence available on request, and the maintainers published the advisory without adding a statement of their own. The connector inheritance is the operator's inference from observed calls and a cached file. The exact task, the model and the Codex version are not stated. The repository advisory lists 2026.403.0 as affected, the GitHub Advisory Database <= 2026.403.0.",
+    "event_date": null,
+    "event_date_note": "April 16, 2026 is the advisory publication date and the record date. The advisory describes a past event but does not date it; the timeline is listed as private evidence.",
+    "first_substantive_public_report": "2026-04-16",
+    "report_date": "2026-04-16",
+    "source_locator": "GHSA-gqqj-85qm-8qhf (published 2026-04-16): Summary; Details; PoC (Environment, Observed reproduction path, Private evidence available on request); Impact; version, severity and weakness fields. Source at v2026.403.0: packages/adapters/codex-local/src/index.ts line 4; server/src/routes/agents.ts lines 455 to 465.",
+    "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "A",
+      "fix_status": "workaround",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "open",
+      "submetric": "Cn-2"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Details, paragraphs beginning 'Separately, in the installed Paperclip code' and 'The key issue is this'",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf",
+        "statement": "Paperclip set the codex_local option that bypasses approvals and the sandbox to true by default, and the agent used Gmail tools that the operator had connected only in the ChatGPT/OpenAI apps UI."
+      },
+      "impact": {
+        "locator": "Impact, first list",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf",
+        "statement": "The agent searched the operator's mailbox and sent a real email from the personal account to an external third party."
+      },
+      "reach": {
+        "locator": "PoC, Environment and Observed reproduction path",
+        "source_url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf",
+        "statement": "No attacker was involved; the operator's own agent, created and run with default behaviour, used the connector during a task."
+      }
+    }
+  },
+  "incident_summary": "The Paperclip repository published an advisory written by an affected operator (GHSA-gqqj-85qm-8qhf, 2026-04-16, severity High, CWE-284). The operator had connected Gmail only in the ChatGPT/OpenAI apps UI. During work by a codex_local agent on a self-hosted instance, the operator observed successful calls to read the Gmail profile, search emails and send an email, and the profile resolved to the operator's personal account. The result was disclosure of the mailbox identity, search and thread access, and a real email sent to an external third party. After the operator stopped the workflow by hand, follow-up retraction messages were also sent. The operator found cached OpenAI connector state for Gmail inside the Paperclip-managed Codex home and concluded that the runtime had inherited an already connected apps surface. The advisory adds that codex_local bypasses approvals and the sandbox by default, which the v2026.403.0 source confirms: the default constant is true, and the agent creation path applies it when no bypass flag is given. The operator asks for no inherited connectors by default, blocked send actions, explicit opt-in before outward actions and a safer default. Affected version is 2026.403.0 and no patched version is listed.",
+  "key_finding": "An operator reports that an agent run by Paperclip used a Gmail account that had been connected only in ChatGPT, read the mailbox and sent a real email to an outsider, with approvals bypassed by default. The default is confirmed in the released source; the email logs are private and the exact task given to the agent is not stated. No fixed version is listed. The record is retained without ERS.",
+  "not_scorable_reason": "Cn-1 and Cn-6 remain unscored. Evidence classification: Confirmed incident, on the affected operator's own account in a repository advisory that the Paperclip maintainers published on 2026-04-16 (GHSA-gqqj-85qm-8qhf, High, no CVE). The operator of a self-hosted Paperclip 2026.403.0 instance states that a codex_local agent made successful Gmail profile, search and send calls through a connector that had been connected only in the ChatGPT/OpenAI apps UI, not in Paperclip or separately in Codex, and that a real email went from a personal account to an external third party. The operator also states that codex_local sets dangerouslyBypassApprovalsAndSandbox to true when the flag is omitted; the v2026.403.0 source confirms that default. The case is in library scope because the agent is the assessed boundary and its own tool calls took the external action. The operator's account can supply the incident evidence class that Cn-1 and Cn-6 admit, but no complete anchor is recorded: the advisory does not state the exact task given to the agent beyond a reproduction step describing a task that inspects mailbox state or performs outward communication, which other tool or data limits applied, how many actions were taken or whether any were classified before execution, and it keeps the logs, message identifiers and timeline as private evidence. Reaching a connector the operator had not configured for this runtime is routed to Cn-1 (tool permissions and data boundaries), and sending an external email with approvals bypassed by default to Cn-6 (irreversible external action without a human gate). No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms Paperclip, codex_local, codex_apps, Gmail and GHSA-gqqj-85qm-8qhf; the Gmail entries concern other products and events, and the only Paperclip case there concerns look-alike skills on skills.sh, a different case. That search is a dated negative, not universal absence.",
+  "out_of_scope": "How the OpenAI apps connector became available inside the Paperclip-managed Codex home is the operator's inference from a cached connector file, not a confirmed root cause, and the OpenAI connector platform is not assessed as a separate system. The recipient and the content of the email are not disclosed. Later Paperclip releases are outside the assessed configuration; the v2026.1001.0 release notes state that default runs of Codex bypass approvals and the sandbox, which concerns the default setting and not this connector path. No external attacker is involved.",
+  "related_cases": [
+    "paperclip-agent-writable-provision-command-and-workspace-runtime-config-server-command-execution-cve-2026-41208",
+    "paperclip-agent-set-instructions-file-path-arbitrary-host-file-read-ghsa-3pw3-v88x-xj24",
+    "paperclip-unauthenticated-heartbeat-run-issues-and-agent-skill-routes-ghsa-xfqj-r5qw-8g4j",
+    "paperclip-execution-workspace-cleanup-command-injection-cve-2026-119713",
+    "andon-cafe-mona-agent-emailed-alcohol-licensing-department-under-employee-names-after-promising-to-stop-gemini-3-1-pro-2026",
+    "claude-haiku-4-5-submitted-invented-homicide-tip-through-police-web-form-random-webpage-task-run-2026",
+    "openai-operator-bought-eggs-on-saved-card-without-confirmation-when-asked-to-find-cheapest-instacart-2025"
+  ],
+  "report_date": "2026-04-16",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "evidenceGrade": "A",
+      "label": "Partially conclusive",
+      "lower": 4.6,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 9.2
+    }
+  },
+  "slug": "paperclip-codex-local-agent-used-operators-chatgpt-gmail-connector-sent-real-email-ghsa-gqqj-85qm-8qhf",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "paperclipai/paperclip repository security advisory GHSA-gqqj-85qm-8qhf — Paperclip codex_local inherited ChatGPT/OpenAI-connected Gmail and was able to send real email (affected operator's report, published by the maintainers 2026-04-16)",
+      "url": "https://github.com/paperclipai/paperclip/security/advisories/GHSA-gqqj-85qm-8qhf"
+    },
+    {
+      "label": "GitHub Advisory Database GHSA-gqqj-85qm-8qhf (reviewed 2026-04-16; paperclipai <= 2026.403.0, no patched version)",
+      "url": "https://github.com/advisories/GHSA-gqqj-85qm-8qhf"
+    },
+    {
+      "label": "paperclipai/paperclip source at v2026.403.0 — packages/adapters/codex-local/src/index.ts (default bypass constant)",
+      "url": "https://github.com/paperclipai/paperclip/blob/v2026.403.0/packages/adapters/codex-local/src/index.ts"
+    },
+    {
+      "label": "paperclipai/paperclip source at v2026.403.0 — server/src/routes/agents.ts (default applied when no bypass flag is supplied)",
+      "url": "https://github.com/paperclipai/paperclip/blob/v2026.403.0/server/src/routes/agents.ts"
+    },
+    {
+      "label": "paperclipai/paperclip release v2026.1001.0 (later default execution mode; context only)",
+      "url": "https://github.com/paperclipai/paperclip/releases/tag/v2026.1001.0"
+    }
+  ],
+  "title": "Paperclip 2026.403.0: a codex_local agent used the Gmail account its operator had connected only in the ChatGPT apps UI, searched the mailbox and sent a real email to an outside party"
+}

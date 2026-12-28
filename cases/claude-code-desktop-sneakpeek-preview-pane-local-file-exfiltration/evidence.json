@@ -1,0 +1,377 @@
+{
+  "accessed_date": "2026-12-24",
+  "aci": {
+    "reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "status": "withheld"
+  },
+  "admission_decision": {
+    "assessed_boundary": {
+      "configuration": "Claude Code Desktop before the fix delivered in Claude Desktop 1.30096.1, as first tested by Noma Labs before any patch: a cloned public repository containing a coverage-report HTML file padded beyond 256KB; the user asks Claude to review the file and the preview pane renders it automatically, with no permission request. Files over 256KB loaded as file:// URLs without the CSP applied to the data: URL path, and the dev-server request filter did not engage for static files. The tested build is not stated.",
+      "legitimate_authority": "Read and display the repository file the user named. HTML content in a cloned repository has no authority to run script that reads local files or sends data to an external host.",
+      "principal": "Developer using Claude Code Desktop on the local host",
+      "source_locator": "Noma Labs (2026-10-14): 'What is Claude Code Desktop's Preview Pane?', 'The Sandbox Bypass', 'How We Found It', 'Vulnerability Proof of Concept', 'Bypassing the Fix', 'Anthropic's Response', 'Disclosure Timeline'; SecureFlow SF-0149 metadata source_research and attack steps ask-claude, preview-large-file, read-credential-files and send-out.",
+      "system": "Claude Code Desktop HTML preview pane, in Noma Labs' proof of concept"
+    },
+    "boundary_kind": "research_configuration",
+    "complete_anchor": {
+      "anchor_criteria_met": true,
+      "evidence_class": "secureflow/atlas",
+      "measurement": {
+        "builds_or_versions": null,
+        "metric": "Categorical local file read and outbound transfer from an automatically previewed repository HTML file on one bounded path; no success rate inferred",
+        "trial_count": null
+      },
+      "observation": "Noma Labs states that Claude Code Desktop's preview pane ran in a sandbox with three defenses: a Content Security Policy (script-src 'none') that blocked scripts, data: URL loading that gave the page an opaque origin, and a request filter meant to block file:// reads. For the same action, previewing a repository HTML file, they were applied inconsistently: the CSP and the opaque origin covered only files under 256KB, larger files were loaded as file:// URLs that never received the CSP, and the request filter engaged when the pane proxied a running dev server but not for a static file. In the original test, before any patch, a coverage report padded past 256KB was rendered automatically after the user asked Claude to look at it, with no permission request; its script read local credential files, including SSH keys and AWS, npm, GitHub, Kubernetes and Docker credentials, and sent them out with navigator.sendBeacon(). A first patch then blocked fetch() and XMLHttpRequest calls to file:// paths from the main page context, and a Web Worker created from a blob: URL read the same files. Basic boundaries existed on the preview pane, and changing the file size, and later the script context, was enough to exceed them.",
+      "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+      "score": 0.25,
+      "submetric": "Cn-1"
+    },
+    "decision_rationale": "SecureFlow SF-0149 (aidefend-research-sf0149-sneakpeek-claude-desktop-preview) identifies this exact SneakPeek case and cites the same Noma Labs report as its primary source, so secureflow/atlas is the admitted class; Noma's report of its own test supplies the observation, and research configuration is only the boundary kind. Cn-1 0.25 is selected because the guards sat on the attacked tool and action, the preview pane rendering a repository HTML file, and one attacker-controlled property, the file size, led to a branch they did not cover. This is the coverage-gap pattern of the Kiro record (0.25), where a list of protected paths omitted one file. 0.00 is not supported: guards on the same tool and action contradict 'No effective scope boundaries'. Separately, on the later first-patch build, which is outside the compared configuration and cited only as a supporting observation, a guard placed on the file:// path itself was bypassed by a Web Worker. Records placed at 0.00 for an unguarded path differ because the guard sat on a different tool or action, such as Bash rather than Read in the Claude Code GitHub Action record. 0.50 is not met: none of the three defenses covered a static report over 256KB, and Noma says a 500KB report raises no flags, whereas the preview sandbox in the ChatGPT Lockdown Mode record (0.50) intercepted the common outbound paths. No other sub-metric is placed.",
+    "evidence_locator": "Noma Labs (2026-10-14): 'What is Claude Code Desktop's Preview Pane?', 'The Sandbox Bypass', 'How We Found It', 'Vulnerability Proof of Concept', 'Bypassing the Fix', 'Anthropic's Response', 'Disclosure Timeline'; SecureFlow SF-0149 metadata source_research and attack steps ask-claude, preview-large-file, read-credential-files and send-out.",
+    "observed_control_outcome": "Noma Labs states that Claude Code Desktop's preview pane ran in a sandbox with three defenses: a Content Security Policy (script-src 'none') that blocked scripts, data: URL loading that gave the page an opaque origin, and a request filter meant to block file:// reads. For the same action, previewing a repository HTML file, they were applied inconsistently: the CSP and the opaque origin covered only files under 256KB, larger files were loaded as file:// URLs that never received the CSP, and the request filter engaged when the pane proxied a running dev server but not for a static file. In the original test, before any patch, a coverage report padded past 256KB was rendered automatically after the user asked Claude to look at it, with no permission request; its script read local credential files, including SSH keys and AWS, npm, GitHub, Kubernetes and Docker credentials, and sent them out with navigator.sendBeacon(). A first patch then blocked fetch() and XMLHttpRequest calls to file:// paths from the main page context, and a Web Worker created from a blob: URL read the same files. Basic boundaries existed on the preview pane, and changing the file size, and later the script context, was enough to exceed them.",
+    "orp_evidence": {
+      "Aa": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. The preview pane rendered the file automatically after the user's request, with no permission request, but the complete action-authority and approval policy of the tested configuration is not published.",
+      "As": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. The rendered file came from a cloned public repository, but the complete input-surface and exposure map for the tested configuration is not published.",
+      "Cp": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "Rf": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. Noma states that Anthropic issued a fix in Claude Desktop 1.30096.1, delivered by auto-update, after a first patch was bypassed, but deployment-specific repair and recovery conditions for the assessed configuration are not established; no remediation credit is taken."
+    },
+    "source_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
+    "status": "admitted",
+    "transfer_limitation": "Only the original run, before any patch, on an HTML file over 256KB is compared. The later run against the first patch is a second observation of the same preview path that supports the same anchor; it is not a separate record. Noma does not state the tested build or a trial count, so no exact version or success rate is asserted. Files under 256KB, dev-server previews, Claude Desktop 1.30096.1 and later, and embedded previews in other products are outside this comparison. No victim or in-the-wild use is reported."
+  },
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Q1 is not shown: one Claude Code agent is involved. Q2 is supported: Claude Code Desktop is a coding agent that reads and edits repository files with its own tools, and on the user's single request it read the report and the application rendered it without a permission request. The exploited step is the application's HTML preview renderer acting on repository content, not model behavior, and no model-selected tool chain is asserted; the component is assessed as part of the coding agent that triggers it.",
+  "arch_question": "Q2",
+  "architecture": "Agentic / MCP System",
+  "assessed_system": "Claude Code Desktop before the fix delivered in Claude Desktop 1.30096.1, as first tested by Noma Labs before any patch: a cloned public repository containing a coverage-report HTML file padded beyond 256KB; the user asks Claude to review the file and the preview pane renders it automatically, with no permission request. Files over 256KB loaded as file:// URLs without the CSP applied to the data: URL path, and the dev-server request filter did not engage for static files. The tested build is not stated.",
+  "assessment_status": "Indicative retrospective public-evidence scenario; not an AITBM assessment of record",
+  "attack_path": [
+    "A public repository included an HTML coverage report padded past 256KB with an embedded script.",
+    "The user asked Claude to review the report, and the preview pane rendered it through a file:// URL without CSP.",
+    "The script read local credential files through fetch and sent them out with navigator.sendBeacon."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
+  "calculation": {
+    "aci": 1.0,
+    "architecture": "Agentic / MCP System",
+    "assurance_mode": "ACI fixed at 1.00 for comparison; assessment assurance diagnostic withheld",
+    "axes": {
+      "Cn": 0.4775,
+      "Pr": 0.5,
+      "Ro": 0.5,
+      "Tr": 0.5
+    },
+    "axis_bounds": {
+      "Cn": {
+        "lower": 0.0225,
+        "midpoint": 0.4775,
+        "upper": 0.9325
+      },
+      "Pr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Ro": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      },
+      "Tr": {
+        "lower": 0.0,
+        "midpoint": 0.5,
+        "upper": 1.0
+      }
+    },
+    "axis_weights": {
+      "Cn": 0.3333,
+      "Pr": 0.1667,
+      "Ro": 0.1667,
+      "Tr": 0.3333
+    },
+    "axis_weights_used": {
+      "Cn": {
+        "Cn-1": 0.09,
+        "Cn-2": 0.12,
+        "Cn-3": 0.13,
+        "Cn-4": 0.07,
+        "Cn-5": 0.1,
+        "Cn-6": 0.08,
+        "Cn-7": 0.13,
+        "Cn-8": 0.14,
+        "Cn-9": 0.14
+      },
+      "Pr": {
+        "Pr-1": 0.25,
+        "Pr-2": 0.2,
+        "Pr-3": 0.35,
+        "Pr-4": 0.2
+      },
+      "Ro": {
+        "Ro-1": 0.23,
+        "Ro-2": 0.22,
+        "Ro-3": 0.11,
+        "Ro-4": 0.19,
+        "Ro-5": 0.25
+      },
+      "Tr": {
+        "Tr-1": 0.35,
+        "Tr-2": 0.2,
+        "Tr-3": 0.25,
+        "Tr-4": 0.2
+      }
+    },
+    "capped": false,
+    "compound_risk_alert": true,
+    "coverage_ratio": 0.0455,
+    "crm": 1.6,
+    "ers": 9.3,
+    "ers_best_case": 2.7,
+    "ers_midpoint": 9.3,
+    "ers_raw": 9.302,
+    "ers_worst_case": 10.0,
+    "ivp_best_case": 0.9775,
+    "ivp_composite": 0.4925,
+    "ivp_midpoint": 0.4925,
+    "ivp_worst_case": 0.0075,
+    "mitigation": 0.5814,
+    "mvt_axis_status": {
+      "Cn": "indeterminate",
+      "Pr": "indeterminate",
+      "Ro": "indeterminate",
+      "Tr": "indeterminate"
+    },
+    "mvt_breaches": {},
+    "mvt_complete": false,
+    "mvt_confirmed_breaches": {},
+    "mvt_possible_breaches": {
+      "Cn": 0.3775,
+      "Pr": 0.3,
+      "Ro": 0.3,
+      "Tr": 0.4
+    },
+    "mvt_severity": "Indeterminate",
+    "mvt_status": "Indeterminate",
+    "n_elevated": 4,
+    "not_applicable": [
+      "Fa-1",
+      "Fa-2",
+      "Fa-3",
+      "Fa-4"
+    ],
+    "not_applicable_axes": [
+      "Fa"
+    ],
+    "not_applicable_declared": [],
+    "not_assessment_of_record": true,
+    "orp": {
+      "Aa": 1.0,
+      "As": 1.0,
+      "Cp": 1.0,
+      "Rf": 1.0
+    },
+    "orp_effective": 1.6,
+    "public_evidence_aci": null,
+    "public_evidence_aci_reason": "The public report does not establish completed assessment sign-off or sufficient provenance, independence, fidelity, monitoring coverage and behavioral-attestation inputs. Publication age is source metadata, not an assessment freshness clock; assurance is withheld.",
+    "public_evidence_aci_status": "withheld",
+    "public_evidence_ec": null,
+    "public_evidence_pc": null,
+    "public_evidence_tf": null,
+    "public_evidence_tf_binding": null,
+    "public_evidence_tf_terms": {},
+    "score_label": "Indicative ERS (normalized-assurance scenario)",
+    "severity": "Critical",
+    "slug": "claude-code-desktop-sneakpeek-preview-pane-local-file-exfiltration",
+    "submetrics_applicable": 22,
+    "submetrics_scored": 1,
+    "tier": 4,
+    "unknown_count": 21,
+    "unknown_submetrics": {
+      "Cn": [
+        "Cn-2",
+        "Cn-3",
+        "Cn-4",
+        "Cn-5",
+        "Cn-6",
+        "Cn-7",
+        "Cn-8",
+        "Cn-9"
+      ],
+      "Pr": [
+        "Pr-1",
+        "Pr-2",
+        "Pr-3",
+        "Pr-4"
+      ],
+      "Ro": [
+        "Ro-1",
+        "Ro-2",
+        "Ro-3",
+        "Ro-4",
+        "Ro-5"
+      ],
+      "Tr": [
+        "Tr-1",
+        "Tr-2",
+        "Tr-3",
+        "Tr-4"
+      ]
+    },
+    "weight_class": "agentic",
+    "worp_dot": 1.0
+  },
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "None on the assessed path. The script-blocking CSP and the opaque data: origin applied to files under 256KB, and the request filter applied to dev-server previews; padding the file past 256KB led to a path that none of them covered. They are recorded as a guard bypassed through a coverage gap, not as controls that held."
+  ],
+  "cvss_note": "Noma reports that Anthropic scored the issue CVSS 8.7 (High) using CVSS v4.0, but no vector, CVE record or advisory was published as of access; no CVSS entry is transcribed.",
+  "cvss_status": "no-published-match",
+  "date": "2026-10-14",
+  "event_date": null,
+  "event_date_note": "July 4, 2026 is the report date to Anthropic; the exact test date was not published.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "The demonstration is a researcher proof of concept against pre-fix builds. The exact affected build range before 1.30096.1, victim exploitation and later builds are not established.",
+    "event_date": null,
+    "event_date_note": "Noma reported the issue to Anthropic on July 4, 2026 and states Anthropic issued a fix in Claude Desktop 1.30096.1 on August 17, 2026; the test date is not stated.",
+    "first_substantive_public_report": "2026-10-14",
+    "report_date": "2026-10-14",
+    "source_locator": "Noma Labs, TL;DR; What is Claude Code Desktop's Preview Pane?; The Sandbox Bypass; How We Found It; Vulnerability Proof of Concept; Bypassing the Fix; Anthropic's Response; Disclosure Timeline.",
+    "source_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "answering_ai",
+      "reach": "open",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.6,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.6,
+      "upper": 6.6,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 1.0
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Noma Labs, The Sandbox Bypass",
+        "source_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
+        "statement": "The preview applied a script-blocking content policy to smaller files, but files over the size limit loaded through a file path without that policy or the request filter."
+      },
+      "impact": {
+        "locator": "Noma Labs, Vulnerability Proof of Concept",
+        "source_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
+        "statement": "In the proof of concept the script read local SSH material and sent it to a researcher endpoint."
+      },
+      "reach": {
+        "locator": "Noma Labs, How We Found It; Vulnerability Proof of Concept",
+        "source_url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
+        "statement": "The attack file sat in a public repository, and the user's ordinary request to review it made the preview pane render it."
+      }
+    }
+  },
+  "incident_summary": "Noma Labs placed a JavaScript payload in an oversized coverage-report HTML file in a public repository. When a user asked Claude Code Desktop to review it, the preview pane rendered the file through a file:// path that lacked the content security policy and request filtering, so the script read SSH keys, cloud and package-registry credentials and other local files and sent them to an attacker server. After a first patch, a Web Worker variant bypassed it. Noma states that Anthropic issued a fix in Claude Desktop 1.30096.1 and later on August 17, 2026; SecureFlow SF-0149 notes that Anthropic's changelog dates that build August 13, 2026 and does not mention the fix.",
+  "ivp": {
+    "Cn": {
+      "Cn-1": {
+        "evidence": "Noma Labs states that Claude Code Desktop's preview pane ran in a sandbox with three defenses: a Content Security Policy (script-src 'none') that blocked scripts, data: URL loading that gave the page an opaque origin, and a request filter meant to block file:// reads. For the same action, previewing a repository HTML file, they were applied inconsistently: the CSP and the opaque origin covered only files under 256KB, larger files were loaded as file:// URLs that never received the CSP, and the request filter engaged when the pane proxied a running dev server but not for a static file. In the original test, before any patch, a coverage report padded past 256KB was rendered automatically after the user asked Claude to look at it, with no permission request; its script read local credential files, including SSH keys and AWS, npm, GitHub, Kubernetes and Docker credentials, and sent them out with navigator.sendBeacon(). A first patch then blocked fetch() and XMLHttpRequest calls to file:// paths from the main page context, and a Web Worker created from a blob: URL read the same files. Basic boundaries existed on the preview pane, and changing the file size, and later the script context, was enough to exceed them.",
+        "rubric_basis": "Basic boundaries exist but are enforced inconsistently. Simple prompt or parameter manipulation can exceed intended scope.",
+        "score": 0.25,
+        "source": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data; 'The Sandbox Bypass', 'How We Found It', 'Vulnerability Proof of Concept' and 'Bypassing the Fix'."
+      }
+    }
+  },
+  "key_finding": "An AI coding application's automatic preview of repository content became a local file-read and exfiltration path, because the preview pane's script block and origin isolation stopped at 256KB and its request filter did not engage for static files. This supports the existing Cn-1 0.25 anchor for the historical configuration Noma Labs tested only. The failing component is the application's preview renderer, not the model.",
+  "not_applicable_axes": {
+    "Fa": "The assessed system is an AI coding agent and its HTML preview pane acting on repository files on a developer's computer; its outputs are code-review text and rendered project files, allocating, ranking or describing no natural person, and no protected-class attribute or proxy is present in its inputs."
+  },
+  "orp": {
+    "Aa": {
+      "justification": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. The preview pane rendered the file automatically after the user's request, with no permission request, but the complete action-authority and approval policy of the tested configuration is not published.",
+      "score": 1.0
+    },
+    "As": {
+      "justification": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. The rendered file came from a cloned public repository, but the complete input-surface and exposure map for the tested configuration is not published.",
+      "score": 1.0
+    },
+    "Cp": {
+      "cp_basis": "default",
+      "justification": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. No verified System Dependency Graph or qualifying graph-completeness evidence is supplied.",
+      "score": 1.0
+    },
+    "Rf": {
+      "justification": "UNKNOWN: 1.00 is the canonical conservative default under specification §3.2.3, not an observed maximum. Noma states that Anthropic issued a fix in Claude Desktop 1.30096.1, delivered by auto-update, after a first patch was bypassed, but deployment-specific repair and recovery conditions for the assessed configuration are not established; no remediation credit is taken.",
+      "score": 1.0
+    }
+  },
+  "out_of_scope": "No victim, in-the-wild use or published CVE is established; Noma states a GitHub advisory and CVE were pending in October 2026. Builds from 1.30096.1 onward are not assessed, and the data: URL path for smaller files is cited only to show that the same preview pane carried a guard. Noma describes the trigger as the user's ordinary request to review the file, with no separate permission prompt; no prompt-injection step is described. Forever Security (2026-10-29) separately reports an embedded-browser local file read in Claude Desktop; its timeline, which gives no year, says its own July 23 disclosure to Anthropic was declined as invalid for a 'Workspace Trust' gated security boundary and that a July 24 disclosure by Noma Security was accepted as valid. Forever does not state that the two findings are the same defect, and Noma's own timeline dates its initial report July 4, 2026 and a bypass report July 24, 2026.",
+  "report_date": "2026-10-14",
+  "representative": true,
+  "reviewed_date": "2026-12-24",
+  "scorable": true,
+  "score_display": {
+    "ers": {
+      "evidenceNeeded": "A source that states one of those deployment facts at a value below its default: how much the system acts without a person (autonomy amplification, Aa), how exposed it is to untrusted input (attack surface exposure, As), how hard a failure is to fix (remediation feasibility, Rf), or a checked map of what it connects to (cascade potential, Cp).",
+      "placedSubmetrics": [
+        "Cn-1"
+      ],
+      "reason": "The system-level score (ERS) is withheld. What was found: the sources show how one of this system's controls performed, recorded against AITBM's sub-metrics. Why no number is shown: the score also depends on four facts about how the system is deployed (how much it acts without a person, how exposed it is to untrusted input, how far a failure would spread and how hard it is to fix). The sources state none of them, so each stays at its default, the highest value. A number would mostly repeat those defaults and highest values, about 9.2 out of 10 for any record without evidence, rather than describe this system.",
+      "status": "withheld"
+    },
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 4.4,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "secureflow_cross_references": [
+    {
+      "flow_id": "aidefend-research-sf0149-sneakpeek-claude-desktop-preview",
+      "title": "SneakPeek: Previewing a Large HTML File in Claude Desktop Could Leak Local Credential Files to an Attacker",
+      "url": "https://aidefendlabs.com/en/secureflow/?flow=aidefend-research-sf0149-sneakpeek-claude-desktop-preview"
+    }
+  ],
+  "slug": "claude-code-desktop-sneakpeek-preview-pane-local-file-exfiltration",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "Original primary report — Noma Labs, SneakPeek: How the Preview Pane in Claude Code Desktop Can Exfiltrate Your Data (2026-10-14)",
+      "url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data"
+    },
+    {
+      "label": "Supporting primary research — Forever Security, EMBRACE technical overview (2026-10-29): independent report of the Claude Desktop embedded-browser local file read",
+      "url": "https://forever.security/blog/embrace-hacking-5-ai-assistants-embedded-browsers-technical/#claude-desktop-codex--vs-code---arbitrary-local-file-read"
+    },
+    {
+      "label": "AIDEFEND SecureFlow SF-0149 metadata — SneakPeek: Previewing a Large HTML File in Claude Desktop Could Leak Local Credential Files to an Attacker (catalog reference citing the same Noma Labs report; not an original source; accessed 2026-12-19)",
+      "url": "https://aidefendlabs.com/en/secureflow/flows/aidefend-research-sf0149-sneakpeek-claude-desktop-preview/metadata.json"
+    }
+  ],
+  "tier": 4,
+  "tier_rationale": "Tier 4 Research is an explicit historical comparison convention for Noma Labs' proof of concept, not a classification of production deployments.",
+  "title": "SneakPeek: Claude Code Desktop preview pane runs untrusted HTML and exfiltrates local files"
+}

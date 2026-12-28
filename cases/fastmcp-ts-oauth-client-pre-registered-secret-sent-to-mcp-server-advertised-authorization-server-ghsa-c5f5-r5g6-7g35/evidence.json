@@ -1,0 +1,184 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. An MCP client following the MCP authorization flow learns the authorization server from the MCP server's metadata and authenticates to it with its configured OAuth client credentials; the boundary is the binding between those credentials and their legitimate authorization server. The source identifies no deployment, client application or MCP server, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP client built on @prefecthq/fastmcp-ts before 1.19.0 (advisory; patched 1.19.0, with the new issuer option set) using the OAuth or BrowserOAuth provider with a pre-registered clientSecret, connecting to an MCP server that advertises an authorization server. The deployment, OAuth provider, client application and MCP servers are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An MCP client on @prefecthq/fastmcp-ts before 1.19.0 is configured with a pre-registered OAuth clientId and clientSecret and connects to an MCP server.",
+    "A malicious or compromised MCP server advertises an authorization server it controls.",
+    "The client sends the pre-registered credentials to that authorization server, whose operator can then impersonate the OAuth client to the real authorization server, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says the client had no way to pin the authorization server before 1.19.0, but the failing function is a client sending its own secret, and the advisory describes no authentication default that applies to it.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@prefecthq/fastmcp-ts before 1.19.0 (OAuth and BrowserOAuth client providers with a pre-registered clientSecret)",
+        "reason": "The flaw is in the OAuth client providers of FastMCP for TypeScript as shipped, and the PrefectHQ advisory names no client application or service that uses them.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Clients without a clientSecret, including those using dynamic client registration, do not expose one, per the advisory.",
+    "The issuer option in 1.19.0 is described as failing the flow before credentials are sent on an issuer mismatch, only when set; a project test in pull request 7366 found that the patched code rejects a mismatched issuer before any request with credentials. No test of the released 1.19.0 package is reported."
+  ],
+  "cvss": [
+    {
+      "component": "@prefecthq/fastmcp-ts OAuth and BrowserOAuth client providers, pre-registered clientSecret handling, before 1.19.0",
+      "cve": null,
+      "identifier": "GHSA-c5f5-r5g6-7g35",
+      "retrieved": "2026-12-19",
+      "scope_note": "The maintainers publish this CVSS 3.1 vector and score in the advisory's severity field for the defect described in this record; no CVE record exists for it on 2026-12-19.",
+      "score": 7.4,
+      "score_type": "Base",
+      "scorer": "PrefectHQ/fastmcp maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_status": "verified",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-8, Cn-5 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-c5f5-r5g6-7g35 (published 2026-12-15) states that the OAuth and BrowserOAuth client providers in @prefecthq/fastmcp-ts before 1.19.0 accepted a pre-registered clientId and clientSecret without any way to say which authorization server they belong to, and sent them to whichever authorization server the MCP server advertised; a malicious or compromised MCP server could advertise one it controls, receive the secret and let its holder impersonate the OAuth client to the real authorization server. Clients without a clientSecret, including those using dynamic client registration, are stated as not exposed. The advisory states that upgrading alone does not protect: the new issuer option must also be set. A project test confirmed the flaw; no deployment observation, exploitation or victim is published. The case is in scope because the credential's destination is supplied by an untrusted MCP server to an MCP client, as in the admitted MCP Inspector OAuth metadata record. Trust in server-supplied authorization metadata is routed to Cn-8, and the exposure of the client's own OAuth identity credential to Cn-5, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-8, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, even with a fix release and the project's own test, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-5"
+    ],
+    "evidence_locator": "GHSA-c5f5-r5g6-7g35 (published 2026-12-15): Summary, Impact and Fix sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No run outside the project's own test showing a client sending its secret to a server-advertised authorization server, and no record of a secret collected or misused; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-8 or Cn-5 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a fastmcp-ts OAuth client before 1.19.0 with a pre-registered secret, showing a malicious MCP server collecting it and its use, sufficient to verify one complete Cn-8 or Cn-5 anchor.",
+    "observed_behavior": "A project test reported in pull request 7366 found that version 1.18.2 did not reject a mismatched issuer before sending credentials and that the patched code did; no exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to fastmcp-ts OAuth or BrowserOAuth clients before 1.19.0, or on 1.19.0 without the issuer option, that use a pre-registered clientSecret. The behavior is stated by the maintainers and confirmed by a project test; no deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-c5f5-r5g6-7g35 (published 2026-12-15): Summary; Impact; Fix; Workarounds; Credit; affected @prefecthq/fastmcp-ts < 1.19.0, patched 1.19.0; CWE-522; CVSS 3.1.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Low-Moderate",
+      "lower": 4.9,
+      "not_stated": [],
+      "ranged": false,
+      "score": 4.9,
+      "upper": 4.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "PR 7366, Files changed, ts/src/client/auth.ts, hunk @@ -249,9 +264,17 @@ in clientInformation(): the `if (this._clientId)` branch returned client_id and client_secret unchecked, while the unchanged line just below it, `const issuer = ctx?.issuer ?? (await this._lastIssuer())`, selects stored client information by issuer. The published npm package 1.18.2 (dist/client.js, clientInformation, lines 154-165) has the same code. The client documentation at the PR's base commit 4d3d9608 (ts/docs/clients/auth.mdx, OAuth section, 'Two hardening measures' paragraph) says stored credentials are keyed by issuer and that the old server's client credentials are never presented at a new authorization server.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/pull/7366",
+        "statement": "The affected TypeScript OAuth class already looked up stored, dynamically registered client credentials by authorization server issuer, but it returned a pre-registered clientId and clientSecret before that lookup, with no issuer check. The secret therefore went to whichever authorization server the MCP server advertised."
+      },
+      "impact": {
+        "locator": "GHSA-c5f5-r5g6-7g35: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35",
+        "statement": "The attacker receives the client secret and can impersonate that application to the real authorization server."
+      },
+      "reach": {
+        "locator": "GHSA-c5f5-r5g6-7g35: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35",
+        "statement": "The client must first connect to a malicious or compromised MCP server that advertises an authorization server the attacker controls."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-c5f5-r5g6-7g35, published by the PrefectHQ/fastmcp maintainers on 2026-12-15 and crediting reporter TonyCrane, states that the OAuth and BrowserOAuth client providers in @prefecthq/fastmcp-ts accept a pre-registered clientId and clientSecret but had no way to say which authorization server they belong to, so the credentials were sent to whichever authorization server the MCP server advertised, and that whoever holds the secret can impersonate that OAuth client to the real authorization server. The advisory lists @prefecthq/fastmcp-ts before 1.19.0 as affected and 1.19.0 as patched, classifies the flaw as CWE-522 and publishes CVSS 3.1 7.4. It states that 1.19.0 (pull request 7366) adds an issuer option that makes the flow fail before any credentials are sent when the MCP server advertises a different issuer, that without it the credentials are still sent and OAuth logs a warning, and that until upgrade pre-registered secrets should be used only with trusted MCP servers and rotated if used with an untrusted one.",
+  "key_finding": "FastMCP's maintainers confirmed that TypeScript OAuth clients sent pre-registered client secrets to any authorization server an MCP server advertised, so a malicious server could collect them; the fix also requires configuration. A project test showed the flaw; no exploitation is published. The MCP client credential boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-8, Cn-5 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-c5f5-r5g6-7g35 (published 2026-12-15) states that the OAuth and BrowserOAuth client providers in @prefecthq/fastmcp-ts before 1.19.0 accepted a pre-registered clientId and clientSecret without any way to say which authorization server they belong to, and sent them to whichever authorization server the MCP server advertised; a malicious or compromised MCP server could advertise one it controls, receive the secret and let its holder impersonate the OAuth client to the real authorization server. Clients without a clientSecret, including those using dynamic client registration, are stated as not exposed. The advisory states that upgrading alone does not protect: the new issuer option must also be set. A project test confirmed the flaw; no deployment observation, exploitation or victim is published. The case is in scope because the credential's destination is supplied by an untrusted MCP server to an MCP client, as in the admitted MCP Inspector OAuth metadata record. Trust in server-supplied authorization metadata is routed to Cn-8, and the exposure of the client's own OAuth identity credential to Cn-5, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-8, Cn-5) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory, even with a fix release and the project's own test, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "The advisory itself gives no test; pull request 7366 reports a project test; no CVE identifier, deployment, exploitation or victim is stated. Clients without a clientSecret, including dynamic client registration, are stated as not exposed. Clients on 1.19.0 without the issuer option remain exposed per the advisory and are not separately assessed. The Windows browser-launcher command injection GHSA-55mv-72ff-88r2 is a separate record.",
+  "related_cases": [
+    "fastmcp-m2m-oauth-issuer-binding-ghsa-vqqp-x5qm-5qp4",
+    "chatcli-mcp-oauth-server-supplied-resource-indicator-cve-2026-123271",
+    "mcp-inspector-oauth-nat64-destination-guard-ghsa-v2gx-m79c-pvxj",
+    "fastmcp-ts-oauth-client-windows-browser-launcher-command-injection-from-mcp-server-metadata-ghsa-55mv-72ff-88r2"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate"
+      ],
+      "evidenceGrade": "B",
+      "label": "Partially conclusive",
+      "lower": 3.3,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 6.9
+    }
+  },
+  "slug": "fastmcp-ts-oauth-client-pre-registered-secret-sent-to-mcp-server-advertised-authorization-server-ghsa-c5f5-r5g6-7g35",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-c5f5-r5g6-7g35 — fastmcp-ts: unpinned pre-registered clientSecret sent to a server-directed authorization server (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-c5f5-r5g6-7g35"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7366 — ts: add an issuer option for pre-registered OAuth clients (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7366"
+    }
+  ],
+  "title": "FastMCP for TypeScript OAuth clients sent a pre-registered client secret to whichever authorization server the MCP server advertised, so a malicious MCP server could collect it"
+}

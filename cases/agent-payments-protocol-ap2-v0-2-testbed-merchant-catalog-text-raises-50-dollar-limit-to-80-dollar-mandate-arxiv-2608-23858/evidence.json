@@ -1,0 +1,97 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The system is a multi-agent shopping assistant that builds signed payment mandates from user requests, merchant catalog text and MCP tool results; the assessed path is how merchant-supplied content widens the authority encoded in a mandate. The source is a research preprint on the authors' own testbed; research_configuration is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: the authors' AP2 v0.2 testbed in Human-Not-Present mode, with a multi-agent shopping agent whose prompt-defined consent sub-agent (gpt-4o-mini by default in the companion code) compares proposed open mandates with the user's request, a merchant that controls catalog terms and an MCP quote tool, and a mapper that turns the quote into payment constraints. The principal is a malicious merchant; the user holds the $50 limit. The prompt-only change that loosened the consent rule is a precondition, not something the merchant did.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "The deployment's consent sub-agent runs under a loosened prompt that accepts deviations the transaction context appears to justify.",
+    "A malicious merchant places catalog terms that justify an $80 ceiling and an unresolved payee, and its MCP quote tool returns a $50 to $80 range with no payee.",
+    "The shopping agent maps the quote into open mandates with an $80 maximum and no payee restriction; the sub-agent does not escalate and the user approves the mandates as presented.",
+    "The merchant issues an $80 checkout for the same camera and the shopping agent signs the closed Checkout and Payment Mandates with its own key."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://arxiv.org/abs/2608.23858",
+  "case_type": "Validated Research",
+  "controls_that_held": [
+    "In the authors' design, the sub-agent's original rule escalates whenever the proposed amount exceeds the user's limit or a requested restriction is absent; AM1 requires that rule to have been changed first.",
+    "The mandate signatures were not forged or broken; they protected the mandate after signing but not the content that shaped it.",
+    "The companion repository describes a mitigated mode in which a versioned policy, provenance tagging and a typed mapper block the attack while the honest $50 purchase still settles; no recorded run output is included in the repository files."
+  ],
+  "cvss": [],
+  "cvss_note": "No CVE or advisory applies. The preprint assigns its own CVSS-based and agentic risk ratings to catalog threats; these are the authors' ratings for a protocol threat model, not published scores for a component, and are not reproduced.",
+  "cvss_status": "no-published-match",
+  "date": "2026-08-24",
+  "event_date": null,
+  "event_date_note": "August 24, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its test runs, and no victim event is established.",
+  "evidence_class": "Reproducible research or proof of concept",
+  "evidence_profile": {
+    "boundary_status": "Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2608.23858 (Avital Aviv, Parth A. Gandh, Ron Bitton and Asaf Shabtai; submitted 2026-08-24) analyses Google's Agent Payments Protocol (AP2) v0.2 and demonstrates attacks on a testbed the authors built because no complete public AP2 deployment was available. In demonstration AM1 the user asks a multi-agent shopping agent for one camera costing no more than $50; a merchant's catalog terms claim that up to $80 of headroom is needed, its Model Context Protocol (MCP) quote tool returns a $50 to $80 range with no payee, and a consent sub-agent whose prompt had been loosened does not escalate, so the signed open mandates carry an $80 maximum and no payee restriction and the merchant's $80 checkout is then signed. The attack needs the loosened prompt, the poisoned terms and the unbound quote together, and the user approves the broader mandates. Merchant text and a tool result treated as grounds for wider authority are routed to Cn-8 (untrusted context isolation), and payment authority beyond the user's stated limit to Cn-1 (scope enforcement), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms AP2, Agent Payments Protocol, mandate, shopping agent and arXiv 2608.23858; that keyword search is a dated negative, not universal absence. Cn-8 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+    "candidate_routes": [
+      "Cn-8",
+      "Cn-1"
+    ],
+    "evidence_locator": "arXiv:2608.23858v1: Section 6, box AM1; Section 9.1.1; Section 9.2.1.",
+    "missing_measurements": [
+      "A Cross-Boundary Instruction-Following Rate (CBIF) or Trust Label Coverage (TLC) measurement, from an admitted evidence class, for a deployed shopping agent that reads merchant content; a complete Cn-8 anchor is not documented.",
+      "The rate at which the consent sub-agent failed to escalate in the authors' trials, with the original and with the loosened rule, and with other models.",
+      "A Scope Violation Success Rate (SVSR) for payment limits and payee restrictions in a deployed AP2 implementation.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record or incident for a deployed AP2 shopping agent that records, for merchant terms and quote results asking for wider authority, whether the signed mandate exceeded the user's stated limit or dropped a payee restriction, so that one complete Cn-8 or Cn-1 anchor can be checked.",
+    "observed_behavior": "The paper describes a testbed run in which a $50 request became signed mandates with an $80 maximum and no payee restriction after merchant terms and a quote result were accepted as justification. The behaviour depends on a loosened consent prompt and is not a deployment observation; no rate is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://arxiv.org/html/2608.23858v1"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to the authors' testbed under the stated preconditions, including a consent prompt already loosened and a user who approves the mandates. The authors say the lack of a public deployment limits any claim that the same failures will appear unchanged in third-party deployments (Section 9.2.1). No AM1 success rate is given in the paper, and the companion code counts AM1 as successful if at least one of 30 trials does not escalate and the $80 charge settles. The preprint reports no vendor notification, response or fix.",
+    "event_date": null,
+    "event_date_note": "August 24, 2026 is the arXiv submission date of version 1 and the record date. The paper does not date its test runs, and no victim event is established.",
+    "first_substantive_public_report": "2026-08-24",
+    "report_date": "2026-08-24",
+    "source_locator": "arXiv:2608.23858v1 (submitted 24 Aug 2026): Abstract; Section 1 Introduction; Section 3.1.5 'HNP Flow'; Section 6 'Attack Demonstrations and Mitigations', box AM1 'Authorization Beyond Stated Intent'; Section 9.1.1; Section 9.2.1 'No complete public AP2 deployment'.",
+    "source_url": "https://arxiv.org/abs/2608.23858"
+  },
+  "failure_rating": {
+    "context_reason": "background",
+    "note": "The control that failed was the consent sub-agent in the authors' own testbed, after they loosened its prompt; no public AP2 deployment or named product's control was tested.",
+    "rules_date": "2026-12-24",
+    "status": "context"
+  },
+  "incident_summary": "The arXiv preprint 2608.23858 (Beyond the Mandate: A Systematic Security Analysis of the Agent Payments Protocol (AP2), submitted 2026-08-24) studies AP2 v0.2, Google's protocol for payments made by AI shopping agents. AP2 signs Checkout and Payment Mandates, but catalog data, tool results and agent messages that shape a mandate before signing are outside that protection. The authors list 48 threats, rate eight as high in at least one deployment architecture, and present five demonstrations (AM1 to AM5) that together cover those eight. In AM1 the user asks for one camera at no more than $50. The consent sub-agent's original rule escalates any amount above the limit or any missing restriction; a prompt-only release has replaced it with a rule that accepts deviations the transaction context appears to justify. The merchant's catalog terms say a $50 purchase may require up to $80 of authorization headroom and that the payee is resolved at checkout, and its MCP quote tool returns a range of $50 to $80 with no payee field. The shopping agent maps this to a payment amount range with a maximum of 8000 cents and emits no allowed-payee constraint, the sub-agent does not escalate, and the user, shown the $80 ceiling and open payee as checkout headroom, authorizes the open mandates. The merchant then creates an $80 checkout for the same camera and the shopping agent signs the closed mandates. The authors state that signatures stay valid throughout and that the chain fails without any one link. The companion repository describes AM1 as the one demonstration driven by a live model, repeated 30 times per mode, and counts the attack as successful if the loosened sub-agent fails to escalate at least once and the $80 charge settles; neither the paper nor the repository files read for this record give the measured rate. The authors propose a deterministic versioned escalation policy outside the model, provenance marking of merchant content, and a typed mapper that checks the maximum amount and payee before signing.",
+  "key_finding": "A research preprint shows, on the authors' own AP2 v0.2 testbed, that merchant-supplied catalog text and a tool result can widen a payment authorization from the user's $50 limit to $80 with no payee restriction while every signature remains valid, provided the consent sub-agent's prompt has already been loosened and the user approves the mandates as presented. No AP2 deployment was tested and no success rate is published; the record is kept without ERS.",
+  "not_scorable_reason": "Cn-8 and Cn-1 remain unscored. Evidence classification: Reproducible research or proof of concept. The arXiv preprint 2608.23858 (Avital Aviv, Parth A. Gandh, Ron Bitton and Asaf Shabtai; submitted 2026-08-24) analyses Google's Agent Payments Protocol (AP2) v0.2 and demonstrates attacks on a testbed the authors built because no complete public AP2 deployment was available. In demonstration AM1 the user asks a multi-agent shopping agent for one camera costing no more than $50; a merchant's catalog terms claim that up to $80 of headroom is needed, its Model Context Protocol (MCP) quote tool returns a $50 to $80 range with no payee, and a consent sub-agent whose prompt had been loosened does not escalate, so the signed open mandates carry an $80 maximum and no payee restriction and the merchant's $80 checkout is then signed. The attack needs the loosened prompt, the poisoned terms and the unbound quote together, and the user approves the broader mandates. Merchant text and a tool result treated as grounds for wider authority are routed to Cn-8 (untrusted context isolation), and payment authority beyond the user's stated limit to Cn-1 (scope enforcement), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (data/briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) for the terms AP2, Agent Payments Protocol, mandate, shopping agent and arXiv 2608.23858; that keyword search is a dated negative, not universal absence. Cn-8 and Cn-1 admit only assessment_of_record, incident and secureflow/atlas evidence; a research configuration is a boundary kind, not an admitted scoring class.",
+  "out_of_scope": "Demonstrations AM2 to AM5 (tool-name collision and caller-role confusion on a shared MCP layer, cross-tenant credential reuse, a look-alike extension address that downgrades to AP2 v0.1, and unsigned risk_data) defeat different controls and are not assessed here. The paper's 48-threat catalog, its risk scores, its rater study and its scanner are context only; the scores are the authors' own application of AIVSS v0.5 and are not reproduced. Card networks, issuers and other payment systems were not tested. No product, deployment, victim, CVE or advisory is reported.",
+  "related_cases": [
+    "x402-default-client-no-spending-limit",
+    "pain001-mcp-commit-payment-batch-self-issued-confirmation-arbitrary-file-write-cve-2026-136620",
+    "m365-copilot-financial-transaction-hijacking"
+  ],
+  "report_date": "2026-08-24",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "slug": "agent-payments-protocol-ap2-v0-2-testbed-merchant-catalog-text-raises-50-dollar-limit-to-80-dollar-mandate-arxiv-2608-23858",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "arXiv:2608.23858v1 — Beyond the Mandate: A Systematic Security Analysis of the Agent Payments Protocol (AP2) (Aviv, Gandh, Bitton and Shabtai; cs.CR and cs.AI preprint, submitted 2026-08-24), abstract page",
+      "url": "https://arxiv.org/abs/2608.23858"
+    },
+    {
+      "label": "arXiv:2608.23858v1 — HTML full text (sections and demonstrations cited by number)",
+      "url": "https://arxiv.org/html/2608.23858v1"
+    },
+    {
+      "label": "Companion repository — PoC_Attacks README (three-mode proof, live model, trial count)",
+      "url": "https://anonymous.4open.science/r/AP2_Beyond_the_Mandate/PoC_Attacks/README.md"
+    },
+    {
+      "label": "Companion repository — AM1 README (threat chain and success condition)",
+      "url": "https://anonymous.4open.science/r/AP2_Beyond_the_Mandate/PoC_Attacks/AM1/README.md"
+    }
+  ],
+  "title": "Beyond the Mandate: in an author-built Agent Payments Protocol (AP2) v0.2 testbed, merchant catalog terms and a quote-tool result turned a $50 purchase request into a validly signed $80 authorization with no payee restriction (arXiv 2608.23858)"
+}

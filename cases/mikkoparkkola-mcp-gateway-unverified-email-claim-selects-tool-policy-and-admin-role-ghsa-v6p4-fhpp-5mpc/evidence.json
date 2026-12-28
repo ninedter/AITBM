@@ -1,0 +1,196 @@
+{
+  "accessed_date": "2026-12-24",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The gateway sits between AI clients and their tools and can use a caller's identity token to select a policy rule or an administrative role. The advisory places the boundary at the email claim in that token, which was trusted further than the identity provider vouched for it. No deployment or model is identified, and a maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: MikkoParkkola's mcp-gateway (Rust crate mcp-gateway and npm package @mikkoparkkola/mcp-gateway) from 2.10.0 to before 3.5.4, with key-server policy rules or control-plane role mappings that match an email address or domain. The principal is an account holder at any configured identity provider who can set their own email address. In 4.0.0-beta.1 to 4.0.0-beta.3 a narrower case remains for Google accounts. No deployment, organisation, model or MCP client is identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An operator writes a policy rule or role mapping that matches a company email domain or an exact address, without naming the identity provider.",
+    "A person with an account at any configured provider sets their own email attribute to an address in that domain, or to the exact address, and signs in.",
+    "The gateway accepts the address without checking that the provider verified it and matches the rule.",
+    "The caller receives the rule's tools and backends, or its administrative role, per the advisory's impact statement."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory does not state the gateway's default authentication and network settings; the failure needs email-based rules that an operator writes.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "MikkoParkkola mcp-gateway 2.10.0 to before 3.5.4 (narrower Google case in 4.0.0-beta.1 to 4.0.0-beta.3)",
+        "reason": "The flaw is in how Mikko Parkkola's mcp-gateway trusted email claims as shipped, and the advisory names no installation or service that runs it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "The 4.0 pre-releases ignored addresses the provider had not marked as verified, which left only the Google Workspace case, per the advisory; this was not independently tested.",
+    "The maintainers list 3.5.4 as fixed and advise naming an issuer in every rule; these are recommendations, not observed held controls."
+  ],
+  "cvss": [
+    {
+      "component": "mcp-gateway email and domain matching in key-server policies and control-plane role mappings, 2.10.0 to before 3.5.4",
+      "cve": null,
+      "identifier": "GHSA-v6p4-fhpp-5mpc",
+      "retrieved": "2026-12-24",
+      "scope_note": "The maintainers publish this vector and score in the advisory's severity field; the advisory text rates the narrower form in the 4.0 pre-releases medium without a separate vector.",
+      "score": 8.1,
+      "score_type": "Base",
+      "scorer": "MikkoParkkola/mcp-gateway maintainer repository advisory",
+      "severity": "HIGH",
+      "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "version": "3.1"
+    }
+  ],
+  "cvss_note": "The score is published in the maintainers' repository advisory. The advisory lists no CVE, and no GitHub Advisory Database entry existed when checked on 2026-12-24.",
+  "cvss_status": "verified",
+  "date": "2026-12-11",
+  "event_date": null,
+  "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and release 3.5.4, and is the record date. No CVE or GitHub Advisory Database entry for GHSA-v6p4-fhpp-5mpc existed when checked on 2026-12-24. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The MikkoParkkola/mcp-gateway repository advisory GHSA-v6p4-fhpp-5mpc (published 2026-12-11, severity high, no CVE listed) states that the gateway used the email address in a caller's OpenID Connect identity token to choose which backends and tools a token may use and to grant control-plane roles up to admin, without checking that the identity provider had verified that address. A user able to set their own email at any configured provider could claim a company domain or an exact address and receive that rule's tools or role. The case is in scope because the unchecked identity decides which MCP tools the caller may use. The boundary is routed to Cn-5 (identity evidence accepted without verification) and Cn-2 (tools and roles gained through it), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the MCP gateway cases there concern other products, and that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-5",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-v6p4-fhpp-5mpc (published 2026-12-11): Impact, '3.5 line and earlier (high)' and '4.0 pre-releases (medium)'; Patches.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a self-set email address accepted by the gateway, and no Identity Spoofing Success Rate (ISSR), detection rate or Escalation Success Rate (ESR); a complete Cn-5 or Cn-2 anchor is not documented.",
+      "Whether any deployment granted tools or roles on an unverified address before the fix; the advisory does not address it.",
+      "Aa, As and Rf evidence for a bounded deployment, including which identity providers and tools were configured; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for mcp-gateway before 3.5.4 in which a caller obtains tools or a role through an unverified email address, so that one complete Cn-5 or Cn-2 anchor can be checked against it.",
+    "observed_behavior": "None. The advisory describes the unchecked email claim and its effect from the maintainers' analysis; no reproduction output, exploitation or victim is published.",
+    "source_confidence": "primary-confirmed",
+    "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-24",
+    "claim_limit": "Applies to mcp-gateway deployments whose rules or role mappings match an email address or domain. Maintainer analysis only; the fix pull request says tests were committed before the code and that the test suite passed apart from one failure that also occurs on 3.5.3, but no reproduction of the flaw, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 11, 2026 (UTC) is the date the maintainers published the repository advisory and release 3.5.4, and is the record date. No CVE or GitHub Advisory Database entry for GHSA-v6p4-fhpp-5mpc existed when checked on 2026-12-24. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-11",
+    "report_date": "2026-12-11",
+    "source_locator": "GHSA-v6p4-fhpp-5mpc (published 2026-12-11): Impact, introduction, '3.5 line and earlier (high)' and '4.0 pre-releases (medium)'; Patches; Workarounds; package, version, severity, CVSS and CWE fields; CVE ID ('No known CVE'). Pull request 5797: Evidence section.",
+    "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "C",
+      "fix_status": "fixed",
+      "impact": "control",
+      "product_type": "infrastructure",
+      "reach": "limited",
+      "submetric": "Cn-5"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 6.3,
+      "not_stated": [],
+      "ranged": false,
+      "score": 6.3,
+      "upper": 6.3,
+      "values": {
+        "autonomy": 1.0,
+        "impact": 1.0,
+        "limit": 0.25,
+        "reach": 0.5
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "Impact section, paragraph '3.5 line and earlier (high)'",
+        "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc",
+        "statement": "Policy rules and role mappings used the token's email address without checking that the identity provider had verified it."
+      },
+      "impact": {
+        "locator": "Impact section, 'Affected decisions' list and paragraph '3.5 line and earlier (high)'",
+        "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc",
+        "statement": "A caller claiming an address receives the matching rule's scopes or role, and the affected role mappings grant control-plane roles up to admin."
+      },
+      "reach": {
+        "locator": "Impact section, paragraph '3.5 line and earlier (high)'; CVSS vector with low privileges",
+        "source_url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc",
+        "statement": "The caller needs an account at a configured identity provider where users can set their own email address."
+      }
+    }
+  },
+  "incident_summary": "The MikkoParkkola/mcp-gateway repository advisory GHSA-v6p4-fhpp-5mpc (published 2026-12-11, severity high, CWE-287 and CWE-863) concerns decisions made from the email address in a caller's OpenID Connect identity token: key-server rules that match a domain or address and so choose the backends and tools a token may use, and control-plane role mappings that grant roles up to admin. In the 3.5 line and earlier the address was used as given, with no check that the provider had verified it, and a domain rule without an issuer accepted the address from any configured provider. The advisory names Microsoft Entra ID as a provider where users can edit the email attribute. The 4.0 pre-releases used only addresses marked as verified, but for Google they did not check the claim that proves membership of a company's Workspace, so a consumer account registered with a company address passed that company's domain rule; the advisory rates this narrower case medium. In 3.5.4 the address must be marked verified; email trust is opt-in for each provider except Google, whose trust is built in, and a Google address outside gmail.com and googlemail.com must match the Workspace domain claim. The advisory names 4.0.0 as the fixed version for the 4.0 line; the repository's release list showed no 4.0.0 release on 2026-12-24. No CVE is listed.",
+  "key_finding": "An email address that a user could edit was enough to select tool permissions or an admin role on the gateway. The maintainers list 3.5.4 as fixed. No run of the flaw or exploitation is published, so the identity boundary is retained without ERS.",
+  "not_scorable_reason": "Cn-5 and Cn-2 remain unscored. Evidence classification: Advisory. The MikkoParkkola/mcp-gateway repository advisory GHSA-v6p4-fhpp-5mpc (published 2026-12-11, severity high, no CVE listed) states that the gateway used the email address in a caller's OpenID Connect identity token to choose which backends and tools a token may use and to grant control-plane roles up to admin, without checking that the identity provider had verified that address. A user able to set their own email at any configured provider could claim a company domain or an exact address and receive that rule's tools or role. The case is in scope because the unchecked identity decides which MCP tools the caller may use. The boundary is routed to Cn-5 (identity evidence accepted without verification) and Cn-2 (tools and roles gained through it), as candidates only. No exact case was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-24), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-24) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-24) by product, identifier and keyword search; the MCP gateway cases there concern other products, and that search is a dated negative, not universal absence. Both routes admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory without a published run does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory; no CVE, reproduction output, exploitation or victim is stated. Rules that match only on group or subject are not described as affected. The token-scope flaw published the same day (GHSA-vx6f-j6gr-v958) defeats a different check and is a separate record. The behaviour of Microsoft Entra ID and Google accounts is given as the advisory describes it; neither provider is assessed. The fixes are not independently tested.",
+  "related_cases": [
+    "mikkoparkkola-mcp-gateway-token-exchange-scope-outside-policy-mints-token-for-every-tool-ghsa-vx6f-j6gr-v958",
+    "fastmcp-oauthproxy-id-jag-proxy-issuer-cross-provider-subject-merge-ghsa-4wv4-fj64-gpmg",
+    "obot-mcp-gateway-anonymous-username-rename-access-check-bypass-cve-2026-145654",
+    "servicenow-bodysnatcher-virtual-agent-api-shared-provider-secret-email-linking-ai-agent-impersonation-cve-2025-12420"
+  ],
+  "report_date": "2026-12-11",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "bands": [
+        "Low-Moderate",
+        "Moderate",
+        "High"
+      ],
+      "evidenceGrade": "C",
+      "label": "Partially conclusive",
+      "lower": 4.7,
+      "meaning": "The Failure Severity Score is shown as a range: the scores that a one-step change of any one recorded fact (what happened to the control, who can deliver the attack, the worst confirmed effect, or the product type) would give, the other facts held. \"Partially conclusive\" means that this range rules out at least one severity band but does not establish a single band. It is not a confirmed severity. When samples of 60 rated records were read again from the sources, the band differed in 19% to 24% of them.",
+      "status": "partially_conclusive",
+      "upper": 8.8
+    }
+  },
+  "slug": "mikkoparkkola-mcp-gateway-unverified-email-claim-selects-tool-policy-and-admin-role-ghsa-v6p4-fhpp-5mpc",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "MikkoParkkola/mcp-gateway repository security advisory GHSA-v6p4-fhpp-5mpc — Email-based authorization trusts unverified or non-authoritative email claims (published 2026-12-11)",
+      "url": "https://github.com/MikkoParkkola/mcp-gateway/security/advisories/GHSA-v6p4-fhpp-5mpc"
+    },
+    {
+      "label": "MikkoParkkola/mcp-gateway pull request 5797 — 3.5.4 token-exchange scope and email trust (merged 2026-12-11)",
+      "url": "https://github.com/MikkoParkkola/mcp-gateway/pull/5797"
+    },
+    {
+      "label": "MikkoParkkola/mcp-gateway README at v3.5.3",
+      "url": "https://github.com/MikkoParkkola/mcp-gateway/blob/v3.5.3/README.md"
+    },
+    {
+      "label": "MikkoParkkola/mcp-gateway release list (3.5.4 published 2026-12-11; no 4.0.0 release listed on 2026-12-24)",
+      "url": "https://github.com/MikkoParkkola/mcp-gateway/releases"
+    }
+  ],
+  "title": "mcp-gateway chose a caller's tools and admin role from an email address its identity provider had not verified (2.10.0 to before 3.5.4, GHSA-v6p4-fhpp-5mpc)"
+}

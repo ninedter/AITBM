@@ -1,0 +1,164 @@
+{
+  "accessed_date": "2026-12-19",
+  "aidefend": [],
+  "aidefend_dataversion": "2026.12.01",
+  "arch_evidence": "Architecture remains unassigned for scoring. The OpenAPI integration turns each declared API operation into an MCP tool that calls the backend with credentials configured on the server; the boundary is the declared operation set, which tool path arguments should not leave. The source identifies no deployment, backend, model or MCP client, so no bounded configuration can be classified. A maintainer advisory is not an admitted scoring class.",
+  "assessed_system": "Unscored source-bounded configuration: an MCP server built with createOpenAPIServer from @prefecthq/fastmcp-ts before 1.19.0 (advisory; patched 1.19.0) over an OpenAPI spec with string path parameters, configured with backend credentials, and a caller permitted to invoke at least one generated tool. The backend API, its routing behavior, deployment, models and MCP clients are not identified.",
+  "assessment_status": "Retrospective public-evidence case study; not an AITBM assessment of record",
+  "attack_path": [
+    "An MCP server built with createOpenAPIServer from @prefecthq/fastmcp-ts before 1.19.0 exposes generated tools for declared OpenAPI operations and calls the backend with credentials configured on the server.",
+    "A caller permitted to use one generated tool supplies a path parameter value containing .. or a slash.",
+    "The request reaches another endpoint of the same API that the spec does not declare, with the server's configured credentials, keeping the declared operation's HTTP method and path suffix, per the advisory."
+  ],
+  "attribution": "Case observations are source-bounded factual notes. External reports and illustrations retain their owners' rights.",
+  "brief_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6",
+  "case_type": "Validated Research",
+  "category_profiles": {
+    "evidence_rule": "category_native",
+    "evidence_rule_label": "Category-native evidence",
+    "method": "methodology/category-profiles.md",
+    "placements": [
+      {
+        "admitted": false,
+        "assessable": false,
+        "category": "U",
+        "category_name": "Upstream AI Supply",
+        "direction": "Higher level means a stronger control at the upstream object. 0.00 is the weakest control.",
+        "evidence_class": "advisory",
+        "evidence_label": "Advisory",
+        "facts": [
+          {
+            "statement": "The advisory says a caller allowed to use one generated tool could reach undeclared endpoints, but does not say what authentication the generated server requires by default.",
+            "submetric": "U-2"
+          }
+        ],
+        "inclusion_rule": "U-in-1",
+        "levels_shown": false,
+        "object": "component",
+        "object_label": "AI component",
+        "object_name": "@prefecthq/fastmcp-ts before 1.19.0 (createOpenAPIServer)",
+        "reason": "The flaw is in the OpenAPI server builder of FastMCP for TypeScript as shipped, and the PrefectHQ advisory names no server or backend API that uses it.",
+        "withheld": "Not admitted under the current evidence rule"
+      }
+    ],
+    "rules_date": "2026-12-27",
+    "schema": "schemas/category-profiles.json"
+  },
+  "controls_that_held": [
+    "Percent-encoding of path values was applied but did not keep values inside their segment, per the advisory.",
+    "The advisory states that the HTTP method and the part of the path after the parameter stay those of the declared operation, which limits but does not prevent the reach.",
+    "Rejection of slashes and dot segments in 1.19.0 is described by the maintainers; it was not independently tested and is not an observed held control."
+  ],
+  "cvss": [],
+  "cvss_status": "no-published-match",
+  "date": "2026-12-15",
+  "event_date": null,
+  "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+  "evidence_class": "Advisory",
+  "evidence_profile": {
+    "boundary_status": "Cn-1, Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-5jqq-p5jq-4ph6 (published 2026-12-15) states that createOpenAPIServer in @prefecthq/fastmcp-ts before 1.19.0 let a tool caller choose a path parameter value that sent the request to an endpoint the OpenAPI spec does not declare: path values were percent-encoded but not kept inside their segment, so an id of .. for /items/{id}/info requested /info whatever the backend, and a slash sent as %2F could reach /items/a/admin on backends that decode the path before routing. The advisory states that a caller allowed to use one generated tool could reach other endpoints of the same API with the credentials configured on the server, while the HTTP method and the remainder of the path stay those of the declared operation. On pull request 7368 the project's review bot reports that 1.18.2 did not reject traversal or slash values. No deployment, exploitation, victim or CVSS vector is published. The case is in scope because tool arguments of an MCP server reach upstream API operations outside the declared OpenAPI operation set, the same class as the admitted FastMCP GHSA-6gh9-rqmj-453h record. Tool calls reaching undeclared operations are routed to Cn-1, and use of the server's configured backend credentials beyond the declared operations to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with example values and a brief bot test note, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+    "candidate_routes": [
+      "Cn-1",
+      "Cn-2"
+    ],
+    "evidence_locator": "GHSA-5jqq-p5jq-4ph6 (published 2026-12-15): Summary and Impact sections.",
+    "missing_measurements": [
+      "A registry-admitted evidence class (assessment_of_record, incident or secureflow/atlas) for this exact bounded configuration; the catalogue search is a dated negative, not universal absence.",
+      "No published run showing a generated tool call reaching an undeclared endpoint with the server's credentials and the data or actions it reached; under the library's scoring rule the advisory description carries no scored anchor, so a complete Cn-1 or Cn-2 anchor is not documented.",
+      "Aa, As and Rf evidence for a bounded deployment; Cp would default to 1.00 without a verified System Dependency Graph."
+    ],
+    "next_evidence_request": "Supply an assessment of record, a confirmed incident or an exact ATLAS or SecureFlow case for a fastmcp-ts OpenAPI server before 1.19.0, showing a tool call with a crafted path value reaching an undeclared backend endpoint and what it returned or changed, sufficient to verify one complete Cn-1 or Cn-2 anchor.",
+    "observed_behavior": "On pull request 7368 the project's review bot reports that 1.18.2 did not reject path traversal or slashes. No deployment or exploitation is published.",
+    "source_confidence": "primary-research",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6"
+  },
+  "evidence_provenance": {
+    "accessed": "2026-12-19",
+    "claim_limit": "Applies to fastmcp-ts OpenAPI servers before 1.19.0 with string path parameters; the encoded-slash case needs a backend that decodes the path before routing. No deployment, exploitation or victim is published.",
+    "event_date": null,
+    "event_date_note": "December 15, 2026 is the date the maintainers published the repository advisory and is the record date. No CVE identifier is assigned in the advisory and none was found on 2026-12-19. No dated victim event is established.",
+    "first_substantive_public_report": "2026-12-15",
+    "report_date": "2026-12-15",
+    "source_locator": "GHSA-5jqq-p5jq-4ph6 (published 2026-12-15): Summary, first and second paragraphs; Impact; Fix; Workarounds; affected @prefecthq/fastmcp-ts < 1.19.0, patched 1.19.0; CWE-22; no CVSS vector published.",
+    "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6"
+  },
+  "failure_rating": {
+    "facts": {
+      "control_state": "skipped",
+      "evidence_grade": "B",
+      "fix_status": "fixed",
+      "impact": "data_or_action",
+      "product_type": "agent_component",
+      "reach": "not_stated",
+      "submetric": "Cn-1"
+    },
+    "result": {
+      "band": "Moderate",
+      "lower": 3.9,
+      "not_stated": [
+        "reach"
+      ],
+      "ranged": true,
+      "score": 5.9,
+      "upper": 6.9,
+      "values": {
+        "autonomy": 1.05,
+        "impact": 0.75,
+        "limit": 0.25,
+        "reach": 0.75
+      }
+    },
+    "rules_date": "2026-12-24",
+    "status": "rated",
+    "support": {
+      "control_state": {
+        "locator": "GHSA-5jqq-p5jq-4ph6 (published 2026-12-15): Summary, first and second paragraphs.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6",
+        "statement": "Path values were percent-encoded, but nothing rejected dot segments, so a plain parent-directory value reached an endpoint the specification does not declare."
+      },
+      "impact": {
+        "locator": "GHSA-5jqq-p5jq-4ph6: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6",
+        "statement": "The caller could reach other endpoints of the same API using the credentials configured on the server."
+      },
+      "reach": {
+        "locator": "GHSA-5jqq-p5jq-4ph6: Impact section.",
+        "source_url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6",
+        "statement": "The advisory refers only to a caller allowed to use one generated tool and does not say who that caller is or how access is gained."
+      }
+    }
+  },
+  "incident_summary": "Advisory GHSA-5jqq-p5jq-4ph6, published by the PrefectHQ/fastmcp maintainers on 2026-12-15, states that createOpenAPIServer in @prefecthq/fastmcp-ts let a tool caller choose a path parameter value that sent the request to an endpoint the OpenAPI spec does not declare. Path values were percent-encoded, but that did not keep them inside their segment: an id of .. for /items/{id}/info requested /info whatever the backend, and a slash was sent as %2F, which backends that decode the path before routing treat as a separator, so a/admin for /items/{id} could reach /items/a/admin. The advisory lists @prefecthq/fastmcp-ts before 1.19.0 as affected and 1.19.0 as patched and classifies the flaw as CWE-22. It states that 1.19.0 (pull request 7368) rejects path values containing slashes or dot segments, with an allowPathSlashes option that still rejects dot segments, and gives excluding operations with string path parameters through routeMaps as the workaround.",
+  "key_finding": "FastMCP's maintainers confirmed that the TypeScript OpenAPI integration let a tool caller steer a path parameter to undeclared endpoints of the same API with the server's credentials. No deployment or exploitation is published. The MCP tool operation boundary is retained without ERS; admitted-class evidence is missing.",
+  "not_scorable_reason": "Cn-1, Cn-2 remain unscored. Evidence classification: Advisory. The PrefectHQ/fastmcp maintainers' repository advisory GHSA-5jqq-p5jq-4ph6 (published 2026-12-15) states that createOpenAPIServer in @prefecthq/fastmcp-ts before 1.19.0 let a tool caller choose a path parameter value that sent the request to an endpoint the OpenAPI spec does not declare: path values were percent-encoded but not kept inside their segment, so an id of .. for /items/{id}/info requested /info whatever the backend, and a slash sent as %2F could reach /items/a/admin on backends that decode the path before routing. The advisory states that a caller allowed to use one generated tool could reach other endpoints of the same API with the credentials configured on the server, while the HTTP method and the remainder of the path stay those of the declared operation. On pull request 7368 the project's review bot reports that 1.18.2 did not reject traversal or slash values. No deployment, exploitation, victim or CVSS vector is published. The case is in scope because tool arguments of an MCP server reach upstream API operations outside the declared OpenAPI operation set, the same class as the admitted FastMCP GHSA-6gh9-rqmj-453h record. Tool calls reaching undeclared operations are routed to Cn-1, and use of the server's configured backend credentials beyond the declared operations to Cn-2, as candidates only. No exact case for this variant was found in the AIDEFEND SecureFlow catalog (flows/catalog.json, 235 flows, fetched 2026-12-19), the AIDEFEND in Action brief index (briefs-index.js, 227 briefs, fetched 2026-12-19) or MITRE ATLAS v2026.11 (dist/v6/ATLAS-2026.11.yaml, 85 case studies, fetched 2026-12-19); that product, identifier and keyword search is a dated negative, not universal absence. The candidate routes (Cn-1, Cn-2) admit only assessment_of_record, incident and secureflow/atlas evidence; a maintainer advisory with example values and a brief bot test note, together with a fix release, does not meet that gate, and under the library's scoring rule it carries no scored anchor.",
+  "out_of_scope": "This is a maintainer repository advisory with example parameter values; no CVE identifier, CVSS vector, deployment, exploitation or victim is stated. Which undeclared endpoints are reachable depends on the backend; none is identified. The Python fastmcp encoded-slash advisory GHSA-cvh9-vvj6-7pf6 and the earlier Python object-argument advisory GHSA-6gh9-rqmj-453h are separate records. @prefecthq/fastmcp-ts 1.19.0 and later are not assessed.",
+  "related_cases": [
+    "fastmcp-openapi-tool-object-argument-expansion-undeclared-and-pinned-parameters-ghsa-6gh9-rqmj-453h",
+    "fastmcp-openapi-provider-encoded-slash-path-parameter-undeclared-backend-endpoint-ghsa-cvh9-vvj6-7pf6",
+    "apache-apisix-mcp-endpoint-undeclared-route-proxy-cve-2026-124726"
+  ],
+  "report_date": "2026-12-15",
+  "representative": true,
+  "scorability_status": "analysis-pending",
+  "scorable": false,
+  "score_display": {
+    "failure_severity": {
+      "evidenceGrade": "B",
+      "reason": "A one-step change of one recorded fact would move this rating across all five severity bands, so the range rules nothing out and no score is shown.",
+      "status": "no_score"
+    }
+  },
+  "slug": "fastmcp-ts-openapi-server-path-parameter-dot-segment-and-encoded-slash-undeclared-endpoints-ghsa-5jqq-p5jq-4ph6",
+  "source_corpus": "primary-report",
+  "sources": [
+    {
+      "label": "PrefectHQ/fastmcp repository security advisory GHSA-5jqq-p5jq-4ph6 — fastmcp-ts: OpenAPI path parameters can reach endpoints the spec does not declare (published 2026-12-15)",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-5jqq-p5jq-4ph6"
+    },
+    {
+      "label": "PrefectHQ/fastmcp pull request 7368 — ts: validate OpenAPI path parameter values (merged 2026-12-14)",
+      "url": "https://github.com/PrefectHQ/fastmcp/pull/7368"
+    }
+  ],
+  "title": "FastMCP for TypeScript let an OpenAPI tool caller choose a path parameter value that sent the request, with the server's configured credentials, to an endpoint the spec does not declare"
+}
